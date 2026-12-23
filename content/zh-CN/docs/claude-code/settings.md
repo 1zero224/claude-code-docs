@@ -137,7 +137,7 @@ Claude Code 的系统提示未发布。要给 Claude 常设指令，使用 [`CLA
 
 ### 编辑设置文件
 
-在您的编辑器中打开您想要的作用域的设置文件并添加或更改键。设置文件是严格的 JSON：`//` 注释或尾部逗号是语法错误，Claude Code 在下次启动时将文件报告为[设置错误](#fix-a-broken-settings-file)。例如，要让 Claude Code 在不询问的情况下运行您的 lint 和测试命令并阻止它读取 `.env` 文件，将此添加到 `~/.claude/settings.json`：
+在您的编辑器中打开您想要的作用域的设置文件并添加或更改键。设置文件是严格的 JSON：`//` 注释或尾部逗号是语法错误，Claude Code 在下次启动时将文件报告为 [Settings Error](#fix-a-broken-settings-file)。例如，要让 Claude Code 在不询问的情况下运行您的 lint 和测试命令并阻止它读取 `.env` 文件，将此添加到 `~/.claude/settings.json`：
 
 ```json ~/.claude/settings.json theme={null}
 {
@@ -196,7 +196,7 @@ Claude Code 仅在会话启动时读取某些键一次，因此对其中一个�
 
 ### 确认已加载的内容
 
-在 Claude Code 内运行 `/status` 以查看哪些设置来源处于活跃状态。**状态**选项卡包含一个 `Setting sources` 行，列出正在使用的来源，如 `User settings` 或 `Project local settings`，并跳过空文件。您通过 `--settings` 标志传递的设置显示为 `Command line arguments`。
+在 Claude Code 内运行 `/status` 以查看哪些设置来源处于活跃状态。**Status** 选项卡包含一个 `Setting sources` 行，列出正在使用的来源，如 `User settings` 或 `Project local settings`，并跳过空文件。您通过 `--settings` 标志传递的设置显示为 `Command line arguments`。
 
 当[托管设置](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-how-settings-reach-devices)生效时，托管设置条目在括号中显示它们如何到达您的机器。
 
@@ -206,8 +206,8 @@ Claude Code 仅在会话启动时读取某些键一次，因此对其中一个�
 
 Claude Code 会在交互式会话启动时报告损坏的 JSON 和某些无效值：
 
-* **设置错误**：用户、项目或本地文件有无效的 JSON 或架构拒绝的值。在交互式会话启动时，Claude Code 显示一个对话框，让您在 Claude 的帮助下修复文件、退出，或在不加载这些损坏设置的情况下继续。
-* **设置警告**：仅单个条目失败，如格式错误的权限规则或未知的 hook 事件名称。Claude Code 跳过这些值并保持文件的其余部分生效。
+* **Settings Error**：用户、项目或本地文件有无效的 JSON 或 schema 拒绝的值。在交互式会话启动时，Claude Code 显示一个对话框，让您在 Claude 的帮助下修复文件、退出，或在不加载这些损坏设置的情况下继续。
+* **Settings Warning**：仅单个条目失败，如格式错误的权限规则或未知的 hook 事件名称。Claude Code 跳过这些值并保持文件的其余部分生效。
 * **托管设置**：Claude Code 继续强制执行文件的其余部分。[托管设置中的无效条目](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)说明它删除什么以及哪些键回退到更严格的值，直到您修复它们。对于不是有效 JSON 的托管设置文档，请参阅 [Managed settings document could not be parsed](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-document-could-not-be-parsed)。
 * **配置错误**：[`~/.claude.json`](https://code.claude.com/docs/zh-CN/claude-directory#ce-claude-json) 无法解析。`claude -p` 运行会退出。请参阅 [Configuration error in \~/.claude.json](https://code.claude.com/docs/zh-CN/errors.md#configuration-error-in-claude-json) 以恢复较早的副本。Claude Code 将损坏的文件复制到 `~/.claude/backups/.claude.json.corrupted.<timestamp>`，并在交互式会话中询问是退出并修复它，还是重置为默认配置。当文件为空且没有可恢复的备份时，Claude Code 以默认设置启动。
 
@@ -313,7 +313,7 @@ Settings precedence, highest first: managed settings, command line, project loca
 
 有两种情况会导致 `.claude/settings.json` 中的键无法对所有克隆该仓库的人生效：
 
-* **Claude Code 会忽略仓库文件中的该键。** 在[设置索引](https://code.claude.com/docs/zh-CN/settings-reference.md#settings-index)的 Scope 列中查找 `User, local, or managed`、`User or managed`、`User`、`Managed` 或 `Global config`。这些键从不通过共享文件生效，但仓库文件仍可关闭其中的少数几个。每个此类条目都会在其 Scope 行中注明这一点。`Global config` 键仅在 `~/.claude.json` 中生效。
+* **Claude Code 会忽略仓库文件中的该键。** 在[设置索引](https://code.claude.com/docs/zh-CN/settings-reference.md#settings-index)的 Scope 列中查找 `User, local, or managed`、`User or managed`、`User`、`Managed` 或 `Global config`。这些键从不通过共享文件生效，但仓库文件仍可关闭其中的少数几个。每个此类条目都会在其“作用域”行中注明这一点。`Global config` 键仅在 `~/.claude.json` 中生效。
 
   在 `env` 键中，遥测导出变量同样从不通过共享文件生效，少数关闭值除外；请参阅[Claude Code 在 `env` 中忽略的变量](https://code.claude.com/docs/zh-CN/settings-reference#variables-claude-code-ignores-in-env)。
 * **该键需要等待信任。** `permissions.allow` 规则、`permissions.additionalDirectories`、`extraKnownMarketplaces` 以及大多数 [`env`](https://code.claude.com/docs/zh-CN/settings-reference#env) 值仅在每位队友[信任该文件夹](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)之后才会生效。在此之前，他们仍会看到权限提示，也不会从该文件声明的市场获取插件。`deny` 和 `ask` 规则会立即生效。
@@ -321,7 +321,7 @@ Settings precedence, highest first: managed settings, command line, project loca
 #### 权限规则的组合方式与您的预期不同
 
 * **您在权限提示中选择了"Yes, and don't ask again"，但对同一工具仍会收到提示。** 该选择会将一条 `allow` 规则保存到您的本地文件中，而本地文件中的 `allow` 规则的优先级并不高于项目或托管文件中的 `ask` 规则；[权限规则如何组合](https://code.claude.com/docs/zh-CN/permissions.md#settings-precedence)解释了其中的顺序。在 VS Code 扩展中，批准卡片允许您选择目标文件，包括项目的共享文件，这会为所有人更改该规则；在 CLI 中，Claude Code 只会写入您的本地文件。
-* **您组织的允许规则仍会与您的规则一起生效。** 这是预期行为：Claude Code 会跨作用域合并 [`permissions.allow`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-allow)，除非您的组织设置了 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)。
+* **您组织的允许规则仍会与您的规则一起生效。** 这是预期行为：Claude Code 会跨作用域合并 [`permissions.allow`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-allow)。如果您的组织设置了 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)，该键会限制您自己的规则中哪些可以生效。
 
 ### 托管设置优先级的例外情况
 
@@ -341,7 +341,7 @@ Settings precedence, highest first: managed settings, command line, project loca
 | [`autoMode.classifyAllShell`](https://code.claude.com/docs/zh-CN/settings-reference#automode-classifyallshell) | `~/.claude/settings.json` 或 `--settings` 中的 `true` | 即使托管来源设置为 `false` 也会采用 |
 | [`remoteControlAtStartup`](https://code.claude.com/docs/zh-CN/settings-reference#remotecontrolatstartup) | `.claude/settings.json` 或 `.claude/settings.local.json` 中的 `false` | 即使托管来源设置为 `true` 也会采用；项目或本地设置中的 `true` 会被忽略。对于服务器托管的 `true`，请参阅[为所有会话启用 Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#enable-remote-control-for-all-sessions) |
 | [`crossSessionInbound`](https://code.claude.com/docs/zh-CN/settings-reference#crosssessioninbound) | `.claude/settings.json` 或 `.claude/settings.local.json` 中更严格的值，严格程度依次为 `accept` \< `hold` \< `refuse` | 优先于托管、`--settings` 和用户设置中的值；项目或本地设置中不更严格的值会被忽略 |
-| [`useAutoModeDuringPlan`](https://code.claude.com/docs/zh-CN/settings-reference#useautomodeduringplan) | 任何托管来源、`--settings`、`~/.claude/settings.json` 或 `.claude/settings.local.json` 中的 `false` | 即使最终采用的托管来源设置为 `true` 也会采用；`.claude/settings.json` 中的 `false` 会被忽略。对于启动时省略的文件，请参阅[该键的条目](https://code.claude.com/docs/zh-CN/settings-reference.md#useautomodeduringplan) |
+| [`useAutoModeDuringPlan`](https://code.claude.com/docs/zh-CN/settings-reference#useautomodeduringplan) | 任何托管来源、`--settings`、`~/.claude/settings.json` 或 `.claude/settings.local.json` 中的 `false` | 即使最终采用的托管来源设置为 `true` 也会采用；`.claude/settings.json` 中的 `false` 会被忽略。关于用户或本地设置中的 `false` 何时不生效，请参阅[该键的条目](https://code.claude.com/docs/zh-CN/settings-reference.md#useautomodeduringplan) |
 | [`syncClaudeAiSkills`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiskills) | 任何托管来源、`--settings`、`~/.claude/settings.json` 或 `.claude/settings.local.json` 中的 `false` | 即使最终采用的托管来源设置为 `true` 也会采用；`.claude/settings.json` 中的 `false` 会被忽略 |
 | [`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiplugins) | 任何托管来源、`--settings`、`~/.claude/settings.json` 或 `.claude/settings.local.json` 中的 `false` | 即使最终采用的托管来源设置为 `true` 也会采用；`.claude/settings.json` 中的 `false` 会被忽略 |
 | [`maxEffortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#maxeffortlevel) | 任何作用域（包括 `--settings`）中更低的上限 | 即使 Claude Code 应用的托管设置设置了更高的上限也会采用；以最低的上限为准。需要 Claude Code v2.1.267 或更高版本 |
@@ -353,11 +353,11 @@ Settings precedence, highest first: managed settings, command line, project loca
 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中运行，基于您的仓库的全新克隆。这会改变哪些设置能够作用于它：
 
 * **项目中的云端线程**：在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)中的云端线程里，无论该项目包含多少个仓库，仓库 `.claude/settings.json` 中的权限规则、hook 和 `env` 均不适用。[线程从您的仓库中获取哪些内容](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)列出了可改用的方式。
-* **共享项目设置**（`.claude/settings.json`）：在项目线程之外只有一个仓库的会话中会被读取，因为该文件是克隆的一部分，且会话在其中启动。将设置提交到该文件中，即可在这些会话中应用。
+* **共享项目设置**（`.claude/settings.json`）：如果会话以一个仓库启动且此后未添加其他仓库，则会读取该文件。将设置提交到该文件中，即可在这些会话中应用。某些会话（例如项目的线程）[加载的文件内容较少](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)。
 * **包含多个仓库的共享项目设置**：在 Anthropic 托管的环境中，包含多个仓库的会话会在各克隆的上层目录启动，并且只从每个仓库的 `.claude/settings.json` 中读取 `enabledPlugins` 和 `extraKnownMarketplaces` 这两个键，而不会读取权限规则、hook、`env` 或其他键。仓库所声明的市场仍然[不会在云端会话中添加](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)。对于自托管环境，请参阅[应用哪个仓库的设置](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories)。
 * **用户和项目本地设置**（`~/.claude/settings.json` 和 `.claude/settings.local.json`）：您的这些副本不会在云环境中被读取。两者都保留在您的机器上，且本地文件不在克隆中。
 * **托管设置**：您设备上的 `managed-settings.json` 文件或 MDM 配置文件不会到达云会话。您组织的[服务器管理设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)会；[表面覆盖](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)列出哪些云会话接收它们。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)也读取其运行器镜像中的托管设置文件。[Claude Code 如何组合托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)说该文件何时适用。
-* **`/config`**：在浏览器中的 claude.ai/code 上，它会打开 **Settings > Code**，而不是更改某个值。要为云端会话更改设置，请在环境上设置[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)。在项目线程之外只有一个仓库的会话中，您也可以改为将该键提交到该仓库的 `.claude/settings.json`。
+* **`/config`**：在浏览器中的 claude.ai/code 上，它会打开 **Settings > Code**。要为云端会话更改设置，请在环境上设置[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)。在会读取您仓库的 `.claude/settings.json` 的会话中，您也可以改为将该键提交到该文件。
 
 [从您的设置中携带什么](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)列出其余的：`CLAUDE.md`、skills、MCP 服务器、plugins 和凭证。
 

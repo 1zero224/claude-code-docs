@@ -99,9 +99,9 @@ Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Claude" -Name "isClaudeCodeForDe
 
 - **选择“阻止所有桌面扩展”（[组织设置 > 插件 > 连接器](https://claude.ai/admin-settings/connectors)）：**已安装的扩展将停止工作，且无法安装任何新扩展。
 
-如果计算机上的策略设置了匹配的密钥，该策略在该计算机上优先生效，即使它的限制性较低。对于自动更新，`autoUpdaterEnforcementHours` 也适用。这些设置跟随账户，因此不适用于个人账户。这些设置需要 Claude Desktop 4.29.0 或更高版本。
+如果计算机上的策略设置了匹配的密钥，该策略在该计算机上优先生效，即使限制不那么严格。对于自动更新，`autoUpdaterEnforcementHours` 也适用。文件夹、本地 MCP 服务器和扩展设置仅在成员在您的组织中工作时适用。自动更新设置适用于他们所属的每个组织。这些设置都不适用于个人账户。这些设置需要 Claude Desktop 4.29.0 或更高版本。
 
-要将 Claude Desktop 限制为仅限组织内的账户，请通过 MDM 设置 `forceLoginOrgUUID` 或使用租户限制。详细了解**[租户限制](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions)**。
+要将 Claude Desktop 限制为您组织中的账户，请通过 MDM 设置 `forceLoginOrgUUID` 或使用租户限制。详细了解**[租户限制](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions)**。
 
 ---
 

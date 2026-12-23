@@ -118,7 +118,7 @@ CLI 也会从 `ANTHROPIC_API_KEY` 环境变量中读取您的 API 密钥。请�
 ```bash CLI
 ant messages create \
   --workspace-id wrkspc_01... \
-  --model claude-opus-5-5 \
+  --model claude-opus-5-6 \
   --max-tokens 1024 \
   --message '{role: user, content: "Hello, Claude"}'
 ```

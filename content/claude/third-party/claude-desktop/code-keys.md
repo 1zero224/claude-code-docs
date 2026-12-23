@@ -58,15 +58,18 @@ These keys are translated into Claude Code [managed settings](https://code.claud
 
 | Claude Desktop on 3P key | Claude Code policy it produces |
 | - | - |
-| `coworkEgressAllowedHosts` | A network sandbox restricted to your hosts, `allowManagedDomainsOnly`, and `WebFetch` allow rules for the same hosts, which [don't block other hosts](https://claude.com/docs/third-party/claude-desktop/web-tools.md#how-the-egress-allowlist-applies-in-code-sessions). See [Allowed network hosts](https://claude.com/docs/third-party/claude-desktop/code-sandbox.md#allowed-network-hosts). |
+| `allowedEgressHosts` | A network sandbox restricted to your hosts, `allowManagedDomainsOnly`, and `WebFetch` allow rules for the same hosts, which [don't block other hosts](https://claude.com/docs/third-party/claude-desktop/web-tools.md#how-the-egress-allowlist-applies-in-code-sessions). See [Allowed network hosts](https://claude.com/docs/third-party/claude-desktop/code-sandbox.md#allowed-network-hosts). |
 | `allowedWorkspaceFolders` | A filesystem sandbox for shell commands. The roots are also passed as `additionalDirectories` at launch, which is always applied independent of managed-settings precedence. See [Allowed workspace folders](https://claude.com/docs/third-party/claude-desktop/code-sandbox.md#allowed-workspace-folders). |
 | `blockReadsOutsideWorkingDirectories` | Claude Code's `permissions.blockReadsOutsideWorkingDirectories` for Code sessions. See [Reads outside the working directories](https://claude.com/docs/third-party/claude-desktop/code-sandbox.md#reads-outside-the-working-directories). |
 | `managedMcpServers` | `strictPluginOnlyCustomization` set to `["mcp"]`. Per-tool [`toolPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#tool-permissions-for-managed-mcp-servers) values on each server become `permissions.deny` (for `blocked`) or `permissions.ask` (for `ask`) rules against the corresponding `mcp__<server>__<tool>` names. In local Code sessions and Code sessions on an SSH host, `allow` doesn't pre-approve the tool. |
+| [`strictPluginOnlyCustomization`](https://claude.com/docs/third-party/claude-desktop/configuration#strictpluginonlycustomization) | When the list holds `"mcp"`, `strictPluginOnlyCustomization` set to `["mcp"]`. Requires Claude Desktop 19.56994.0 or later. |
 | `isLocalDevMcpEnabled` | When `false` and `allowedPluginMcpServers` is unset, an `allowedMcpServers` list that admits only remote servers, with `allowManagedMcpServersOnly`, whether or not `managedMcpServers` is set. |
 | `allowedPluginMcpServers` | `strictPluginOnlyCustomization` set to `["mcp"]` together with an `allowedMcpServers` list holding your entries and `allowManagedMcpServersOnly`, whether or not `managedMcpServers` is set. |
 | `deniedPluginMcpServers` | The app sets a `deniedMcpServers` list holding your entries, whether or not `allowedPluginMcpServers` is set. |
 | `userPluginMarketplacesEnabled` | When `false`, a `strictKnownMarketplaces` allowlist. See [Controlling user extensions](https://claude.com/docs/third-party/claude-desktop/extensions.md#controlling-user-extensions) for what the key does. |
 | `builtinToolPolicy`, argument-scoped rules such as `Bash(curl *)` | A `permissions.ask` rule for each rule set to `"ask"`. |
+
+If you use the Enterprise Admin Console, also see [which of its Claude Code settings apply in Code sessions](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code.md#add-claude-code-settings-as-json).
 
 > [!WARNING]
 >

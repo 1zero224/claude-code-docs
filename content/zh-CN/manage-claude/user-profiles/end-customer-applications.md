@@ -21,9 +21,10 @@ description: 向终端客户发送链接，让他们向 Anthropic 申请零数�
 
 仅推荐需要 ZDR 且可能符合条件的终端客户。
 
-该申请适用于同时满足以下两个条件的终端客户：
+该申请适用于同时满足以下所有条件的终端客户：
 
 * 它是一家 Anthropic 可以通过公开记录核实的成熟公司。
+* 它与您签订了直接协议。
 * 它将您的产品用于自身的内部业务用途。
 
 从您这里购买 API 访问权限的公司（`passthrough` 用户配置文件）无法通过这种方式获得 ZDR。请参阅[确定为谁创建用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#decide-who-gets-a-profile)。
@@ -37,7 +38,7 @@ description: 向终端客户发送链接，让他们向 Anthropic 申请零数�
 * **Legacy ZDR 安排：** 为终端客户提供服务的组织需要有 [Legacy ZDR 安排](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)。如果没有，请咨询您的客户团队。
 * **您公司的批准：** Anthropic 必须批准您的公司使用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)。您无需对其进行设置，并且可以在获得批准之前接受第 2 步中的条款。如果您的公司尚未获得批准，请[申请 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply)。
 * **一个用于创建用户配置文件和链接的组织：** 该组织位于 Claude API 上，并在门户中设置为 [**Customer use**](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#accept-the-terms-steps)。它通常是为终端客户提供服务的组织。如果没有，请咨询您的客户团队。
-* **一位可以接受条款的管理员：** 此人是您公司在门户中关联的每个组织的管理员。
+* **一位可以接受条款的管理员：** 了解[谁可以接受条款](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#accept-the-terms)以及如何打开 Verification Portal。
 
 ## 1. 分隔您的流量
 
@@ -53,7 +54,7 @@ description: 向终端客户发送链接，让他们向 Anthropic 申请零数�
   请先完成第 1 步，除非您仅使用具有较晚日期的模型。接受条款后，在每个未采用 30 天保留期的工作区（包括 Default Workspace）中，都会开启对条款所涵盖模型的 ZDR 访问。未获批准的终端客户将会在那里获得 ZDR。
 </Warning>
 
-请让管理员在 Verification Portal 中接受 **Platform Zero Data Retention terms**。Enterprise Frontier Safeguards 条款不会取代这些条款。如果未显示这些条款，请咨询您的客户团队。
+请让管理员在 Verification Portal 中[接受 **Platform Zero Data Retention terms**](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#accept-the-terms)。Enterprise Frontier Safeguards 条款不会取代这些条款。如果未显示这些条款，请咨询您的客户团队。
 
 然后，[检查访问权限是否已开启](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#check-access)。在第 6 步之前，不要迁移任何终端客户的流量。
 
@@ -197,6 +198,6 @@ Anthropic 可以撤销批准，而通过错误工作区发送的请求不会返�
 
 ## 如果您使用云平台
 
-请在第 2 步之前联系您的客户团队，因为他们可能需要先设置访问权限。您仍需从 Claude API 上的组织创建用户配置文件和链接。接受条款的管理员无需在 Claude Models on Google Cloud (Anthropic managed) 或 Claude Platform on AWS 上拥有角色。
+请在第 2 步之前联系您的客户团队，因为他们可能需要先设置访问权限。您仍需从 Claude API 上的组织创建用户配置文件和链接。在 Claude Models on Google Cloud (Google managed) 上，请[将为未获批准的终端客户提供服务的项目排除在 ZDR 之外](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#keep-zdr-off-a-google-cloud-project)。
 
-在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，您还需要关联的 Google Cloud 项目或 AWS 账户，并且您无法自行取消关联。请关联[在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)中指明的项目或账户。在 Microsoft Foundry 上，请让您的客户团队[关联您的 Foundry 组织](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#microsoft-foundry)。在这三个平台上，ZDR 可能涵盖整个账户、项目或订阅，因此请询问您的客户团队如何发送已获批准的流量。
+在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，您还需要关联的 Google Cloud 项目或 AWS 账户，并且您无法自行取消关联。请关联[在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)中指明的项目或账户。在 Microsoft Foundry 上，请让您的客户团队[关联您的 Foundry 组织](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#microsoft-foundry)。在这三个平台上，ZDR 可能涵盖整个账户、项目或订阅，因此请询问您的客户团队如何发送已获批准的流量。要在 Amazon Bedrock 上开启 ZDR，请参阅[为您的终端客户设置 ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention?cloud=aws_bedrock#set-up-zdr)。

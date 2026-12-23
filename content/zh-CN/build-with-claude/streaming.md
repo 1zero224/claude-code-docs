@@ -12,8 +12,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -44,7 +46,7 @@ featureMetadata:
 <CodeGroup exclude="shell:cURL">
   ```bash CLI
   ant messages create --stream \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello"}'
   ```
@@ -55,7 +57,7 @@ featureMetadata:
   with client.messages.stream(
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello"}],
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
   ) as stream:
       for text in stream.text_stream:
           print(text, end="", flush=True)
@@ -67,7 +69,7 @@ featureMetadata:
   await client.messages
     .stream({
       messages: [{ role: "user", content: "Hello" }],
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024
     })
     .on("text", (text) => {
@@ -80,7 +82,7 @@ featureMetadata:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello" }]
   };
@@ -95,7 +97,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello")),
@@ -121,7 +123,7 @@ featureMetadata:
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .addUserMessage("Hello")
       .build();
@@ -145,7 +147,7 @@ featureMetadata:
       messages: [
           ['role' => 'user', 'content' => 'Hello']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   foreach ($stream as $message) {
@@ -157,7 +159,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   stream = client.messages.stream(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello" }]
   )
@@ -169,7 +171,7 @@ featureMetadata:
   let client = anthropic::Client::from_env()?;
 
   let question = MessageParam::user("Hello");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 1024);
 
   let mut stream = client.messages().create_stream(params).await?;
   while let Some(event) = stream.try_next().await? {
@@ -191,7 +193,7 @@ featureMetadata:
   # 累积为最终的 Message。对于较长的生成内容，请以流式传输方式获取
   # 原始事件：
   ant messages create --stream --format jsonl <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 128000
   messages:
     - role: user
@@ -205,7 +207,7 @@ featureMetadata:
   with client.messages.stream(
       max_tokens=128000,
       messages=[{"role": "user", "content": "Write a detailed analysis..."}],
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
   ) as stream:
       message = stream.get_final_message()
 
@@ -220,7 +222,7 @@ featureMetadata:
   const stream = client.messages.stream({
     max_tokens: 128000,
     messages: [{ role: "user", content: "Write a detailed analysis..." }],
-    model: "claude-opus-5-5"
+    model: "claude-opus-5-6"
   });
 
   const message = await stream.finalMessage();
@@ -235,7 +237,7 @@ featureMetadata:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 128000,
       Messages = [new UserMessageParam { Content = "Write a detailed analysis..." }]
   };
@@ -249,7 +251,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 128000,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Write a detailed analysis...")),
@@ -278,7 +280,7 @@ featureMetadata:
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(128000L)
       .addUserMessage("Write a detailed analysis...")
       .build();
@@ -304,7 +306,7 @@ featureMetadata:
       messages: [
           ['role' => 'user', 'content' => 'Write a detailed analysis...']
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
 
   $accumulator = MessageAccumulator::forMessages();
@@ -320,7 +322,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   message = client.messages.stream(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 128000,
     messages: [{ role: "user", content: "Write a detailed analysis..." }]
   ).accumulated_message
@@ -334,7 +336,7 @@ featureMetadata:
   let client = anthropic::Client::from_env()?;
 
   let question = MessageParam::user("Write a detailed analysis...");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 128_000);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 128_000);
 
   let stream = client.messages().create_stream(params).accumulate().await?;
   let message = stream.final_message().await?;
@@ -350,14 +352,16 @@ featureMetadata:
 
 每个流使用以下事件流程：
 
-1. `message_start`：包含一个 `content` 为空的 `Message` 对象。在 [`thinking-binding-controls-2026-08-01`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#preserved-thinking-controls) beta 标头下，此 `Message` 对象还携带 `input_transformations` 数组。在流中途发生[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)之后，最终的 `message_delta` 事件会再次携带该数组，其中包含实际提供服务的模型的条目。
-2. 一系列内容块，每个内容块都有一个 `content_block_start`、任意数量的 `content_block_delta` 事件，以及一个 `content_block_stop` 事件。每个内容块都有一个 `index`，对应于它在最终 Message `content` 数组中的索引。有些块会完整到达，没有增量：`redacted_thinking` 块、服务器工具结果（例如 `web_search_tool_result`），以及[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)中每个模型边界处的 `fallback` 块。
+1. `message_start`：包含一个 `content` 为空的 `Message` 对象。在 [`thinking-binding-controls-2026-08-01`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#preserved-thinking-controls) beta 标头下，此 `Message` 对象还携带 `input_transformations` 数组。在流中途发生[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)之后，最终的 `message_delta` 事件会再次携带该数组，其中包含实际提供服务的模型的条目。
+2. 一系列内容块，每个内容块都有一个 `content_block_start`、任意数量的 `content_block_delta` 事件，以及一个 `content_block_stop` 事件。每个内容块都有一个 `index`，对应于它在最终 Message `content` 数组中的索引。有些块会完整到达，没有增量：`redacted_thinking` 块（除非您[请求令牌估算](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#showing-progress)）、服务器工具结果（例如 `web_search_tool_result`），以及[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)中每个模型边界处的 `fallback` 块。
 3. 一个或多个 `message_delta` 事件，表示对最终 `Message` 对象的顶层更改。
 4. 最终的 `message_stop` 事件。
 
 <Warning>
   `message_delta` 事件的 `usage` 字段中显示的令牌计数是*累积的*。
 </Warning>
+
+如果请求启用了 Resumable Messages（目前处于 beta 阶段），`content_block_stop` 事件可能带有 `incomplete: true`。该块不属于最终的 `content`，因此请不要解析其工具输入，也不要等待其思考签名。请参阅 Resumable Messages 响应和流中的[流事件](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-responses#stream-events)。
 
 ### Ping 事件
 
@@ -406,9 +410,11 @@ data: {"type": "content_block_delta","index": 1,"delta": {"type": "input_json_de
 
 默认情况下，API 会缓冲 `input` 中的每个键和值，直到其完整为止。在使用工具时，模型生成值期间流式传输事件之间可能会出现延迟。一旦 API 获得完整的 `input` 键和值，就会以分块的部分 JSON 形式将它们作为多个 `content_block_delta` 事件发出。
 
+[严格工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use#streaming-strict-tool-calls)的输入可能会在调用结束时一次性全部到达。`tool_use` 块也可能保持打开状态，不会出现 `content_block_stop` 事件。打开的块之后不会再有其他块。仅当停止原因为 `tool_use` 时才执行工具调用。
+
 ### 思考增量
 
-当您[在启用思考的情况下流式传输响应](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#streaming-thinking)时，`thinking_delta` 事件携带每个思考块 `thinking` 字段的文本：
+当您[在启用思考的情况下流式传输响应](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#streaming)时，`thinking_delta` 事件携带每个思考块 `thinking` 字段的文本：
 
 ```sse Thinking delta
 event: content_block_delta
@@ -422,13 +428,14 @@ event: content_block_delta
 data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "EqQBCgIYAhIM1gbcDa9GJwZA2b3hGgxBdjrkzLoky3dl1pkiMOYds..."}}
 ```
 
-[思考显示设置](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)决定思考增量携带哪些文本：
+[思考显示设置](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#display-values)决定思考增量携带哪些文本：
 
 * `"omitted"`：无文本。这是 Claude 4.7 及更高版本模型以及 Claude Mythos Preview 上的默认设置。
-* `"summarized"`：Claude 推理的摘要。
-* `"updates"`（beta）：仅包含某些模型在工具调用之间写入的[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)。
+* `"summarized"`：Claude 推理的摘要。根据模型的不同，它会在 Claude 思考时流式传输，或[在推理结束后才到达](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#summaries-that-dont-stream)。
+* `"updates"`（beta）：仅包含某些模型在工具调用之间写入的[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates)。
+* `"titles"`（beta）：简短的[思考标题](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/titles)，说明 Claude 正在处理的内容，每个增量中最多一个。
 
-使用 `"omitted"` 或 `"updates"` 时，包含推理的思考块仍会流式传输至少一个 `thinking` 字符串为空的 `thinking_delta`，然后是其签名。
+使用 `"omitted"` 或 `"updates"` 时，包含推理的思考块仍会流式传输至少一个 `thinking` 字符串为空的 `thinking_delta`，然后是其签名。包含文本的块也可能以空增量开始。
 
 ## 完整的 HTTP 流响应
 
@@ -459,7 +466,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
     -H "content-type: application/json" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "messages": [{"role": "user", "content": "Hello"}],
       "max_tokens": 256,
       "stream": true
@@ -468,7 +475,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
 
   ```bash CLI
   ant messages create --stream --format jsonl \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 256 \
     --message '{role: user, content: Hello}'
   ```
@@ -477,7 +484,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
   client = anthropic.Anthropic()
 
   with client.messages.stream(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       messages=[{"role": "user", "content": "Hello"}],
       max_tokens=256,
   ) as stream:
@@ -489,7 +496,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
   const client = new Anthropic();
 
   const stream = client.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     messages: [{ role: "user", content: "Hello" }],
     max_tokens: 256
   });
@@ -506,7 +513,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 256,
       Messages = [new UserMessageParam { Content = "Hello" }]
   };
@@ -521,7 +528,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
   client := anthropic.NewClient()
 
   stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 256,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello")),
@@ -547,7 +554,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(256L)
       .addUserMessage("Hello")
       .build();
@@ -571,7 +578,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
       messages: [
           ['role' => 'user', 'content' => 'Hello']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   foreach ($stream as $message) {
@@ -583,7 +590,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
   client = Anthropic::Client.new
 
   stream = client.messages.stream(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     messages: [{ role: "user", content: "Hello" }],
     max_tokens: 256
   )
@@ -595,7 +602,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
   let client = anthropic::Client::from_env()?;
 
   let question = MessageParam::user("Hello");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 256);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 256);
 
   let mut stream = client.messages().create_stream(params).await?;
   while let Some(event) = stream.try_next().await? {
@@ -609,7 +616,7 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
 
 ```sse Response
 event: message_start
-data: {"type": "message_start", "message": {"id": "msg_1nZdL29xx5MUA1yADyHTEsnR8uuvGzszyY", "type": "message", "role": "assistant", "content": [], "model": "claude-opus-5-5", "stop_reason": null, "stop_sequence": null, "usage": {"input_tokens": 25, "output_tokens": 1}}}
+data: {"type": "message_start", "message": {"id": "msg_1nZdL29xx5MUA1yADyHTEsnR8uuvGzszyY", "type": "message", "role": "assistant", "content": [], "model": "claude-opus-5-6", "stop_reason": null, "stop_sequence": null, "usage": {"input_tokens": 25, "output_tokens": 1}}}
 
 event: content_block_start
 data: {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}
@@ -1061,7 +1068,7 @@ data: {"type":"message_stop"}
 
 ### 带思考的流式传输请求
 
-此请求使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)流式传输响应。它设置 `display: "summarized"` 以获取 Claude 推理的摘要，[许多模型默认会省略该摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
+此请求使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive)流式传输响应。它设置 `display: "summarized"` 以获取 Claude 推理的摘要，[许多模型默认会省略该摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#display-defaults-by-model)。
 
 <CodeGroup>
   ```bash cURL
@@ -1070,7 +1077,7 @@ data: {"type":"message_stop"}
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 20000,
       "stream": true,
       "thinking": {
@@ -1088,7 +1095,7 @@ data: {"type":"message_stop"}
 
   ```bash CLI
   ant messages create --stream --format jsonl \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 20000 \
     --thinking '{type: adaptive, display: summarized}' \
     --message '{role: user, content: Plan a no-downtime move of a 2 TB orders table.}'
@@ -1098,7 +1105,7 @@ data: {"type":"message_stop"}
   client = anthropic.Anthropic()
 
   with client.messages.stream(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=20000,
       thinking={"type": "adaptive", "display": "summarized"},
       messages=[
@@ -1122,7 +1129,7 @@ data: {"type":"message_stop"}
   const client = new Anthropic();
 
   const stream = client.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 20000,
     thinking: { type: "adaptive", display: "summarized" },
     messages: [
@@ -1155,7 +1162,7 @@ data: {"type":"message_stop"}
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 20000,
       Thinking = new ThinkingConfigAdaptive { Display = Display.Summarized },
       Messages = [new UserMessageParam { Content = "Plan a no-downtime move of a 2 TB orders table." }]
@@ -1171,7 +1178,7 @@ data: {"type":"message_stop"}
   client := anthropic.NewClient()
 
   stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 20000,
   	Thinking: anthropic.ThinkingConfigParamUnion{
   		OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{
@@ -1204,7 +1211,7 @@ data: {"type":"message_stop"}
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(20000L)
       .thinking(ThinkingConfigAdaptive.builder()
           .display(ThinkingConfigAdaptive.Display.SUMMARIZED)
@@ -1234,7 +1241,7 @@ data: {"type":"message_stop"}
       messages: [
           ['role' => 'user', 'content' => 'Plan a no-downtime move of a 2 TB orders table.']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       thinking: ['type' => 'adaptive', 'display' => 'summarized'],
   );
 
@@ -1247,7 +1254,7 @@ data: {"type":"message_stop"}
   client = Anthropic::Client.new
 
   stream = client.messages.stream(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 20000,
     thinking: { type: "adaptive", display: "summarized" },
     messages: [
@@ -1279,7 +1286,7 @@ data: {"type":"message_stop"}
   let client = anthropic::Client::from_env()?;
 
   let question = MessageParam::user("Plan a no-downtime move of a 2 TB orders table.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 20_000)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 20_000)
       .thinking(ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized));
 
   let mut stream = client.messages().create_stream(params).await?;
@@ -1300,7 +1307,7 @@ Claude 会决定是否进行思考。当它进行思考时，思考块会在文�
 
 ```sse Response
 event: message_start
-data: {"type": "message_start", "message": {"id": "msg_01...", "type": "message", "role": "assistant", "content": [], "model": "claude-opus-5-5", "stop_reason": null, "stop_sequence": null}}
+data: {"type": "message_start", "message": {"id": "msg_01...", "type": "message", "role": "assistant", "content": [], "model": "claude-opus-5-6", "stop_reason": null, "stop_sequence": null}}
 
 event: content_block_start
 data: {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": "", "signature": ""}}
@@ -1330,6 +1337,8 @@ event: message_stop
 data: {"type": "message_stop"}
 ```
 
+在 Claude Opus 5.6 和 Claude Sonnet 5.6 上，摘要会[在推理结束后才到达](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#summaries-that-dont-stream)，因此在摘要到达之前会有一段停顿。停顿期间的任何 `thinking_delta` 事件都是空的。
+
 ### 带网页搜索工具使用的流式传输请求
 
 此请求要求 Claude 在网上搜索当前天气信息。
@@ -1341,7 +1350,7 @@ data: {"type": "message_stop"}
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "stream": true,
       "tools": [
@@ -1362,7 +1371,7 @@ data: {"type": "message_stop"}
 
   ```bash CLI
   ant messages create --stream --format jsonl \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --tool '{type: web_search_20250305, name: web_search, max_uses: 5}' \
     --message '{role: user, content: What is the weather like in New York City today?}'
@@ -1372,7 +1381,7 @@ data: {"type": "message_stop"}
   client = anthropic.Anthropic()
 
   with client.messages.stream(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 5}],
       messages=[
@@ -1387,7 +1396,7 @@ data: {"type": "message_stop"}
   const client = new Anthropic();
 
   const stream = client.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 5 }],
     messages: [{ role: "user", content: "What is the weather like in New York City today?" }]
@@ -1408,7 +1417,7 @@ data: {"type": "message_stop"}
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = [new ToolUnion(new WebSearchTool20250305() { MaxUses = 5 })],
       Messages = [new UserMessageParam { Content = "What is the weather like in New York City today?" }]
@@ -1424,7 +1433,7 @@ data: {"type": "message_stop"}
   client := anthropic.NewClient()
 
   stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{
@@ -1457,7 +1466,7 @@ data: {"type": "message_stop"}
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .addTool(WebSearchTool20250305.builder()
           .maxUses(5L)
@@ -1484,7 +1493,7 @@ data: {"type": "message_stop"}
       messages: [
           ['role' => 'user', 'content' => 'What is the weather like in New York City today?']
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       tools: [
           ['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 5]
       ],
@@ -1499,7 +1508,7 @@ data: {"type": "message_stop"}
   client = Anthropic::Client.new
 
   stream = client.messages.stream(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [
       {
@@ -1529,7 +1538,7 @@ data: {"type": "message_stop"}
   let client = anthropic::Client::from_env()?;
 
   let question = MessageParam::user("What is the weather like in New York City today?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 1024)
       .add_tool(WebSearchTool20250305::new().max_uses(5));
 
   let mut stream = client.messages().create_stream(params).await?;
@@ -1544,7 +1553,7 @@ data: {"type": "message_stop"}
 
 ```sse Response
 event: message_start
-data: {"type":"message_start","message":{"id":"msg_01G...","type":"message","role":"assistant","model":"claude-opus-5-5","content":[],"stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":2679,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":3}}}
+data: {"type":"message_start","message":{"id":"msg_01G...","type":"message","role":"assistant","model":"claude-opus-5-6","content":[],"stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":2679,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":3}}}
 
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
@@ -1651,6 +1660,15 @@ data: {"type":"message_stop"}
 
 1. **使用 SDK 功能：** 依赖 SDK 内置的消息累积和错误处理功能。
 2. **处理内容类型：** 请注意，消息可能包含多个内容块（`text`、`tool_use`、`thinking`）。工具使用块和思考块无法部分恢复。您可以从最近的文本块恢复流式传输。
+
+使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)或严格工具的流是例外。如果此类流被中断，请不要从部分输出处继续。请丢弃该部分输出并重新发送请求。
+
+### 如果请求启用了 Resumable Messages
+
+Resumable Messages 目前处于 beta 阶段。如果请求启用了它，有两种情况需要采取各自的步骤：
+
+* **流达到 `max_tokens` 或 “server timeout”（服务器超时）：** 流以停止原因结束。如果 `message_delta` 事件带有 “resumption token”（恢复令牌），请[恢复该流](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-responses#stream-events)。要了解服务器超时何时会改为以 `timeout_error` 结束，请参阅[服务器超时](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-requests#server-timeout)。
+* **发送了恢复令牌的请求上的流失败：** 使用相同的令牌再次发送该请求。请参阅[恢复请求失败或始终未返回](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-troubleshooting#a-resuming-request-fails-or-never-returns)。
 
 ## 后续步骤
 

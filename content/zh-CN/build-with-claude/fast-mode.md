@@ -10,6 +10,7 @@ featureMetadata:
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
   supportedPlatforms:
@@ -30,7 +31,7 @@ featureMetadata:
 
 “Fast mode”（快速模式）以溢价定价提供最高 2.5 倍的每秒输出令牌数。在请求中设置 `speed: "fast"` 即可选择启用。
 
-快速模式可在 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 上使用。快速模式在 Claude Opus 5 上处于研究预览阶段。[可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出了每个模型可用的平台。
+快速模式可在 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 上使用。对于 Claude Opus 5.6，快速模式可在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Models on Google Cloud (Google managed) 上使用。快速模式在 Claude Opus 5 上处于研究预览阶段。[可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出了每个模型可用的平台。
 
 ## 快速模式的工作原理
 
@@ -38,7 +39,7 @@ featureMetadata:
 
 * 与标准速度相比，每秒输出令牌数最高可提升 2.5 倍
 * 速度优势适用于 “output tokens per second”（每秒输出令牌数），即 OTPS，而非 “time to first token”（首个令牌生成时间），即 TTFT
-* 与 “[streaming](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)”（流式传输）兼容，在流式传输中 OTPS 的提升最为明显
+* 与[流式传输消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)兼容，在流式传输中 OTPS 的提升最为明显
 
 ## 基本用法
 
@@ -233,6 +234,8 @@ featureMetadata:
 快速模式具有专用的 “rate limit”（速率限制），与标准速率限制相互独立。当超出快速模式速率限制时，API 会返回 `429` 错误，并附带 `retry-after` 标头，指示何时会有可用容量。在 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#rate-limits) 上，速率限制和配额由 Google Cloud 管理。
 
 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速模式速率限制。该默认限制适用于 Start、Build 和 Scale [使用层级](https://platform.claude.com/docs/zh-CN/api/rate-limits)。您无需为这些模型申请快速模式访问权限。处于评估层级的组织在升级到 Start、Build 或 Scale 层级后，即可在这些模型上使用快速模式。
+
+在[两者都支持快速模式的平台](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)上，Claude Opus 5.6 和 Claude Opus 5.5 共享同一个快速模式速率限制。
 
 响应中包含指示快速模式速率限制状态的标头：
 
@@ -430,7 +433,7 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
   从快速速度回退到标准速度会导致[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)未命中。不同速度的请求不共享缓存前缀。
 </Note>
 
-如果 Claude 拒绝了快速模式请求，[快速模式请求的回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#falling-back-from-fast-mode)介绍了如何以标准速度回退。
+如果 Claude 拒绝了快速模式请求，[快速模式下的回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/fast-mode)介绍了如何以标准速度回退。
 
 由于将 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`; rust: `.max_retries()`) 设置为 `0` 也会禁用其他瞬态错误（过载、内部服务器错误）的重试，因此以下示例会在遇到这些错误后重新发送请求。
 
@@ -775,6 +778,7 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 | ----- | ----- | ----- |
 | Claude Fable 5.2 | $16 USD / MTok | $80 USD / MTok |
 | Claude Mythos 5.2 | $16 USD / MTok | $80 USD / MTok |
+| Claude Opus 5.6 | $8 USD / MTok | $40 USD / MTok |
 | Claude Opus 5.5 | $8 USD / MTok | $40 USD / MTok |
 | Claude Opus 5 | $10 USD / MTok | $50 USD / MTok |
 
@@ -806,14 +810,14 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5 |
-| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Opus 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、[Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview)、Claude Opus 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Opus 5.6、Claude Opus 5.5 |
 
 #### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.6 |
 
 #### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 

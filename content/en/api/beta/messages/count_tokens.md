@@ -135,7 +135,11 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `"anthropic-user-profile-id": optional string`
 
@@ -3130,6 +3134,14 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
                         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                        - `"claude-opus-5-6"`
+
+                          Powerful intelligence for coding, knowledge work, and long-running agents
+
+                        - `"claude-sonnet-5-6"`
+
+                          Efficient model for coding and agents
+
                         - `"claude-fable-5-2"`
 
                           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3828,6 +3840,26 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
       minimum: 0
 
+- `resumption: optional BetaResumptionParam or null`
+
+  Accepted here so that you can count the request that continues a paused turn. The request must match the paused request in the fields that this endpoint accepts. The block that the token stands for is counted. Counting does not use the token up.
+
+  - `BetaResumptionEnabled object`
+
+    Pause the turn at a limit.
+
+    - `type: "enabled"`
+
+    - `token: optional string or null`
+
+      The token in `stop_details.resumption` of the response that this request continues.
+
+  - `BetaResumptionDisabled object`
+
+    End the response at a limit.
+
+    - `type: "disabled"`
+
 - `speed: optional "standard" or "fast" or null`
 
   The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
@@ -3894,7 +3926,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
         - `"drop_block"`
 
-    - `display: optional "summarized" or "omitted" or "updates" or null`
+    - `display: optional "summarized" or "omitted" or "updates" or "titles" or null`
 
       Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=http#controlling-thinking-display).
 
@@ -3903,6 +3935,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
       - `"omitted"`
 
       - `"updates"`
+
+      - `"titles"`
 
   - `BetaThinkingConfigDisabled object`
 
@@ -3920,7 +3954,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
       Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-    - `display: optional "summarized" or "omitted" or "updates" or null`
+    - `display: optional "summarized" or "omitted" or "updates" or "titles" or null`
 
       Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=http#controlling-thinking-display).
 
@@ -3929,6 +3963,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
       - `"omitted"`
 
       - `"updates"`
+
+      - `"titles"`
 
 - `tool_choice: optional BetaToolChoice`
 
@@ -4340,6 +4376,201 @@ curl https://bedrock-mantle.$AWS_REGION.api.aws/anthropic/v1/messages/count_toke
             }
           ],
           "model": "anthropic.claude-opus-5-5",
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
+```
+
+## Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/messages/count_tokens \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID" \
+    -d '{
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
+          "model": "claude-opus-5-5",
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/messages/count_tokens \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -d '{
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
+          "model": "claude-opus-5-5",
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
+```
+
+## Example (Microsoft Foundry)
+
+```bash
+curl https://$ANTHROPIC_FOUNDRY_RESOURCE.services.ai.azure.com/anthropic/v1/messages/count_tokens \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "api-key: $ANTHROPIC_FOUNDRY_API_KEY" \
+    -d '{
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
+          "model": "claude-opus-5-5",
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
+```
+
+## Example (Google Cloud, Google managed)
+
+```bash
+curl https://aiplatform.googleapis.com/v1/projects/$ANTHROPIC_VERTEX_PROJECT_ID/locations/global/publishers/anthropic/models/count-tokens:rawPredict \
+    -H 'Content-Type: application/json' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -d '{
+          "anthropic_version": "2026-10-21",
+          "model": "claude-opus-5-5",
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
           "system": [
             {
               "text": "Today'\''s date is 2024-06-01.",

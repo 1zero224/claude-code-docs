@@ -139,7 +139,11 @@ Delete Skill Version
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `workspace_id: Optional[str]` (header parameter)
 
@@ -208,4 +212,43 @@ print(beta_deleted_skill_version.id)
   "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_deleted_skill_version = client.beta.skills.versions.delete(
+    version="version",
+    skill_id="skill_id",
+)
+print(beta_deleted_skill_version.id)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_deleted_skill_version = client.beta.skills.versions.delete(
+    version="version",
+    skill_id="skill_id",
+)
+print(beta_deleted_skill_version.id)
+```
+
+## Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+beta_deleted_skill_version = client.beta.skills.versions.delete(
+    version="version",
+    skill_id="skill_id",
+)
+print(beta_deleted_skill_version.id)
 ```

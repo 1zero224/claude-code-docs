@@ -143,7 +143,11 @@ Long poll for work items in the queue.
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `anthropic_worker_id: Optional[str]` (header parameter)
 
@@ -271,4 +275,28 @@ print(beta_self_hosted_work)
   "stopped_at": "stopped_at",
   "type": "work"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_self_hosted_work = client.beta.environments.work.poll(
+    environment_id="env_011CZkZ9X2dpNyB7HsEFoRfW",
+)
+print(beta_self_hosted_work)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_self_hosted_work = client.beta.environments.work.poll(
+    environment_id="env_011CZkZ9X2dpNyB7HsEFoRfW",
+)
+print(beta_self_hosted_work)
 ```

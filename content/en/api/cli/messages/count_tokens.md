@@ -1073,6 +1073,14 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+  - `"claude-opus-5-6"`
+
+    Powerful intelligence for coding, knowledge work, and long-running agents
+
+  - `"claude-sonnet-5-6"`
+
+    Efficient model for coding and agents
+
   - `"claude-fable-5-2"`
 
     Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3117,5 +3125,36 @@ ant messages count-tokens \
 ```
 
 ## Example (Amazon Bedrock)
+
+There's no CLI example for this platform. This method's HTTP page has a cURL one.
+
+## Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant messages count-tokens \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant messages count-tokens \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+## Example (Microsoft Foundry)
+
+```bash
+# Uses ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant messages count-tokens \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+## Example (Google Cloud, Google managed)
 
 There's no CLI example for this platform. This method's HTTP page has a cURL one.

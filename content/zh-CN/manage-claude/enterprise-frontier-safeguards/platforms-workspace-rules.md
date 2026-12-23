@@ -28,11 +28,11 @@ Messages API 请求会经过其凭据所作用的工作区。经过错误工作�
 
 访问透明度是 Compliance API 中关于 Anthropic 人员访问您数据的记录，涵盖[访问透明度涵盖的所有内容](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-covers)。如有不同，本部分中的规则将取代[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)页面上的规则以及 EFS 指南中[检查访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)部分的规则。
 
-这些规则适用于 Claude Platform、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed)。在 [Anthropic 完成设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)后，在承载您客户流量的组织中，访问透明度会一次针对一个工作区永久开启：
+这些规则适用于 Claude Platform、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed)。在承载您客户流量的组织中，访问透明度会一次针对一个工作区永久开启：
 
 | 主题 | 规则 |
 | ----- | ----- |
-| 开启它的操作 | 为新的或现有的工作区开启 EFS 或关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。注册存储桶不会开启任何内容。 |
+| 开启它的操作 | 为新的或现有的工作区开启 EFS 或关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。<br />附加存储桶或客户管理密钥。在 Human Review 开启期间，Anthropic 可能会拒绝其中任一操作。<br />仅注册存储桶时不会开启。 |
 | 开启的位置 | 仅限该工作区。除非访问透明度已对您的整个组织开启，否则您的其他工作区不会获得记录。 |
 | 开始记录的时间 | 开启后最多 2 小时内，新工作区也是如此。这段时间内的访问可能没有记录。 |
 | 新工作区 | 您在开启 EFS 的情况下创建的工作区，在其第一个请求之前就已开启访问透明度，但记录仍可能在最多 2 小时后才开始。 |
@@ -75,11 +75,11 @@ Messages API 请求会经过其凭据所作用的工作区。经过错误工作�
 
 <Steps>
   <Step title="接受条款">
-    以管理员身份前往 Console 的[计划](https://platform.claude.com/settings/programs)页面，然后点击 **打开验证门户**。接着，按照[在 Claude Models on Google Cloud (Anthropic managed) 上接受条款](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-models-on-google-cloud-anthropic-managed#accept-the-terms)或[在 Claude Platform on AWS 上接受条款](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws#accept-the-terms)进行操作。
+    以管理员身份前往 Console 的[授权或计划](https://platform.claude.com/settings/grants)页面，然后点击 **打开验证门户**。接着，按照[在 Claude Models on Google Cloud (Anthropic managed) 上接受条款](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-models-on-google-cloud-anthropic-managed#accept-the-terms)或[在 Claude Platform on AWS 上接受条款](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws#accept-the-terms)进行操作。
   </Step>
 
-  <Step title="等待您的 Anthropic 客户团队">
-    联系您的 Anthropic 客户团队，了解后续设置步骤。在该团队确认 [Anthropic 完成设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)之前，请勿开始这些步骤。
+  <Step title="联系您的客户团队">
+    向您的 Anthropic 客户团队询问其余的设置步骤。仅在该团队确认您的组织可以向您的客户提供 EFS 之后，再开始这些步骤。
   </Step>
 </Steps>
 

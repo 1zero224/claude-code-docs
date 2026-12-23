@@ -11,8 +11,10 @@ featureMetadata:
     - claude-fable-5-1
     - claude-mythos-5-1
     - claude-fable-5
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
   supportedPlatforms:
     Claude API: beta
@@ -183,8 +185,8 @@ Continue the partial response, then resend the original request with the token, 
   }
 
   var response = await client.Beta.Messages.Create(request);
-  if (response.StopReason == BetaStopReason.Refusal
-      && response.StopDetails is { } details)
+  if (response.StopDetails is { } stop
+      && stop.TryPickRefusal(out var details))
   {
       var plain = request with { Model = Model.ClaudeOpus4_8 };
       List<MessageCreateParams> attempts = [];
@@ -340,8 +342,9 @@ Continue the partial response, then resend the original request with the token, 
           .build();
 
       BetaMessage response = client.beta().messages().create(request);
-      if (response.stopDetails().orElse(null)
-              instanceof BetaRefusalStopDetails details) {
+      var refusal =
+          response.stopDetails().flatMap(BetaStopDetails::refusal);
+      if (refusal.orElse(null) instanceof BetaRefusalStopDetails details) {
           MessageCreateParams plain = request.toBuilder()
               .model(Model.CLAUDE_OPUS_4_8)
               .build();

@@ -73,7 +73,7 @@ Anthropic 人员仅在明确规定的条件下访问客户内容。访问透明�
 
 附加密钥可能会开启访问透明度。开启范围以第一种符合您组织的情况为准：
 
-* **向您的客户提供 Enterprise Frontier Safeguards：** 在 [Anthropic 的设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)完成后，此情况涵盖承载您客户流量的组织。附加密钥不会为该组织整体开启访问透明度。它会逐个工作区开启。请参阅[访问透明度何时以及在何处开启](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)。
+* **向您的客户提供 Enterprise Frontier Safeguards：** 此情况涵盖承载您客户流量的组织。附加密钥不会为该组织整体开启访问透明度。它会逐个工作区开启。请参阅[访问透明度何时以及在何处开启](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)。
 * **Claude Platform、Claude Platform on AWS 或 Claude Models on Google Cloud (Anthropic managed)：** 访问透明度仅为您附加密钥的工作区开启。
 * **Claude Enterprise：** 访问透明度为您的整个组织开启，但它不涵盖 claude.ai 中的内容。请参阅[访问透明度不涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-does-not-cover)。
 
@@ -111,7 +111,7 @@ curl --fail-with-body -sS -G \
 | ----- | ----- | ----- |
 | `id` | string | 此活动的唯一标识符 |
 | `accessed_at` | RFC 3339 字符串 | 访问发生的时间。可能早于该活动在您的活动源中可见的时间 |
-| `created_at` | RFC 3339 字符串 | Anthropic 记录该事件的时间。事件通常在此之后不久即可在您的活动源中看到；有关可能出现延迟的情况，请参阅[时间安排](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency-log#timing) |
+| `created_at` | RFC 3339 字符串 | Anthropic 记录该事件的时间。事件通常在此之后不久即可在您的活动源中看到；有关可能出现延迟的情况，请参阅[透明度日志时间安排](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency-log#timing) |
 | `actor` | object | 始终为 `{ "type": "anthropic_actor", "email_address": null }`。不会披露员工个人身份 |
 | `accessor_department` | string | 执行访问的 Anthropic 团队（例如 `Safeguards`） |
 | `reason_code` | enum | 请参阅[原因代码](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#reason-codes) |
@@ -203,7 +203,7 @@ JSON 消息示例：
 | Claude Code（使用 API 密钥） | 是 | 来自 Claude Code 的 API 流量作为 Claude API 流量被涵盖 |
 | Claude Platform on AWS | 是 | Claude Platform on AWS 在 Compliance API（而非 AWS CloudTrail）中生成访问透明度事件 |
 | Claude Models on Google Cloud (Anthropic managed) | 是 | Claude Models on Google Cloud (Anthropic managed) 在 Compliance API 中生成访问透明度事件，您可以[使用 Google Cloud 凭证读取](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)这些事件 |
-| Claude API（`api.anthropic.com`）（Batch、Files） | 否 | Claude API 的 Batch 和 Files API 不在涵盖范围内，正如它们不受 ZDR 涵盖一样 |
+| Message Batches API 和 Files API（`api.anthropic.com`） | 否 | 与 ZDR 一样，这些 API 不在涵盖范围内 |
 | Claude for Enterprise（claude.ai 席位） | 否 | 不涵盖 |
 | Claude for Work | 否 | 不涵盖 |
 | Claude Free、Pro、Max、Ultra | 否 | 消费者计划不符合资格 |

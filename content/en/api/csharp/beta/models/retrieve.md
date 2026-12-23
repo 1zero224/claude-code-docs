@@ -133,7 +133,11 @@ The Models API response can be used to determine information about a specific mo
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -485,4 +489,38 @@ Console.WriteLine(betaModelInfo);
   "retires_at": "2019-12-27T18:11:19.117Z",
   "type": "model"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Models;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+ModelRetrieveParams parameters = new() { ModelID = "model_id" };
+
+var betaModelInfo = await client.Beta.Models.Retrieve(parameters);
+
+Console.WriteLine(betaModelInfo);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Models;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ModelRetrieveParams parameters = new() { ModelID = "model_id" };
+
+var betaModelInfo = await client.Beta.Models.Retrieve(parameters);
+
+Console.WriteLine(betaModelInfo);
 ```

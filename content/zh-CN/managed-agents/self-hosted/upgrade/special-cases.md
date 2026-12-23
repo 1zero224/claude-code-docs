@@ -146,6 +146,10 @@ egress:
 
 * **主机：** 在字符串、其 PostgreSQL 服务文件或 `PGHOST` 中指明主机。
 * **端口：** 提供单个端口，或为每个主机各提供一个端口。
+* **用户名：** 不要在其中使用 `:`。
+* **密码：** 只将其放在 URL 中的用户名之后、`password` 键中或 `PGPASSWORD` 中。不要将 `password=` 放在其他值中。
+* **`key=value` 字符串中的引号：** 如果 `password` 或 `sslpassword` 后面还有其他键，请将密码放在单引号中。使用反斜杠转义其中的任何引号或反斜杠。
+* **URL 中的重复值：** 查询部分（`?` 之后的部分）指定的用户、密码、主机、端口或数据库不得与 URL 的其余部分不同。如果不同，请保留查询中的值并删除另一个。
 * **TLS：** 使用 `sslmode` 参数代替 `ssl`。
 * **通道绑定：** 如果登录使用令牌或除 SCRAM 密码以外的任何其他方式，请删除 `channel_binding=require`。
 
@@ -153,8 +157,6 @@ egress:
 
 * **迁移通过事务模式下的连接池进行连接：** 在服务器 values 文件（Kubernetes）的 `migrate.database.url` 或 `store.migrate_database_url`（Docker Compose）中为其提供直接连接。
 * **字符串连接到不同的数据库：** 如果您设置了 `store.control_database_url` 或 `store.listen_database_url`，请将其指向与 `store.database_url` 相同的数据库。
-* **URL 自相矛盾：** 其查询部分（`?` 之后）指定的用户、密码、主机、端口或数据库与 URL 的其余部分不同。保留查询中的值并删除另一个。
-* **`key=value` 字符串中的密码没有引号：** 如果 `password` 或 `sslpassword` 后面还有其他键，请将密码放在单引号中。使用反斜杠转义其中的任何引号或反斜杠。
 
 ## 登录和访问
 
@@ -183,10 +185,7 @@ egress:
 
 您组织之外的人可以从此类提供商获取有效令牌，因此只有您的 `roles` 条目能将他们拒之门外。新版本在存在某些不安全条目时会拒绝启动，但并不能检测出所有此类条目。
 
-在该提供商的[颁发者条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#issuer-entries)中，删除 `default_role` 以及 `group` 中包含 `*` 或 `?` 的每个 `roles` 条目。然后，只为您自己的调用者分配角色：
-
-* **Google：** 设置 `groups_claim: sub`，因为 Google 的令牌没有组。为每个调用者添加一个 `roles` 条目，并将其 `sub` 值加上引号作为 `group`。不要基于 `email` 进行匹配，因为个人账户也可以拥有公司地址。
-* **其他提供商：** 将 `groups_claim` 设置为只有您的调用者才持有其值的声明，例如 GitHub Actions 上的 `repository_owner_id`。
+更改该提供商的[颁发者条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#issuer-entries)，使其遵循[与其他组织共享的提供商](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#shared-issuer)中的规则。
 
 ### 未使用 HTTPS 的颁发者
 
@@ -279,10 +278,10 @@ egress:
 
     然后，替换密钥：
 
-    1. 按照[停止正在运行的工作](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#run-the-upgrade)中的步骤 1 和 2，停止您的客户端以及您自己的任何 worker。等待比旧 `.env` 中的 `CMA_SANDBOX_MAX_IDLE` 多 1 分钟的时间，以便沙箱保存其记忆存储文件。默认情况下，需要等待 2 分钟。
+    1. 按照[停止正在运行的工作](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#run-the-upgrade)中的步骤 1 和 2，停止您的客户端以及您自己的任何 worker。等待比正在运行的版本的 `.env` 中的 `CMA_SANDBOX_MAX_IDLE` 多 1 分钟的时间，以便沙箱保存其记忆存储文件。默认情况下，需要等待 2 分钟。
     2. 使用 `openssl rand -hex 32` 生成密钥。
     3. 在旧的和新的 `.env` 中都将其设置为 `CMA_SERVER__API_KEY`。
-    4. 在您运行 Compose 命令的终端中，进入旧的 Compose 目录并运行 `docker compose logs --no-color > incident.log`。重启会清除日志，而您需要这些日志来检查是否存在滥用。
+    4. 在您运行 Compose 命令的终端中，进入正在运行的版本的 Compose 目录。升级之后，该目录即为新目录。运行 `docker compose logs --no-color > incident.log`。重启会清除日志，而您需要这些日志来检查是否存在滥用。
     5. 运行 `docker compose up -d` 以重启服务器。
     6. 将密钥提供给您的客户端。然后，重新启动客户端和您自己的 worker。
   </Tab>
@@ -319,7 +318,7 @@ egress:
 在以下情况下，新版本发出的模型调用可能会失败：
 
 * **代理向模型调用添加 `cache_control`：** 关闭该行为。
-* **代理过滤发往 Claude API 的请求：** 允许 `anthropic-beta` 标头和 `thinking.block_binding` 字段。
+* **代理过滤发往 Claude API 的请求：** 允许 `anthropic-beta` 标头和 `thinking.block_binding` 字段。如果无法做到，请[关闭早期思考](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#earlier-thinking)。
 * **`anthropic-messages` 模型网关拒绝 “streaming”（流式传输）：** 将 `inference.gateway.streaming` 设置为 `false`。
 * **`anthropic-messages` 模型网关拒绝 Web 工具：** 删除所有 `web_tools` 设置。之后，您的服务器会拒绝指定了 Web 工具并保持该工具开启的智能体。其他智能体会失去这些工具，且不会报错。
 

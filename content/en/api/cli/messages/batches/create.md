@@ -1099,11 +1099,19 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         - `role: "system"`
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `"claude-fable-5-2"`
 
@@ -3280,4 +3288,20 @@ ant messages:batches create \
   "results_url": "https://api.anthropic.com/v1/messages/batches/msgbatch_013Zva2CMHLNnXjNJJKqJ2EF/results",
   "type": "message_batch"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant messages:batches create \
+  --request '{custom_id: my-custom-id-1, params: {max_tokens: 1024, messages: [{content: [{text: x, type: text}], role: user}], model: claude-opus-5-5}}'
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant messages:batches create \
+  --request '{custom_id: my-custom-id-1, params: {max_tokens: 1024, messages: [{content: [{text: x, type: text}], role: user}], model: claude-opus-5-5}}'
 ```

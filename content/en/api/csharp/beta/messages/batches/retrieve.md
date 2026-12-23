@@ -133,7 +133,11 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -285,4 +289,38 @@ Console.WriteLine(betaMessageBatch);
   "results_url": "https://api.anthropic.com/v1/messages/batches/msgbatch_013Zva2CMHLNnXjNJJKqJ2EF/results",
   "type": "message_batch"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+BatchRetrieveParams parameters = new() { MessageBatchID = "message_batch_id" };
+
+var betaMessageBatch = await client.Beta.Messages.Batches.Retrieve(parameters);
+
+Console.WriteLine(betaMessageBatch);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+BatchRetrieveParams parameters = new() { MessageBatchID = "message_batch_id" };
+
+var betaMessageBatch = await client.Beta.Messages.Batches.Retrieve(parameters);
+
+Console.WriteLine(betaMessageBatch);
 ```

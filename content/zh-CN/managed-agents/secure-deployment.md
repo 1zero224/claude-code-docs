@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -405,7 +407,7 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
     -H "content-type: application/json" \
     -d '{
       "name": "Support Agent",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "tools": [
         {
           "type": "agent_toolset_20260401",
@@ -449,7 +451,7 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
       ```markdown
       ---
       name: Support Agent
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       tools:
         - type: agent_toolset_20260401
           default_config:

@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -71,7 +73,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   messages = [{"role": "user", "content": task}]
   while True:
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=messages,
           tools=tools,
@@ -100,7 +102,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: task }];
   while (true) {
     const response = await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages,
       tools
@@ -133,7 +135,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   {
       var response = await client.Messages.Create(new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = messages,
           Tools = tools,
@@ -166,7 +168,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   }
   for {
   	response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Messages:  messages,
   		Tools:     tools,
@@ -194,7 +196,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   messages.add(MessageParam.ofUser(task));
   while (true) {
       var response = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .messages(messages)
           .tools(tools)
@@ -220,7 +222,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   $messages = [['role' => 'user', 'content' => $task]];
   while (true) {
       $response = $client->messages->create(
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           maxTokens: 1024,
           messages: $messages,
           tools: $tools,
@@ -251,7 +253,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   messages = [{ role: "user", content: task }]
   loop do
     response = client.messages.create(
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: messages,
       tools: tools
@@ -277,7 +279,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
   ```rust Rust
   let mut params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([MessageParam::user(task)])
       .tools(tools)
@@ -312,7 +314,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   ```python Python
   agent = client.beta.agents.create(
       name="Task Runner",
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       tools=[{"type": "agent_toolset_20260401"}],
   )
 
@@ -334,7 +336,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   ```typescript TypeScript
   const agent = await client.beta.agents.create({
     name: "Task Runner",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     tools: [{ type: "agent_toolset_20260401" }]
   });
 
@@ -365,7 +367,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   var agent = await client.Beta.Agents.Create(new()
   {
       Name = "Task Runner",
-      Model = BetaManagedAgentsModel.ClaudeOpus5_5,
+      Model = BetaManagedAgentsModel.ClaudeOpus5_6,
       Tools = [new BetaManagedAgentsAgentToolset20260401Params()],
   });
 
@@ -405,7 +407,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   	agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
   		Name: "Task Runner",
   		Model: anthropic.BetaManagedAgentsModelConfigParams{
-  			ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  			ID: anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   		},
   		Tools: []anthropic.BetaAgentNewParamsToolUnion{{
   			OfAgentToolset20260401: &anthropic.BetaManagedAgentsAgentToolset20260401Params{},
@@ -461,7 +463,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
       var agent = client.beta().agents().create(
           AgentCreateParams.builder()
               .name("Task Runner")
-              .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+              .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
               .addTool(BetaManagedAgentsAgentToolset20260401Params.builder().build())
               .build()
       );
@@ -498,7 +500,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   ```php PHP
   $agent = $client->beta->agents->create(
       name: 'Task Runner',
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       tools: [
           BetaManagedAgentsAgentToolset20260401Params::with(),
       ],
@@ -534,7 +536,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   ```ruby Ruby
   agent = client.beta.agents.create(
     name: "Task Runner",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     tools: [{type: "agent_toolset_20260401"}]
   )
 
@@ -556,7 +558,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   ```rust Rust
   let params = AgentCreateParams::builder()
       .name("Task Runner")
-      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .model(BetaManagedAgentsModel::ClaudeOpus5_6)
       .add_tool(BetaManagedAgentsAgentToolParams::agent_toolset_20260401())
       .build();
   let agent = client.beta().agents().create(params).await?;
@@ -626,7 +628,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
 
   options = ClaudeAgentOptions(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       system_prompt="You are a concise weather assistant.",
       mcp_servers={
           "weather": create_sdk_mcp_server("weather", "1.0", tools=[get_weather])
@@ -655,7 +657,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   for await (const message of query({
     prompt: "What's the weather in Tokyo?",
     options: {
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       systemPrompt: "You are a concise weather assistant.",
       mcpServers: {
         weather: createSdkMcpServer({ name: "weather", version: "1.0", tools: [getWeather] })
@@ -685,7 +687,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
   agent = client.beta.agents.create(
       name="weather-agent",
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       system="You are a concise weather assistant.",
       tools=[
           {
@@ -760,7 +762,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
   const agent = await client.beta.agents.create({
     name: "weather-agent",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     system: "You are a concise weather assistant.",
     tools: [
       {
@@ -847,7 +849,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   var agent = await client.Beta.Agents.Create(new()
   {
       Name = "weather-agent",
-      Model = BetaManagedAgentsModel.ClaudeOpus5_5,
+      Model = BetaManagedAgentsModel.ClaudeOpus5_6,
       System = "You are a concise weather assistant.",
       Tools =
       [
@@ -938,7 +940,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
   	Name: "weather-agent",
   	Model: anthropic.BetaManagedAgentsModelConfigParams{
-  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   	},
   	System: anthropic.String("You are a concise weather assistant."),
   	Tools: []anthropic.BetaAgentNewParamsToolUnion{{
@@ -1068,7 +1070,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
   var agent = client.beta().agents().create(AgentCreateParams.builder()
       .name("weather-agent")
-      .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+      .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
       .system("You are a concise weather assistant.")
       .addTool(BetaManagedAgentsCustomToolParams.builder()
           .name("get_weather")
@@ -1155,7 +1157,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
   $agent = $client->beta->agents->create(
       name: 'weather-agent',
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       system: 'You are a concise weather assistant.',
       tools: [
           BetaManagedAgentsCustomToolParams::with(
@@ -1240,7 +1242,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
   agent = client.beta.agents.create(
     name: "weather-agent",
-    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
     system_: "You are a concise weather assistant.",
     tools: [
       {
@@ -1346,7 +1348,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
           .build();
       let params = AgentCreateParams::builder()
           .name("weather-agent")
-          .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+          .model(BetaManagedAgentsModel::ClaudeOpus5_6)
           .system("You are a concise weather assistant.")
           .add_tool(tool)
           .build();
@@ -1436,7 +1438,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 1. **检查您的访问权限。** 确保您的工作区可以使用新模型、拥有足够高的速率限制，并满足任何[数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。如果没有所需的数据保留设置，更新可能会成功，但会话在调用模型时会报告 `session.error` 事件。
 2. **审查您的提示。** 使用[新模型的提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#model-specific-guidance)起草对智能体系统提示、其技能以及您发送的消息的更改。
 3. **处理拒绝。** 在 `session.status_idle` 事件上，如果 `stop_details` (java, php: `stopDetails`; csharp, go: `StopDetails`) 或 `stop_reason` (java, php: `stopReason`; csharp, go: `StopReason`) 的类型为 `refusal`，则将该轮次视为被拒绝。不提供详细信息的拒绝可能看起来像普通的轮次结束。
-4. **检查您的进度更新。** 在[某些模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)（例如 Claude Opus 5.5）上，智能体在工具调用之间编写的较长文本可能不会到达您的客户端。您会收到一个不含文本的 `agent.thinking` 事件，而不是 `agent.message` 事件。如果您向用户展示这些更新，请提示智能体将每条更新控制在一个简短的句子内。
+4. **检查您的进度更新。** 在[某些模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates)（例如 Claude Opus 5.5）上，智能体在工具调用之间编写的较长文本可能不会到达您的客户端。您会收到一个不含文本的 `agent.thinking` 事件，而不是 `agent.message` 事件。如果您向用户展示这些更新，请提示智能体将每条更新控制在一个简短的句子内。
 5. **在智能体副本上测试。** 为副本配置新模型、您起草的提示，以及您在接下来两节中选择的设置和顾问。在两个智能体上运行您的典型任务，并比较结果、成本和"latency"（延迟）。
 
 Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`)、`thinking` (csharp, go: `Thinking`) 和对话历史，因此您无需为新模型更改这些内容。有关新模型行为差异的背景信息，请参阅其[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
@@ -1468,7 +1470,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
 
 将 `model` (csharp, go: `Model`) 作为对象发送，其中包含新模型的 ID 以及您选择的每个设置。请在同一次更新中包含任何提示或顾问更改。
 
-如果您使用 [`ant apply`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/apply#edit-and-reapply) 管理智能体，请将该对象放入智能体的文件中。如果您以任何其他方式更新智能体，您下一次运行 `ant apply` 时会被拒绝执行。 使用 [Terraform provider](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform) 时，请将该对象放入智能体的资源中，否则您下一次运行 `terraform apply` 时会将模型改回原样。
+如果您使用 [`ant apply`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/apply#edit-and-reapply) 管理智能体，请将该对象放入智能体的文件中。如果您以任何其他方式更新智能体，您下一次运行 `ant apply` 时会被拒绝执行。使用 [Terraform provider](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform) 时，请将该对象放入智能体的资源中，否则您下一次运行 `terraform apply` 时会将模型改回原样。
 
 以下示例使用努力程度和推理地理位置固定来更新您检索到的智能体。请更改或删除这些设置以匹配您的选择。要在支持快速模式的模型上保留快速模式，还需将 `speed` (csharp, go: `Speed`) 设置为 `"fast"`。
 
@@ -1482,7 +1484,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
     -d '{
       "version": '"$AGENT_VERSION"',
       "model": {
-        "id": "claude-opus-5-5",
+        "id": "claude-opus-5-6",
         "effort": "medium",
         "inference_geo": "us"
       }
@@ -1499,7 +1501,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
       ---
       name: Task Runner
       model:
-        id: claude-opus-5-5
+        id: claude-opus-5-6
         effort: medium
         inference_geo: us
       tools:
@@ -1518,7 +1520,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
       agent.id,
       version=agent.version,
       model={
-          "id": "claude-opus-5-5",
+          "id": "claude-opus-5-6",
           "effort": "medium",
           "inference_geo": "us",
       },
@@ -1531,7 +1533,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
   const updatedAgent = await client.beta.agents.update(agent.id, {
     version: agent.version,
     model: {
-      id: "claude-opus-5-5",
+      id: "claude-opus-5-6",
       effort: "medium",
       inference_geo: "us"
     }
@@ -1546,7 +1548,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
       Version = agent.Version,
       Model = new BetaManagedAgentsModelConfigParams
       {
-          ID = BetaManagedAgentsModel.ClaudeOpus5_5,
+          ID = BetaManagedAgentsModel.ClaudeOpus5_6,
           Effort = BetaManagedAgentsEffortLevel.Medium,
           InferenceGeo = "us",
       },
@@ -1559,7 +1561,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
   updatedAgent, err := client.Beta.Agents.Update(ctx, agent.ID, anthropic.BetaAgentUpdateParams{
   	Version: anthropic.Int(agent.Version),
   	Model: anthropic.BetaManagedAgentsModelConfigParams{
-  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   		Effort: anthropic.BetaManagedAgentsModelConfigParamsEffortUnion{
   			OfBetaManagedAgentsEffortMedium: &anthropic.BetaManagedAgentsEffortMediumParam{},
   		},
@@ -1580,7 +1582,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
           .version(agent.version())
           .model(
               BetaManagedAgentsModelConfigParams.builder()
-                  .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                  .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
                   .effort(
                       BetaManagedAgentsModelConfigParams.Effort.BetaManagedAgentsEffortLevel.MEDIUM
                   )
@@ -1598,7 +1600,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
       $agent->id,
       version: $agent->version,
       model: BetaManagedAgentsModelConfigParams::with(
-          id: BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+          id: BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
           effort: 'medium',
           inferenceGeo: 'us',
       ),
@@ -1612,7 +1614,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
     agent.id,
     version: agent.version,
     model: {
-      id: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+      id: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
       effort: "medium",
       inference_geo: "us"
     }
@@ -1622,7 +1624,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
   ```
 
   ```rust Rust
-  let model = BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeOpus5_5)
+  let model = BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeOpus5_6)
       .effort(BetaManagedAgentsEffortLevel::Medium)
       .inference_geo("us");
   let params = AgentUpdateParams::new(&agent.id)
@@ -1635,7 +1637,7 @@ Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `
 
   ```hcl Terraform
   model = {
-    id            = "claude-opus-5-5"
+    id            = "claude-opus-5-6"
     effort        = { medium = {} }
     inference_geo = "us"
   }

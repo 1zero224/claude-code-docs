@@ -12,8 +12,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -43,23 +45,23 @@ Claude 展现出强大的多语言能力，尤其在跨语言的 “zero-shot”
 
 下表展示了 Claude 模型在 [Global-MMLU](https://arxiv.org/abs/2412.03304) 上的零样本分数，该测试将 [“Massive Multitask Language Understanding”（大规模多任务语言理解），即 MMLU](https://en.wikipedia.org/wiki/MMLU) 测试集扩展到了 42 种语言。每个分数均为同一模型英语分数的百分比：
 
-| 语言 | Claude Fable 5.2 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
+| 语言 | Claude Fable 5.2 | Claude Opus 5.6 | Claude Sonnet 5.6 | Claude Haiku 5.5 |
 | ----- | ----- | ----- | ----- | ----- |
 | 英语 | 100% | 100% | 100% | 100% |
-| 西班牙语 | 99.8% | 99.3% | 99.0% | 98.1% |
-| 葡萄牙语（巴西） | 99.4% | 99.2% | 98.7% | 98.1% |
-| 意大利语 | 99.5% | 99.2% | 98.4% | 97.7% |
-| 法语 | 99.6% | 99.3% | 98.7% | 97.7% |
-| 印度尼西亚语 | 99.4% | 99.1% | 98.6% | 97.1% |
-| 德语 | 99.5% | 99.1% | 98.5% | 97.4% |
-| 阿拉伯语 | 99.6% | 99.3% | 98.3% | 96.6% |
-| 中文（简体） | 99.6% | 99.3% | 98.5% | 97.7% |
-| 韩语 | 99.6% | 99.1% | 98.3% | 97.0% |
-| 日语 | 99.5% | 99.2% | 98.4% | 97.4% |
-| 印地语 | 99.4% | 99.2% | 98.5% | 96.6% |
-| 孟加拉语 | 99.2% | 98.6% | 97.2% | 95.4% |
-| 斯瓦希里语 | 99.2% | 98.3% | 96.9% | 94.0% |
-| 约鲁巴语 | 98.5% | 96.3% | 93.6% | 87.0% |
+| 西班牙语 | 99.8% | 99.6% | 99.2% | 98.1% |
+| 葡萄牙语（巴西） | 99.4% | 99.3% | 99.1% | 98.1% |
+| 意大利语 | 99.5% | 99.3% | 99.0% | 97.7% |
+| 法语 | 99.6% | 99.2% | 99.0% | 97.7% |
+| 印度尼西亚语 | 99.4% | 99.2% | 98.6% | 97.1% |
+| 德语 | 99.5% | 99.1% | 98.8% | 97.4% |
+| 阿拉伯语 | 99.6% | 99.2% | 98.7% | 96.6% |
+| 中文（简体） | 99.6% | 99.2% | 98.9% | 97.7% |
+| 韩语 | 99.6% | 99.0% | 98.5% | 97.0% |
+| 日语 | 99.5% | 99.0% | 98.7% | 97.4% |
+| 印地语 | 99.4% | 99.2% | 98.8% | 96.6% |
+| 孟加拉语 | 99.2% | 98.8% | 98.0% | 95.4% |
+| 斯瓦希里语 | 99.2% | 98.4% | 97.7% | 94.0% |
+| 约鲁巴语 | 98.5% | 97.2% | 95.0% | 87.0% |
 
 所有分数均在 `max` [effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)下使用 [“adaptive thinking”（自适应思考）](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)得出。分数不包括被 “safety classifier”（安全分类器）拦截或未获回答的问题。对于表中的每个分数，被排除的问题至多占 1.7%。
 
@@ -80,7 +82,7 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "system": "Always respond in French, regardless of the language the user writes in.",
       "messages": [
@@ -91,7 +93,7 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --system "Always respond in French, regardless of the language the user writes in." \
     --message '{role: user, content: "How do I reset my password?"}'
@@ -101,7 +103,7 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
   client = anthropic.Anthropic()
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       system="Always respond in French, regardless of the language the user writes in.",
       messages=[{"role": "user", "content": "How do I reset my password?"}],
@@ -114,7 +116,7 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
   const client = new Anthropic();
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     system: "Always respond in French, regardless of the language the user writes in.",
     messages: [{ role: "user", content: "How do I reset my password?" }]
@@ -128,7 +130,7 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       System = "Always respond in French, regardless of the language the user writes in.",
       Messages = [new UserMessageParam { Content = "How do I reset my password?" }]
@@ -142,7 +144,7 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
   client := anthropic.NewClient()
 
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	System: []anthropic.TextBlockParam{
   		{Text: "Always respond in French, regardless of the language the user writes in."},
@@ -161,7 +163,7 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .system("Always respond in French, regardless of the language the user writes in.")
       .addUserMessage("How do I reset my password?")
@@ -179,7 +181,7 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
       messages: [
           ['role' => 'user', 'content' => 'How do I reset my password?']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       system: 'Always respond in French, regardless of the language the user writes in.',
   );
 
@@ -190,7 +192,7 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     system: "Always respond in French, regardless of the language the user writes in.",
     messages: [
@@ -206,7 +208,7 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
 
   let question = MessageParam::user("How do I reset my password?");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .system("Always respond in French, regardless of the language the user writes in.")

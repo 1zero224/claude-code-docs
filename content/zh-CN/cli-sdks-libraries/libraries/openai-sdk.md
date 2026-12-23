@@ -12,8 +12,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -68,7 +70,7 @@ featureMetadata:
   )
 
   response = client.chat.completions.create(
-      model="claude-opus-5-5",  # Claude model name
+      model="claude-opus-5-6",  # Claude model name
       messages=[
           {"role": "system", "content": "You are a helpful assistant."},
           {"role": "user", "content": "Who are you?"},
@@ -91,7 +93,7 @@ featureMetadata:
       { role: "system", content: "You are a helpful assistant." },
       { role: "user", content: "Who are you?" }
     ],
-    model: "claude-opus-5-5" // Claude model name
+    model: "claude-opus-5-6" // Claude model name
   });
 
   console.log(response.choices[0].message.content);
@@ -103,7 +105,7 @@ featureMetadata:
   using OpenAI.Chat;
 
   ChatClient chatClient = new(
-      model: "claude-opus-5-5", // Claude model name
+      model: "claude-opus-5-6", // Claude model name
       credential: new ApiKeyCredential(
           Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")), // Your Developer API key
       options: new OpenAIClientOptions()
@@ -137,7 +139,7 @@ featureMetadata:
   	)
 
   	response, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
-  		Model: "claude-opus-5-5", // Claude model name
+  		Model: "claude-opus-5-6", // Claude model name
   		Messages: []openai.ChatCompletionMessageParamUnion{
   			openai.SystemMessage("You are a helpful assistant."),
   			openai.UserMessage("Who are you?"),
@@ -164,7 +166,7 @@ featureMetadata:
           .build();
 
       ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-          .model("claude-opus-5-5") // Claude model name
+          .model("claude-opus-5-6") // Claude model name
           .addSystemMessage("You are a helpful assistant.")
           .addUserMessage("Who are you?")
           .build();
@@ -187,7 +189,7 @@ featureMetadata:
   )
 
   response = openai.chat.completions.create(
-    model: "claude-opus-5-5", # Claude model name
+    model: "claude-opus-5-6", # Claude model name
     messages: [
       {role: "system", content: "You are a helpful assistant."},
       {role: "user", content: "Who are you?"}
@@ -205,8 +207,10 @@ featureMetadata:
 以下是与使用 OpenAI 相比最显著的差异：
 
 * 不支持 Responses API（`POST /v1/responses`）。请使用 Chat Completions（`POST /v1/chat/completions`）。
-* 函数调用的 `strict` 参数会被忽略，这意味着工具使用的 JSON 不保证遵循所提供的 schema。如需保证 schema 一致性，请使用原生的[带结构化输出的 Claude API](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
+* 函数调用的 `strict` 参数会被忽略，这意味着工具使用的 JSON 不保证遵循所提供的 schema。如需强制执行 schema，请使用原生的[带结构化输出的 Claude API](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
 * `response_format` 仅接受带有 `strict: true` 的 `json_schema`。设置 `json_object` 或 `text` 的请求会返回 400 错误。
+* 如果带有 `response_format` 的请求以 `finish_reason: "length"` 结束，JSON 可能被截断或缺失。请将其丢弃，并使用更高的 `max_tokens` 或 `max_completion_tokens` 重新发送请求。如果仍以同样的方式结束，请停止重新发送，并检查您的提示和 schema 是否要求相同的键和值。在晚于 Claude 5.5 的模型上，此值还可能表示响应与您的 schema 不匹配。如需了解更多信息，请参阅[结构化输出故障排除](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed)。
+* 除 [Claude 5.5 及更早的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/earlier-models#schema-rules)外，`response_format` schema 不能包含[不属于 JSON Schema 的关键字](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#schema-keywords)，例如自定义的 `x-order`。此类请求会返回 400 错误。`nullable` 是例外：此兼容层在字符串、数字、布尔值、数组和枚举上接受它。在对象上、与 `anyOf`、`allOf` 或 `$ref` 并列时，以及在 `allOf` 内部，`nullable` 会返回 400 错误。
 * 在 Claude 4.7 及更高版本的模型以及 Claude Mythos Preview 上，低于 1 的 `temperature` 或 `0.99` 以外的 `top_p` 会返回 400 错误。请省略这两个字段。
 * 在[部分模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)上，强制进行工具调用的 `tool_choice`（`"required"` 或指定名称的函数）会返回 400 错误。请改用 `"auto"`。
 * `reasoning_effort` 会被忽略。有关思考如何通过兼容层工作，请参阅[思考支持](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk#thinking-support)。
@@ -307,9 +311,9 @@ OpenAI SDK 没有 `thinking` 参数，因此以下 Claude Sonnet 4.6 示例将�
 
 思考在兼容层中的工作方式与原生 Claude API 有所不同：
 
-* 响应不包含 Claude 的思考内容。原生 Claude API 可以返回[摘要形式的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)。
+* 响应不包含 Claude 的思考内容。原生 Claude API 可以返回[摘要形式的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#summaries)。
 * 将 `thinking` 设置为 `{"type": "adaptive"}` 会返回 400 错误。
-* 在原生 Claude API 中[拒绝 `enabled` 的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#rejected-configurations)上，兼容层会将 `enabled` 转换为自适应思考。在这些模型上，`budget_tokens` 是必需的，但不起作用。
+* 在原生 Claude API 中[拒绝 `enabled` 的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#thinking-types-by-model)上，兼容层会将 `enabled` 转换为自适应思考。在这些模型上，`budget_tokens` 是必需的，但不起作用。
 
 ## 速率限制
 

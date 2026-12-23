@@ -508,7 +508,7 @@ Claude 会找出同时满足模型两项图像限制的、保持宽高比的最�
 messages.0.content.0: image dimensions 1920x1080 exceed the maximum image size of a model named on this request and would be downsized to 1456x819; scale the image to at most 1456x819 or set the image's oversized_image setting to "downsize"
 ```
 
-请按报告的目标尺寸重新缩放并重新发送：该目标是在您图像的宽高比下，请求中指定的每个模型都能接受的最大尺寸。被标记的图像与[服务器端回退 beta](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback) 的交互方式在该功能的说明中有所描述；在任何模式下，被标记的图像都绝不会以调整大小后的形式提供。
+请按报告的目标尺寸重新缩放并重新发送：该目标是在您图像的宽高比下，请求中指定的每个模型都能接受的最大尺寸。被标记的图像与[服务器端回退 beta](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback/requests#other-features) 的交互方式在该功能的说明中有所描述；在任何模式下，被标记的图像都绝不会以调整大小后的形式提供。
 
 每张图像都有各自的设置。`"oversized_image": "downsize"`（省略该字段时的默认值）会保留本页所述的自动大小调整。每个图像块仅根据其自身的设置进行检查，因此一个请求中可以混合尺寸至关重要的图像（您将要点击的屏幕截图）和调整大小无碍的图像（徽标）。该设置会改变和不会改变的内容如下：
 

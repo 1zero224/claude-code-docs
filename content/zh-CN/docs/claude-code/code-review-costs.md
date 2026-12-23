@@ -40,6 +40,8 @@ Code Review 通过[使用额度](https://support.claude.com/en/articles/12429409
 
 在包含 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals-setup.md#what-approvals-costs) 策略文件的仓库中，可能会启动 **Review runs** 设置本不会启动的审查，并且[自动审查可能会停止](https://code.claude.com/docs/zh-CN/approvals-policy.md#advisory)。
 
+如需在 [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) 推送修复的地方减少审查费用，可以[对其推送跳过 Code Review](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#skip-code-review-on-pr-steward’s-pushes)。
+
 ## 估算您的支出
 
 在大范围推广之前，先进行小规模试点，根据您自己的 Pull Request 估算每月支出。
@@ -61,7 +63,7 @@ Code Review 通过[使用额度](https://support.claude.com/en/articles/12429409
 * **组织支出上限**：您的组织在使用额度上的整体每月支出上限。可在同一页面提高该上限。
 * **使用额度余额**：您的组织的使用额度余额。可在同一页面添加额度。
 
-当剩余额度低于一次审查的预期费用时，Code Review 也会跳过审查。审查被跳过时，开发者会看到一条 [PR 评论](https://code.claude.com/docs/zh-CN/code-review-troubleshooting.md#review-didn’t-run-and-the-pr-shows-a-budget-message)，其中说明原因并链接到用量设置。
+当剩余额度低于一次审查的预期费用时，Code Review 也会跳过审查。在这些情况下，开发者会看到一条 [PR 评论](https://code.claude.com/docs/zh-CN/code-review-troubleshooting.md#review-didn’t-run-and-the-pr-shows-a-budget-message)。
 
 要监控支出，请使用[分析仪表板](#view-usage)。
 

@@ -133,6 +133,8 @@ Create a Credential
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `Optional<String> workspaceId` (header parameter)
@@ -523,6 +525,70 @@ public final class Main {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredential;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsStaticBearerCreateParams;
+import com.anthropic.models.beta.vaults.credentials.CredentialCreateParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        CredentialCreateParams params = CredentialCreateParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .auth(BetaManagedAgentsStaticBearerCreateParams.builder()
+                .token("bearer_exampletoken")
+                .mcpServerUrl("https://example-server.modelcontextprotocol.io/sse")
+                .build())
+            .build();
+        BetaManagedAgentsCredential betaManagedAgentsCredential = client.beta().vaults().credentials().create(params);
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredential;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsStaticBearerCreateParams;
+import com.anthropic.models.beta.vaults.credentials.CredentialCreateParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        CredentialCreateParams params = CredentialCreateParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .auth(BetaManagedAgentsStaticBearerCreateParams.builder()
+                .token("bearer_exampletoken")
+                .mcpServerUrl("https://example-server.modelcontextprotocol.io/sse")
+                .build())
+            .build();
+        BetaManagedAgentsCredential betaManagedAgentsCredential = client.beta().vaults().credentials().create(params);
+    }
+}
+```
+
 ## List Credentials
 
 `CredentialListPage beta().vaults().credentials().list(params = CredentialListParams.none(), requestOptions = RequestOptions.none())`
@@ -664,6 +730,8 @@ List Credentials
     - `MCP_CLIENT_2026_11_21("mcp-client-2026-11-21")`
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -876,6 +944,54 @@ public final class Main {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.vaults.credentials.CredentialListPage;
+import com.anthropic.models.beta.vaults.credentials.CredentialListParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        CredentialListPage page = client.beta().vaults().credentials().list("vlt_011CZkZDLs7fYzm1hXNPeRjv");
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.vaults.credentials.CredentialListPage;
+import com.anthropic.models.beta.vaults.credentials.CredentialListParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        CredentialListPage page = client.beta().vaults().credentials().list("vlt_011CZkZDLs7fYzm1hXNPeRjv");
+    }
+}
+```
+
 ## Retrieve a Credential
 
 `BetaManagedAgentsCredential beta().vaults().credentials().retrieve(params, requestOptions = RequestOptions.none())`
@@ -1007,6 +1123,8 @@ Retrieve a Credential
     - `MCP_CLIENT_2026_11_21("mcp-client-2026-11-21")`
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -1218,6 +1336,62 @@ public final class Main {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredential;
+import com.anthropic.models.beta.vaults.credentials.CredentialRetrieveParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        CredentialRetrieveParams params = CredentialRetrieveParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .credentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            .build();
+        BetaManagedAgentsCredential betaManagedAgentsCredential = client.beta().vaults().credentials().retrieve(params);
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredential;
+import com.anthropic.models.beta.vaults.credentials.CredentialRetrieveParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        CredentialRetrieveParams params = CredentialRetrieveParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .credentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            .build();
+        BetaManagedAgentsCredential betaManagedAgentsCredential = client.beta().vaults().credentials().retrieve(params);
+    }
+}
+```
+
 ## Update a Credential
 
 `BetaManagedAgentsCredential beta().vaults().credentials().update(params, requestOptions = RequestOptions.none())`
@@ -1349,6 +1523,8 @@ Update a Credential
     - `MCP_CLIENT_2026_11_21("mcp-client-2026-11-21")`
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -1700,6 +1876,62 @@ public final class Main {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredential;
+import com.anthropic.models.beta.vaults.credentials.CredentialUpdateParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        CredentialUpdateParams params = CredentialUpdateParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .credentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            .build();
+        BetaManagedAgentsCredential betaManagedAgentsCredential = client.beta().vaults().credentials().update(params);
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredential;
+import com.anthropic.models.beta.vaults.credentials.CredentialUpdateParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        CredentialUpdateParams params = CredentialUpdateParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .credentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            .build();
+        BetaManagedAgentsCredential betaManagedAgentsCredential = client.beta().vaults().credentials().update(params);
+    }
+}
+```
+
 ## Delete a Credential
 
 `BetaManagedAgentsDeletedCredential beta().vaults().credentials().delete(params, requestOptions = RequestOptions.none())`
@@ -1832,6 +2064,8 @@ Delete a Credential
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `Optional<String> workspaceId` (header parameter)
@@ -1890,6 +2124,62 @@ public final class Main {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
   "type": "vault_credential_deleted",
   "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
+}
+```
+
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsDeletedCredential;
+import com.anthropic.models.beta.vaults.credentials.CredentialDeleteParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        CredentialDeleteParams params = CredentialDeleteParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .credentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            .build();
+        BetaManagedAgentsDeletedCredential betaManagedAgentsDeletedCredential = client.beta().vaults().credentials().delete(params);
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsDeletedCredential;
+import com.anthropic.models.beta.vaults.credentials.CredentialDeleteParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        CredentialDeleteParams params = CredentialDeleteParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .credentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            .build();
+        BetaManagedAgentsDeletedCredential betaManagedAgentsDeletedCredential = client.beta().vaults().credentials().delete(params);
+    }
 }
 ```
 
@@ -2024,6 +2314,8 @@ Archive a Credential
     - `MCP_CLIENT_2026_11_21("mcp-client-2026-11-21")`
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -2235,6 +2527,62 @@ public final class Main {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredential;
+import com.anthropic.models.beta.vaults.credentials.CredentialArchiveParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        CredentialArchiveParams params = CredentialArchiveParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .credentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            .build();
+        BetaManagedAgentsCredential betaManagedAgentsCredential = client.beta().vaults().credentials().archive(params);
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredential;
+import com.anthropic.models.beta.vaults.credentials.CredentialArchiveParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        CredentialArchiveParams params = CredentialArchiveParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .credentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            .build();
+        BetaManagedAgentsCredential betaManagedAgentsCredential = client.beta().vaults().credentials().archive(params);
+    }
+}
+```
+
 ## Validate an MCP OAuth Credential
 
 `BetaManagedAgentsCredentialValidation beta().vaults().credentials().mcpOAuthValidate(params, requestOptions = RequestOptions.none())`
@@ -2366,6 +2714,8 @@ Validate an MCP OAuth Credential
     - `MCP_CLIENT_2026_11_21("mcp-client-2026-11-21")`
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -2512,6 +2862,62 @@ public final class Main {
   "type": "vault_credential_validation",
   "validated_at": "2026-03-15T10:00:00Z",
   "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
+}
+```
+
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredentialValidation;
+import com.anthropic.models.beta.vaults.credentials.CredentialMcpOAuthValidateParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        CredentialMcpOAuthValidateParams params = CredentialMcpOAuthValidateParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .credentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            .build();
+        BetaManagedAgentsCredentialValidation betaManagedAgentsCredentialValidation = client.beta().vaults().credentials().mcpOAuthValidate(params);
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredentialValidation;
+import com.anthropic.models.beta.vaults.credentials.CredentialMcpOAuthValidateParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        CredentialMcpOAuthValidateParams params = CredentialMcpOAuthValidateParams.builder()
+            .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            .credentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            .build();
+        BetaManagedAgentsCredentialValidation betaManagedAgentsCredentialValidation = client.beta().vaults().credentials().mcpOAuthValidate(params);
+    }
 }
 ```
 

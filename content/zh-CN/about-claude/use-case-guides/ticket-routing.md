@@ -742,7 +742,7 @@ Claude Haiku 5.5（`claude-haiku-5-5`）适合工单路由：它是当前速度�
 
 由于响应的每个部分都位于各自的 XML 标签中，您可以使用正则表达式分别提取摘要和意图。然后，您可以单独处理每个部分，例如仅使用意图来决定由谁处理该工单。
 
-该提示要求的是对请求的摘要，而不是 Claude 的推理过程。[某些 Claude 模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)可能会拒绝要求其写出推理过程的提示。您仍然可以要求对分类给出简短的解释。要查看 Claude 得出分类的过程摘要，请设置 `thinking: {"type": "adaptive", "display": "summarized"}` 并阅读响应中的 [`thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)。对于简单的工单，Claude 可能会跳过思考，因此某些响应中没有 `thinking` 块。
+该提示要求的是对请求的摘要，而不是 Claude 的推理过程。[某些 Claude 模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)可能会拒绝要求其写出推理过程的提示。您仍然可以要求对分类给出简短的解释。要查看 Claude 得出分类的过程摘要，请设置 `thinking: {"type": "adaptive", "display": "summarized"}` 并阅读响应中的 [`thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#summaries)。对于简单的工单，Claude 可能会跳过思考，因此某些响应中没有 `thinking` 块。
 
 ### 部署您的提示
 
@@ -1635,7 +1635,7 @@ Claude Haiku 5.5（`claude-haiku-5-5`）适合工单路由：它是当前速度�
 
 * `classify_support_request()` (typescript, go, java, php: `classifySupportRequest()`; csharp: `ClassifySupportRequest()`) 函数现在从测试用例中接收 `actual_intent` (typescript, csharp, go, java: `actualIntent`; php: `$actualIntent`)，并将其与 Claude 的意图分类进行比较，以评估两者是否匹配。
 * 该函数提取 API 调用的用量统计信息，以根据所使用的输入和输出令牌计算成本。
-* 被拒绝的请求计为错误分类，因此单次拒绝不会中断评估。该函数仍会返回其用量，因为[某些拒绝会被计费](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#how-refusals-are-billed)。
+* 被拒绝的请求计为错误分类，因此单次拒绝不会中断评估。该函数仍会返回其用量，因为[某些拒绝会被计费](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/pricing)。
 
 ### 运行您的评估
 

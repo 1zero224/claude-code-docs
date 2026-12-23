@@ -21,6 +21,8 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
    * **SDK：** 客户端使用 Application Default Credentials。要进行设置，您可能需要运行 `gcloud auth application-default login`。
    * **cURL：** 您可以通过 `gcloud auth print-access-token` 获取令牌。该命令使用 gcloud CLI 自身的登录，因此请先运行 `gcloud auth login` 或 `gcloud init`。
 
+5. 对于任何调用 Claude Opus 5.6 的示例，需要一个已[开启数据共享](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#data-sharing)或已获批对该模型使用零数据保留的项目。否则，请求会返回 403 错误。
+
 ### 安装 SDK
 
 [客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 通过 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`; rust: `vertex::Client`) 支持 Claude Models on Google Cloud (Google managed)。请安装提供它的软件包：
@@ -55,8 +57,8 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.25.0")
-        implementation("com.anthropic:anthropic-java-vertex:3.25.0")
+        implementation("com.anthropic:anthropic-java:3.27.0")
+        implementation("com.anthropic:anthropic-java-vertex:3.27.0")
         ```
       </Tab>
 
@@ -65,12 +67,12 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-vertex</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         ```
       </Tab>
@@ -115,7 +117,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
 
 <CodeGroup exclude="shell:CLI">
   ```bash cURL
-  curl https://aiplatform.googleapis.com/v1/projects/MY_PROJECT_ID/locations/global/publishers/anthropic/models/claude-opus-5-5:rawPredict \
+  curl https://aiplatform.googleapis.com/v1/projects/MY_PROJECT_ID/locations/global/publishers/anthropic/models/claude-opus-5-6:rawPredict \
     -H "Authorization: Bearer $(gcloud auth print-access-token)" \
     -H "Content-Type: application/json" \
     -d '{
@@ -138,7 +140,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
   client = AnthropicVertex(project_id=project_id, region=region)
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -163,7 +165,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
   });
 
   const result = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -186,7 +188,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hey Claude!" }]
   };
@@ -211,7 +213,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
   	)
 
   	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Hey Claude!")),
@@ -248,7 +250,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
           .messages()
           .create(
               MessageCreateParams.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
+                  .model(Model.CLAUDE_OPUS_5_6)
                   .maxTokens(1024)
                   .addUserMessage("Hey Claude!")
                   .build()
@@ -273,7 +275,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
       messages: [
           ['role' => 'user', 'content' => 'Hey Claude!']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   foreach ($message->content as $block) {
@@ -292,7 +294,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
   )
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hey Claude!" }]
   )
@@ -313,7 +315,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
 
   let question = MessageParam::user("Hey Claude!");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .build();
@@ -332,6 +334,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
 | Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5-1` |
 | Claude Fable 5 | `claude-fable-5` |
 | Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5` |
+| Claude Opus 5.6 | `claude-opus-5-6` |
 | Claude Opus 5.5 | `claude-opus-5-5` |
 | Claude Opus 5 | `claude-opus-5` |
 | Claude Opus 4.8 | `claude-opus-4-8` |
@@ -340,6 +343,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
 | Claude Opus 4.5 ([deprecated](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | `claude-opus-4-5@20251101` |
 | Claude Opus 4.1 ([deprecated](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | `claude-opus-4-1@20250805` |
 | Claude Opus 4 ([deprecated](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | `claude-opus-4@20250514` |
+| Claude Sonnet 5.6 | `claude-sonnet-5-6` |
 | Claude Sonnet 5.5 | `claude-sonnet-5-5` |
 | Claude Sonnet 5 | `claude-sonnet-5` |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6` |
@@ -388,7 +392,7 @@ Claude Models on Google Cloud (Google managed) 提供三种端点类型。您可
 <CodeGroup exclude="shell:CLI">
   ```bash cURL
   # 多区域标识符（"us" 或 "eu"）会出现在主机名和路径中
-  curl https://aiplatform.us.rep.googleapis.com/v1/projects/MY_PROJECT_ID/locations/us/publishers/anthropic/models/claude-opus-5-5:rawPredict \
+  curl https://aiplatform.us.rep.googleapis.com/v1/projects/MY_PROJECT_ID/locations/us/publishers/anthropic/models/claude-opus-5-6:rawPredict \
     -H "Authorization: Bearer $(gcloud auth print-access-token)" \
     -H "Content-Type: application/json" \
     -d '{
@@ -520,6 +524,8 @@ Claude Models on Google Cloud (Google managed) 支持的功能包括：
 
 * [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)
 
+* [Resumable Messages](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption)（beta）
+
 * 在[支持的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)上使用["Fast mode"（快速模式）](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)
 
 [功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)列出了所有功能。每个功能的页面会显示 Claude Models on Google Cloud (Google managed) 是否支持该功能。
@@ -533,9 +539,9 @@ Claude Models on Google Cloud (Google managed) 不支持以下功能：
 * **智能体基础设施：** Agent Skills、MCP 连接器和程序化工具调用
 * **API 端点：** Message Batches API、Models API、Admin API、Compliance API 以及用量和成本 API
 * **Claude Managed Agents**
-* **服务器端回退：** [`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)
+* **服务器端回退：** [`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)
 
-请使用[客户端回退模式](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)代替服务器端回退。
+请使用[客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/client-side-fallback)模式代替服务器端回退。
 
 ### 上下文窗口
 
@@ -557,6 +563,31 @@ Google Cloud 会就 Claude Models on Google Cloud (Google managed) 向您开具�
 
 Google Cloud 负责管理 Claude Models on Google Cloud (Google managed) 的数据处理。有关详细信息，请参阅 [Agent Platform 和零数据保留](https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance)。
 
+[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（包括 Claude Opus 5.6）需要 30 天的"data retention"（数据保留），除非您有资格在"zero data retention"（零数据保留）条件下使用它们。如果您需要零数据保留，请咨询您的客户团队，确认您是否符合条件。
+
+要满足 Claude Opus 5.6 的保留要求，请开启数据共享。对于其他受管控模型，请从 [Google Cloud 上的 Anthropic Claude 模型](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude)中打开该模型的页面，并按照步骤启用该模型。
+
+#### 为 Claude Opus 5.6 开启数据共享
+
+在您开启数据共享之前，发往 Claude Opus 5.6 的请求会返回 403 错误。错误消息中包含 `requires data sharing`。已获批以零数据保留方式使用该模型的项目不受此限制。
+
+<Warning>
+  数据共享会让 Anthropic 能够访问您发送给该模型的提示以及该模型的响应。如果您需要零数据保留，请保持数据共享关闭，并联系您的 Google Cloud 或 Anthropic 客户团队。
+</Warning>
+
+要开启数据共享：
+
+1. 在 Model Garden 中，为您的项目同意 Advanced AI Safety Addendum。
+
+2. 在 [Claude Opus 5.6 模型卡片](https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-5-6)上，点击 **Enable**，回答问题并接受条款。如果您有私有报价，请改为在 Cloud Marketplace 中接受该报价，并使用 `enableModel` API 启用该模型的位置。
+
+3. 对于您使用的每个位置，例如 `global` 或 `us`，针对 `claude-opus-5-6` [发送 `setPublisherModelConfig` 请求](https://docs.cloud.google.com/gemini/platform/models/capabilities/request-response-logging#share-requests-responses-with-maas-partners)，并包含以下字段：
+
+   * 将 `publisherModelConfig.dataSharingEnabledProvider` 设置为 `ANTHROPIC`。
+   * 将 `updateMask` 设置为 `dataSharingEnabledProvider`。如果没有此字段，该请求会替换您对该模型的其他设置，例如日志记录。
+
+VPC Service Controls 默认会阻止数据共享。如果它保护着您的项目，请向 Google Cloud 提交支持请求以允许数据共享。
+
 ### 监控和日志记录
 
 要记录 Claude Models on Google Cloud (Google managed) 的提示和补全内容，请使用 Agent Platform 的[请求-响应日志记录服务](https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/request-response-logging)。
@@ -566,6 +597,8 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
 <Note>
   启用此服务不会让 Google 或 Anthropic 获得对您内容的任何访问权限。
 </Note>
+
+[数据共享](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#data-sharing)是一项单独的设置。要在更改日志记录时保持数据共享开启，请在您的 `setPublisherModelConfig` 请求中将 `updateMask` 设置为 `loggingConfig`。
 
 ## 从 Claude Models on Google Cloud (Anthropic managed) 迁移
 
@@ -590,7 +623,7 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
         -H "content-type: application/json" \
         -H "anthropic-version: 2026-10-21" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "messages": [
             {"role": "user", "content": "Hello, Claude"}
@@ -600,7 +633,7 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
 
       ```bash CLI
       ant messages create \
-        --model claude-opus-5-5 \
+        --model claude-opus-5-6 \
         --max-tokens 1024 \
         --message '{role: user, content: "Hello, Claude"}'
       ```
@@ -674,7 +707,7 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
 
     <CodeGroup exclude="shell:CLI">
       ```bash cURL
-      curl https://aiplatform.googleapis.com/v1/projects/MY_PROJECT_ID/locations/global/publishers/anthropic/models/claude-opus-5-5:rawPredict \
+      curl https://aiplatform.googleapis.com/v1/projects/MY_PROJECT_ID/locations/global/publishers/anthropic/models/claude-opus-5-6:rawPredict \
         -H "Authorization: Bearer $(gcloud auth print-access-token)" \
         -H "Content-Type: application/json" \
         -d '{

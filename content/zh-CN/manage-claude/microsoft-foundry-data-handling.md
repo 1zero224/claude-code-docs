@@ -33,13 +33,13 @@ Anthropic 会针对每个 Azure 订阅配置 Anthropic 从这些调用中保留�
 * **启用位置：**&#x5728; Foundry 上，除非 Anthropic 已为您的 Azure 订阅启用 Legacy ZDR，否则 Legacy ZDR 处于关闭状态。Claude Console 组织或其他 Azure 订阅上的 ZDR 不会延续过来。
 * **涵盖范围：**&#x4C;egacy ZDR 涵盖[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)中标记为符合资格的功能。要查看其中哪些功能由 Microsoft Foundry 提供，请参阅 [Microsoft Foundry 中 Claude 的功能支持](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#feature-support)。有关排除项，请参阅 [Legacy ZDR 不涵盖的范围](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#what-zdr-does-not-cover)。
 * **[自托管 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted)：**&#x5982;果为包含您的 Foundry 资源的订阅启用了 Legacy ZDR，则 Legacy ZDR 会以与其他 Foundry 调用相同的方式涵盖您服务器的模型调用。
-* **[受管控模型（Covered Models）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)：**&#x8FD9;些模型需要 30 天数据保留，除非获得 Anthropic 明确授权，否则无法在 Legacy ZDR 下使用。要在 Foundry 上以 30 天保留使用这些模型，请按照[受管控模型的数据保留做法](https://support.claude.com/en/articles/15425996-data-retention-practices-for-covered-models)支持文章操作，而不是 [Claude Console 步骤](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace)。
+* **[受管控模型（Covered Models）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)：**&#x8FD9;些模型需要 30 天数据保留，除非您符合在零数据保留下使用它们的条件。即使您的订阅已启用 Legacy ZDR，也请向您的 Anthropic 客户团队确认您是否符合条件。要在 Foundry 上以 30 天保留使用这些模型，请按照[受管控模型的数据保留做法](https://support.claude.com/en/articles/15425996-data-retention-practices-for-covered-models)支持文章操作，而不是 [Claude Console 步骤](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace)。
 
 ## HIPAA 就绪
 
 如果您的组织处理 “protected health information”（受保护的健康信息），即 PHI，则应使用 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)这一安排。您无需另外使用 Legacy ZDR。
 
-如果您具备以下条件，Microsoft Foundry 中的 Claude 在任一托管选项下都是符合 HIPAA 就绪条件的服务：
+如果您具备以下条件，Microsoft Foundry 中的 Claude 是符合 HIPAA 就绪条件的服务：
 
 * 与 Anthropic 签订的 “Business Associate Agreement”（业务伙伴协议），即 BAA
 * 在 Azure 订阅上启用的 HIPAA 配置

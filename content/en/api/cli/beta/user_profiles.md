@@ -235,6 +235,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -577,6 +579,20 @@ ant beta:user-profiles create
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles create
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles create
+```
+
 ## List User Profiles
 
 `$ ant beta:user-profiles list`
@@ -748,6 +764,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -1092,6 +1110,20 @@ ant beta:user-profiles list
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles list
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles list
+```
+
 ## Get User Profile
 
 `$ ant beta:user-profiles retrieve`
@@ -1219,6 +1251,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -1563,6 +1597,22 @@ ant beta:user-profiles retrieve \
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles retrieve \
+  --user-profile-id uprof_011CZkZCu8hGbp5mYRQgUmz9
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles retrieve \
+  --user-profile-id uprof_011CZkZCu8hGbp5mYRQgUmz9
+```
+
 ## Update User Profile
 
 `$ ant beta:user-profiles update`
@@ -1794,6 +1844,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -2138,6 +2190,22 @@ ant beta:user-profiles update \
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles update \
+  --user-profile-id uprof_011CZkZCu8hGbp5mYRQgUmz9
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles update \
+  --user-profile-id uprof_011CZkZCu8hGbp5mYRQgUmz9
+```
+
 ## Delete User Profile
 
 `$ ant beta:user-profiles delete`
@@ -2266,6 +2334,8 @@ Stop sending the profile's ID first. See the [User profiles guide](https://platf
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -2307,6 +2377,22 @@ ant beta:user-profiles delete \
   "type": "user_profile_deleted",
   "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles delete \
+  --user-profile-id uprof_011CZkZCu8hGbp5mYRQgUmz9
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles delete \
+  --user-profile-id uprof_011CZkZCu8hGbp5mYRQgUmz9
 ```
 
 ## Create Enrollment URL
@@ -2437,6 +2523,8 @@ On the Claude API, create an action URL instead. See [Send an end customer a lin
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -2480,6 +2568,22 @@ ant beta:user-profiles create-enrollment-url \
   "type": "enrollment_url",
   "url": "https://platform.claude.com/user-profiles/enrollment/M3J0bGJxZ2ppMnptbnB1"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles create-enrollment-url \
+  --user-profile-id uprof_011CZkZCu8hGbp5mYRQgUmz9
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles create-enrollment-url \
+  --user-profile-id uprof_011CZkZCu8hGbp5mYRQgUmz9
 ```
 
 ## Domain types
@@ -3554,6 +3658,8 @@ See [Send an end customer a link to the Verification Portal](https://platform.cl
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -3598,6 +3704,15 @@ ant beta:user-profiles:action-urls create \
   "type": "user_profile_action_url",
   "url": "https://platform.claude.com/user-profiles/enrollment/M3J0bGJxZ2ppMnptbnB1"
 }
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles:action-urls create \
+  --user-profile-id uprof_011CZkZCu8hGbp5mYRQgUmz9 \
+  --action '{type: enroll_end_user}'
 ```
 
 ## User Profiles › Eligibility Lists
@@ -3740,6 +3855,8 @@ List the versions of the eligibility list that `policy` names, newest first. To 
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -3829,6 +3946,22 @@ ant beta:user-profiles:eligibility-lists list \
   ],
   "next_page": "next_page"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles:eligibility-lists list \
+  --policy policy
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles:eligibility-lists list \
+  --policy policy
 ```
 
 ### Get Eligibility List
@@ -3957,6 +4090,8 @@ Read one version of an eligibility list. Only platforms that Anthropic has appro
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -4037,6 +4172,22 @@ ant beta:user-profiles:eligibility-lists retrieve \
   "policy": "efs_edc_20261119",
   "type": "eligibility_list"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles:eligibility-lists retrieve \
+  --eligibility-list-id elst_011CZkZEw1jJdr7oATSiWoB2
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles:eligibility-lists retrieve \
+  --eligibility-list-id elst_011CZkZEw1jJdr7oATSiWoB2
 ```
 
 ### Download Eligibility List
@@ -4165,6 +4316,8 @@ Download the file of one version of an eligibility list. Compare the copy's leng
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -4198,6 +4351,22 @@ Each code below is the value of `error.details.error_code` in the response body.
 #### Example
 
 ```bash
+ant beta:user-profiles:eligibility-lists download \
+  --eligibility-list-id elst_011CZkZEw1jJdr7oATSiWoB2
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:user-profiles:eligibility-lists download \
+  --eligibility-list-id elst_011CZkZEw1jJdr7oATSiWoB2
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
 ant beta:user-profiles:eligibility-lists download \
   --eligibility-list-id elst_011CZkZEw1jJdr7oATSiWoB2
 ```
@@ -4329,6 +4498,8 @@ Get the profile's encryption keys and storage buckets for Claude on Google Cloud
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -4933,6 +5104,8 @@ Turn a control on or off, or change the key or bucket set for a region. Controls
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 

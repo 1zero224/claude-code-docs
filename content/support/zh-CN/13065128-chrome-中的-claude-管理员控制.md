@@ -18,29 +18,31 @@ Chrome 中的 Claude 管理员控制适用于团队和企业计划。侧面板�
 
 ## 启用或禁用扩展程序
 
-**重要提示：**在为您的组织启用 Chrome 中的 Claude 之前，请查看**[安全使用 Chrome 中的 Claude](https://support.claude.com/en/articles/12902428)**以了解基于浏览器的 AI 的风险，包括提示注入分类器、现有的保护措施和剩余风险。
+**重要：**在为您的组织启用 Chrome 中的 Claude 之前，请查看**[安全使用 Chrome 中的 Claude](https://support.claude.com/en/articles/12902428)**以了解基于浏览器的 AI 的风险，包括提示注入分类器、现有的保护措施和剩余风险。
 
 在**浏览器访问**下，使用**Chrome 中的 Claude** 切换为整个组织打开或关闭它。
 
 - **团队计划：**扩展程序默认启用。如果您希望用户无法访问，请禁用它。
 
-- **企业计划：**扩展程序默认启用，除非您已禁用它。在已启用 HIPAA 的组织中，Chrome 中的 Claude 扩展程序保持关闭状态，直到所有者或主要所有者将其打开。
+- **企业计划：**扩展程序默认打开，除非您已禁用它。在已启用 HIPAA 的组织中，Chrome 中的 Claude 扩展程序保持关闭状态，直到所有者或主要所有者将其打开。
 
-Chrome 中的 Claude 和 Claude Cowork 是分开管理的。为您的组织启用 Chrome 中的 Claude 可让用户使用该扩展程序。Claude 是否可以在 Cowork 中使用它是一个单独的功能设置，用户的浏览器仍需要部署或安装该扩展程序。Cowork 还在 Claude Desktop 应用中内置了一个浏览器，不需要该扩展程序；它在企业计划上默认启用，并从**[组织设置 > 功能](https://claude.ai/admin-settings/capabilities)**进行管理。您可以启用 Chrome 中的 Claude、内置浏览器、两者或都不启用。有关 Cowork 管理员设置，请参阅**[在团队和企业计划上使用 Claude Cowork](https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans)**。
+Chrome 中的 Claude 和 Claude Cowork 是分开管理的。为您的组织启用 Chrome 中的 Claude 可让用户使用该扩展程序。Claude 是否可以在 Cowork 中使用它是一个单独的功能设置，用户的浏览器仍需要部署或安装该扩展程序。Cowork 还在 Claude Desktop 应用中内置了一个浏览器，不需要该扩展程序；它在企业计划上默认打开，并从**[组织设置 > 功能](https://claude.ai/admin-settings/capabilities)**进行管理。您可以启用 Chrome 中的 Claude、内置浏览器、两者或都不启用。有关 Cowork 管理员设置，请参阅**[在团队和企业计划上使用 Claude Cowork](https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans)**。
 
-**注意：**当您为企业组织启用该扩展程序时，用户不会自动收到通知。您可能希望通过内部渠道传达可用性。
+**注意：**为企业组织启用扩展程序时，用户不会自动收到通知。您可能希望通过内部渠道传达可用性。
 
 ## 配置网站访问
 
-要打开您的允许列表和阻止列表，请导航到**[组织设置 > 功能](https://claude.ai/admin-settings/browser-extension)**，在**浏览器访问**下，选择“管理网站权限。”**网站权限**页面打开。使用允许列表和阻止列表来控制当 Claude 在 Chrome 中的 Claude 或 Claude Desktop 中的内置浏览器（包括 Claude Code 中的浏览器）中工作时可以访问哪些网站。同一列表管理两者，因此无需为内置浏览器维护单独的列表。
+要打开您的允许列表和阻止列表，请导航到**[组织设置 > 功能](https://claude.ai/admin-settings/browser-extension)**，在**浏览器访问**下，选择“管理网站权限。”**网站权限**页面打开。使用允许列表和阻止列表来控制 Claude 在 Chrome 中的 Claude 或 Claude Desktop 中的内置浏览器中工作时可以访问哪些网站，包括 Claude Code 中的浏览器。同一列表管理两者，因此无需为内置浏览器维护单独的列表。
 
 **允许列表：**通过将网站添加到允许列表来指定 Claude 允许访问的网站。
 
-**阻止列表：**指定您不希望 Claude 打开或操作的网站。这在**[Claude 的默认阻止类别](https://support.claude.com/en/articles/12902428-using-claude-for-chrome-safely#h_34f8d5ca87)**之外提供了额外的保护层。将**所有网站的默认值**设置为“允许所有网站”（Claude 可以使用除阻止列表上的网站外的任何网站）或“阻止所有网站”（在浏览器中，Claude 只能使用允许列表上的网站，尽管本地主机和专用 IP 地址可能仍然有效）。Anthropic 的自身安全规则仍然可以以任何方式阻止网站。允许页面上的链接、按钮、表单或脚本仍然可以到达您已阻止的网站。
+**阻止列表：**指定您不希望 Claude 打开或操作的网站。这在**[Claude 的默认阻止类别](https://support.claude.com/en/articles/12902428-using-claude-for-chrome-safely#h_34f8d5ca87)**之外提供了额外的保护层。将**所有网站的默认值**设置为“允许所有网站”（Claude 可以使用除阻止列表上的网站外的任何网站）或“阻止所有网站”（在浏览器中，Claude 只能使用允许列表上的网站，尽管 localhost 和专用 IP 地址可能仍然有效）。Anthropic 的自身安全规则仍然可以以任何方式阻止网站。允许页面上的链接、按钮、表单或脚本仍然可以到达您已阻止的网站。
+
+**子域和通配符：**要覆盖网站及其所有子域，请同时添加 example.com 和 *.example.com。通配符覆盖每个子域，例如 app.example.com，但不包括 example.com 本身。在允许列表上，针对整个域结尾的通配符（例如 *.com）将被忽略。
 
 **建议：**从更严格的允许列表开始以保护您组织的数据安全，然后随着您对扩展程序行为的熟悉程度增加而逐步扩展访问权限。
 
-该列表适用于您的整个组织，它还限制了 Claude 可以在内置浏览器中使用的网站。更改可能需要几分钟才能应用。如果您允许之前被阻止的网站，请重新加载该网站上已打开的任何页面。
+该列表适用于您的整个组织，它也限制了 Claude 可以在内置浏览器中使用的网站。更改可能需要几分钟才能应用。如果您允许了之前被阻止的网站，请重新加载该网站上已打开的任何页面。
 
 **注意：**允许列表和阻止列表管理 Claude 可以导航到和操作的 URL。如果用户手动在内置浏览器中输入被阻止的 URL，页面仍会加载，并显示“此网站被您的组织政策阻止”横幅，Claude 的工具在该页面上被禁用。
 
@@ -50,11 +52,11 @@ Chrome 中的 Claude 和 Claude Cowork 是分开管理的。为您的组织启�
 
 ## 启用 Cowork 侧面板
 
-在企业计划上，Chrome 中的 Claude 侧面板可以在为您的组织启用后作为 Claude Cowork 会话运行。侧面板会话保存到用户的历史记录中，跨表面移动，并支持他们的技能、插件和连接器。在您启用它之前，用户会看到经典侧面板。
+在企业计划上，Chrome 中的 Claude 侧面板可以在为您的组织启用后作为 Claude Cowork 会话运行。侧面板会话保存到用户的历史记录中，跨表面移动，并支持他们的技能、插件和连接器。在启用之前，用户会看到经典侧面板。
 
 应用于 Claude Code（本地模式）和 Cowork（本地模式）的 HIPAA 配置中，云中的 Cowork 不可用，因此用户保留经典侧面板。
 
-**要为您的组织打开 Cowork 侧面板：**
+**为您的组织打开 Cowork 侧面板：**
 
 1. 在**[组织设置 > Cowork](https://claude.ai/admin-settings/cowork)** 中为您的组织启用云中的 Cowork。请参阅**[在团队和企业计划上使用 Claude Cowork](https://support.claude.com/en/articles/13455879)**。
 
@@ -72,13 +74,13 @@ Claude 的 1Password 让 macOS 用户完成需要登录的任务，1Password 直
 
 ## 控制一次性登录代码
 
-Claude 可以在用户连接的应用（如电子邮件）中查找一次性登录代码，并要求用户批准。要打开或关闭此功能，请导航到**[组织设置 > 功能](https://claude.ai/admin-settings/capabilities)**并找到**一次性登录代码**。默认值取决于您的计划。
+Claude 可以在用户连接的应用（例如电子邮件）中查找一次性登录代码，并要求用户批准。要打开或关闭此功能，请导航到**[组织设置 > 功能](https://claude.ai/admin-settings/capabilities)**并找到**一次性登录代码**。默认值取决于您的计划。
 
 用户也可以在安全登录表单中自己输入密码和代码，该表单没有自己的设置。在**[为团队和企业计划在 Claude Cowork 中设置浏览器使用](https://support.claude.com/en/articles/16635803)**中了解有关两者的更多信息。
 
 ## 在 Claude Desktop 上管理用户访问
 
-同时安装了 Chrome 中的 Claude 和 Claude Desktop 的用户现在可以选择在桌面应用上启动任务，让它处理浏览器中的工作，而无需切换窗口。
+同时安装了 Chrome 中的 Claude 和 Claude Desktop 的用户现在可以选择在桌面应用上启动任务，让它在浏览器中处理工作，而无需切换窗口。
 
 如果您想为组织成员禁用此功能，可以完全关闭扩展程序。
 
@@ -106,9 +108,9 @@ Claude 可以在用户连接的应用（如电子邮件）中查找一次性登�
 
 1. 在组织级别启用扩展程序。
 
-2. 配置限制性允许列表，将 Claude 限制在特定的受信任网站。该列表适用于您的整个组织，它还限制了 Claude 可以在内置浏览器中使用的网站。更改可能需要几分钟才能应用。如果您允许之前被阻止的网站，请重新加载该网站上已打开的任何页面。
+2. 配置限制性允许列表，将 Claude 限制在特定的受信任网站。该列表适用于您的整个组织，它也限制了 Claude 可以在内置浏览器中使用的网站。更改可能需要几分钟才能应用。如果您允许了之前被阻止的网站，请重新加载该网站上已打开的任何页面。
 
-3. 使用您的 IT 控制限制哪些员工可以安装扩展程序。
+3. 使用您的 IT 控制来限制哪些员工可以安装扩展程序。
 
 4. 与试点用户分享**[安全使用 Chrome 中的 Claude](https://support.claude.com/en/articles/12902428)**。
 

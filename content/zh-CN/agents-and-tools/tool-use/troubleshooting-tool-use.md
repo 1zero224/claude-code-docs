@@ -32,7 +32,7 @@ description: 通过症状到修复的诊断表格，修复最常见的工具使�
 
 | 症状 | 可能原因 | 修复方法 |
 | ----- | ----- | ----- |
-| 每个请求都是缓存未命中 | `tool_choice`、思考配置或 `output_config.effort` 在请求之间发生变化 | 保持 `tool_choice` 稳定，或将 `cache_control` 断点放在变化点之前；在缓存对话的整个生命周期内保持思考配置和 effort 级别不变。请参阅[工具使用与提示缓存](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-use-with-prompt-caching)和[思考与提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-prompt-caching)。 |
+| 每个请求都是缓存未命中 | `tool_choice`、思考配置或 `output_config.effort` 在请求之间发生变化 | 保持 `tool_choice` 稳定，或将 `cache_control` 断点放在变化点之前；在缓存对话的整个生命周期内保持思考配置和 effort 级别不变。请参阅[结合提示缓存的工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-use-with-prompt-caching)和[思考上下文与缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching#prompt-caching)。 |
 | 在对话中途添加工具会破坏缓存 | 工具被添加到 tools 数组的开头 | 从第一个请求起就使用 `defer_loading: true` 声明该工具，并让工具搜索以内联方式加载它，而不是稍后再将其添加到数组中。 |
 
 ## 请求时的错误

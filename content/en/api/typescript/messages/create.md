@@ -48,6 +48,70 @@ const message = await client.messages.create({
 console.log(message.id);
 ```
 
+## Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const message = await client.messages.create({
+  max_tokens: 1024,
+  messages: [{ content: "Hello, world", role: "user" }],
+  model: "claude-opus-5-5"
+});
+
+console.log(message.id);
+```
+
+## Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const message = await client.messages.create({
+  max_tokens: 1024,
+  messages: [{ content: "Hello, world", role: "user" }],
+  model: "claude-opus-5-5"
+});
+
+console.log(message.id);
+```
+
+## Example request (Microsoft Foundry)
+
+```ts
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
+
+const message = await client.messages.create({
+  max_tokens: 1024,
+  messages: [{ content: "Hello, world", role: "user" }],
+  model: "claude-opus-5-5"
+});
+
+console.log(message.id);
+```
+
+## Example request (Google Cloud, Google managed)
+
+```ts
+import { AnthropicVertex } from "@anthropic-ai/vertex-sdk";
+
+const client = new AnthropicVertex({ region: "global" });
+
+const message = await client.messages.create({
+  max_tokens: 1024,
+  messages: [{ content: "Hello, world", role: "user" }],
+  model: "claude-opus-5-5"
+});
+
+console.log(message.id);
+```
+
 ## Example response (200)
 
 ```json
@@ -308,19 +372,20 @@ interface Message {
   /** Structured information about why model output stopped. This is `null` when the `stop_reason` has no additional detail to report. */
   stop_details: RefusalStopDetails | null;
   /**
-   * The reason that we stopped.
+   * The reason the response stopped.
    *
-   * This may be one the following values:
+   * Possible values:
    *
-   * * `"end_turn"`: the model reached a natural stopping point
-   * * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-   * * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-   * * `"tool_use"`: the model invoked one or more tools
-   * * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-   * * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-   * * `"model_context_window_exceeded"`: we exceeded the model's context window
+   * * `"end_turn"`: The model reached a natural stopping point.
+   * * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+   * * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+   * * `"tool_use"`: The model called one or more tools.
+   * * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+   * * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+   * * `"model_context_window_exceeded"`: The model reached its context window limit.
+   * * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
    *
-   * In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+   * This value is null only in the `message_start` event of a streaming response.
    */
   stop_reason: StopReason | null;
   /** Which custom stop sequence was generated, if any. This value will be a non-null string if one of your custom stop sequences was generated. */
@@ -528,6 +593,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 type MessageParam = UserMessageParam | AssistantMessageParam | SystemMessageParam;
 
 type Model =
+  /** Powerful intelligence for coding, knowledge work, and long-running agents */
+  | "claude-opus-5-6"
+  /** Efficient model for coding and agents */
+  | "claude-sonnet-5-6"
   /** Built for the most ambitious work in coding, enterprise workflows, and the sciences */
   | "claude-fable-5-2"
   /** Built for the most demanding cybersecurity and life sciences research, available through verification programs */
@@ -652,7 +721,7 @@ interface RefusalStopDetails {
   explanation: string | null;
 }
 
-type StopReason = "end_turn" | "max_tokens" | "stop_sequence" | "tool_use" | "pause_turn" | "refusal" | "model_context_window_exceeded";
+type StopReason = "end_turn" | "max_tokens" | "stop_sequence" | "tool_use" | "pause_turn" | "refusal" | "model_context_window_exceeded" | "schema_enforcement_failed";
 
 interface Usage {
   /** Breakdown of cached tokens by TTL */

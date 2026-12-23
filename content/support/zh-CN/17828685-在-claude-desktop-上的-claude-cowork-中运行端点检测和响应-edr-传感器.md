@@ -1,6 +1,6 @@
 # 在 Claude Desktop 上的 Claude Cowork 中运行端点检测和响应 \(EDR\) 传感器
 
-当 Claude Cowork 在用户的计算机上运行时（无论是独立运行，还是作为将聊天和 Cowork 结合在一起的新统一 Claude 体验的一部分），它会在隔离的虚拟机 (VM) 中运行 shell 命令和代码。该计算机上已有的端点检测和响应 (EDR) 传感器无法看到 VM 内部。本文向 IT 和安全管理员展示如何在 VM 内运行传感器，以便 VM 中的活动报告到安全团队已在使用的控制台。
+当 Claude Cowork 在用户的计算机上运行时（无论是独立运行，还是作为将聊天和 Cowork 结合在一起的新统一 Claude 体验的一部分），它会在隔离的虚拟机 (VM) 中运行 shell 命令和代码。计算机上已有的端点检测和响应 (EDR) 传感器无法看到 VM 内部。本文向 IT 和安全管理员展示如何在 VM 内运行传感器，以便 VM 中的活动报告到安全团队已在使用的控制台。
 
 在 Cowork 中运行 EDR 传感器目前以测试版形式提供给 Team 和 Enterprise 计划。它适用于 macOS 和 Windows 上的 Claude Desktop，以及连接到 Amazon Bedrock、Google Cloud Vertex AI 或 Microsoft Foundry 的 Claude Desktop。
 
@@ -14,7 +14,7 @@
 
 3. 传感器连接到您供应商的云并报告活动，方式与从计算机其余部分报告的方式相同。传感器可以将遥测数据和数据发送出 VM，超出 Cowork 网络允许列表。
 
-VM 在第一次需要时启动（通常是在用户打开 Cowork 时），并一直运行到 Claude 退出或用户注销。
+VM 在第一次需要时启动（通常是当用户打开 Cowork 时），并一直运行到 Claude 退出或用户注销。
 
 ## 支持的供应商
 
@@ -23,6 +23,8 @@ Claude Desktop 仅安装使用批准的 EDR 供应商密钥签名的传感器包
 批准的供应商：
 
 - AIR
+
+- Bay
 
 - CrowdStrike
 
@@ -70,9 +72,9 @@ Claude Desktop 仅安装使用批准的 EDR 供应商密钥签名的传感器包
 
 传感器可以看到 VM 内的活动和内容，其中可能包括提示、文件和 Claude 的响应。它将数据发送到您的 EDR 供应商。Anthropic 不接收或控制该数据。
 
-### 该集成需要额外付费吗？
+### 该集成需要额外费用吗？
 
-在测试版期间，Anthropic 不对该集成收取额外费用。您的 EDR 供应商可能会对传感器收费，请联系他们了解定价详情。
+Anthropic 在测试版期间不对该集成收取额外费用。您的 EDR 供应商可能会对传感器收费，请联系他们了解定价详情。
 
 ### 如果我删除 MDM 设置会发生什么？
 

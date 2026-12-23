@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -1840,7 +1842,7 @@ featureMetadata:
   ```
 
   ```rust Rust
-  // Agent 当前正在分析文件...
+  // 智能体当前正在分析文件...
   // 用新的指示中断：
   let message = BetaManagedAgentsEventParams::user_message(
       "Instead, focus on fixing the bug in line 42.",

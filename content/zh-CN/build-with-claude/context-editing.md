@@ -16,8 +16,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -85,7 +87,7 @@ featureMetadata:
 
 使用此策略可覆盖默认值。如果您的代码跨多个模型类别运行，请包含此策略并显式设置 `keep`，而不要依赖各模型的默认值。
 
-一个助手对话轮次可能包含多个内容块（例如在使用工具时）和多个思考块（例如使用[交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#interleaved-thinking)时）。
+一个助手对话轮次可能包含多个内容块（例如在使用工具时）和多个思考块（例如使用[交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/interleaved)时）。
 
 ### 上下文编辑在服务器端进行
 
@@ -117,7 +119,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
     -H "content-type: application/json" \
     -H "anthropic-beta: context-management-2025-06-27" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [
         {
@@ -141,7 +143,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
 
   ```bash CLI
   ant beta:messages create --beta context-management-2025-06-27 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   messages:
     - role: user
@@ -157,7 +159,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
 
   ```python Python
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[{"role": "user", "content": "Search for recent developments in AI"}],
       tools=[{"type": "web_search_20250305", "name": "web_search"}],
@@ -172,7 +174,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
   });
 
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       {
@@ -203,7 +205,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
 
   var parameters = new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [new BetaUserMessageParam { Content = "Search for recent developments in AI" }],
       Tools = [
@@ -224,7 +226,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Search for recent developments in AI")),
@@ -257,7 +259,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addUserMessage("Search for recent developments in AI")
           .addTool(BetaWebSearchTool20250305.builder().build())
@@ -280,7 +282,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
       messages: [
           ['role' => 'user', 'content' => 'Search for recent developments in AI']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       betas: ['context-management-2025-06-27'],
       tools: [
           ['type' => 'web_search_20250305', 'name' => 'web_search']
@@ -299,7 +301,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       { role: "user", content: "Search for recent developments in AI" }
@@ -339,7 +341,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
       let edit = BetaClearToolUses20250919Edit::new();
       let question = BetaMessageParam::user("Search for recent developments in AI");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(4096)
           .messages([question])
           .add_tool(BetaWebSearchTool20250305::new())
@@ -364,7 +366,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
     -H "content-type: application/json" \
     -H "anthropic-beta: context-management-2025-06-27" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [
         {
@@ -409,7 +411,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
 
   ```bash CLI
   ant beta:messages create --beta context-management-2025-06-27 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   messages:
     - role: user
@@ -440,7 +442,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
 
   ```python Python
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[
           {
@@ -481,7 +483,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
   });
 
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       {
@@ -539,7 +541,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
 
   var parameters = new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [
           new BetaUserMessageParam { Content = "Create a simple command line calculator app using Python" }
@@ -571,7 +573,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Create a simple command line calculator app using Python")),
@@ -624,7 +626,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addUserMessage("Create a simple command line calculator app using Python")
           .addTool(BetaToolTextEditor20250728.builder()
@@ -666,7 +668,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
               'content' => 'Create a simple command line calculator app using Python'
           ]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       betas: ['context-management-2025-06-27'],
       tools: [
           [
@@ -709,7 +711,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       {
@@ -788,7 +790,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
       let question =
           BetaMessageParam::user("Create a simple command line calculator app using Python");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(4096)
           .messages([question])
           .add_tool(BetaToolTextEditor20250728::new().max_characters(10_000))
@@ -814,7 +816,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
     -H "content-type: application/json" \
     -H "anthropic-beta: context-management-2025-06-27" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "messages": [{"role": "user", "content": "Hello"}],
       "context_management": {
@@ -833,7 +835,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
 
   ```bash CLI
   ant beta:messages create --beta context-management-2025-06-27 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   messages:
     - role: user
@@ -849,7 +851,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
 
   ```python Python
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       messages=[{"role": "user", "content": "Hello"}],
       betas=["context-management-2025-06-27"],
@@ -870,7 +872,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
   });
 
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     messages: [{ role: "user", content: "Hello" }],
     betas: ["context-management-2025-06-27"],
@@ -898,7 +900,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
 
   var parameters = new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 16000,
       Messages = [new BetaUserMessageParam { Content = "Hello" }],
       Betas = [AnthropicBeta.ContextManagement2025_06_27],
@@ -921,7 +923,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello")),
@@ -955,7 +957,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(16000L)
           .addUserMessage("Hello")
           .addBeta(AnthropicBeta.CONTEXT_MANAGEMENT_2025_06_27)
@@ -981,7 +983,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
       messages: [
           ['role' => 'user', 'content' => 'Hello']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       betas: ['context-management-2025-06-27'],
       contextManagement: [
           'edits' => [
@@ -1003,7 +1005,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 16000,
     messages: [{ role: "user", content: "Hello" }],
     betas: ["context-management-2025-06-27"],
@@ -1044,7 +1046,7 @@ API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留�
       let edit = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(2));
       let question = BetaMessageParam::user("Hello");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(16_000)
           .messages([question])
           .add_beta(AnthropicBeta::ContextManagement2025_06_27)
@@ -1080,7 +1082,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
     -H "content-type: application/json" \
     -H "anthropic-beta: context-management-2025-06-27" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "messages": [{"role": "user", "content": "Hello"}],
       "context_management": {
@@ -1099,7 +1101,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   ```bash CLI
   ant beta:messages create --beta context-management-2025-06-27 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   messages:
     - role: user
@@ -1115,7 +1117,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   ```python Python
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       messages=[{"role": "user", "content": "Hello"}],
       betas=["context-management-2025-06-27"],
@@ -1136,7 +1138,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   });
 
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     messages: [{ role: "user", content: "Hello" }],
     betas: ["context-management-2025-06-27"],
@@ -1164,7 +1166,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   var parameters = new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 16000,
       Messages = [new BetaUserMessageParam { Content = "Hello" }],
       Betas = [AnthropicBeta.ContextManagement2025_06_27],
@@ -1187,7 +1189,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello")),
@@ -1215,7 +1217,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(16000L)
       .addUserMessage("Hello")
       .addBeta(AnthropicBeta.CONTEXT_MANAGEMENT_2025_06_27)
@@ -1240,7 +1242,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       messages: [
           ['role' => 'user', 'content' => 'Hello']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       betas: ['context-management-2025-06-27'],
       contextManagement: [
           'edits' => [
@@ -1262,7 +1264,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 16000,
     messages: [{ role: "user", content: "Hello" }],
     betas: ["context-management-2025-06-27"],
@@ -1303,7 +1305,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       let edit = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(3));
       let question = BetaMessageParam::user("Hello");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(16_000)
           .messages([question])
           .add_beta(AnthropicBeta::ContextManagement2025_06_27)
@@ -1325,7 +1327,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
     -H "content-type: application/json" \
     -H "anthropic-beta: context-management-2025-06-27" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "messages": [{"role": "user", "content": "Hello"}],
       "context_management": {
@@ -1341,7 +1343,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   ```bash CLI
   ant beta:messages create --beta context-management-2025-06-27 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   messages:
     - role: user
@@ -1355,7 +1357,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   ```python Python
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       messages=[{"role": "user", "content": "Hello"}],
       betas=["context-management-2025-06-27"],
@@ -1376,7 +1378,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   });
 
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     messages: [{ role: "user", content: "Hello" }],
     betas: ["context-management-2025-06-27"],
@@ -1401,7 +1403,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   var parameters = new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 16000,
       Messages = [new BetaUserMessageParam { Content = "Hello" }],
       Betas = [AnthropicBeta.ContextManagement2025_06_27],
@@ -1424,7 +1426,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello")),
@@ -1450,7 +1452,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(16000L)
       .addUserMessage("Hello")
       .addBeta(AnthropicBeta.CONTEXT_MANAGEMENT_2025_06_27)
@@ -1473,7 +1475,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       messages: [
           ['role' => 'user', 'content' => 'Hello']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       betas: ['context-management-2025-06-27'],
       contextManagement: [
           'edits' => [
@@ -1492,7 +1494,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 16000,
     messages: [{ role: "user", content: "Hello" }],
     betas: ["context-management-2025-06-27"],
@@ -1530,7 +1532,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       let edit = BetaClearThinking20251015Edit::new().keep(BetaClearThinking20251015EditKeep::All);
       let question = BetaMessageParam::user("Hello");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(16_000)
           .messages([question])
           .add_beta(AnthropicBeta::ContextManagement2025_06_27)
@@ -1558,7 +1560,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
     -H "content-type: application/json" \
     -H "anthropic-beta: context-management-2025-06-27" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "messages": [
         {
@@ -1600,7 +1602,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   ```bash CLI
   ant beta:messages create --beta context-management-2025-06-27 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   messages:
     - role: user
@@ -1629,7 +1631,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client = anthropic.Anthropic()
 
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       messages=[
           {
@@ -1669,7 +1671,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   });
 
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     messages: [
       {
@@ -1723,7 +1725,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   var parameters = new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 16000,
       Messages = [
           new BetaUserMessageParam { Content = "Search for the latest developments in quantum error correction and summarize the key breakthroughs." }
@@ -1756,7 +1758,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Search for the latest developments in quantum error correction and summarize the key breakthroughs.")),
@@ -1811,7 +1813,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(16000L)
           .addUserMessage("Search for the latest developments in quantum error correction and summarize the key breakthroughs.")
           .addTool(BetaWebSearchTool20250305.builder()
@@ -1851,7 +1853,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
               'content' => 'Search for the latest developments in quantum error correction and summarize the key breakthroughs.'
           ]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       betas: ['context-management-2025-06-27'],
       tools: [
           [
@@ -1891,7 +1893,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 16000,
     messages: [
       {
@@ -1967,7 +1969,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
            breakthroughs.",
       );
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(16_000)
           .messages([question])
           .add_tool(BetaWebSearchTool20250305::new().max_uses(5))
@@ -2059,7 +2061,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
     -H "content-type: application/json" \
     -H "anthropic-beta: context-management-2025-06-27" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "messages": [
         {
           "role": "user",
@@ -2086,7 +2088,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   ```bash CLI
   ant beta:messages count-tokens --beta context-management-2025-06-27 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   messages:
     - role: user
       content: Continue our conversation...
@@ -2104,7 +2106,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   ```python Python
   response = client.beta.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       messages=[{"role": "user", "content": "Continue our conversation..."}],
       betas=["context-management-2025-06-27"],
       context_management={
@@ -2131,7 +2133,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   });
 
   const response = await anthropic.beta.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     messages: [
       {
         role: "user",
@@ -2175,7 +2177,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       Messages = [new BetaUserMessageParam { Content = "Continue our conversation..." }],
       Betas = [AnthropicBeta.ContextManagement2025_06_27],
       ContextManagement = new BetaContextManagementConfig
@@ -2201,7 +2203,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.CountTokens(context.TODO(), anthropic.BetaMessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Continue our conversation...")),
   	},
@@ -2245,7 +2247,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCountTokensParams params = MessageCountTokensParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .addUserMessage("Continue our conversation...")
           .addBeta(AnthropicBeta.CONTEXT_MANAGEMENT_2025_06_27)
           .contextManagement(BetaContextManagementConfig.builder()
@@ -2275,7 +2277,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       messages: [
           ['role' => 'user', 'content' => 'Continue our conversation...']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       betas: ['context-management-2025-06-27'],
       contextManagement: [
           'edits' => [
@@ -2303,7 +2305,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client = Anthropic::Client.new
 
   response = client.beta.messages.count_tokens(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     messages: [
       { role: "user", content: "Continue our conversation..." }
     ],
@@ -2353,7 +2355,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
           .trigger(BetaInputTokensTrigger::new(30_000))
           .keep(BetaToolUsesKeep::new(5));
       let params = MessageCountTokensParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .messages([BetaMessageParam::user("Continue our conversation...")])
           .add_beta(AnthropicBeta::ContextManagement2025_06_27)
           .context_management(BetaContextManagementConfig::new().add_edit(edit))
@@ -2397,7 +2399,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
     -H "content-type: application/json" \
     -H "anthropic-beta: context-management-2025-06-27" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [
         {
@@ -2421,7 +2423,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   ```bash CLI
   ant beta:messages create --beta context-management-2025-06-27 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   messages:
     - role: user
@@ -2437,7 +2439,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   ```python Python
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[{"role": "user", "content": "Hello"}],
       tools=[{"type": "memory_20250818", "name": "memory"}],
@@ -2452,7 +2454,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   });
 
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [{ role: "user", content: "Hello" }],
     tools: [
@@ -2478,7 +2480,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
   var parameters = new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [new BetaUserMessageParam { Content = "Hello" }],
       Tools = [
@@ -2499,7 +2501,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello")),
@@ -2530,7 +2532,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addUserMessage("Hello")
           .addTool(BetaMemoryTool20250818.builder().build())
@@ -2553,7 +2555,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       messages: [
           ['role' => 'user', 'content' => 'Hello']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       betas: ['context-management-2025-06-27'],
       tools: [
           [
@@ -2575,7 +2577,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [{ role: "user", content: "Hello" }],
     tools: [
@@ -2616,7 +2618,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       let edit = BetaClearToolUses20250919Edit::new();
       let question = BetaMessageParam::user("Hello");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(4096)
           .messages([question])
           .add_tool(BetaMemoryTool20250818::new())
@@ -2630,6 +2632,8 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 </CodeGroup>
 
 记忆工具会[指示 Claude 在工作过程中保存其进度](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool#prompting-guidance)。当上下文接近清除阈值时，API 还会警告 Claude 在重要信息被清除之前将其保存。
+
+在 Claude Opus 5.6 和 Claude Sonnet 5.6 上，API 不会发送此警告，因此请测试 Claude 是否能及时保存其所需的内容。如果 Claude 丢失了它从某个工具结果中需要的内容，请在 `exclude_tools` (java, php: `excludeTools`; csharp, go: `ExcludeTools`) [配置选项](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#configuration-options-for-tool-result-clearing)中列出该工具。这样该工具的结果将永远不会被清除，但它们会持续占用上下文。
 
 ## 客户端压缩（SDK）
 
@@ -2682,7 +2686,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
     const client = new Anthropic();
 
     const runner = client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [readFile],
       messages: [{ role: "user", content: "What's in config.json?" }],
@@ -2724,7 +2728,7 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
     client = Anthropic::Client.new
 
     runner = client.beta.messages.tool_runner(
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [ReadFile.new],
       messages: [{ role: "user", content: "What's in config.json?" }],
@@ -2818,7 +2822,7 @@ Claude 会基于此摘要继续工作，就如同它是原始的对话历史一�
     const client = new Anthropic();
 
     const runner = client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [readFile],
       messages: [{ role: "user", content: "What's in config.json?" }],
@@ -2861,7 +2865,7 @@ Claude 会基于此摘要继续工作，就如同它是原始的对话历史一�
     client = Anthropic::Client.new
 
     runner = client.beta.messages.tool_runner(
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [ReadFile.new],
       messages: [{ role: "user", content: "What's in config.json?" }],
@@ -2908,7 +2912,7 @@ Claude 会基于此摘要继续工作，就如同它是原始的对话历史一�
     const client = new Anthropic();
 
     const runner = client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [readFile],
       messages: [{ role: "user", content: "What's in config.json?" }],
@@ -2954,7 +2958,7 @@ Claude 会基于此摘要继续工作，就如同它是原始的对话历史一�
     client = Anthropic::Client.new
 
     runner = client.beta.messages.tool_runner(
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [ReadFile.new],
       messages: [{ role: "user", content: "What's in config.json?" }],
@@ -3004,7 +3008,7 @@ Claude 会基于此摘要继续工作，就如同它是原始的对话历史一�
     const client = new Anthropic();
 
     const runner = client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [readFile],
       messages: [{ role: "user", content: "What's in config.json?" }],
@@ -3055,7 +3059,7 @@ Claude 会基于此摘要继续工作，就如同它是原始的对话历史一�
     client = Anthropic::Client.new
 
     runner = client.beta.messages.tool_runner(
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [ReadFile.new],
       messages: [{ role: "user", content: "What's in config.json?" }],
@@ -3235,7 +3239,7 @@ SDK 将总用量计算为 63,000 + 0 + 270,000 + 1,400 = 334,400 个令牌。然
     client = Anthropic::Client.new
 
     runner = client.beta.messages.tool_runner(
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [ReadFile.new],
       messages: [{ role: "user", content: "What's in config.json?" }],

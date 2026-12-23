@@ -137,7 +137,11 @@ Stream Events
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `--workspace-id: optional string` (header parameter)
 
@@ -2115,11 +2119,19 @@ Stream Events
 
         Model identifier and configuration.
 
-        - `id: "claude-fable-5-2" or "claude-haiku-5-5" or "claude-sonnet-5-5" or 13 more or string`
+        - `id: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 15 more or string`
 
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `"claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `"claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
 
           - `"claude-fable-5-2"`
 
@@ -3398,4 +3410,20 @@ ant beta:sessions:events stream \
   "type": "user.message",
   "processed_at": "2026-03-15T10:00:00Z"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:sessions:events stream \
+  --session-id sesn_011CZkZAtmR3yMPDzynEDxu7
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:sessions:events stream \
+  --session-id sesn_011CZkZAtmR3yMPDzynEDxu7
 ```

@@ -229,8 +229,8 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.25.0")
-        implementation("com.anthropic:anthropic-java-google-cloud:3.25.0")
+        implementation("com.anthropic:anthropic-java:3.27.0")
+        implementation("com.anthropic:anthropic-java-google-cloud:3.27.0")
         ```
       </Tab>
 
@@ -239,12 +239,12 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-google-cloud</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         ```
       </Tab>
@@ -309,7 +309,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
 
 本文档其他地方的代码示例会创建 Claude API 客户端并读取 API 密钥。要在 Claude Models on Google Cloud (Anthropic managed) 上运行这些示例，请将其导入语句和客户端构造函数替换为以下示例中的内容。对于 cURL 示例，请应用前面列出的三处不同。
 
-在运行这些示例之前，请完成[进行 API 调用之前](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#before-making-api-calls)中的步骤。
+在运行这些示例之前，请完成[进行 API 调用之前](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#before-making-api-calls)中的步骤。如果您有零数据保留（ZDR）安排，请在调用 Claude Opus 5.6 之前[检查它是否适用于该模型](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention)。
 
 <CodeGroup>
   ```bash cURL
@@ -318,7 +318,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
     -H "content-type: application/json" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "Hello, Claude"}
@@ -328,7 +328,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -339,7 +339,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
   client = AnthropicGoogleCloud()
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -352,7 +352,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
   const client = new AnthropicGoogleCloud();
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }]
   });
@@ -367,7 +367,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }]
   };
@@ -392,7 +392,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
   	}
 
   	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -421,7 +421,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
 
       Message message = client.messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .addUserMessage("Hello, Claude")
               .build()
@@ -438,7 +438,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
   $client = new Client();
 
   $message = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
   );
@@ -452,7 +452,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
   client = Anthropic::GoogleCloudClient.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }]
   )
@@ -469,7 +469,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
   let client = google_cloud::Client::from_env()?;
 
   let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 1024);
   let message = client.messages().create(params).await?;
   println!("{message:#?}");
   ```
@@ -489,12 +489,14 @@ Claude Models on Google Cloud (Anthropic managed) 使用与 Claude API 相同的
 | Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5-1` |
 | Claude Fable 5 | `claude-fable-5` |
 | Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5` |
+| Claude Opus 5.6 | `claude-opus-5-6` |
 | Claude Opus 5.5 | `claude-opus-5-5` |
 | Claude Opus 5 | `claude-opus-5` |
 | Claude Opus 4.8 | `claude-opus-4-8` |
 | Claude Opus 4.7 | `claude-opus-4-7` |
 | Claude Opus 4.6 | `claude-opus-4-6` |
 | Claude Opus 4.5 ([deprecated](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | `claude-opus-4-5-20251101` |
+| Claude Sonnet 5.6 | `claude-sonnet-5-6` |
 | Claude Sonnet 5.5 | `claude-sonnet-5-5` |
 | Claude Sonnet 5 | `claude-sonnet-5` |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6` |
@@ -652,7 +654,7 @@ Go 和 Java 与其他 SDK 有所不同：
 * [消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads) (Beta)
 * [对话中途的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)
   * [对话中途的工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes) (Beta)
-  * [轮次范围的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages) (Beta)
+  * [轮次作用域的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages) (Beta)
 * [多语言支持](https://platform.claude.com/docs/zh-CN/build-with-claude/multilingual-support)
 * [按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand) (Beta)
   * [工具运行器压缩辅助方法](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#compact-in-a-loop) (Beta)
@@ -668,9 +670,10 @@ Go 和 Java 与其他 SDK 有所不同：
   * [自动缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#automatic-caching)
   * [缓存诊断](https://platform.claude.com/docs/zh-CN/build-with-claude/cache-diagnostics)
   * [显式缓存断点](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#explicit-cache-breakpoints)
+* [Resumable Messages](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption) (Beta)
 * [SDK 中间件](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/middleware)
 * [搜索结果](https://platform.claude.com/docs/zh-CN/build-with-claude/search-results)
-* [流式拒绝](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals)
+* [流式传输拒绝](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals)
 * [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)
   * [严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)
   * [类型化结构化输出辅助工具](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#usage)
@@ -679,10 +682,11 @@ Go 和 Java 与其他 SDK 有所不同：
 * [思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)
   * [自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive)
   * [扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)
-  * [Interleaved thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/interleaved)
+  * [交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/interleaved)
   * [保留思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)
-  * [Progress updates](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates) (Beta)
-  * [Turning off thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off)
+  * [进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates) (Beta)
+  * [思考标题](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/titles) (Beta)
+  * [关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off)
 * [阈值压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold) (Beta)
 * [令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)
 * [工具运行器](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner) (Beta)
@@ -885,6 +889,8 @@ Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的
 
 如需申请零数据保留（ZDR），请联系您的 Anthropic 客户代表。其他 Anthropic 组织上的 ZDR 安排不会延续到您用于 Claude Models on Google Cloud (Anthropic managed) 的组织。
 
+ZDR 安排可能并不适用于所有模型。[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（包括 Claude Opus 5.6）要求 30 天的数据保留，除非您的组织有资格在 ZDR 下使用它们。请向您的客户代表询问您是否符合资格。如果您不符合资格，请将需要 ZDR 的工作负载保留在没有此要求的模型上，或参阅[使用受管控模型的其他方式](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+
 ### 监控和日志记录
 
 [Cloud Audit Logs](https://cloud.google.com/logging/docs/audit) 会记录您项目中 Claude Models on Google Cloud (Anthropic managed) 的 API 活动。这些条目显示在 `claude.googleapis.com` 服务下。它们仅涵盖经过该服务的请求。它们会显示何时有人打开 Claude Console（在管理员活动日志中），但可能会遗漏此后发生的操作。要记录在 Claude Console 中所做的更改，请[开启 Compliance API](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#compliance-api) 并读取其 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。
@@ -936,7 +942,7 @@ Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的
 
     <CodeGroup exclude="shell:CLI">
       ```bash cURL
-      curl https://aiplatform.googleapis.com/v1/projects/MY_PROJECT_ID/locations/global/publishers/anthropic/models/claude-opus-5-5:rawPredict \
+      curl https://aiplatform.googleapis.com/v1/projects/MY_PROJECT_ID/locations/global/publishers/anthropic/models/claude-opus-5-6:rawPredict \
         -H "Authorization: Bearer $(gcloud auth print-access-token)" \
         -H "Content-Type: application/json" \
         -d '{
@@ -1050,7 +1056,7 @@ Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的
         -H "content-type: application/json" \
         -H "anthropic-version: 2026-10-21" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "messages": [
             {"role": "user", "content": "Hello, Claude"}
@@ -1060,7 +1066,7 @@ Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的
 
       ```bash CLI
       ant messages create \
-        --model claude-opus-5-5 \
+        --model claude-opus-5-6 \
         --max-tokens 1024 \
         --message '{role: user, content: "Hello, Claude"}'
       ```

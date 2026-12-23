@@ -33,6 +33,7 @@ description: 用备份替换自托管 Claude Managed Agents 部署的数据库�
 要恢复备份，您需要以下内容：
 
 * **备份及其备份密钥：** 您在[备份数据库](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#back-up-the-database)时创建了这两者。在命令中，将 `cma_server-<old-version>.dump.age` 和 `cma-backup.agekey` 替换为它们的路径。
+* **`age`：** 加载备份的命令会使用 [`age` 加密工具](https://age-encryption.org)对其进行解密。请使用 1.4.0 或更高版本。
 * **旧版本的归档和设置：** 如果您尚未完成，请[准备旧版本的文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/roll-back#prepare-the-old-files)并[关闭空闲清理](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/roll-back#turn-off-idle-cleanup)。
 * **可容纳两个数据库的磁盘空间：** 您当前的数据库会一直保留，直到您将其删除。
 * **数据库管理员登录（如果您在 Kubernetes 上部署）：** 您将使用它来创建、重命名和删除数据库。
@@ -60,7 +61,7 @@ description: 用备份替换自托管 Claude Managed Agents 部署的数据库�
          | PGSSLMODE=require pg_restore -d '<connection-string-for-restored-database>' --no-owner --exit-on-error
        ```
 
-    加载成功时不会输出任何内容。如果出现错误，请修复其原因，运行 `DROP DATABASE <database>_restored;`，然后重复步骤 2 和 3。
+    如果出现错误，请修复其原因，运行 `DROP DATABASE <database>_restored;`，然后重复步骤 2 和 3。
   </Tab>
 
   <Tab title="Docker Compose">
@@ -439,7 +440,7 @@ description: 用备份替换自托管 Claude Managed Agents 部署的数据库�
          | PGSSLMODE=require pg_restore -d '<connection-string-for-restored-database>' --no-owner --exit-on-error
        ```
 
-    加载成功时不会输出任何内容。如果出现错误，请修复其原因，运行 `DROP DATABASE <database>_restored;`，然后重复步骤 2 和 3。
+    如果出现错误，请修复其原因，运行 `DROP DATABASE <database>_restored;`，然后重复步骤 2 和 3。
 
     完成后，以数据库管理员身份删除第二个数据库：
 

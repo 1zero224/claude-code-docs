@@ -133,7 +133,11 @@ The Models API response can be used to determine information about a specific mo
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `workspace_id: Optional[str]` (header parameter)
 
@@ -493,4 +497,28 @@ print(beta_model_info.id)
   "retires_at": "2019-12-27T18:11:19.117Z",
   "type": "model"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_model_info = client.beta.models.retrieve(
+    model_id="model_id",
+)
+print(beta_model_info.id)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_model_info = client.beta.models.retrieve(
+    model_id="model_id",
+)
+print(beta_model_info.id)
 ```

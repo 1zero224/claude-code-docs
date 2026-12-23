@@ -33,7 +33,7 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
     要调用 Compliance API，您需要改为创建以下两种密钥类型之一：
 
     * **如需完整的 Compliance API 访问权限（[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)以及聊天、文件、项目、会话、用户、组织元数据和组织设置），**&#x7531;主要所有者或组织所有者在 claude.ai 中创建 [Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)（合规访问密钥）。
-    * **如需活动源和 Safety Cases API 访问权限，**&#x7531;您的 Claude Console 组织中的组织管理员在 Claude Console 中创建 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)。该组织必须已启用 Compliance API，并且管理员必须在 Compliance API 处于启用状态时创建 Admin API 密钥，该密钥才会携带 `read:compliance_activities` 作用域。如果管理员在您的组织可以使用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 期间创建该密钥，该密钥也可以访问该 API。通过该 API，该密钥可以读取被标记的消息并响应 Safety Cases。您无法排除此访问权限，因此请限制可以创建和持有密钥的人员。
+    * **如需活动源访问权限，**&#x7531;组织管理员在 Claude Console 中创建 [Console Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)。只有当管理员在该组织已启用 Compliance API 期间创建该密钥时，该密钥才会携带 `read:compliance_activities` 作用域。有关该密钥还可以访问哪些内容，请参阅 Compliance API 设置页面上的[您需要哪种密钥？](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)。
   </Accordion>
 
   <Accordion title="我可以将常规的 Claude API 密钥用于 Compliance API 吗？">
@@ -43,7 +43,14 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
   </Accordion>
 
   <Accordion title="为什么我的 Admin API 密钥在聊天或文件端点上返回 403？">
-    Admin API 密钥唯一的 Compliance API “scope”（作用域）是 `read:compliance_activities`，它仅授权访问活动源。其他所有 Compliance API 端点都需要只有在 claude.ai 中创建的 Compliance Access Key 才能携带的作用域。例外情况是 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)：在该 API 可用期间创建的 Admin API 密钥也会携带该 API 的作用域。使用 Admin API 密钥调用内容或目录端点会返回 403，并指明该端点系列所需的作用域：聊天、文件、项目、项目附件、会话、用户和群组成员需要 `read:compliance_user_data`，组织、角色、群组和有效组织设置需要 `read:compliance_org_data`。例如，列出聊天会返回以下响应。
+    这些端点需要只有在 claude.ai 中创建的 Compliance Access Key 才能携带的 “scope”（作用域）。使用 Console Admin API 密钥调用内容或目录端点会返回 403，并指明该端点系列所需的作用域：
+
+    | 作用域 | 端点系列 |
+    | ----- | ----- |
+    | `read:compliance_user_data` | 聊天、文件、项目、项目附件、会话、用户和群组成员 |
+    | `read:compliance_org_data` | 组织、角色、群组和有效组织设置 |
+
+    例如，列出聊天会返回以下响应。
 
     ```json Response
     {

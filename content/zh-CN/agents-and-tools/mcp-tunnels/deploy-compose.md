@@ -1,20 +1,20 @@
 ---
 title: 使用 Docker Compose 为 Claude Platform 部署 MCP 隧道
 url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-compose
-description: 使用 Docker Compose 在虚拟机上安装 MCP 隧道堆栈。
+description: 使用 Docker Compose 在虚拟机上安装 MCP 隧道栈。
 ---
 
 <Note>
   Claude Platform 上的 MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。有关 Claude Enterprise，请参阅 [Claude Enterprise 中的 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/overview)。
 </Note>
 
-本指南将[隧道堆栈](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)作为经过加固的容器部署在单个主机上。相同的配置可以复制到多个主机上以实现高可用性。
+本指南将[隧道栈](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)作为经过加固的容器部署在单个主机上。相同的配置可以复制到多个主机上以实现高可用性。
 
 ## 开始之前
 
 您需要：
 
-* **一个隧道。** 使用编程访问时，如果您未提供隧道 ID，[设置组件](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)会为您创建一个隧道；如果要改为连接到现有隧道，请[在 Claude Console 中创建隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#create-a-tunnel)并记录隧道 ID（`tnl_...`）。手动配置始终从在 Console 中创建的隧道开始。
+* **一个隧道。** 使用程序化访问时，如果您未提供隧道 ID，[设置组件](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)会为您创建一个隧道；如果要改为连接到现有隧道，请[在 Claude Console 中创建隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#create-a-tunnel)并记录隧道 ID（`tnl_...`）。手动配置始终从在 Console 中创建的隧道开始。
 
 * **主机向 Tunnels API 进行身份验证的方式。**
 

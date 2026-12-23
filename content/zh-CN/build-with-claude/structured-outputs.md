@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -36,7 +38,7 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
-如果您的代码需要解析 Claude 的回答，缺少一个字段就可能导致下一步出错。“Structured outputs”（结构化输出）使 Claude 的响应遵循特定的 schema，确保输出有效且可解析，便于下游处理。结构化输出包含两个功能：JSON 输出（`output_config.format`），用于设置 Claude 响应的格式；以及严格工具使用。本页介绍 JSON 输出。
+如果您的代码需要解析 Claude 的回答，缺少一个字段就可能导致下一步出错。“Structured outputs”（结构化输出）使 Claude 的响应遵循特定的 schema，以便您的代码能够解析它们。结构化输出包含两个功能：JSON 输出（`output_config.format`），用于设置 Claude 响应的格式；以及严格工具使用。本页介绍 JSON 输出。
 
 ## 何时使用结构化输出
 
@@ -47,19 +49,15 @@ featureMetadata:
 * 生成结构化报告或[格式化 API 响应](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/format-api-responses)
 * 即使经过精心设计提示，仍然得到无效的 JSON、缺少字段、类型不一致或其他违反 schema 的情况
 
-如果无效的工具输入会导致您的应用程序出错，请使用[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)（`strict: true`）来保证对工具名称和输入进行 schema 验证。您可以单独使用 JSON 输出和严格工具使用，也可以[在同一请求中一起使用](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/combine-with-strict-tool-use)。
+如果无效的工具输入会导致您的应用程序出错，请使用[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)（`strict: true`）来保证对工具名称和输入进行 schema 验证。您可以单独使用 JSON 输出和严格工具使用，也可以在同一请求中一起使用。同时使用两者时，Claude 可能会先调用工具（`tool_use` 块），也可能直接以 JSON 响应（`text` 块），因此请检查每个块的类型。
+
+如果您使用的是 Claude 5.5 或更早的模型，请参阅 [Claude 5.5 及更早模型上的结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/earlier-models)。
 
 ## 结构化输出的工作原理
 
-要从一封销售邮件中提取姓名和电子邮件地址，您只需描述这两个字段，Claude 的回答就会是包含这些字段的 JSON。您可以将结构描述为 JSON schema 或您所用语言中的类型，并随请求一起发送。Claude 会在响应的文本内容块中返回与您的 schema 匹配的有效 JSON。
+要从一封销售邮件中提取姓名和电子邮件地址，您只需描述这两个字段，Claude 的回答就会是包含这些字段的 JSON。您可以将结构描述为 JSON schema 或您所用语言中的类型，并随请求一起发送。Claude 会在响应的文本内容块中返回遵循您的 schema 的 JSON。
 
-结构化输出保证响应符合 schema：
-
-* **始终有效：**&#x4E0D;再出现 JSON 解析错误
-* **类型安全：**&#x4FDD;证字段类型和必填字段
-* **可靠：**&#x65E0;需因违反 schema 而重试
-
-对于响应与您的 schema 不匹配的情况，请参阅[结构化输出故障排除](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting)。
+在极少数情况下，响应可能与您的 schema 不匹配。在晚于 Claude 5.5 的模型上，停止原因可以告诉您何时发生这种情况。要了解更多信息，请参阅[结构化输出故障排除](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed)。
 
 响应 schema 仅适用于 Claude 的直接输出，不适用于工具调用、工具结果或[思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。Claude 可以自由思考，同时仍在最终响应中生成结构化输出。
 
@@ -77,7 +75,7 @@ featureMetadata:
       -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
       -H "anthropic-version: 2026-10-21" \
       -d '{
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "messages": [
           {
@@ -119,7 +117,7 @@ featureMetadata:
   <Tab title="CLI">
     ```bash
     ant messages create <<'YAML'
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     max_tokens: 1024
     messages:
       - role: user
@@ -170,7 +168,7 @@ featureMetadata:
     client = Anthropic()
 
     response = client.messages.parse(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=1024,
         messages=[
             {
@@ -212,7 +210,7 @@ featureMetadata:
     const client = new Anthropic();
 
     const response = await client.messages.parse({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [
         {
@@ -254,7 +252,7 @@ featureMetadata:
 
     var response = await client.Messages.Create<ContactInfo>(new MessageCreateParams
     {
-        Model = Model.ClaudeOpus5_5,
+        Model = Model.ClaudeOpus5_6,
         MaxTokens = 1024,
         Messages = [
             new UserMessageParam
@@ -303,7 +301,7 @@ featureMetadata:
 
     	var contact ContactInfo
     	_, err := client.Beta.Messages.New(context.Background(), anthropic.BetaMessageNewParams{
-    		Model:     anthropic.ModelClaudeOpus5_5,
+    		Model:     anthropic.ModelClaudeOpus5_6,
     		MaxTokens: 1024,
     		Messages: []anthropic.BetaMessageParam{
     			anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(
@@ -346,7 +344,7 @@ featureMetadata:
         AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
         StructuredMessageCreateParams<ContactInfo> params = MessageCreateParams.builder()
-            .model(Model.CLAUDE_OPUS_5_5)
+            .model(Model.CLAUDE_OPUS_5_6)
             .maxTokens(1024)
             .addUserMessage("Extract the key information from this email: "
                 + "John Smith (john@example.com) is interested in our Enterprise plan "
@@ -400,7 +398,7 @@ featureMetadata:
                     . 'and wants to schedule a demo for next Tuesday at 2pm.',
             ],
         ],
-        model: 'claude-opus-5-5',
+        model: 'claude-opus-5-6',
         outputConfig: ['format' => ContactInfo::class],
     );
 
@@ -444,7 +442,7 @@ featureMetadata:
     end
 
     message = client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       messages: [{
         role: "user",
@@ -497,7 +495,7 @@ featureMetadata:
             and wants to schedule a demo for next Tuesday at 2pm.";
         let question = MessageParam::user(prompt);
         let params = MessageCreateParams::builder()
-            .model(Model::ClaudeOpus5_5)
+            .model(Model::ClaudeOpus5_6)
             .max_tokens(1024)
             .messages([question])
             .build();
@@ -521,11 +519,29 @@ featureMetadata:
 
 ## 注意事项
 
-* **无效输出：**&#x4EC5;当停止原因为 `end_turn` 时才解析 JSON 输出。拒绝或达到 `max_tokens` 限制可能会使响应在与您的 schema 不匹配时结束。此外，`enum` 或 `const` 值还可能以[不同的大小写](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#enum-value-casing)返回，且不会报错。
+* **停止原因：**&#x5728;解析之前，请检查[停止原因](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons)。拒绝或达到令牌限制可能会使响应提前结束。
+* **不强制执行的值：**&#x41;PI 不会强制执行[字符串长度](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#unsupported-features)或[某些非标准关键字](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#schema-keywords)。请在您的代码中检查这些值。这同样适用于严格工具输入。
+* **服务器工具：**&#x4F7F;用[服务器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools)时，请从最后一个 `text` 块中读取 JSON。较早的块可能包含 Claude 在工具调用（例如网络搜索）前后编写的 JSON 或文本。Python 和 TypeScript 的解析辅助工具会读取第一个 `text` 块，因此对于这些请求，请调用 `client.messages.create()`。
 * **Schema 支持：**&#x7ED3;构化输出支持标准 JSON Schema，但受 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)和[复杂度限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#schema-complexity-limits)约束。
-* **延迟：**&#x7531;于需要[语法编译](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#grammar-compilation-and-caching)，使用某个 schema 的首次请求耗时更长。
+* **延迟：**&#x41;PI 会在 Claude 运行之前[编译 JSON 输出 schema](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#schema-compilation)，对于较大的 schema，这可能会增加延迟。
 * **令牌成本：**&#x43;laude 会自动收到一个额外的"system prompt"（系统提示），用于说明输出格式。它会使您的输入令牌数略有增加，并像其他系统提示一样消耗令牌。有关令牌费率，请参阅[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)。
+* **计费：**&#x5728; [Claude 无法匹配您的 schema 的极少数情况下](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed)，您可能会被计费。
 * **提示缓存：**&#x66F4;改 `output_config.format` 会使该对话线程的所有[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)失效。
+
+## 流式传输结构化输出
+
+结构化输出以大小可能变化的片段进行流式传输。在较长的停顿期间，API 会发送 [`ping` 事件](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming#ping-events)。这些事件的间隔可能长达 30 秒，因此请将空闲超时设置得比这更长。
+
+* **JSON 输出**一次到达一个键和值。较长的字符串值在其前 200 字节之后，通常会逐词到达。
+* **严格工具输入**可能在调用结束时一次性全部到达，也可能一次到达一个参数。请参阅[流式传输严格工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use#streaming-strict-tool-calls)。
+
+在 JSON 输出中，以下每种值都可能整体一次性到达：
+
+* 字符串或数字列表
+* 带有 `enum`、`const`、`format` 或 `pattern` 的字符串
+* 在 Claude Models on Google Cloud (Google managed) 或 Amazon Bedrock 上的任何长字符串
+
+在使用输出之前，请检查 `message_delta` 事件中的停止原因。
 
 ## 功能兼容性
 
@@ -533,11 +549,11 @@ featureMetadata:
 
 * **[批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)：**&#x4EE5; 50% 的折扣大规模处理结构化输出
 * **[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)：**&#x65E0;需编译 schema 即可计算令牌
-* **[流式传输](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)：**&#x50CF;普通响应一样流式传输结构化输出
+* **[流式传输](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)：**&#x4EE5;片段形式接收结构化输出（请参阅[流式传输结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#streaming-structured-outputs)）
 
 JSON 输出与以下功能不兼容：
 
-* **[引用](https://platform.claude.com/docs/zh-CN/build-with-claude/citations)：**&#x5F15;用需要将引用块与文本交错排列，这与严格的 JSON schema 约束相冲突。如果在启用引用的同时使用 `output_config.format`，API 会返回 400 错误。要提取结构化数据并为每个值附带引用，请参阅[获取带引用的结构化数据](https://platform.claude.com/docs/zh-CN/build-with-claude/citations#get-structured-data-with-citations)。
+* **[引用](https://platform.claude.com/docs/zh-CN/build-with-claude/citations)：**&#x5F15;用需要将引用块与文本交错排列，这与严格的 JSON schema 约束相冲突。如果您在启用引用的同时使用 `output_config.format`，API 会返回 400 错误。使用网络搜索时，请求会成功，但 JSON 不包含任何引用。要提取结构化数据并为每个值附带引用，请参阅[获取带引用的结构化数据](https://platform.claude.com/docs/zh-CN/build-with-claude/citations#get-structured-data-with-citations)。
 * **消息预填充：**&#x5728;使用 JSON 输出的请求中，您无法预填充 Claude 的响应。
 
 ## 从 beta 版迁移
@@ -596,12 +612,8 @@ JSON 输出与以下功能不兼容：
     生成可直接用于 API 的响应。
   </Card>
 
-  <Card title="组合使用 JSON 输出和严格工具使用" icon="wrench" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/combine-with-strict-tool-use">
-    在一个请求中获取有效的工具调用和结构化的回答。
-  </Card>
-
   <Card title="结构化输出 schema 规则" icon="check" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules">
-    支持的 JSON Schema 功能、属性顺序、复杂度限制和缓存。
+    支持的 JSON Schema 功能、属性顺序、复杂度限制和 schema 编译。
   </Card>
 
   <Card title="结构化输出 SDK 辅助工具" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/sdk-helpers">
@@ -609,7 +621,7 @@ JSON 输出与以下功能不兼容：
   </Card>
 
   <Card title="结构化输出故障排除" icon="wrench" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting">
-    修复 schema 错误以及与您的 schema 不匹配的输出。
+    修复被截断的 JSON、schema 错误以及意外的值。
   </Card>
 
   <Card title="Claude 的工具使用" icon="wrench" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview">

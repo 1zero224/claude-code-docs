@@ -123,6 +123,8 @@ url: https://platform.claude.com/docs/en/api/go/beta
 
   - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+  - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
   - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 ### Beta API Error Object
@@ -184,6 +186,56 @@ url: https://platform.claude.com/docs/en/api/go/beta
 - `type BetaCMEKOperationUnsupportedErrorDetails`
 
   - `ErrorCode BetaCMEKOperationUnsupportedErrorCode`
+
+### Beta Credential Already Exists Error Details
+
+- `type BetaCredentialAlreadyExistsErrorDetails`
+
+  - `CredentialID string`
+
+    That credential's identifier, starting with `apc_`.
+
+  - `ErrorCode BetaCredentialAlreadyExistsErrorCode`
+
+### Beta Credential Auth Required Error Details
+
+- `type BetaCredentialAuthRequiredErrorDetails`
+
+  - `ErrorCode BetaCredentialAuthRequiredErrorCode`
+
+### Beta Credential Host In Use Error Details
+
+- `type BetaCredentialHostInUseErrorDetails`
+
+  - `CredentialID string`
+
+    That credential's identifier, starting with `apc_`.
+
+  - `ErrorCode BetaCredentialHostInUseErrorCode`
+
+### Beta Credential Host Not Allowed Error Details
+
+- `type BetaCredentialHostNotAllowedErrorDetails`
+
+  - `ErrorCode BetaCredentialHostNotAllowedErrorCode`
+
+### Beta Credential Host Restricted Error Details
+
+- `type BetaCredentialHostRestrictedErrorDetails`
+
+  - `ErrorCode BetaCredentialHostRestrictedErrorCode`
+
+### Beta Credential Limit Exceeded Error Details
+
+- `type BetaCredentialLimitExceededErrorDetails`
+
+  - `ErrorCode BetaCredentialLimitExceededErrorCode`
+
+### Beta Credential Read Only Error Details
+
+- `type BetaCredentialReadOnlyErrorDetails`
+
+  - `ErrorCode BetaCredentialReadOnlyErrorCode`
 
 ### Beta Currency
 
@@ -665,6 +717,46 @@ HTTP status 400, error code `cmek_operation_unsupported`
 
   The request is not supported for an organization that uses customer-managed encryption keys.
 
+### ErrorCodeBetaCredentialAuthRequired
+
+HTTP status 400, error code `credential_auth_required`
+
+- `const ErrorCodeBetaCredentialAuthRequired ErrorCode = "credential_auth_required"`
+
+  The update lets the credential match a request that it did not match before, or changes a setting in `auth`, and leaves the secret out.
+
+### ErrorCodeBetaCredentialHostNotAllowed
+
+HTTP status 400, error code `credential_host_not_allowed`
+
+- `const ErrorCodeBetaCredentialHostNotAllowed ErrorCode = "credential_host_not_allowed"`
+
+  The request includes a host that no credential may reach.
+
+### ErrorCodeBetaCredentialHostRestricted
+
+HTTP status 400, error code `credential_host_restricted`
+
+- `const ErrorCodeBetaCredentialHostRestricted ErrorCode = "credential_host_restricted"`
+
+  The organization has a network rule that blocks requests to a host in the request or requires approval for them.
+
+### ErrorCodeBetaCredentialLimitExceeded
+
+HTTP status 400, error code `credential_limit_exceeded`
+
+- `const ErrorCodeBetaCredentialLimitExceeded ErrorCode = "credential_limit_exceeded"`
+
+  The Bundle holds as many credentials as it can. Only a create returns this.
+
+### ErrorCodeBetaCredentialReadOnly
+
+HTTP status 400, error code `credential_read_only`
+
+- `const ErrorCodeBetaCredentialReadOnly ErrorCode = "credential_read_only"`
+
+  The credential is read-only: it is changed in claude.ai.
+
 ### ErrorCodeBetaExternalKeyNotFound
 
 HTTP status 400, error code `external_key_not_found`
@@ -752,6 +844,22 @@ HTTP status 403, error code `remote_sessions_not_enabled`
 - `const ErrorCodeBetaRemoteSessionsNotEnabled ErrorCode = "remote_sessions_not_enabled"`
 
   Remote sessions are not enabled for the organization.
+
+### ErrorCodeBetaCredentialAlreadyExists
+
+HTTP status 409, error code `credential_already_exists`
+
+- `const ErrorCodeBetaCredentialAlreadyExists ErrorCode = "credential_already_exists"`
+
+  Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`.
+
+### ErrorCodeBetaCredentialHostInUse
+
+HTTP status 409, error code `credential_host_in_use`
+
+- `const ErrorCodeBetaCredentialHostInUse ErrorCode = "credential_host_in_use"`
+
+  `allowed_hosts` covers a host that a read-only credential of the Bundle also covers.
 
 ### ErrorCodeBetaGCPProjectControlledByAnotherOrganization
 
@@ -924,6 +1032,8 @@ The Models API response can be used to determine which models are available for 
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -1302,6 +1412,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Models.List(context.TODO(), anthropic.BetaModelListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Models.List(context.TODO(), anthropic.BetaModelListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get a Model
 
 `client.Beta.Models.Get(ctx, modelID, query) (*BetaModelInfo, error)`
@@ -1431,6 +1593,8 @@ The Models API response can be used to determine information about a specific mo
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -1803,6 +1967,66 @@ func main() {
   "max_tokens": 0,
   "retires_at": "2019-12-27T18:11:19.117Z",
   "type": "model"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaModelInfo, err := client.Beta.Models.Get(
+		context.TODO(),
+		"model_id",
+		anthropic.BetaModelGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaModelInfo.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaModelInfo, err := client.Beta.Models.Get(
+		context.TODO(),
+		"model_id",
+		anthropic.BetaModelGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaModelInfo.ID)
 }
 ```
 
@@ -4813,6 +5037,14 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                          - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                            Powerful intelligence for coding, knowledge work, and long-running agents
+
+                          - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                            Efficient model for coding and agents
+
                           - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -5789,6 +6021,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -8570,6 +8804,14 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                    - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                      Powerful intelligence for coding, knowledge work, and long-running agents
+
+                    - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                      Efficient model for coding and agents
+
                     - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                       Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -9219,19 +9461,20 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   - `StopReason BetaStopReason`
 
-    The reason that we stopped.
+    The reason the response stopped.
 
-    This may be one the following values:
+    Possible values:
 
-    * `"end_turn"`: the model reached a natural stopping point
-    * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-    * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-    * `"tool_use"`: the model invoked one or more tools
-    * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-    * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-    * `"model_context_window_exceeded"`: we exceeded the model's context window
+    * `"end_turn"`: The model reached a natural stopping point.
+    * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+    * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+    * `"tool_use"`: The model called one or more tools.
+    * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+    * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+    * `"model_context_window_exceeded"`: The model reached its context window limit.
+    * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-    In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+    This value is null only in the `message_start` event of a streaming response.
 
     - `const BetaStopReasonEndTurn BetaStopReason = "end_turn"`
 
@@ -9248,6 +9491,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
     - `const BetaStopReasonRefusal BetaStopReason = "refusal"`
 
     - `const BetaStopReasonModelContextWindowExceeded BetaStopReason = "model_context_window_exceeded"`
+
+    - `const BetaStopReasonSchemaEnforcementFailed BetaStopReason = "schema_enforcement_failed"`
 
   - `StopSequence string`
 
@@ -10321,7 +10566,7 @@ func main() {
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0,
         "input_tokens": 0,
-        "model": "claude-fable-5-2",
+        "model": "claude-opus-5-6",
         "output_tokens": 0,
         "type": "message"
       }
@@ -10371,6 +10616,158 @@ func main() {
 			},
 		}},
 		Model: anthropic.Model("anthropic.claude-opus-5-5"),
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessage.ID)
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessage, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
+		MaxTokens: 1024,
+		Messages: []anthropic.BetaMessageParam{{
+			OfUser: &anthropic.BetaUserMessageParam{
+				Content: []anthropic.BetaContentBlockParamUnion{{
+					OfText: &anthropic.BetaTextBlockParam{
+						Text: "x",
+					},
+				}},
+			},
+		}},
+		Model: anthropic.ModelClaudeOpus5_5,
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessage.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessage, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
+		MaxTokens: 1024,
+		Messages: []anthropic.BetaMessageParam{{
+			OfUser: &anthropic.BetaUserMessageParam{
+				Content: []anthropic.BetaContentBlockParamUnion{{
+					OfText: &anthropic.BetaTextBlockParam{
+						Text: "x",
+					},
+				}},
+			},
+		}},
+		Model: anthropic.ModelClaudeOpus5_5,
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessage.ID)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessage, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
+		MaxTokens: 1024,
+		Messages: []anthropic.BetaMessageParam{{
+			OfUser: &anthropic.BetaUserMessageParam{
+				Content: []anthropic.BetaContentBlockParamUnion{{
+					OfText: &anthropic.BetaTextBlockParam{
+						Text: "x",
+					},
+				}},
+			},
+		}},
+		Model: anthropic.ModelClaudeOpus5_5,
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessage.ID)
+}
+```
+
+#### Example (Google Cloud, Google managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/vertex"
+)
+
+func main() {
+	client, err := vertex.NewClient(context.TODO(), vertex.ClientConfig{Region: "global", ProjectID: "MY_PROJECT_ID"})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessage, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
+		MaxTokens: 1024,
+		Messages: []anthropic.BetaMessageParam{{
+			OfUser: &anthropic.BetaUserMessageParam{
+				Content: []anthropic.BetaContentBlockParamUnion{{
+					OfText: &anthropic.BetaTextBlockParam{
+						Text: "x",
+					},
+				}},
+			},
+		}},
+		Model: anthropic.ModelClaudeOpus5_5,
 	})
 	if err != nil {
 		panic(err.Error())
@@ -13372,6 +13769,14 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
                           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                          - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                            Powerful intelligence for coding, knowledge work, and long-running agents
+
+                          - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                            Efficient model for coding and agents
+
                           - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -14222,6 +14627,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `UserProfileID param.Opt[string] Optional` (header parameter)
@@ -14428,6 +14835,154 @@ func main() {
 			},
 		}},
 		Model: anthropic.Model("anthropic.claude-opus-5-5"),
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageTokensCount.ContextManagement)
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageTokensCount, err := client.Beta.Messages.CountTokens(context.TODO(), anthropic.BetaMessageCountTokensParams{
+		Messages: []anthropic.BetaMessageParam{{
+			OfUser: &anthropic.BetaUserMessageParam{
+				Content: []anthropic.BetaContentBlockParamUnion{{
+					OfText: &anthropic.BetaTextBlockParam{
+						Text: "x",
+					},
+				}},
+			},
+		}},
+		Model: anthropic.ModelClaudeOpus5_5,
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageTokensCount.ContextManagement)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageTokensCount, err := client.Beta.Messages.CountTokens(context.TODO(), anthropic.BetaMessageCountTokensParams{
+		Messages: []anthropic.BetaMessageParam{{
+			OfUser: &anthropic.BetaUserMessageParam{
+				Content: []anthropic.BetaContentBlockParamUnion{{
+					OfText: &anthropic.BetaTextBlockParam{
+						Text: "x",
+					},
+				}},
+			},
+		}},
+		Model: anthropic.ModelClaudeOpus5_5,
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageTokensCount.ContextManagement)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageTokensCount, err := client.Beta.Messages.CountTokens(context.TODO(), anthropic.BetaMessageCountTokensParams{
+		Messages: []anthropic.BetaMessageParam{{
+			OfUser: &anthropic.BetaUserMessageParam{
+				Content: []anthropic.BetaContentBlockParamUnion{{
+					OfText: &anthropic.BetaTextBlockParam{
+						Text: "x",
+					},
+				}},
+			},
+		}},
+		Model: anthropic.ModelClaudeOpus5_5,
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageTokensCount.ContextManagement)
+}
+```
+
+#### Example (Google Cloud, Google managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/vertex"
+)
+
+func main() {
+	client, err := vertex.NewClient(context.TODO(), vertex.ClientConfig{Region: "global", ProjectID: "MY_PROJECT_ID"})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageTokensCount, err := client.Beta.Messages.CountTokens(context.TODO(), anthropic.BetaMessageCountTokensParams{
+		Messages: []anthropic.BetaMessageParam{{
+			OfUser: &anthropic.BetaUserMessageParam{
+				Content: []anthropic.BetaContentBlockParamUnion{{
+					OfText: &anthropic.BetaTextBlockParam{
+						Text: "x",
+					},
+				}},
+			},
+		}},
+		Model: anthropic.ModelClaudeOpus5_5,
 	})
 	if err != nil {
 		panic(err.Error())
@@ -17463,6 +18018,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                               See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                              - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                                Powerful intelligence for coding, knowledge work, and long-running agents
+
+                              - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                                Efficient model for coding and agents
+
                               - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                                 Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -18320,6 +18883,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `const BetaThinkingConfigEnabledDisplayUpdates BetaThinkingConfigEnabledDisplay = "updates"`
 
+                - `const BetaThinkingConfigEnabledDisplayTitles BetaThinkingConfigEnabledDisplay = "titles"`
+
             - `type BetaThinkingConfigDisabledParam`
 
               - `Type Disabled`
@@ -18345,6 +18910,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                 - `const BetaThinkingConfigAdaptiveDisplayOmitted BetaThinkingConfigAdaptiveDisplay = "omitted"`
 
                 - `const BetaThinkingConfigAdaptiveDisplayUpdates BetaThinkingConfigAdaptiveDisplay = "updates"`
+
+                - `const BetaThinkingConfigAdaptiveDisplayTitles BetaThinkingConfigAdaptiveDisplay = "titles"`
 
         - `Default`
 
@@ -18810,6 +19377,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `UserProfileID param.Opt[string] Optional` (header parameter)
@@ -19025,6 +19594,92 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.New(context.TODO(), anthropic.BetaMessageBatchNewParams{
+		Requests: []anthropic.BetaMessageBatchNewParamsRequest{{
+			CustomID: "my-custom-id-1",
+			Params: anthropic.BetaMessageBatchNewParamsRequestParams{
+				MaxTokens: 1024,
+				Messages: []anthropic.BetaMessageParam{{
+					OfUser: &anthropic.BetaUserMessageParam{
+						Content: []anthropic.BetaContentBlockParamUnion{{
+							OfText: &anthropic.BetaTextBlockParam{
+								Text: "x",
+							},
+						}},
+					},
+				}},
+				Model: anthropic.ModelClaudeOpus5_5,
+			},
+		}},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.New(context.TODO(), anthropic.BetaMessageBatchNewParams{
+		Requests: []anthropic.BetaMessageBatchNewParamsRequest{{
+			CustomID: "my-custom-id-1",
+			Params: anthropic.BetaMessageBatchNewParamsRequestParams{
+				MaxTokens: 1024,
+				Messages: []anthropic.BetaMessageParam{{
+					OfUser: &anthropic.BetaUserMessageParam{
+						Content: []anthropic.BetaContentBlockParamUnion{{
+							OfText: &anthropic.BetaTextBlockParam{
+								Text: "x",
+							},
+						}},
+					},
+				}},
+				Model: anthropic.ModelClaudeOpus5_5,
+			},
+		}},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
 ### Retrieve a Message Batch
 
 `client.Beta.Messages.Batches.Get(ctx, messageBatchID, query) (*BetaMessageBatch, error)`
@@ -19154,6 +19809,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -19337,6 +19994,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.Get(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.Get(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
 ### List Message Batches
 
 `client.Beta.Messages.Batches.List(ctx, params) (*Page[BetaMessageBatch], error)`
@@ -19478,6 +20195,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -19664,6 +20383,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Messages.Batches.List(context.TODO(), anthropic.BetaMessageBatchListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Messages.Batches.List(context.TODO(), anthropic.BetaMessageBatchListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Cancel a Message Batch
 
 `client.Beta.Messages.Batches.Cancel(ctx, messageBatchID, body) (*BetaMessageBatch, error)`
@@ -19795,6 +20566,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -19978,6 +20751,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.Cancel(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchCancelParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.Cancel(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchCancelParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
 ### Delete a Message Batch
 
 `client.Beta.Messages.Batches.Delete(ctx, messageBatchID, body) (*BetaDeletedMessageBatch, error)`
@@ -20110,6 +20943,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -20188,6 +21023,66 @@ func main() {
   "id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedMessageBatch, err := client.Beta.Messages.Batches.Delete(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedMessageBatch.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedMessageBatch, err := client.Beta.Messages.Batches.Delete(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedMessageBatch.ID)
 }
 ```
 
@@ -20322,6 +21217,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -23115,6 +24012,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                          - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                            Powerful intelligence for coding, knowledge work, and long-running agents
+
+                          - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                            Efficient model for coding and agents
+
                           - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -23764,19 +24669,20 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         - `StopReason BetaStopReason`
 
-          The reason that we stopped.
+          The reason the response stopped.
 
-          This may be one the following values:
+          Possible values:
 
-          * `"end_turn"`: the model reached a natural stopping point
-          * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-          * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-          * `"tool_use"`: the model invoked one or more tools
-          * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-          * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-          * `"model_context_window_exceeded"`: we exceeded the model's context window
+          * `"end_turn"`: The model reached a natural stopping point.
+          * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+          * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+          * `"tool_use"`: The model called one or more tools.
+          * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+          * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+          * `"model_context_window_exceeded"`: The model reached its context window limit.
+          * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-          In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+          This value is null only in the `message_start` event of a streaming response.
 
           - `const BetaStopReasonEndTurn BetaStopReason = "end_turn"`
 
@@ -23793,6 +24699,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
           - `const BetaStopReasonRefusal BetaStopReason = "refusal"`
 
           - `const BetaStopReasonModelContextWindowExceeded BetaStopReason = "model_context_window_exceeded"`
+
+          - `const BetaStopReasonSchemaEnforcementFailed BetaStopReason = "schema_enforcement_failed"`
 
         - `StopSequence string`
 
@@ -24473,6 +25381,72 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	stream := client.Beta.Messages.Batches.ResultsStreaming(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchResultsParams{},
+	)
+	for stream.Next() {
+		fmt.Printf("%+v\n", stream.Current())
+	}
+	err = stream.Err()
+	if err != nil {
+		panic(err.Error())
+	}
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	stream := client.Beta.Messages.Batches.ResultsStreaming(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchResultsParams{},
+	)
+	for stream.Next() {
+		fmt.Printf("%+v\n", stream.Current())
+	}
+	err = stream.Err()
+	if err != nil {
+		panic(err.Error())
+	}
+}
+```
+
 ## Beta › Agents
 
 ### Create Agent
@@ -24500,6 +25474,14 @@ Create Agent
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -25379,6 +26361,8 @@ Create Agent
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -25450,6 +26434,14 @@ Create Agent
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -26283,6 +27275,76 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsAgent, err := client.Beta.Agents.New(context.TODO(), anthropic.BetaAgentNewParams{
+		Model: anthropic.BetaManagedAgentsModelConfigParams{
+			ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+			Effort: anthropic.BetaManagedAgentsModelConfigParamsEffortUnion{
+				OfBetaManagedAgentsModelConfigEffortBetaManagedAgentsEffortLevel: anthropic.String("high"),
+			},
+			Speed: anthropic.BetaManagedAgentsModelConfigParamsSpeedStandard,
+		},
+		Name: "My First Agent",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsAgent.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsAgent, err := client.Beta.Agents.New(context.TODO(), anthropic.BetaAgentNewParams{
+		Model: anthropic.BetaManagedAgentsModelConfigParams{
+			ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+			Effort: anthropic.BetaManagedAgentsModelConfigParamsEffortUnion{
+				OfBetaManagedAgentsModelConfigEffortBetaManagedAgentsEffortLevel: anthropic.String("high"),
+			},
+			Speed: anthropic.BetaManagedAgentsModelConfigParamsSpeedStandard,
+		},
+		Name: "My First Agent",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsAgent.ID)
+}
+```
+
 ### List Agents
 
 `client.Beta.Agents.List(ctx, params) (*PageCursor[BetaManagedAgentsAgent], error)`
@@ -26433,6 +27495,8 @@ List Agents
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -26504,6 +27568,14 @@ List Agents
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -27333,6 +28405,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Agents.List(context.TODO(), anthropic.BetaAgentListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Agents.List(context.TODO(), anthropic.BetaAgentListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get Agent
 
 `client.Beta.Agents.Get(ctx, agentID, params) (*BetaManagedAgentsAgent, error)`
@@ -27467,6 +28591,8 @@ Get Agent
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -27538,6 +28664,14 @@ Get Agent
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -28366,6 +29500,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsAgent, err := client.Beta.Agents.Get(
+		context.TODO(),
+		"agent_011CZkYpogX7uDKUyvBTophP",
+		anthropic.BetaAgentGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsAgent.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsAgent, err := client.Beta.Agents.Get(
+		context.TODO(),
+		"agent_011CZkYpogX7uDKUyvBTophP",
+		anthropic.BetaAgentGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsAgent.ID)
+}
+```
+
 ### Update Agent
 
 `client.Beta.Agents.Update(ctx, agentID, params) (*BetaManagedAgentsAgent, error)`
@@ -28427,6 +29621,14 @@ Update Agent
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -29280,6 +30482,8 @@ Update Agent
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -29351,6 +30555,14 @@ Update Agent
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -30181,6 +31393,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsAgent, err := client.Beta.Agents.Update(
+		context.TODO(),
+		"agent_011CZkYpogX7uDKUyvBTophP",
+		anthropic.BetaAgentUpdateParams{
+			Description: anthropic.String("updated"),
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsAgent.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsAgent, err := client.Beta.Agents.Update(
+		context.TODO(),
+		"agent_011CZkYpogX7uDKUyvBTophP",
+		anthropic.BetaAgentUpdateParams{
+			Description: anthropic.String("updated"),
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsAgent.ID)
+}
+```
+
 ### Archive Agent
 
 `client.Beta.Agents.Archive(ctx, agentID, body) (*BetaManagedAgentsAgent, error)`
@@ -30309,6 +31585,8 @@ Archive Agent
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -30380,6 +31658,14 @@ Archive Agent
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -31208,6 +32494,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsAgent, err := client.Beta.Agents.Archive(
+		context.TODO(),
+		"agent_011CZkYpogX7uDKUyvBTophP",
+		anthropic.BetaAgentArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsAgent.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsAgent, err := client.Beta.Agents.Archive(
+		context.TODO(),
+		"agent_011CZkYpogX7uDKUyvBTophP",
+		anthropic.BetaAgentArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsAgent.ID)
+}
+```
+
 ## Beta › Agents › Versions
 
 ### List Agent Versions
@@ -31348,6 +32694,8 @@ List Agent Versions
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -31419,6 +32767,14 @@ List Agent Versions
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -32252,6 +33608,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Agents.Versions.List(
+		context.TODO(),
+		"agent_011CZkYpogX7uDKUyvBTophP",
+		anthropic.BetaAgentVersionListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Agents.Versions.List(
+		context.TODO(),
+		"agent_011CZkYpogX7uDKUyvBTophP",
+		anthropic.BetaAgentVersionListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ## Beta › Environments
 
 ### Create Environment
@@ -32494,6 +33910,8 @@ Create a new environment with the specified configuration.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -32718,6 +34136,62 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEnvironment, err := client.Beta.Environments.New(context.TODO(), anthropic.BetaEnvironmentNewParams{
+		Name: "python-data-analysis",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEnvironment.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEnvironment, err := client.Beta.Environments.New(context.TODO(), anthropic.BetaEnvironmentNewParams{
+		Name: "python-data-analysis",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEnvironment.ID)
+}
+```
+
 ### List Environments
 
 `client.Beta.Environments.List(ctx, params) (*PageCursor[BetaEnvironment], error)`
@@ -32855,6 +34329,8 @@ List environments with pagination support.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -33079,6 +34555,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Environments.List(context.TODO(), anthropic.BetaEnvironmentListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Environments.List(context.TODO(), anthropic.BetaEnvironmentListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get Environment
 
 `client.Beta.Environments.Get(ctx, environmentID, query) (*BetaEnvironment, error)`
@@ -33204,6 +34732,8 @@ Retrieve a specific environment by ID.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -33424,6 +34954,66 @@ func main() {
   "type": "environment",
   "updated_at": "2026-03-15T10:00:00Z",
   "scope": "organization"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEnvironment, err := client.Beta.Environments.Get(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEnvironment.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEnvironment, err := client.Beta.Environments.Get(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEnvironment.ID)
 }
 ```
 
@@ -33669,6 +35259,8 @@ Update an existing environment's configuration.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -33903,6 +35495,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEnvironment, err := client.Beta.Environments.Update(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEnvironment.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEnvironment, err := client.Beta.Environments.Update(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEnvironment.ID)
+}
+```
+
 ### Delete Environment
 
 `client.Beta.Environments.Delete(ctx, environmentID, body) (*BetaEnvironmentDeleteResponse, error)`
@@ -34029,6 +35681,8 @@ Delete an environment by ID. Returns a confirmation of the deletion.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -34107,6 +35761,66 @@ func main() {
   "id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
   "type": "environment_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEnvironmentDeleteResponse, err := client.Beta.Environments.Delete(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEnvironmentDeleteResponse.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEnvironmentDeleteResponse, err := client.Beta.Environments.Delete(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEnvironmentDeleteResponse.ID)
 }
 ```
 
@@ -34235,6 +35949,8 @@ Archive an environment by ID. Archived environments cannot be used to create new
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -34458,6 +36174,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEnvironment, err := client.Beta.Environments.Archive(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEnvironment.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEnvironment, err := client.Beta.Environments.Archive(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEnvironment.ID)
+}
+```
+
 ## Beta › Environments › Work
 
 ### Get Work Item
@@ -34589,6 +36365,8 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -34748,6 +36526,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWork, err := client.Beta.Environments.Work.Get(
+		context.TODO(),
+		"work_id",
+		anthropic.BetaEnvironmentWorkGetParams{
+			EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWork.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWork, err := client.Beta.Environments.Work.Get(
+		context.TODO(),
+		"work_id",
+		anthropic.BetaEnvironmentWorkGetParams{
+			EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWork.ID)
+}
+```
+
 ### Poll for Work
 
 `client.Beta.Environments.Work.Poll(ctx, environmentID, params) (*BetaSelfHostedWork, error)`
@@ -34887,6 +36729,8 @@ Long poll for work items in the queue.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -35030,6 +36874,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWork, err := client.Beta.Environments.Work.Poll(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentWorkPollParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWork)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWork, err := client.Beta.Environments.Work.Poll(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentWorkPollParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWork)
+}
+```
+
 ### Acknowledge Work
 
 `client.Beta.Environments.Work.Ack(ctx, workID, params) (*BetaSelfHostedWork, error)`
@@ -35159,6 +37063,8 @@ Acknowledge receipt of a work item, transitioning it from 'queued' to 'starting'
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -35300,6 +37206,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWork, err := client.Beta.Environments.Work.Ack(
+		context.TODO(),
+		"work_id",
+		anthropic.BetaEnvironmentWorkAckParams{
+			EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWork.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWork, err := client.Beta.Environments.Work.Ack(
+		context.TODO(),
+		"work_id",
+		anthropic.BetaEnvironmentWorkAckParams{
+			EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWork.ID)
+}
+```
+
 ### Record Heartbeat
 
 `client.Beta.Environments.Work.Heartbeat(ctx, workID, params) (*BetaSelfHostedWorkHeartbeatResponse, error)`
@@ -35438,6 +37408,8 @@ Record a heartbeat for a work item to maintain the lease.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -35526,6 +37498,70 @@ func main() {
   "state": "queued",
   "ttl_seconds": 0,
   "type": "work_heartbeat"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWorkHeartbeatResponse, err := client.Beta.Environments.Work.Heartbeat(
+		context.TODO(),
+		"work_id",
+		anthropic.BetaEnvironmentWorkHeartbeatParams{
+			EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWorkHeartbeatResponse.LastHeartbeat)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWorkHeartbeatResponse, err := client.Beta.Environments.Work.Heartbeat(
+		context.TODO(),
+		"work_id",
+		anthropic.BetaEnvironmentWorkHeartbeatParams{
+			EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWorkHeartbeatResponse.LastHeartbeat)
 }
 ```
 
@@ -35660,6 +37696,8 @@ Stop a work item, initiating graceful or forced shutdown.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -35820,6 +37858,72 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWork, err := client.Beta.Environments.Work.Stop(
+		context.TODO(),
+		"work_id",
+		anthropic.BetaEnvironmentWorkStopParams{
+			EnvironmentID:                 "env_011CZkZ9X2dpNyB7HsEFoRfW",
+			BetaSelfHostedWorkStopRequest: anthropic.BetaSelfHostedWorkStopRequestParam{},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWork.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWork, err := client.Beta.Environments.Work.Stop(
+		context.TODO(),
+		"work_id",
+		anthropic.BetaEnvironmentWorkStopParams{
+			EnvironmentID:                 "env_011CZkZ9X2dpNyB7HsEFoRfW",
+			BetaSelfHostedWorkStopRequest: anthropic.BetaSelfHostedWorkStopRequestParam{},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWork.ID)
+}
+```
+
 ### List Work Items
 
 `client.Beta.Environments.Work.List(ctx, environmentID, params) (*PageCursor[BetaSelfHostedWork], error)`
@@ -35957,6 +38061,8 @@ This endpoint accepts the environment key as a bearer token. It rejects a Claude
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -36101,6 +38207,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Environments.Work.List(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentWorkListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Environments.Work.List(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentWorkListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Update Work Item
 
 `client.Beta.Environments.Work.Update(ctx, workID, params) (*BetaSelfHostedWork, error)`
@@ -36234,6 +38400,8 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -36402,6 +38570,80 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWork, err := client.Beta.Environments.Work.Update(
+		context.TODO(),
+		"work_id",
+		anthropic.BetaEnvironmentWorkUpdateParams{
+			EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+			BetaSelfHostedWorkUpdateRequest: anthropic.BetaSelfHostedWorkUpdateRequestParam{
+				Metadata: map[string]string{
+					"foo": "string",
+				},
+			},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWork.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWork, err := client.Beta.Environments.Work.Update(
+		context.TODO(),
+		"work_id",
+		anthropic.BetaEnvironmentWorkUpdateParams{
+			EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+			BetaSelfHostedWorkUpdateRequest: anthropic.BetaSelfHostedWorkUpdateRequestParam{
+				Metadata: map[string]string{
+					"foo": "string",
+				},
+			},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWork.ID)
+}
+```
+
 ### Get Queue Statistics
 
 `client.Beta.Environments.Work.Stats(ctx, environmentID, query) (*BetaSelfHostedWorkQueueStats, error)`
@@ -36528,6 +38770,8 @@ Get statistics about the work queue for an environment.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -36619,6 +38863,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWorkQueueStats, err := client.Beta.Environments.Work.Stats(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentWorkStatsParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWorkQueueStats.Depth)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSelfHostedWorkQueueStats, err := client.Beta.Environments.Work.Stats(
+		context.TODO(),
+		"env_011CZkZ9X2dpNyB7HsEFoRfW",
+		anthropic.BetaEnvironmentWorkStatsParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSelfHostedWorkQueueStats.Depth)
+}
+```
+
 ## Beta › Sessions
 
 ### Create Session
@@ -36700,6 +39004,14 @@ Create Session
             The model that will power your agent.
 
             See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+            - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+              Powerful intelligence for coding, knowledge work, and long-running agents
+
+            - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+              Efficient model for coding and agents
 
             - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -37869,6 +40181,8 @@ Create Session
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -37934,6 +40248,14 @@ Create Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -39220,6 +41542,86 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSession, err := client.Beta.Sessions.New(context.TODO(), anthropic.BetaSessionNewParams{
+		Agent: anthropic.BetaSessionNewParamsAgentUnion{
+			OfString: anthropic.String("agent_011CZkYpogX7uDKUyvBTophP"),
+		},
+		EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+		InitialEvents: []anthropic.BetaSessionNewParamsInitialEventUnion{{
+			OfUserMessage: &anthropic.BetaManagedAgentsUserMessageEventParams{
+				Content: []anthropic.BetaManagedAgentsUserMessageEventParamsContentUnion{{
+					OfText: &anthropic.BetaManagedAgentsTextBlockParam{
+						Text: "Where is my order #1234?",
+					},
+				}},
+			},
+		}},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSession.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSession, err := client.Beta.Sessions.New(context.TODO(), anthropic.BetaSessionNewParams{
+		Agent: anthropic.BetaSessionNewParamsAgentUnion{
+			OfString: anthropic.String("agent_011CZkYpogX7uDKUyvBTophP"),
+		},
+		EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+		InitialEvents: []anthropic.BetaSessionNewParamsInitialEventUnion{{
+			OfUserMessage: &anthropic.BetaManagedAgentsUserMessageEventParams{
+				Content: []anthropic.BetaManagedAgentsUserMessageEventParamsContentUnion{{
+					OfText: &anthropic.BetaManagedAgentsTextBlockParam{
+						Text: "Where is my order #1234?",
+					},
+				}},
+			},
+		}},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSession.ID)
+}
+```
+
 ### List Sessions
 
 `client.Beta.Sessions.List(ctx, params) (*BidirectionalPageCursor[BetaManagedAgentsSession], error)`
@@ -39428,6 +41830,8 @@ List Sessions
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -39493,6 +41897,14 @@ List Sessions
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -40771,6 +43183,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Sessions.List(context.TODO(), anthropic.BetaSessionListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Sessions.List(context.TODO(), anthropic.BetaSessionListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get Session
 
 `client.Beta.Sessions.Get(ctx, sessionID, query) (*BetaManagedAgentsSession, error)`
@@ -40897,6 +43361,8 @@ Get Session
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -40962,6 +43428,14 @@ Get Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -42238,6 +44712,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSession, err := client.Beta.Sessions.Get(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSession.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSession, err := client.Beta.Sessions.Get(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSession.ID)
+}
+```
+
 ### Update Session
 
 `client.Beta.Sessions.Update(ctx, sessionID, params) (*BetaManagedAgentsSession, error)`
@@ -42386,6 +44920,8 @@ Update Session
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -42451,6 +44987,14 @@ Update Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -43727,6 +46271,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSession, err := client.Beta.Sessions.Update(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSession.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSession, err := client.Beta.Sessions.Update(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSession.ID)
+}
+```
+
 ### Delete Session
 
 `client.Beta.Sessions.Delete(ctx, sessionID, body) (*BetaManagedAgentsDeletedSession, error)`
@@ -43853,6 +46457,8 @@ Delete Session
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -43906,6 +46512,66 @@ func main() {
 {
   "id": "sesn_011CZkZAtmR3yMPDzynEDxu7",
   "type": "session_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeletedSession, err := client.Beta.Sessions.Delete(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeletedSession.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeletedSession, err := client.Beta.Sessions.Delete(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeletedSession.ID)
 }
 ```
 
@@ -44035,6 +46701,8 @@ Archive Session
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -44100,6 +46768,14 @@ Archive Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -45376,6 +48052,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSession, err := client.Beta.Sessions.Archive(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSession.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSession, err := client.Beta.Sessions.Archive(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSession.ID)
+}
+```
+
 ## Beta › Sessions › Events
 
 ### List Events
@@ -45629,6 +48365,8 @@ List Events
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -47614,6 +50352,14 @@ List Events
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
+
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -48881,6 +51627,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Sessions.Events.List(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionEventListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Sessions.Events.List(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionEventListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Send Events
 
 `client.Beta.Sessions.Events.Send(ctx, sessionID, params) (*BetaManagedAgentsSendSessionEvents, error)`
@@ -49368,6 +52174,8 @@ Send Events
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -49882,6 +52690,86 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSendSessionEvents, err := client.Beta.Sessions.Events.Send(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionEventSendParams{
+			Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
+				OfUserMessage: &anthropic.BetaManagedAgentsUserMessageEventParams{
+					Content: []anthropic.BetaManagedAgentsUserMessageEventParamsContentUnion{{
+						OfText: &anthropic.BetaManagedAgentsTextBlockParam{
+							Text: "Where is my order #1234?",
+						},
+					}},
+				},
+			}},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSendSessionEvents.Data)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSendSessionEvents, err := client.Beta.Sessions.Events.Send(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionEventSendParams{
+			Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
+				OfUserMessage: &anthropic.BetaManagedAgentsUserMessageEventParams{
+					Content: []anthropic.BetaManagedAgentsUserMessageEventParamsContentUnion{{
+						OfText: &anthropic.BetaManagedAgentsTextBlockParam{
+							Text: "Where is my order #1234?",
+						},
+					}},
+				},
+			}},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSendSessionEvents.Data)
+}
+```
+
 ### Stream Events
 
 `client.Beta.Sessions.Events.StreamEvents(ctx, sessionID, params) *ssestream.Stream[BetaManagedAgentsStreamSessionEventsUnion]`
@@ -50015,6 +52903,8 @@ Stream Events
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -52000,6 +54890,14 @@ Stream Events
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
+
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -53304,6 +56202,72 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	stream := client.Beta.Sessions.Events.StreamEvents(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionEventStreamParams{},
+	)
+	for stream.Next() {
+		fmt.Printf("%+v\n", stream.Current())
+	}
+	err = stream.Err()
+	if err != nil {
+		panic(err.Error())
+	}
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	stream := client.Beta.Sessions.Events.StreamEvents(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionEventStreamParams{},
+	)
+	for stream.Next() {
+		fmt.Printf("%+v\n", stream.Current())
+	}
+	err = stream.Err()
+	if err != nil {
+		panic(err.Error())
+	}
+}
+```
+
 ## Beta › Sessions › Resources
 
 ### Add Session Resource
@@ -53436,6 +56400,8 @@ Add Session Resource
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -53511,6 +56477,74 @@ func main() {
   "mount_path": "/uploads/receipt.pdf",
   "type": "file",
   "updated_at": "2026-03-15T10:00:00Z"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsFileResource, err := client.Beta.Sessions.Resources.Add(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionResourceAddParams{
+			BetaManagedAgentsFileResourceParams: anthropic.BetaManagedAgentsFileResourceParams{
+				FileID: "file_011CNha8iCJcU1wXNR6q4V8w",
+			},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsFileResource.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsFileResource, err := client.Beta.Sessions.Resources.Add(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionResourceAddParams{
+			BetaManagedAgentsFileResourceParams: anthropic.BetaManagedAgentsFileResourceParams{
+				FileID: "file_011CNha8iCJcU1wXNR6q4V8w",
+			},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsFileResource.ID)
 }
 ```
 
@@ -53649,6 +56683,8 @@ List Session Resources
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -53825,6 +56861,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Sessions.Resources.List(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionResourceListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Sessions.Resources.List(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionResourceListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get Session Resource
 
 `client.Beta.Sessions.Resources.Get(ctx, resourceID, params) (*BetaSessionResourceGetResponseUnion, error)`
@@ -53952,6 +57048,8 @@ Get Session Resource
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -54119,6 +57217,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	resource, err := client.Beta.Sessions.Resources.Get(
+		context.TODO(),
+		"sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+		anthropic.BetaSessionResourceGetParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", resource)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	resource, err := client.Beta.Sessions.Resources.Get(
+		context.TODO(),
+		"sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+		anthropic.BetaSessionResourceGetParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", resource)
+}
+```
+
 ### Update Session Resource
 
 `client.Beta.Sessions.Resources.Update(ctx, resourceID, params) (*BetaSessionResourceUpdateResponseUnion, error)`
@@ -54252,6 +57414,8 @@ Update Session Resource
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -54420,6 +57584,72 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	resource, err := client.Beta.Sessions.Resources.Update(
+		context.TODO(),
+		"sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+		anthropic.BetaSessionResourceUpdateParams{
+			SessionID:          "sesn_011CZkZAtmR3yMPDzynEDxu7",
+			AuthorizationToken: "ghp_exampletoken",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", resource)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	resource, err := client.Beta.Sessions.Resources.Update(
+		context.TODO(),
+		"sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+		anthropic.BetaSessionResourceUpdateParams{
+			SessionID:          "sesn_011CZkZAtmR3yMPDzynEDxu7",
+			AuthorizationToken: "ghp_exampletoken",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", resource)
+}
+```
+
 ### Delete Session Resource
 
 `client.Beta.Sessions.Resources.Delete(ctx, resourceID, params) (*BetaManagedAgentsDeleteSessionResource, error)`
@@ -54548,6 +57778,8 @@ Delete Session Resource
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -54610,6 +57842,70 @@ func main() {
   "id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "type": "session_resource_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeleteSessionResource, err := client.Beta.Sessions.Resources.Delete(
+		context.TODO(),
+		"sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+		anthropic.BetaSessionResourceDeleteParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeleteSessionResource.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeleteSessionResource, err := client.Beta.Sessions.Resources.Delete(
+		context.TODO(),
+		"sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+		anthropic.BetaSessionResourceDeleteParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeleteSessionResource.ID)
 }
 ```
 
@@ -54765,6 +58061,8 @@ List Session Threads
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -54836,6 +58134,14 @@ List Session Threads
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
 
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -55731,6 +59037,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Sessions.Threads.List(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionThreadListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Sessions.Threads.List(
+		context.TODO(),
+		"sesn_011CZkZAtmR3yMPDzynEDxu7",
+		anthropic.BetaSessionThreadListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get Session Thread
 
 `client.Beta.Sessions.Threads.Get(ctx, threadID, params) (*BetaManagedAgentsSessionThread, error)`
@@ -55859,6 +59225,8 @@ Get Session Thread
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -55930,6 +59298,14 @@ Get Session Thread
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
 
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -56822,6 +60198,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSessionThread, err := client.Beta.Sessions.Threads.Get(
+		context.TODO(),
+		"sthr_011CZkZVWa6oJjw1rgXZpnBt",
+		anthropic.BetaSessionThreadGetParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSessionThread.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSessionThread, err := client.Beta.Sessions.Threads.Get(
+		context.TODO(),
+		"sthr_011CZkZVWa6oJjw1rgXZpnBt",
+		anthropic.BetaSessionThreadGetParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSessionThread.ID)
+}
+```
+
 ### Archive Session Thread
 
 `client.Beta.Sessions.Threads.Archive(ctx, threadID, params) (*BetaManagedAgentsSessionThread, error)`
@@ -56950,6 +60390,8 @@ Archive Session Thread
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -57021,6 +60463,14 @@ Archive Session Thread
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
 
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -57913,6 +61363,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSessionThread, err := client.Beta.Sessions.Threads.Archive(
+		context.TODO(),
+		"sthr_011CZkZVWa6oJjw1rgXZpnBt",
+		anthropic.BetaSessionThreadArchiveParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSessionThread.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsSessionThread, err := client.Beta.Sessions.Threads.Archive(
+		context.TODO(),
+		"sthr_011CZkZVWa6oJjw1rgXZpnBt",
+		anthropic.BetaSessionThreadArchiveParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsSessionThread.ID)
+}
+```
+
 ## Beta › Sessions › Threads › Events
 
 ### List Session Thread Events
@@ -58048,6 +61562,8 @@ List Session Thread Events
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -60033,6 +63549,14 @@ List Session Thread Events
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
+
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -61302,6 +64826,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Sessions.Threads.Events.List(
+		context.TODO(),
+		"sthr_011CZkZVWa6oJjw1rgXZpnBt",
+		anthropic.BetaSessionThreadEventListParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Sessions.Threads.Events.List(
+		context.TODO(),
+		"sthr_011CZkZVWa6oJjw1rgXZpnBt",
+		anthropic.BetaSessionThreadEventListParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Stream Session Thread Events
 
 `client.Beta.Sessions.Threads.Events.StreamEvents(ctx, threadID, params) *ssestream.Stream[BetaManagedAgentsStreamSessionThreadEventsUnion]`
@@ -61437,6 +65025,8 @@ Stream Session Thread Events
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -63422,6 +67012,14 @@ Stream Session Thread Events
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
+
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -64728,6 +68326,76 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	stream := client.Beta.Sessions.Threads.Events.StreamEvents(
+		context.TODO(),
+		"sthr_011CZkZVWa6oJjw1rgXZpnBt",
+		anthropic.BetaSessionThreadEventStreamParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	for stream.Next() {
+		fmt.Printf("%+v\n", stream.Current())
+	}
+	err = stream.Err()
+	if err != nil {
+		panic(err.Error())
+	}
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	stream := client.Beta.Sessions.Threads.Events.StreamEvents(
+		context.TODO(),
+		"sthr_011CZkZVWa6oJjw1rgXZpnBt",
+		anthropic.BetaSessionThreadEventStreamParams{
+			SessionID: "sesn_011CZkZAtmR3yMPDzynEDxu7",
+		},
+	)
+	for stream.Next() {
+		fmt.Printf("%+v\n", stream.Current())
+	}
+	err = stream.Err()
+	if err != nil {
+		panic(err.Error())
+	}
+}
+```
+
 ## Beta › Deployments
 
 ### Create Deployment
@@ -65231,6 +68899,8 @@ Create Deployment
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -65878,6 +69548,92 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.New(context.TODO(), anthropic.BetaDeploymentNewParams{
+		Agent: anthropic.BetaDeploymentNewParamsAgentUnion{
+			OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
+				ID: "agent_011CZkYpogX7uDKUyvBTophP",
+			},
+		},
+		EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+		InitialEvents: []anthropic.BetaManagedAgentsDeploymentInitialEventParamsUnion{{
+			OfUserMessage: &anthropic.BetaManagedAgentsUserMessageEventParams{
+				Content: []anthropic.BetaManagedAgentsUserMessageEventParamsContentUnion{{
+					OfText: &anthropic.BetaManagedAgentsTextBlockParam{
+						Text: "Compile yesterday's orders into report.md.",
+					},
+				}},
+			},
+		}},
+		Name: "Daily order report",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.New(context.TODO(), anthropic.BetaDeploymentNewParams{
+		Agent: anthropic.BetaDeploymentNewParamsAgentUnion{
+			OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
+				ID: "agent_011CZkYpogX7uDKUyvBTophP",
+			},
+		},
+		EnvironmentID: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+		InitialEvents: []anthropic.BetaManagedAgentsDeploymentInitialEventParamsUnion{{
+			OfUserMessage: &anthropic.BetaManagedAgentsUserMessageEventParams{
+				Content: []anthropic.BetaManagedAgentsUserMessageEventParamsContentUnion{{
+					OfText: &anthropic.BetaManagedAgentsTextBlockParam{
+						Text: "Compile yesterday's orders into report.md.",
+					},
+				}},
+			},
+		}},
+		Name: "Daily order report",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
 ### List Deployments
 
 `client.Beta.Deployments.List(ctx, params) (*PageCursor[BetaManagedAgentsDeployment], error)`
@@ -66035,6 +69791,8 @@ List Deployments
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -66670,6 +70428,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Deployments.List(context.TODO(), anthropic.BetaDeploymentListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Deployments.List(context.TODO(), anthropic.BetaDeploymentListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get Deployment
 
 `client.Beta.Deployments.Get(ctx, deploymentID, query) (*BetaManagedAgentsDeployment, error)`
@@ -66797,6 +70607,8 @@ Get Deployment
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -67431,6 +71243,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.Get(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.Get(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
 ### Update Deployment
 
 `client.Beta.Deployments.Update(ctx, deploymentID, params) (*BetaManagedAgentsDeployment, error)`
@@ -67936,6 +71808,8 @@ Update Deployment
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -68570,6 +72444,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.Update(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.Update(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
 ### Archive Deployment
 
 `client.Beta.Deployments.Archive(ctx, deploymentID, body) (*BetaManagedAgentsDeployment, error)`
@@ -68697,6 +72631,8 @@ Archive Deployment
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -69331,6 +73267,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.Archive(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.Archive(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
 ### Run Deployment Now
 
 `client.Beta.Deployments.Run(ctx, deploymentID, body) (*BetaManagedAgentsDeploymentRun, error)`
@@ -69458,6 +73454,8 @@ Run Deployment Now
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -69745,6 +73743,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeploymentRun, err := client.Beta.Deployments.Run(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentRunParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeploymentRun.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeploymentRun, err := client.Beta.Deployments.Run(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentRunParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeploymentRun.ID)
+}
+```
+
 ### Pause Deployment
 
 `client.Beta.Deployments.Pause(ctx, deploymentID, body) (*BetaManagedAgentsDeployment, error)`
@@ -69872,6 +73930,8 @@ Pause Deployment
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -70506,6 +74566,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.Pause(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentPauseParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.Pause(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentPauseParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
 ### Unpause Deployment
 
 `client.Beta.Deployments.Unpause(ctx, deploymentID, body) (*BetaManagedAgentsDeployment, error)`
@@ -70633,6 +74753,8 @@ Unpause Deployment
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -71267,6 +75389,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.Unpause(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentUnpauseParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeployment, err := client.Beta.Deployments.Unpause(
+		context.TODO(),
+		"depl_011CZkZcDH3vPqd7xnEfwTai",
+		anthropic.BetaDeploymentUnpauseParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeployment.ID)
+}
+```
+
 ## Beta › Deployment Runs
 
 ### List Deployment Runs
@@ -71438,6 +75620,8 @@ List Deployment Runs
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -71726,6 +75910,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.DeploymentRuns.List(context.TODO(), anthropic.BetaDeploymentRunListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.DeploymentRuns.List(context.TODO(), anthropic.BetaDeploymentRunListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get Deployment Run
 
 `client.Beta.DeploymentRuns.Get(ctx, deploymentRunID, query) (*BetaManagedAgentsDeploymentRun, error)`
@@ -71853,6 +76089,8 @@ Get Deployment Run
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -72140,6 +76378,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeploymentRun, err := client.Beta.DeploymentRuns.Get(
+		context.TODO(),
+		"deployment_run_id",
+		anthropic.BetaDeploymentRunGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeploymentRun.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeploymentRun, err := client.Beta.DeploymentRuns.Get(
+		context.TODO(),
+		"deployment_run_id",
+		anthropic.BetaDeploymentRunGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeploymentRun.ID)
+}
+```
+
 ## Beta › Vaults
 
 ### Create a Vault
@@ -72276,6 +76574,8 @@ Create a Vault
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -72362,6 +76662,62 @@ func main() {
   },
   "type": "vault",
   "updated_at": "2026-03-15T10:00:00Z"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsVault, err := client.Beta.Vaults.New(context.TODO(), anthropic.BetaVaultNewParams{
+		DisplayName: "Example vault",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsVault.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsVault, err := client.Beta.Vaults.New(context.TODO(), anthropic.BetaVaultNewParams{
+		DisplayName: "Example vault",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsVault.ID)
 }
 ```
 
@@ -72503,6 +76859,8 @@ List Vaults
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -72592,6 +76950,58 @@ func main() {
     }
   ],
   "next_page": "page_MjAyNS0wNS0xNFQwMDowMDowMFo="
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Vaults.List(context.TODO(), anthropic.BetaVaultListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Vaults.List(context.TODO(), anthropic.BetaVaultListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
 }
 ```
 
@@ -72723,6 +77133,8 @@ Retrieve a Vault
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -72811,6 +77223,66 @@ func main() {
   },
   "type": "vault",
   "updated_at": "2026-03-15T10:00:00Z"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsVault, err := client.Beta.Vaults.Get(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsVault.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsVault, err := client.Beta.Vaults.Get(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsVault.ID)
 }
 ```
 
@@ -72952,6 +77424,8 @@ Update a Vault
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -73040,6 +77514,66 @@ func main() {
   },
   "type": "vault",
   "updated_at": "2026-03-15T10:00:00Z"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsVault, err := client.Beta.Vaults.Update(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsVault.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsVault, err := client.Beta.Vaults.Update(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsVault.ID)
 }
 ```
 
@@ -73171,6 +77705,8 @@ Delete a Vault
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -73233,6 +77769,66 @@ func main() {
   "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
   "type": "vault_deleted",
   "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeletedVault, err := client.Beta.Vaults.Delete(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeletedVault.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeletedVault, err := client.Beta.Vaults.Delete(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeletedVault.ID)
 }
 ```
 
@@ -73364,6 +77960,8 @@ Archive a Vault
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -73452,6 +78050,66 @@ func main() {
   },
   "type": "vault",
   "updated_at": "2026-03-15T10:00:00Z"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsVault, err := client.Beta.Vaults.Archive(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsVault.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsVault, err := client.Beta.Vaults.Archive(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsVault.ID)
 }
 ```
 
@@ -73761,6 +78419,8 @@ Create a Credential
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -73982,6 +78642,80 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsCredential, err := client.Beta.Vaults.Credentials.New(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultCredentialNewParams{
+			Auth: anthropic.BetaVaultCredentialNewParamsAuthUnion{
+				OfStaticBearer: &anthropic.BetaManagedAgentsStaticBearerCreateParams{
+					Token:        "bearer_exampletoken",
+					MCPServerURL: "https://example-server.modelcontextprotocol.io/sse",
+				},
+			},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsCredential.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsCredential, err := client.Beta.Vaults.Credentials.New(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultCredentialNewParams{
+			Auth: anthropic.BetaVaultCredentialNewParamsAuthUnion{
+				OfStaticBearer: &anthropic.BetaManagedAgentsStaticBearerCreateParams{
+					Token:        "bearer_exampletoken",
+					MCPServerURL: "https://example-server.modelcontextprotocol.io/sse",
+				},
+			},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsCredential.ID)
+}
+```
+
 ### List Credentials
 
 `client.Beta.Vaults.Credentials.List(ctx, vaultID, params) (*PageCursor[BetaManagedAgentsCredential], error)`
@@ -74123,6 +78857,8 @@ List Credentials
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -74343,6 +79079,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Vaults.Credentials.List(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultCredentialListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Vaults.Credentials.List(
+		context.TODO(),
+		"vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		anthropic.BetaVaultCredentialListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Retrieve a Credential
 
 `client.Beta.Vaults.Credentials.Get(ctx, credentialID, params) (*BetaManagedAgentsCredential, error)`
@@ -74474,6 +79270,8 @@ Retrieve a Credential
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -74688,6 +79486,70 @@ func main() {
   "updated_at": "2026-03-15T10:00:00Z",
   "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
   "display_name": "Example credential"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsCredential, err := client.Beta.Vaults.Credentials.Get(
+		context.TODO(),
+		"vcrd_011CZkZEMt8gZan2iYPQfSkw",
+		anthropic.BetaVaultCredentialGetParams{
+			VaultID: "vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsCredential.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsCredential, err := client.Beta.Vaults.Credentials.Get(
+		context.TODO(),
+		"vcrd_011CZkZEMt8gZan2iYPQfSkw",
+		anthropic.BetaVaultCredentialGetParams{
+			VaultID: "vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsCredential.ID)
 }
 ```
 
@@ -74963,6 +79825,8 @@ Update a Credential
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -75179,6 +80043,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsCredential, err := client.Beta.Vaults.Credentials.Update(
+		context.TODO(),
+		"vcrd_011CZkZEMt8gZan2iYPQfSkw",
+		anthropic.BetaVaultCredentialUpdateParams{
+			VaultID: "vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsCredential.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsCredential, err := client.Beta.Vaults.Credentials.Update(
+		context.TODO(),
+		"vcrd_011CZkZEMt8gZan2iYPQfSkw",
+		anthropic.BetaVaultCredentialUpdateParams{
+			VaultID: "vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsCredential.ID)
+}
+```
+
 ### Delete a Credential
 
 `client.Beta.Vaults.Credentials.Delete(ctx, credentialID, params) (*BetaManagedAgentsDeletedCredential, error)`
@@ -75311,6 +80239,8 @@ Delete a Credential
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -75375,6 +80305,70 @@ func main() {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
   "type": "vault_credential_deleted",
   "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeletedCredential, err := client.Beta.Vaults.Credentials.Delete(
+		context.TODO(),
+		"vcrd_011CZkZEMt8gZan2iYPQfSkw",
+		anthropic.BetaVaultCredentialDeleteParams{
+			VaultID: "vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeletedCredential.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeletedCredential, err := client.Beta.Vaults.Credentials.Delete(
+		context.TODO(),
+		"vcrd_011CZkZEMt8gZan2iYPQfSkw",
+		anthropic.BetaVaultCredentialDeleteParams{
+			VaultID: "vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeletedCredential.ID)
 }
 ```
 
@@ -75509,6 +80503,8 @@ Archive a Credential
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -75726,6 +80722,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsCredential, err := client.Beta.Vaults.Credentials.Archive(
+		context.TODO(),
+		"vcrd_011CZkZEMt8gZan2iYPQfSkw",
+		anthropic.BetaVaultCredentialArchiveParams{
+			VaultID: "vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsCredential.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsCredential, err := client.Beta.Vaults.Credentials.Archive(
+		context.TODO(),
+		"vcrd_011CZkZEMt8gZan2iYPQfSkw",
+		anthropic.BetaVaultCredentialArchiveParams{
+			VaultID: "vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsCredential.ID)
+}
+```
+
 ### Validate an MCP OAuth Credential
 
 `client.Beta.Vaults.Credentials.MCPOAuthValidate(ctx, credentialID, params) (*BetaManagedAgentsCredentialValidation, error)`
@@ -75857,6 +80917,8 @@ Validate an MCP OAuth Credential
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -76012,6 +81074,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsCredentialValidation, err := client.Beta.Vaults.Credentials.MCPOAuthValidate(
+		context.TODO(),
+		"vcrd_011CZkZEMt8gZan2iYPQfSkw",
+		anthropic.BetaVaultCredentialMCPOAuthValidateParams{
+			VaultID: "vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsCredentialValidation.CredentialID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsCredentialValidation, err := client.Beta.Vaults.Credentials.MCPOAuthValidate(
+		context.TODO(),
+		"vcrd_011CZkZEMt8gZan2iYPQfSkw",
+		anthropic.BetaVaultCredentialMCPOAuthValidateParams{
+			VaultID: "vlt_011CZkZDLs7fYzm1hXNPeRjv",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsCredentialValidation.CredentialID)
+}
+```
+
 ## Beta › Memory Stores
 
 ### Create a Memory Store
@@ -76160,6 +81286,8 @@ Create a Memory Store
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -76259,6 +81387,62 @@ func main() {
   "name": "name",
   "type": "memory_store",
   "updated_at": "2019-12-27T18:11:19.117Z"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryStore, err := client.Beta.MemoryStores.New(context.TODO(), anthropic.BetaMemoryStoreNewParams{
+		Name: "x",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryStore.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryStore, err := client.Beta.MemoryStores.New(context.TODO(), anthropic.BetaMemoryStoreNewParams{
+		Name: "x",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryStore.ID)
 }
 ```
 
@@ -76412,6 +81596,8 @@ List Memory Stores
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -76512,6 +81698,58 @@ func main() {
     }
   ],
   "next_page": "page_MjAyNS0wNS0xNFQwMDowMDowMFo="
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.MemoryStores.List(context.TODO(), anthropic.BetaMemoryStoreListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.MemoryStores.List(context.TODO(), anthropic.BetaMemoryStoreListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
 }
 ```
 
@@ -76643,6 +81881,8 @@ Retrieve a Memory Store
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -76744,6 +81984,66 @@ func main() {
   "name": "name",
   "type": "memory_store",
   "updated_at": "2019-12-27T18:11:19.117Z"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryStore, err := client.Beta.MemoryStores.Get(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryStore.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryStore, err := client.Beta.MemoryStores.Get(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryStore.ID)
 }
 ```
 
@@ -76897,6 +82197,8 @@ Update a Memory Store
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -76998,6 +82300,66 @@ func main() {
   "name": "name",
   "type": "memory_store",
   "updated_at": "2019-12-27T18:11:19.117Z"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryStore, err := client.Beta.MemoryStores.Update(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryStore.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryStore, err := client.Beta.MemoryStores.Update(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryStore.ID)
 }
 ```
 
@@ -77131,6 +82493,8 @@ Delete a Memory Store
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -77186,6 +82550,66 @@ func main() {
 {
   "id": "id",
   "type": "memory_store_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeletedMemoryStore, err := client.Beta.MemoryStores.Delete(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeletedMemoryStore.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeletedMemoryStore, err := client.Beta.MemoryStores.Delete(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeletedMemoryStore.ID)
 }
 ```
 
@@ -77319,6 +82743,8 @@ Archive a Memory Store
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -77420,6 +82846,66 @@ func main() {
   "name": "name",
   "type": "memory_store",
   "updated_at": "2019-12-27T18:11:19.117Z"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryStore, err := client.Beta.MemoryStores.Archive(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryStore.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryStore, err := client.Beta.MemoryStores.Archive(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryStore.ID)
 }
 ```
 
@@ -77573,6 +83059,8 @@ Create a Memory
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -77691,6 +83179,72 @@ func main() {
   "type": "memory",
   "updated_at": "2019-12-27T18:11:19.117Z",
   "content": "content"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemory, err := client.Beta.MemoryStores.Memories.New(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreMemoryNewParams{
+			Content: anthropic.String("content"),
+			Path:    "/P",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemory.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemory, err := client.Beta.MemoryStores.Memories.New(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreMemoryNewParams{
+			Content: anthropic.String("content"),
+			Path:    "/P",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemory.ID)
 }
 ```
 
@@ -77854,6 +83408,8 @@ List Memories
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -77990,6 +83546,66 @@ func main() {
     }
   ],
   "next_page": "page_MjAyNS0wNS0xNFQwMDowMDowMFo="
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.MemoryStores.Memories.List(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreMemoryListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.MemoryStores.Memories.List(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreMemoryListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
 }
 ```
 
@@ -78131,6 +83747,8 @@ Retrieve a Memory
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -78248,6 +83866,70 @@ func main() {
   "type": "memory",
   "updated_at": "2019-12-27T18:11:19.117Z",
   "content": "content"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemory, err := client.Beta.MemoryStores.Memories.Get(
+		context.TODO(),
+		"memory_id",
+		anthropic.BetaMemoryStoreMemoryGetParams{
+			MemoryStoreID: "memory_store_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemory.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemory, err := client.Beta.MemoryStores.Memories.Get(
+		context.TODO(),
+		"memory_id",
+		anthropic.BetaMemoryStoreMemoryGetParams{
+			MemoryStoreID: "memory_store_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemory.ID)
 }
 ```
 
@@ -78407,6 +84089,8 @@ Update a Memory
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -78524,6 +84208,70 @@ func main() {
   "type": "memory",
   "updated_at": "2019-12-27T18:11:19.117Z",
   "content": "content"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemory, err := client.Beta.MemoryStores.Memories.Update(
+		context.TODO(),
+		"memory_id",
+		anthropic.BetaMemoryStoreMemoryUpdateParams{
+			MemoryStoreID: "memory_store_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemory.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemory, err := client.Beta.MemoryStores.Memories.Update(
+		context.TODO(),
+		"memory_id",
+		anthropic.BetaMemoryStoreMemoryUpdateParams{
+			MemoryStoreID: "memory_store_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemory.ID)
 }
 ```
 
@@ -78665,6 +84413,8 @@ Delete a Memory
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -78726,6 +84476,70 @@ func main() {
 {
   "id": "id",
   "type": "memory_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeletedMemory, err := client.Beta.MemoryStores.Memories.Delete(
+		context.TODO(),
+		"memory_id",
+		anthropic.BetaMemoryStoreMemoryDeleteParams{
+			MemoryStoreID: "memory_store_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeletedMemory.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsDeletedMemory, err := client.Beta.MemoryStores.Memories.Delete(
+		context.TODO(),
+		"memory_id",
+		anthropic.BetaMemoryStoreMemoryDeleteParams{
+			MemoryStoreID: "memory_store_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsDeletedMemory.ID)
 }
 ```
 
@@ -78910,6 +84724,8 @@ List Memory Versions
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -79117,6 +84933,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.MemoryStores.MemoryVersions.List(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreMemoryVersionListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.MemoryStores.MemoryVersions.List(
+		context.TODO(),
+		"memory_store_id",
+		anthropic.BetaMemoryStoreMemoryVersionListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Retrieve a Memory Version
 
 `client.Beta.MemoryStores.MemoryVersions.Get(ctx, memoryVersionID, params) (*BetaManagedAgentsMemoryVersion, error)`
@@ -79254,6 +85130,8 @@ Retrieve a Memory Version
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -79458,6 +85336,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryVersion, err := client.Beta.MemoryStores.MemoryVersions.Get(
+		context.TODO(),
+		"memory_version_id",
+		anthropic.BetaMemoryStoreMemoryVersionGetParams{
+			MemoryStoreID: "memory_store_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryVersion.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryVersion, err := client.Beta.MemoryStores.MemoryVersions.Get(
+		context.TODO(),
+		"memory_version_id",
+		anthropic.BetaMemoryStoreMemoryVersionGetParams{
+			MemoryStoreID: "memory_store_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryVersion.ID)
+}
+```
+
 ### Redact a Memory Version
 
 `client.Beta.MemoryStores.MemoryVersions.Redact(ctx, memoryVersionID, params) (*BetaManagedAgentsMemoryVersion, error)`
@@ -79589,6 +85531,8 @@ Redact a Memory Version
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -79793,6 +85737,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryVersion, err := client.Beta.MemoryStores.MemoryVersions.Redact(
+		context.TODO(),
+		"memory_version_id",
+		anthropic.BetaMemoryStoreMemoryVersionRedactParams{
+			MemoryStoreID: "memory_store_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryVersion.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaManagedAgentsMemoryVersion, err := client.Beta.MemoryStores.MemoryVersions.Redact(
+		context.TODO(),
+		"memory_version_id",
+		anthropic.BetaMemoryStoreMemoryVersionRedactParams{
+			MemoryStoreID: "memory_store_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaManagedAgentsMemoryVersion.ID)
+}
+```
+
 ## Beta › Files
 
 ### Upload File
@@ -79930,6 +85938,8 @@ Upload File
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -80072,6 +86082,96 @@ func main() {
     "id": "id",
     "type": "session"
   }
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaFileMetadata, err := client.Beta.Files.Upload(context.TODO(), anthropic.BetaFileUploadParams{
+		File: io.Reader(bytes.NewBuffer([]byte("Example data"))),
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaFileMetadata.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaFileMetadata, err := client.Beta.Files.Upload(context.TODO(), anthropic.BetaFileUploadParams{
+		File: io.Reader(bytes.NewBuffer([]byte("Example data"))),
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaFileMetadata.ID)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaFileMetadata, err := client.Beta.Files.Upload(context.TODO(), anthropic.BetaFileUploadParams{
+		File: io.Reader(bytes.NewBuffer([]byte("Example data"))),
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaFileMetadata.ID)
 }
 ```
 
@@ -80219,6 +86319,8 @@ List Files
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -80360,6 +86462,84 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Files.List(context.TODO(), anthropic.BetaFileListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Files.List(context.TODO(), anthropic.BetaFileListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Files.List(context.TODO(), anthropic.BetaFileListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Download File
 
 `client.Beta.Files.Download(ctx, fileID, query) (*Response, error)`
@@ -80488,6 +86668,8 @@ Download File
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -80545,6 +86727,96 @@ func main() {
 	client := anthropic.NewClient(
 		option.WithAPIKey("my-anthropic-api-key"),
 	)
+	response, err := client.Beta.Files.Download(
+		context.TODO(),
+		"file_id",
+		anthropic.BetaFileDownloadParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", response)
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	response, err := client.Beta.Files.Download(
+		context.TODO(),
+		"file_id",
+		anthropic.BetaFileDownloadParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", response)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	response, err := client.Beta.Files.Download(
+		context.TODO(),
+		"file_id",
+		anthropic.BetaFileDownloadParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", response)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
 	response, err := client.Beta.Files.Download(
 		context.TODO(),
 		"file_id",
@@ -80684,6 +86956,8 @@ Get File Metadata
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -80825,6 +87099,96 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaFileMetadata, err := client.Beta.Files.GetMetadata(
+		context.TODO(),
+		"file_id",
+		anthropic.BetaFileGetMetadataParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaFileMetadata.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaFileMetadata, err := client.Beta.Files.GetMetadata(
+		context.TODO(),
+		"file_id",
+		anthropic.BetaFileGetMetadataParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaFileMetadata.ID)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaFileMetadata, err := client.Beta.Files.GetMetadata(
+		context.TODO(),
+		"file_id",
+		anthropic.BetaFileGetMetadataParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaFileMetadata.ID)
+}
+```
+
 ### Delete File
 
 `client.Beta.Files.Delete(ctx, fileID, body) (*BetaDeletedFile, error)`
@@ -80953,6 +87317,8 @@ Delete File
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -81032,6 +87398,96 @@ func main() {
 {
   "id": "file_011CNha8iCJcU1wXNR6q4V8w",
   "type": "file_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedFile, err := client.Beta.Files.Delete(
+		context.TODO(),
+		"file_id",
+		anthropic.BetaFileDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedFile.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedFile, err := client.Beta.Files.Delete(
+		context.TODO(),
+		"file_id",
+		anthropic.BetaFileDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedFile.ID)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedFile, err := client.Beta.Files.Delete(
+		context.TODO(),
+		"file_id",
+		anthropic.BetaFileDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedFile.ID)
 }
 ```
 
@@ -81172,6 +87628,8 @@ Create Skill
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -81324,6 +87782,96 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkill, err := client.Beta.Skills.New(context.TODO(), anthropic.BetaSkillNewParams{
+		Files: []io.Reader{io.Reader(bytes.NewBuffer([]byte("Example data")))},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkill.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkill, err := client.Beta.Skills.New(context.TODO(), anthropic.BetaSkillNewParams{
+		Files: []io.Reader{io.Reader(bytes.NewBuffer([]byte("Example data")))},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkill.ID)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkill, err := client.Beta.Skills.New(context.TODO(), anthropic.BetaSkillNewParams{
+		Files: []io.Reader{io.Reader(bytes.NewBuffer([]byte("Example data")))},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkill.ID)
+}
+```
+
 ### List Skills
 
 `client.Beta.Skills.List(ctx, params) (*PageCursor[BetaSkill], error)`
@@ -81471,6 +88019,8 @@ List Skills
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -81607,6 +88157,84 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Skills.List(context.TODO(), anthropic.BetaSkillListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Skills.List(context.TODO(), anthropic.BetaSkillListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Skills.List(context.TODO(), anthropic.BetaSkillListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get Skill
 
 `client.Beta.Skills.Get(ctx, skillID, query) (*BetaSkill, error)`
@@ -81736,6 +88364,8 @@ Get Skill
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -81872,6 +88502,96 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkill, err := client.Beta.Skills.Get(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkill.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkill, err := client.Beta.Skills.Get(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkill.ID)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkill, err := client.Beta.Skills.Get(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkill.ID)
+}
+```
+
 ### Delete Skill
 
 `client.Beta.Skills.Delete(ctx, skillID, body) (*BetaDeletedSkill, error)`
@@ -82002,6 +88722,8 @@ Delete Skill
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -82082,6 +88804,96 @@ func main() {
   "id": "skill_01JAbcdefghijklmnopqrstuvw",
   "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedSkill, err := client.Beta.Skills.Delete(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedSkill.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedSkill, err := client.Beta.Skills.Delete(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedSkill.ID)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedSkill, err := client.Beta.Skills.Delete(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedSkill.ID)
 }
 ```
 
@@ -82223,6 +89035,8 @@ Create Skill Version
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -82344,6 +89158,108 @@ func main() {
   "name": "name",
   "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_version"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkillVersion, err := client.Beta.Skills.Versions.New(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillVersionNewParams{
+			Files: []io.Reader{io.Reader(bytes.NewBuffer([]byte("Example data")))},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkillVersion.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkillVersion, err := client.Beta.Skills.Versions.New(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillVersionNewParams{
+			Files: []io.Reader{io.Reader(bytes.NewBuffer([]byte("Example data")))},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkillVersion.ID)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkillVersion, err := client.Beta.Skills.Versions.New(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillVersionNewParams{
+			Files: []io.Reader{io.Reader(bytes.NewBuffer([]byte("Example data")))},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkillVersion.ID)
 }
 ```
 
@@ -82489,6 +89405,8 @@ List Skill Versions
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -82595,6 +89513,96 @@ func main() {
     }
   ],
   "next_page": "next_page"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Skills.Versions.List(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillVersionListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Skills.Versions.List(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillVersionListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Skills.Versions.List(
+		context.TODO(),
+		"skill_id",
+		anthropic.BetaSkillVersionListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
 }
 ```
 
@@ -82734,6 +89742,8 @@ Download a skill version's content as a zip archive.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -82763,6 +89773,102 @@ func main() {
 	client := anthropic.NewClient(
 		option.WithAPIKey("my-anthropic-api-key"),
 	)
+	response, err := client.Beta.Skills.Versions.Download(
+		context.TODO(),
+		"version",
+		anthropic.BetaSkillVersionDownloadParams{
+			SkillID: "skill_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", response)
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	response, err := client.Beta.Skills.Versions.Download(
+		context.TODO(),
+		"version",
+		anthropic.BetaSkillVersionDownloadParams{
+			SkillID: "skill_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", response)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	response, err := client.Beta.Skills.Versions.Download(
+		context.TODO(),
+		"version",
+		anthropic.BetaSkillVersionDownloadParams{
+			SkillID: "skill_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", response)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
 	response, err := client.Beta.Skills.Versions.Download(
 		context.TODO(),
 		"version",
@@ -82913,6 +90019,8 @@ Get Skill Version
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -83016,6 +90124,102 @@ func main() {
   "name": "name",
   "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_version"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkillVersion, err := client.Beta.Skills.Versions.Get(
+		context.TODO(),
+		"version",
+		anthropic.BetaSkillVersionGetParams{
+			SkillID: "skill_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkillVersion.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkillVersion, err := client.Beta.Skills.Versions.Get(
+		context.TODO(),
+		"version",
+		anthropic.BetaSkillVersionGetParams{
+			SkillID: "skill_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkillVersion.ID)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaSkillVersion, err := client.Beta.Skills.Versions.Get(
+		context.TODO(),
+		"version",
+		anthropic.BetaSkillVersionGetParams{
+			SkillID: "skill_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaSkillVersion.ID)
 }
 ```
 
@@ -83155,6 +90359,8 @@ Delete Skill Version
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -83236,6 +90442,102 @@ func main() {
   "id": "id",
   "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedSkillVersion, err := client.Beta.Skills.Versions.Delete(
+		context.TODO(),
+		"version",
+		anthropic.BetaSkillVersionDeleteParams{
+			SkillID: "skill_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedSkillVersion.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedSkillVersion, err := client.Beta.Skills.Versions.Delete(
+		context.TODO(),
+		"version",
+		anthropic.BetaSkillVersionDeleteParams{
+			SkillID: "skill_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedSkillVersion.ID)
+}
+```
+
+#### Example (Microsoft Foundry)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/foundry"
+)
+
+func main() {
+	client, err := foundry.NewClient(foundry.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedSkillVersion, err := client.Beta.Skills.Versions.Delete(
+		context.TODO(),
+		"version",
+		anthropic.BetaSkillVersionDeleteParams{
+			SkillID: "skill_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedSkillVersion.ID)
 }
 ```
 
@@ -85425,6 +92727,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -85786,6 +93090,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaUserProfile, err := client.Beta.UserProfiles.New(context.TODO(), anthropic.BetaUserProfileNewParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaUserProfile.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaUserProfile, err := client.Beta.UserProfiles.New(context.TODO(), anthropic.BetaUserProfileNewParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaUserProfile.ID)
+}
+```
+
 ### List User Profiles
 
 `client.Beta.UserProfiles.List(ctx, params) (*PageCursor[BetaUserProfile], error)`
@@ -85959,6 +93315,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -86316,6 +93674,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.UserProfiles.List(context.TODO(), anthropic.BetaUserProfileListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.UserProfiles.List(context.TODO(), anthropic.BetaUserProfileListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get User Profile
 
 `client.Beta.UserProfiles.Get(ctx, userProfileID, query) (*BetaUserProfile, error)`
@@ -86445,6 +93855,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -86811,6 +94223,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaUserProfile, err := client.Beta.UserProfiles.Get(
+		context.TODO(),
+		"uprof_011CZkZCu8hGbp5mYRQgUmz9",
+		anthropic.BetaUserProfileGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaUserProfile.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaUserProfile, err := client.Beta.UserProfiles.Get(
+		context.TODO(),
+		"uprof_011CZkZCu8hGbp5mYRQgUmz9",
+		anthropic.BetaUserProfileGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaUserProfile.ID)
+}
+```
+
 ### Update User Profile
 
 `client.Beta.UserProfiles.Update(ctx, userProfileID, params) (*BetaUserProfile, error)`
@@ -86986,6 +94458,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -87352,6 +94826,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaUserProfile, err := client.Beta.UserProfiles.Update(
+		context.TODO(),
+		"uprof_011CZkZCu8hGbp5mYRQgUmz9",
+		anthropic.BetaUserProfileUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaUserProfile.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaUserProfile, err := client.Beta.UserProfiles.Update(
+		context.TODO(),
+		"uprof_011CZkZCu8hGbp5mYRQgUmz9",
+		anthropic.BetaUserProfileUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaUserProfile.ID)
+}
+```
+
 ### Delete User Profile
 
 `client.Beta.UserProfiles.Delete(ctx, userProfileID, body) (*BetaDeletedUserProfile, error)`
@@ -87482,6 +95016,8 @@ Stop sending the profile's ID first. See the [User profiles guide](https://platf
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -87544,6 +95080,66 @@ func main() {
   "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
   "type": "user_profile_deleted",
   "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedUserProfile, err := client.Beta.UserProfiles.Delete(
+		context.TODO(),
+		"uprof_011CZkZCu8hGbp5mYRQgUmz9",
+		anthropic.BetaUserProfileDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedUserProfile.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedUserProfile, err := client.Beta.UserProfiles.Delete(
+		context.TODO(),
+		"uprof_011CZkZCu8hGbp5mYRQgUmz9",
+		anthropic.BetaUserProfileDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedUserProfile.ID)
 }
 ```
 
@@ -87677,6 +95273,8 @@ On the Claude API, create an action URL instead. See [Send an end customer a lin
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -87741,6 +95339,66 @@ func main() {
   "expires_at": "2026-03-15T10:15:00Z",
   "type": "enrollment_url",
   "url": "https://platform.claude.com/user-profiles/enrollment/M3J0bGJxZ2ppMnptbnB1"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaUserProfileEnrollmentURL, err := client.Beta.UserProfiles.NewEnrollmentURL(
+		context.TODO(),
+		"uprof_011CZkZCu8hGbp5mYRQgUmz9",
+		anthropic.BetaUserProfileNewEnrollmentURLParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaUserProfileEnrollmentURL.ExpiresAt)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaUserProfileEnrollmentURL, err := client.Beta.UserProfiles.NewEnrollmentURL(
+		context.TODO(),
+		"uprof_011CZkZCu8hGbp5mYRQgUmz9",
+		anthropic.BetaUserProfileNewEnrollmentURLParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaUserProfileEnrollmentURL.ExpiresAt)
 }
 ```
 
@@ -87880,6 +95538,8 @@ See [Send an end customer a link to the Verification Portal](https://platform.cl
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -87948,6 +95608,40 @@ func main() {
   "expires_at": "2026-03-15T10:15:00Z",
   "type": "user_profile_action_url",
   "url": "https://platform.claude.com/user-profiles/enrollment/M3J0bGJxZ2ppMnptbnB1"
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaUserProfileActionURL, err := client.Beta.UserProfiles.ActionURLs.New(
+		context.TODO(),
+		"uprof_011CZkZCu8hGbp5mYRQgUmz9",
+		anthropic.BetaUserProfileActionURLNewParams{
+			Action: anthropic.BetaUserProfileActionUnionParam{
+				OfEnrollEndUser: &anthropic.BetaUserProfileEnrollEndUserActionParam{},
+			},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaUserProfileActionURL.ExpiresAt)
 }
 ```
 
@@ -88093,6 +95787,8 @@ List the versions of the eligibility list that `policy` names, newest first. To 
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -88191,6 +95887,62 @@ func main() {
     }
   ],
   "next_page": "next_page"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.UserProfiles.EligibilityLists.List(context.TODO(), anthropic.BetaUserProfileEligibilityListListParams{
+		Policy: "policy",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.UserProfiles.EligibilityLists.List(context.TODO(), anthropic.BetaUserProfileEligibilityListListParams{
+		Policy: "policy",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
 }
 ```
 
@@ -88322,6 +96074,8 @@ Read one version of an eligibility list. Only platforms that Anthropic has appro
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -88421,6 +96175,66 @@ func main() {
   },
   "policy": "efs_edc_20261119",
   "type": "eligibility_list"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEligibilityList, err := client.Beta.UserProfiles.EligibilityLists.Get(
+		context.TODO(),
+		"elst_011CZkZEw1jJdr7oATSiWoB2",
+		anthropic.BetaUserProfileEligibilityListGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEligibilityList.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaEligibilityList, err := client.Beta.UserProfiles.EligibilityLists.Get(
+		context.TODO(),
+		"elst_011CZkZEw1jJdr7oATSiWoB2",
+		anthropic.BetaUserProfileEligibilityListGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaEligibilityList.ID)
 }
 ```
 
@@ -88552,6 +96366,8 @@ Download the file of one version of an eligibility list. Compare the copy's leng
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -88597,6 +96413,66 @@ func main() {
 	client := anthropic.NewClient(
 		option.WithAPIKey("my-anthropic-api-key"),
 	)
+	response, err := client.Beta.UserProfiles.EligibilityLists.Download(
+		context.TODO(),
+		"elst_011CZkZEw1jJdr7oATSiWoB2",
+		anthropic.BetaUserProfileEligibilityListDownloadParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", response)
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	response, err := client.Beta.UserProfiles.EligibilityLists.Download(
+		context.TODO(),
+		"elst_011CZkZEw1jJdr7oATSiWoB2",
+		anthropic.BetaUserProfileEligibilityListDownloadParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", response)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
 	response, err := client.Beta.UserProfiles.EligibilityLists.Download(
 		context.TODO(),
 		"elst_011CZkZEw1jJdr7oATSiWoB2",
@@ -88738,6 +96614,8 @@ Get the profile's encryption keys and storage buckets for Claude on Google Cloud
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -89326,6 +97204,8 @@ Turn a control on or off, or change the key or bucket set for a region. Controls
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -89987,6 +97867,8 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -90295,6 +98177,76 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDream, err := client.Beta.Dreams.New(context.TODO(), anthropic.BetaDreamNewParams{
+		Inputs: []anthropic.BetaDreamInputUnionParam{{
+			OfMemoryStore: &anthropic.BetaDreamMemoryStoreInputParam{
+				MemoryStoreID: "x",
+			},
+		}},
+		Model: anthropic.BetaDreamNewParamsModelUnion{
+			OfString: anthropic.String("string"),
+		},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDream.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDream, err := client.Beta.Dreams.New(context.TODO(), anthropic.BetaDreamNewParams{
+		Inputs: []anthropic.BetaDreamInputUnionParam{{
+			OfMemoryStore: &anthropic.BetaDreamMemoryStoreInputParam{
+				MemoryStoreID: "x",
+			},
+		}},
+		Model: anthropic.BetaDreamNewParamsModelUnion{
+			OfString: anthropic.String("string"),
+		},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDream.ID)
+}
+```
+
 ### List Dreams
 
 `client.Beta.Dreams.List(ctx, params) (*PageCursor[BetaDream], error)`
@@ -90484,6 +98436,8 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -90789,6 +98743,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Dreams.List(context.TODO(), anthropic.BetaDreamListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Dreams.List(context.TODO(), anthropic.BetaDreamListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get a Dream
 
 `client.Beta.Dreams.Get(ctx, dreamID, query) (*BetaDream, error)`
@@ -90920,6 +98926,8 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -91224,6 +99232,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDream, err := client.Beta.Dreams.Get(
+		context.TODO(),
+		"dream_id",
+		anthropic.BetaDreamGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDream.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDream, err := client.Beta.Dreams.Get(
+		context.TODO(),
+		"dream_id",
+		anthropic.BetaDreamGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDream.ID)
+}
+```
+
 ### Cancel a Dream
 
 `client.Beta.Dreams.Cancel(ctx, dreamID, body) (*BetaDream, error)`
@@ -91355,6 +99423,8 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -91659,6 +99729,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDream, err := client.Beta.Dreams.Cancel(
+		context.TODO(),
+		"dream_id",
+		anthropic.BetaDreamCancelParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDream.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDream, err := client.Beta.Dreams.Cancel(
+		context.TODO(),
+		"dream_id",
+		anthropic.BetaDreamCancelParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDream.ID)
+}
+```
+
 ### Archive a Dream
 
 `client.Beta.Dreams.Archive(ctx, dreamID, body) (*BetaDream, error)`
@@ -91790,6 +99920,8 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -92094,6 +100226,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDream, err := client.Beta.Dreams.Archive(
+		context.TODO(),
+		"dream_id",
+		anthropic.BetaDreamArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDream.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDream, err := client.Beta.Dreams.Archive(
+		context.TODO(),
+		"dream_id",
+		anthropic.BetaDreamArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDream.ID)
+}
+```
+
 ## Beta › Tunnels
 
 ### Create Tunnel
@@ -92227,6 +100419,8 @@ Creates a tunnel. Creation allocates a fresh hostname and provisions the tunnel;
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -92437,6 +100631,8 @@ Fetches a tunnel by ID.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -92660,6 +100856,8 @@ Lists tunnels. Results are ordered by creation time, newest first; archived tunn
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -92873,6 +101071,8 @@ Archives a tunnel. Archival is irreversible: every non-archived certificate on t
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -93085,6 +101285,8 @@ Reveals a tunnel's connector token. The value is fetched live on each call; Anth
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -93283,6 +101485,8 @@ Rotates a tunnel's connector token. Rotation invalidates the current token for n
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -93484,6 +101688,8 @@ Registers a public CA certificate on a tunnel. Anthropic verifies the gateway's 
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -93709,6 +101915,8 @@ Fetches a tunnel certificate by ID.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -93945,6 +102153,8 @@ Lists the certificates registered on a tunnel. Archived certificates are exclude
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -94172,6 +102382,8 @@ Archives a tunnel certificate, removing it from the set Anthropic trusts for the
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -94470,6 +102682,8 @@ An Admin API key with the `read:compliance_review_cases` scope can call this end
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -94658,6 +102872,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Compliance.Review.Cases.List(context.TODO(), anthropic.BetaComplianceReviewCaseListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Compliance.Review.Cases.List(context.TODO(), anthropic.BetaComplianceReviewCaseListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get Review Case
 
 `client.Beta.Compliance.Review.Cases.Get(ctx, caseID, query) (*BetaComplianceReviewCase, error)`
@@ -94789,6 +103055,8 @@ An Admin API key with the `read:compliance_review_cases` scope can call this end
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -94974,6 +103242,66 @@ func main() {
   "type": "compliance_review_case",
   "updated_at": "2019-12-27T18:11:19.117Z",
   "workspace_id": "workspace_id"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaComplianceReviewCase, err := client.Beta.Compliance.Review.Cases.Get(
+		context.TODO(),
+		"case_id",
+		anthropic.BetaComplianceReviewCaseGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaComplianceReviewCase.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaComplianceReviewCase, err := client.Beta.Compliance.Review.Cases.Get(
+		context.TODO(),
+		"case_id",
+		anthropic.BetaComplianceReviewCaseGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaComplianceReviewCase.ID)
 }
 ```
 
@@ -95211,6 +103539,8 @@ An Admin API key with the `write:compliance_review_cases` scope can call this en
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -95400,6 +103730,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaComplianceReviewCase, err := client.Beta.Compliance.Review.Cases.Respond(
+		context.TODO(),
+		"case_id",
+		anthropic.BetaComplianceReviewCaseRespondParams{
+			Determination: anthropic.BetaComplianceReviewDeterminationNoViolation,
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaComplianceReviewCase.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaComplianceReviewCase, err := client.Beta.Compliance.Review.Cases.Respond(
+		context.TODO(),
+		"case_id",
+		anthropic.BetaComplianceReviewCaseRespondParams{
+			Determination: anthropic.BetaComplianceReviewDeterminationNoViolation,
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaComplianceReviewCase.ID)
+}
+```
+
 ## Beta › Compliance › Review › Notices
 
 ### List Review Notices
@@ -95572,6 +103966,8 @@ An Admin API key with the `read:compliance_review_cases` scope can call this end
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -95672,6 +104068,58 @@ func main() {
     }
   ],
   "next_page": "next_page"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Compliance.Review.Notices.List(context.TODO(), anthropic.BetaComplianceReviewNoticeListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Compliance.Review.Notices.List(context.TODO(), anthropic.BetaComplianceReviewNoticeListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
 }
 ```
 
@@ -95812,6 +104260,8 @@ If your encryption key or storage bucket refuses the read, you'll get a 400 with
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -98669,6 +107119,14 @@ If your encryption key or storage bucket refuses the read, you'll get a 400 with
 
                               See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                              - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                                Powerful intelligence for coding, knowledge work, and long-running agents
+
+                              - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                                Efficient model for coding and agents
+
                               - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                                 Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -99318,19 +107776,20 @@ If your encryption key or storage bucket refuses the read, you'll get a 400 with
 
             - `StopReason BetaStopReason`
 
-              The reason that we stopped.
+              The reason the response stopped.
 
-              This may be one the following values:
+              Possible values:
 
-              * `"end_turn"`: the model reached a natural stopping point
-              * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-              * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-              * `"tool_use"`: the model invoked one or more tools
-              * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-              * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-              * `"model_context_window_exceeded"`: we exceeded the model's context window
+              * `"end_turn"`: The model reached a natural stopping point.
+              * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+              * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+              * `"tool_use"`: The model called one or more tools.
+              * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+              * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+              * `"model_context_window_exceeded"`: The model reached its context window limit.
+              * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-              In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+              This value is null only in the `message_start` event of a streaming response.
 
               - `const BetaStopReasonEndTurn BetaStopReason = "end_turn"`
 
@@ -99347,6 +107806,8 @@ If your encryption key or storage bucket refuses the read, you'll get a 400 with
               - `const BetaStopReasonRefusal BetaStopReason = "refusal"`
 
               - `const BetaStopReasonModelContextWindowExceeded BetaStopReason = "model_context_window_exceeded"`
+
+              - `const BetaStopReasonSchemaEnforcementFailed BetaStopReason = "schema_enforcement_failed"`
 
             - `StopSequence string`
 
@@ -99972,7 +108433,7 @@ func main() {
               "cache_creation_input_tokens": 0,
               "cache_read_input_tokens": 0,
               "input_tokens": 0,
-              "model": "claude-fable-5-2",
+              "model": "claude-opus-5-6",
               "output_tokens": 0,
               "type": "message"
             }
@@ -100005,6 +108466,66 @@ func main() {
   "type": "compliance_review_item",
   "user_profile_id": "user_profile_id",
   "workspace_id": "workspace_id"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaComplianceReviewItem, err := client.Beta.Compliance.Review.Items.Get(
+		context.TODO(),
+		"item_id",
+		anthropic.BetaComplianceReviewItemGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaComplianceReviewItem.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaComplianceReviewItem, err := client.Beta.Compliance.Review.Items.Get(
+		context.TODO(),
+		"item_id",
+		anthropic.BetaComplianceReviewItemGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaComplianceReviewItem.ID)
 }
 ```
 
@@ -101039,6 +109560,70 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaExternalKey, err := client.Beta.Organization.ExternalKeys.New(context.TODO(), anthropic.BetaOrganizationExternalKeyNewParams{
+		ProviderConfig: anthropic.BetaOrganizationExternalKeyNewParamsProviderConfigUnion{
+			OfAWS: &anthropic.BetaAWSExternalKeyConfigParam{
+				KMSARN: "arn:aws:kms:us-east-1:111122223333:key/abcd1234-5678-90ab-cdef-000011112222",
+			},
+		},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaExternalKey.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaExternalKey, err := client.Beta.Organization.ExternalKeys.New(context.TODO(), anthropic.BetaOrganizationExternalKeyNewParams{
+		ProviderConfig: anthropic.BetaOrganizationExternalKeyNewParamsProviderConfigUnion{
+			OfAWS: &anthropic.BetaAWSExternalKeyConfigParam{
+				KMSARN: "arn:aws:kms:us-east-1:111122223333:key/abcd1234-5678-90ab-cdef-000011112222",
+			},
+		},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaExternalKey.ID)
+}
+```
+
 ### List External Keys
 
 `client.Beta.Organization.ExternalKeys.List(ctx, query) (*PageCursor[BetaExternalKey], error)`
@@ -101223,6 +109808,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.ExternalKeys.List(context.TODO(), anthropic.BetaOrganizationExternalKeyListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.ExternalKeys.List(context.TODO(), anthropic.BetaOrganizationExternalKeyListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get External Key
 
 `client.Beta.Organization.ExternalKeys.Get(ctx, externalKeyID) (*BetaExternalKey, error)`
@@ -101390,6 +110027,56 @@ func main() {
   "type": "external_key",
   "updated_at": "2024-10-30T23:58:27.427722Z",
   "user_profile_id": "uprof_01SDCCSbTxrXDpWc1phhtcfK"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaExternalKey, err := client.Beta.Organization.ExternalKeys.Get(context.TODO(), "external_key_id")
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaExternalKey.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaExternalKey, err := client.Beta.Organization.ExternalKeys.Get(context.TODO(), "external_key_id")
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaExternalKey.ID)
 }
 ```
 
@@ -101651,6 +110338,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaExternalKey, err := client.Beta.Organization.ExternalKeys.Update(
+		context.TODO(),
+		"external_key_id",
+		anthropic.BetaOrganizationExternalKeyUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaExternalKey.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaExternalKey, err := client.Beta.Organization.ExternalKeys.Update(
+		context.TODO(),
+		"external_key_id",
+		anthropic.BetaOrganizationExternalKeyUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaExternalKey.ID)
+}
+```
+
 ### Delete External Key
 
 `client.Beta.Organization.ExternalKeys.Delete(ctx, externalKeyID) (*BetaOrganizationExternalKeyDeleteResponse, error)`
@@ -101731,6 +110478,56 @@ func main() {
   "id": "ekey_01AbCdEfGhIjKlMnOpQrStUv",
   "external_key_id": "ekey_01AbCdEfGhIjKlMnOpQrStUv",
   "type": "external_key_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	externalKey, err := client.Beta.Organization.ExternalKeys.Delete(context.TODO(), "external_key_id")
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", externalKey.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	externalKey, err := client.Beta.Organization.ExternalKeys.Delete(context.TODO(), "external_key_id")
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", externalKey.ID)
 }
 ```
 
@@ -101820,6 +110617,31 @@ func main() {
   "error": "error",
   "status": "failure",
   "type": "external_key_validation"
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	response, err := client.Beta.Organization.ExternalKeys.Validate(context.TODO(), "external_key_id")
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", response.Error)
 }
 ```
 
@@ -102032,6 +110854,8 @@ matched as the JWT's `iss` claim and is not fetched.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -102382,6 +111206,8 @@ Archived issuers are excluded unless `include_archived=true`.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -102712,6 +111538,8 @@ Retrieve a federation issuer by its ID (`fdis_...`).
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -103126,6 +111954,8 @@ session.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -103468,6 +112298,8 @@ issuer cannot be changed), or recreate them against another issuer.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -103867,6 +112699,8 @@ manage rules whose `oauth_scope` is `workspace:developer` or
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -104232,6 +113066,8 @@ unless `include_archived=true`.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -104568,6 +113404,8 @@ Retrieve a federation rule by its ID (`fdrl_...`).
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -104965,6 +113803,8 @@ Console session.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -105316,6 +114156,8 @@ other scopes require a Console session.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -105676,6 +114518,8 @@ other scopes require a Console session.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -105906,6 +114750,8 @@ rules with `applies_to_all_workspaces` or a legacy single
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -106123,6 +114969,8 @@ Console session.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -106936,6 +115784,8 @@ create `developer`-role service accounts.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -107198,6 +116048,8 @@ archived service accounts.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -107440,6 +116292,8 @@ Retrieve a service account by its ID (`svac_...`).
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -107702,6 +116556,8 @@ interactive credential (a user OAuth token or a Console session).
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -107956,6 +116812,8 @@ those rules first or change their target to another service account.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -108228,6 +117086,8 @@ rejected.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -108475,6 +117335,8 @@ page to recover.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -108703,6 +117565,8 @@ to the implicit `workspace_user` membership. Archived workspaces return
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -108945,6 +117809,8 @@ as `pending_configuration` and verified when activated.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -109189,6 +118055,40 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaExternalStorage, err := client.Beta.Organization.ExternalStorage.New(context.TODO(), anthropic.BetaOrganizationExternalStorageNewParams{
+		ProviderConfig: anthropic.BetaOrganizationExternalStorageNewParamsProviderConfigUnion{
+			OfAWS: &anthropic.BetaAWSExternalStorageConfigParam{
+				AccountID:  "111122223333",
+				BucketName: "acme-safety-retention",
+				Region:     "us-east-1",
+			},
+		},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaExternalStorage.ID)
+}
+```
+
 ### List External Storage
 
 `client.Beta.Organization.ExternalStorage.List(ctx, params) (*PageCursor[BetaExternalStorage], error)`
@@ -109328,6 +118228,8 @@ List the organization's External Storage, newest first.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -109533,6 +118435,32 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.ExternalStorage.List(context.TODO(), anthropic.BetaOrganizationExternalStorageListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Get External Storage
 
 `client.Beta.Organization.ExternalStorage.Get(ctx, externalStorageID, query) (*BetaExternalStorage, error)`
@@ -109660,6 +118588,8 @@ Get one External Storage in the organization.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -109872,6 +118802,36 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaExternalStorage, err := client.Beta.Organization.ExternalStorage.Get(
+		context.TODO(),
+		"external_storage_id",
+		anthropic.BetaOrganizationExternalStorageGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaExternalStorage.ID)
+}
+```
+
 ### Update External Storage
 
 `client.Beta.Organization.ExternalStorage.Update(ctx, externalStorageID, params) (*BetaExternalStorage, error)`
@@ -110005,6 +118965,8 @@ Rename External Storage or clear its name, in any status.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -110223,6 +119185,38 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaExternalStorage, err := client.Beta.Organization.ExternalStorage.Update(
+		context.TODO(),
+		"external_storage_id",
+		anthropic.BetaOrganizationExternalStorageUpdateParams{
+			DisplayName: anthropic.String("x"),
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaExternalStorage.ID)
+}
+```
+
 ### Delete External Storage
 
 `client.Beta.Organization.ExternalStorage.Delete(ctx, externalStorageID, body) (*BetaDeletedExternalStorage, error)`
@@ -110355,6 +119349,8 @@ get the storage: if `status.removal_started` is true, delete it again later to f
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -110431,6 +119427,36 @@ func main() {
   "id": "estrg_01SDCCSbTxrXDpWc1phhtcfK",
   "external_storage_id": "estrg_01SDCCSbTxrXDpWc1phhtcfK",
   "type": "external_storage_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedExternalStorage, err := client.Beta.Organization.ExternalStorage.Delete(
+		context.TODO(),
+		"external_storage_id",
+		anthropic.BetaOrganizationExternalStorageDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedExternalStorage.ID)
 }
 ```
 
@@ -110563,6 +119589,8 @@ check.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -110803,6 +119831,36 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaExternalStorage, err := client.Beta.Organization.ExternalStorage.Activate(
+		context.TODO(),
+		"external_storage_id",
+		anthropic.BetaOrganizationExternalStorageActivateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaExternalStorage.ID)
+}
+```
+
 ## Beta › Organization › Providers › Google › Projects › Data Controls
 
 ### Get Google-Managed Project Data Controls
@@ -110934,6 +119992,8 @@ Your organization must have proved that it owns the project.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -111552,6 +120612,8 @@ Your organization must have proved that it owns the project. Only one organizati
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -112687,6 +121749,8 @@ Every request must include the beta header `anthropic-beta: admin-user-sign-out-
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -112979,6 +122043,8 @@ List Workspaces
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -113084,7 +122150,7 @@ List Workspaces
 
   - `InferenceDataPrivacy BetaInferenceDataPrivacy Optional`
 
-    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Returned only to requests that send the `efs-2026-10-01` `anthropic-beta` value, and each member only to organizations enabled for it.
+    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. The API returns this object only if you send `efs-2026-10-01` in the `anthropic-beta` header. The object includes `safeguards_storage` even if your organization doesn't have External Storage enabled. Each of the object's other fields appears only if the corresponding feature is enabled.
 
     - `HumanReview BetaAnthropicHumanReview Optional`
 
@@ -113098,7 +122164,7 @@ List Workspaces
 
     - `SafeguardsStorage BetaStorageMemberUnion Optional`
 
-      Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies. A recent change may not have taken effect yet.
+      Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies, even if External Storage is still attached. A recent change may not have taken effect yet.
 
       - `type BetaInternalStorage`
 
@@ -113200,6 +122266,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.Workspaces.List(context.TODO(), anthropic.BetaOrganizationWorkspaceListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.Workspaces.List(context.TODO(), anthropic.BetaOrganizationWorkspaceListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Create Workspace
 
 `client.Beta.Organization.Workspaces.New(ctx, params) (*BetaWorkspace, error)`
@@ -113245,7 +122363,7 @@ Create Workspace
 
   - `InferenceDataPrivacy BetaInferenceDataPrivacyCreateParam Optional`
 
-    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Requires `efs-2026-10-01` in the `anthropic-beta` header. The field can't be null. If you omit it, `human_review` defaults to `enabled`, and both `safeguards_storage` and `transcripts_storage` default to `internal`. With zero data retention, `safeguards_storage` defaults to `none` instead. An Admin API key can't set this field, because it doesn't belong to a user or a service account. Use an API key that belongs to one, or an OAuth token.
+    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Requires `efs-2026-10-01` in the `anthropic-beta` header. The field can't be null. If you omit it, `human_review` defaults to `enabled`, and both `safeguards_storage` and `transcripts_storage` default to `internal`. With zero data retention, `safeguards_storage` defaults to `none` instead. To set this field, use an OAuth token or an API key that belongs to a user or a service account. An Admin API key can only set `safeguards_storage` to `none`, and only if the organization is on zero data retention and the change doesn't detach storage.
 
   - `Tags map[string]string Optional`
 
@@ -113367,6 +122485,8 @@ Create Workspace
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -113472,7 +122592,7 @@ Create Workspace
 
   - `InferenceDataPrivacy BetaInferenceDataPrivacy Optional`
 
-    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Returned only to requests that send the `efs-2026-10-01` `anthropic-beta` value, and each member only to organizations enabled for it.
+    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. The API returns this object only if you send `efs-2026-10-01` in the `anthropic-beta` header. The object includes `safeguards_storage` even if your organization doesn't have External Storage enabled. Each of the object's other fields appears only if the corresponding feature is enabled.
 
     - `HumanReview BetaAnthropicHumanReview Optional`
 
@@ -113486,7 +122606,7 @@ Create Workspace
 
     - `SafeguardsStorage BetaStorageMemberUnion Optional`
 
-      Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies. A recent change may not have taken effect yet.
+      Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies, even if External Storage is still attached. A recent change may not have taken effect yet.
 
       - `type BetaInternalStorage`
 
@@ -113675,6 +122795,62 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaWorkspace, err := client.Beta.Organization.Workspaces.New(context.TODO(), anthropic.BetaOrganizationWorkspaceNewParams{
+		Name: "Workspace Name",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaWorkspace.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaWorkspace, err := client.Beta.Organization.Workspaces.New(context.TODO(), anthropic.BetaOrganizationWorkspaceNewParams{
+		Name: "Workspace Name",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaWorkspace.ID)
+}
+```
+
 ### Get Workspace
 
 `client.Beta.Organization.Workspaces.Get(ctx, workspaceID, query) (*BetaWorkspace, error)`
@@ -113803,6 +122979,8 @@ Get Workspace
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -113908,7 +123086,7 @@ Get Workspace
 
   - `InferenceDataPrivacy BetaInferenceDataPrivacy Optional`
 
-    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Returned only to requests that send the `efs-2026-10-01` `anthropic-beta` value, and each member only to organizations enabled for it.
+    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. The API returns this object only if you send `efs-2026-10-01` in the `anthropic-beta` header. The object includes `safeguards_storage` even if your organization doesn't have External Storage enabled. Each of the object's other fields appears only if the corresponding feature is enabled.
 
     - `HumanReview BetaAnthropicHumanReview Optional`
 
@@ -113922,7 +123100,7 @@ Get Workspace
 
     - `SafeguardsStorage BetaStorageMemberUnion Optional`
 
-      Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies. A recent change may not have taken effect yet.
+      Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies, even if External Storage is still attached. A recent change may not have taken effect yet.
 
       - `type BetaInternalStorage`
 
@@ -114021,6 +123199,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaWorkspace, err := client.Beta.Organization.Workspaces.Get(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationWorkspaceGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaWorkspace.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaWorkspace, err := client.Beta.Organization.Workspaces.Get(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationWorkspaceGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaWorkspace.ID)
+}
+```
+
 ### Update Workspace
 
 `client.Beta.Organization.Workspaces.Update(ctx, workspaceID, params) (*BetaWorkspace, error)`
@@ -114062,7 +123300,7 @@ Update Workspace
 
   - `InferenceDataPrivacy BetaInferenceDataPrivacyUpdateParam Optional`
 
-    Changes to where the Workspace's retained inference data and transcript copies go, and to whether Anthropic's human review applies. Requires the `efs-2026-10-01` `anthropic-beta` value. An omitted member is unchanged. Cannot be null. An Admin API key can't set this field, because it doesn't belong to a user or a service account. Use an API key that belongs to one, or an OAuth token.
+    Changes to where the Workspace's retained inference data and transcript copies go, and to whether Anthropic's human review applies. Requires the `efs-2026-10-01` `anthropic-beta` value. An omitted member is unchanged. Cannot be null. To set this field, use an OAuth token or an API key that belongs to a user or a service account. An Admin API key can only set `safeguards_storage` to `none`, and only if the organization is on zero data retention and the change doesn't detach storage.
 
   - `Name param.Opt[string] Optional`
 
@@ -114190,6 +123428,8 @@ Update Workspace
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -114295,7 +123535,7 @@ Update Workspace
 
   - `InferenceDataPrivacy BetaInferenceDataPrivacy Optional`
 
-    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Returned only to requests that send the `efs-2026-10-01` `anthropic-beta` value, and each member only to organizations enabled for it.
+    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. The API returns this object only if you send `efs-2026-10-01` in the `anthropic-beta` header. The object includes `safeguards_storage` even if your organization doesn't have External Storage enabled. Each of the object's other fields appears only if the corresponding feature is enabled.
 
     - `HumanReview BetaAnthropicHumanReview Optional`
 
@@ -114309,7 +123549,7 @@ Update Workspace
 
     - `SafeguardsStorage BetaStorageMemberUnion Optional`
 
-      Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies. A recent change may not have taken effect yet.
+      Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies, even if External Storage is still attached. A recent change may not have taken effect yet.
 
       - `type BetaInternalStorage`
 
@@ -114520,6 +123760,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaWorkspace, err := client.Beta.Organization.Workspaces.Update(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationWorkspaceUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaWorkspace.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaWorkspace, err := client.Beta.Organization.Workspaces.Update(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationWorkspaceUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaWorkspace.ID)
+}
+```
+
 ### Archive Workspace
 
 `client.Beta.Organization.Workspaces.Archive(ctx, workspaceID, body) (*BetaWorkspace, error)`
@@ -114646,6 +123946,8 @@ Archive Workspace
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -114751,7 +124053,7 @@ Archive Workspace
 
   - `InferenceDataPrivacy BetaInferenceDataPrivacy Optional`
 
-    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Returned only to requests that send the `efs-2026-10-01` `anthropic-beta` value, and each member only to organizations enabled for it.
+    Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. The API returns this object only if you send `efs-2026-10-01` in the `anthropic-beta` header. The object includes `safeguards_storage` even if your organization doesn't have External Storage enabled. Each of the object's other fields appears only if the corresponding feature is enabled.
 
     - `HumanReview BetaAnthropicHumanReview Optional`
 
@@ -114765,7 +124067,7 @@ Archive Workspace
 
     - `SafeguardsStorage BetaStorageMemberUnion Optional`
 
-      Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies. A recent change may not have taken effect yet.
+      Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies, even if External Storage is still attached. A recent change may not have taken effect yet.
 
       - `type BetaInternalStorage`
 
@@ -114873,6 +124175,66 @@ func main() {
       "type": "internal"
     }
   }
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaWorkspace, err := client.Beta.Organization.Workspaces.Archive(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationWorkspaceArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaWorkspace.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaWorkspace, err := client.Beta.Organization.Workspaces.Archive(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationWorkspaceArchiveParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaWorkspace.ID)
 }
 ```
 
@@ -115133,6 +124495,66 @@ func main() {
     }
   ],
   "next_page": "next_page"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.Workspaces.RateLimits.List(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationWorkspaceRateLimitListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.Workspaces.RateLimits.List(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationWorkspaceRateLimitListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
 }
 ```
 
@@ -115406,6 +124828,42 @@ func main() {
   "rate_limit_id": "rate_limit_id",
   "type": "workspace_rate_limit",
   "workspace_id": "workspace_id"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaWorkspaceRateLimit, err := client.Beta.Organization.Workspaces.RateLimits.Update(
+		context.TODO(),
+		"rate_limit_id",
+		anthropic.BetaOrganizationWorkspaceRateLimitUpdateParams{
+			WorkspaceID: "workspace_id",
+			Limits: []anthropic.BetaWorkspaceRateLimitUpdateValueParam{{
+				Type:  anthropic.BetaWorkspaceRateLimitTypeFastItpmca,
+				Value: anthropic.Int(0),
+			}},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaWorkspaceRateLimit.RateLimitID)
 }
 ```
 
@@ -116084,6 +125542,8 @@ omitted from the results.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -116317,6 +125777,8 @@ accounts cannot be added and are rejected.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -116552,6 +126014,8 @@ account returns 404.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -116780,6 +126244,8 @@ rejected.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -117013,6 +126479,8 @@ membership. Archived workspaces return 400.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -117298,6 +126766,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.RateLimits.List(context.TODO(), anthropic.BetaOrganizationRateLimitListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.RateLimits.List(context.TODO(), anthropic.BetaOrganizationRateLimitListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ## Beta › Organization › Compliance Settings
 
 ### Get Compliance Settings
@@ -117429,6 +126949,8 @@ organization reads the state inherited from the parent's configuration.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -117501,6 +127023,32 @@ func main() {
   "access_transparency": {
     "type": "disabled"
   }
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaComplianceSettings, err := client.Beta.Organization.ComplianceSettings.Get(context.TODO(), anthropic.BetaOrganizationComplianceSettingGetParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaComplianceSettings.State)
 }
 ```
 
@@ -117647,6 +127195,8 @@ has a feature that requires it. The error message says which feature.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -117735,6 +127285,36 @@ func main() {
   "access_transparency": {
     "type": "disabled"
   }
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaComplianceSettings, err := client.Beta.Organization.ComplianceSettings.Update(context.TODO(), anthropic.BetaOrganizationComplianceSettingUpdateParams{
+		State: anthropic.BetaComplianceSettingsStateParamUnion{
+			OfEnabled: &anthropic.BetaComplianceSettingsStateEnabledParam{},
+		},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaComplianceSettings.State)
 }
 ```
 
@@ -117869,6 +127449,8 @@ Every request must include the beta header `anthropic-beta: admin-ip-allowlist-2
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -118137,6 +127719,8 @@ Every request must include the beta header `anthropic-beta: admin-ip-allowlist-2
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -120802,7 +130386,7 @@ returns a 400 error.
 
   - `EndingAt param.Opt[Time] Optional` (query parameter)
 
-    End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field and `group_by[]`.
+    End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field and `group_by[]`. A `starting_at` or `ending_at` in the last second of a minute, such as 23:59:59, counts as the start of the next minute.
 
     format: date-time
 
@@ -121126,6 +130710,8 @@ returns a 400 error.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -121154,15 +130740,15 @@ returns a 400 error.
 
         - `Deleted bool`
 
-          True when the account has been deleted, or when the user is no longer a member of the organization or its associated organizations (for example, their membership was removed or they were deprovisioned via your identity provider). `email_address` stays populated for removed users and is null when the account has been deleted. `name` follows the rules described on that field. The `user_id` is still populated for reconciliation.
+          True when the account has been deleted, or when the user is no longer a member of the organization or its associated organizations (for example, their membership was removed or they were deprovisioned via your identity provider). `email_address` and `name` follow the rules described on those fields. The `user_id` is still populated for reconciliation.
 
         - `EmailAddress string`
 
-          The user's current email address, including for users who are no longer members of the organization. Null when the account has been deleted and for system-minted service accounts.
+          The user's current email address, including for most users who are no longer members of the organization. Null when the account has been deleted and for system-minted service accounts. Can also be withheld (null) for a user who is no longer a member.
 
         - `Name string`
 
-          The user's current full name. Null when the user has not set one. `"Deleted User"` when the account has been deleted, or when the user is no longer a member and the organization hides removed users' names.
+          The user's current full name. `"Deleted User"` when the account has been deleted, or when the user is no longer a member and the organization hides removed users' names. Otherwise null when the user has not set one, or when `email_address` is withheld.
 
         - `UserID string`
 
@@ -121504,6 +131090,64 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.Analytics.Usage.List(context.TODO(), anthropic.BetaOrganizationAnalyticsUsageListParams{
+		StartingAt: time.Now(),
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.Analytics.Usage.List(context.TODO(), anthropic.BetaOrganizationAnalyticsUsageListParams{
+		StartingAt: time.Now(),
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ## Beta › Organization › Analytics › Cost
 
 ### Get Cost By Dimension
@@ -121616,7 +131260,7 @@ returns a 400 error.
 
   - `EndingAt param.Opt[Time] Optional` (query parameter)
 
-    End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field and `group_by[]`.
+    End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field and `group_by[]`. A `starting_at` or `ending_at` in the last second of a minute, such as 23:59:59, counts as the start of the next minute.
 
     format: date-time
 
@@ -121944,6 +131588,8 @@ returns a 400 error.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -121994,15 +131640,15 @@ returns a 400 error.
 
         - `Deleted bool`
 
-          True when the account has been deleted, or when the user is no longer a member of the organization or its associated organizations (for example, their membership was removed or they were deprovisioned via your identity provider). `email_address` stays populated for removed users and is null when the account has been deleted. `name` follows the rules described on that field. The `user_id` is still populated for reconciliation.
+          True when the account has been deleted, or when the user is no longer a member of the organization or its associated organizations (for example, their membership was removed or they were deprovisioned via your identity provider). `email_address` and `name` follow the rules described on those fields. The `user_id` is still populated for reconciliation.
 
         - `EmailAddress string`
 
-          The user's current email address, including for users who are no longer members of the organization. Null when the account has been deleted and for system-minted service accounts.
+          The user's current email address, including for most users who are no longer members of the organization. Null when the account has been deleted and for system-minted service accounts. Can also be withheld (null) for a user who is no longer a member.
 
         - `Name string`
 
-          The user's current full name. Null when the user has not set one. `"Deleted User"` when the account has been deleted, or when the user is no longer a member and the organization hides removed users' names.
+          The user's current full name. `"Deleted User"` when the account has been deleted, or when the user is no longer a member and the organization hides removed users' names. Otherwise null when the user has not set one, or when `email_address` is withheld.
 
         - `UserID string`
 
@@ -122316,6 +131962,64 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.Analytics.Cost.List(context.TODO(), anthropic.BetaOrganizationAnalyticsCostListParams{
+		StartingAt: time.Now(),
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.Analytics.Cost.List(context.TODO(), anthropic.BetaOrganizationAnalyticsCostListParams{
+		StartingAt: time.Now(),
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ## Beta › Organization › Analytics › Usage Report
 
 ### Get Token Usage Over Time
@@ -122384,7 +132088,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `EndingAt param.Opt[Time] Optional` (query parameter)
 
-    End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days.
+    End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. A `starting_at` or `ending_at` in the last second of a minute, such as 23:59:59, counts as the start of the next minute.
 
     format: date-time
 
@@ -122707,7 +132411,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `BucketWidth BetaOrganizationAnalyticsUserUsageReportListParamsBucketWidth Optional` (query parameter)
 
-    Time-bucket granularity. When set, each row's `starting_at` and `ending_at` are populated and one actor may span several rows (one per time bucket with usage). The time bucket counts toward `limit`, so one page can return multiple rows for the same actor. `ending_at` is required when `bucket_width` is set, and with `bucket_width="1m"` the range may span at most 24 hours. When omitted, each row aggregates the full `[starting_at, ending_at)` range.
+    Time-bucket granularity. When set, each row's `starting_at` and `ending_at` are populated and one actor may span several rows (one per time bucket with usage). The time bucket counts toward `limit`, so one page can return multiple rows for the same actor. `ending_at` is required when `bucket_width` is set, and with `bucket_width="1m"` the range may span at most 24 hours. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
 
     - `const BetaOrganizationAnalyticsUserUsageReportListParamsBucketWidthDay BetaOrganizationAnalyticsUserUsageReportListParamsBucketWidth = "1d"`
 
@@ -122749,7 +132453,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `EndingAt param.Opt[Time] Optional` (query parameter)
 
-    End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days.
+    End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. A `starting_at` or `ending_at` in the last second of a minute, such as 23:59:59, counts as the start of the next minute.
 
     format: date-time
 
@@ -122899,15 +132603,15 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
       - `Deleted bool`
 
-        True when the account has been deleted, or when the user is no longer a member of the organization or its associated organizations (for example, their membership was removed or they were deprovisioned via your identity provider). `email_address` stays populated for removed users and is null when the account has been deleted. `name` follows the rules described on that field. The `user_id` is still populated for reconciliation.
+        True when the account has been deleted, or when the user is no longer a member of the organization or its associated organizations (for example, their membership was removed or they were deprovisioned via your identity provider). `email_address` and `name` follow the rules described on those fields. The `user_id` is still populated for reconciliation.
 
       - `EmailAddress string`
 
-        The user's email address, including for users who are no longer members of the organization or its associated organizations. Null when the account has been deleted (check `deleted`) and for system-minted service accounts, which have no person's mailbox behind them (check `name`).
+        The user's email address, including for most users who are no longer members of the organization or its associated organizations. Null when the account has been deleted and for system-minted service accounts, which have no person's mailbox behind them (check `name`). Can also be withheld (null) for a user who is no longer a member.
 
       - `Name string`
 
-        The user's full name. Null when the user has not set a name. Returns `"Deleted User"` when the account itself has been deleted, or when the user is no longer a member of the organization or its associated organizations and the organization has chosen to hide the names of removed users. Otherwise, the name stays populated for removed users. Rows for system-minted service accounts render the service name (for example, `"Claude Security"`) or null.
+        The user's full name. Null when the user has not set a name. Returns `"Deleted User"` when the account itself has been deleted, or when the user is no longer a member of the organization or its associated organizations and the organization has chosen to hide the names of removed users. Otherwise, the name stays populated for removed users, unless `email_address` is withheld. The name is then null too. Rows for system-minted service accounts render the service name (for example, `"Claude Security"`) or null.
 
       - `UserID string`
 
@@ -123015,7 +132719,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `StartingAt Time`
 
-    Start of the row's UTC time bucket (inclusive), as an RFC 3339 timestamp. Null unless `bucket_width` is set; without `bucket_width`, each row aggregates the full requested range.
+    Start of the row's UTC time bucket (inclusive), as an RFC 3339 timestamp. Null unless `bucket_width` is set; without `bucket_width`, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
 
     format: date-time
 
@@ -123168,7 +132872,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `EndingAt param.Opt[Time] Optional` (query parameter)
 
-    End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days.
+    End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. A `starting_at` or `ending_at` in the last second of a minute, such as 23:59:59, counts as the start of the next minute.
 
     format: date-time
 
@@ -123492,7 +133196,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `BucketWidth BetaOrganizationAnalyticsUserCostReportListParamsBucketWidth Optional` (query parameter)
 
-    Time-bucket granularity. When set, each row's `starting_at` and `ending_at` are populated and one actor may span several rows (one per time bucket with usage). The time bucket counts toward `limit`, so one page can return multiple rows for the same actor. `ending_at` is required when `bucket_width` is set, and with `bucket_width="1m"` the range may span at most 24 hours. When omitted, each row aggregates the full `[starting_at, ending_at)` range.
+    Time-bucket granularity. When set, each row's `starting_at` and `ending_at` are populated and one actor may span several rows (one per time bucket with usage). The time bucket counts toward `limit`, so one page can return multiple rows for the same actor. `ending_at` is required when `bucket_width` is set, and with `bucket_width="1m"` the range may span at most 24 hours. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
 
     - `const BetaOrganizationAnalyticsUserCostReportListParamsBucketWidthDay BetaOrganizationAnalyticsUserCostReportListParamsBucketWidth = "1d"`
 
@@ -123534,7 +133238,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `EndingAt param.Opt[Time] Optional` (query parameter)
 
-    End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days.
+    End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. A `starting_at` or `ending_at` in the last second of a minute, such as 23:59:59, counts as the start of the next minute.
 
     format: date-time
 
@@ -123684,15 +133388,15 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
       - `Deleted bool`
 
-        True when the account has been deleted, or when the user is no longer a member of the organization or its associated organizations (for example, their membership was removed or they were deprovisioned via your identity provider). `email_address` stays populated for removed users and is null when the account has been deleted. `name` follows the rules described on that field. The `user_id` is still populated for reconciliation.
+        True when the account has been deleted, or when the user is no longer a member of the organization or its associated organizations (for example, their membership was removed or they were deprovisioned via your identity provider). `email_address` and `name` follow the rules described on those fields. The `user_id` is still populated for reconciliation.
 
       - `EmailAddress string`
 
-        The user's email address, including for users who are no longer members of the organization or its associated organizations. Null when the account has been deleted (check `deleted`) and for system-minted service accounts, which have no person's mailbox behind them (check `name`).
+        The user's email address, including for most users who are no longer members of the organization or its associated organizations. Null when the account has been deleted and for system-minted service accounts, which have no person's mailbox behind them (check `name`). Can also be withheld (null) for a user who is no longer a member.
 
       - `Name string`
 
-        The user's full name. Null when the user has not set a name. Returns `"Deleted User"` when the account itself has been deleted, or when the user is no longer a member of the organization or its associated organizations and the organization has chosen to hide the names of removed users. Otherwise, the name stays populated for removed users. Rows for system-minted service accounts render the service name (for example, `"Claude Security"`) or null.
+        The user's full name. Null when the user has not set a name. Returns `"Deleted User"` when the account itself has been deleted, or when the user is no longer a member of the organization or its associated organizations and the organization has chosen to hide the names of removed users. Otherwise, the name stays populated for removed users, unless `email_address` is withheld. The name is then null too. Rows for system-minted service accounts render the service name (for example, `"Claude Security"`) or null.
 
       - `UserID string`
 
@@ -123792,7 +133496,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `StartingAt Time`
 
-    Start of the row's UTC time bucket (inclusive), as an RFC 3339 timestamp. Null unless `bucket_width` is set; without `bucket_width`, each row aggregates the full requested range.
+    Start of the row's UTC time bucket (inclusive), as an RFC 3339 timestamp. Null unless `bucket_width` is set; without `bucket_width`, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
 
     format: date-time
 
@@ -124054,6 +133758,8 @@ Anthropic account team.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -124790,6 +134496,8 @@ come in a fixed order that is not creation order.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -128691,6 +138399,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -129187,6 +138897,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -129675,6 +139387,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -130223,6 +139937,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -130697,6 +140413,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -130933,6 +140651,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -131376,6 +141096,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -131777,6 +141499,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -132195,6 +141919,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -132414,6 +142140,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -132685,6 +142413,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -132963,6 +142693,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -133225,6 +142957,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -133498,6 +143232,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -133787,6 +143523,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -134080,6 +143818,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -134398,6 +144138,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -134690,6 +144432,8 @@ The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -135024,6 +144768,8 @@ This endpoint is available to Claude Enterprise organizations only. It is not av
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -135371,6 +145117,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -135761,6 +145509,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -136168,6 +145918,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -136437,6 +146189,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -136769,6 +146523,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -137128,6 +146884,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -137503,6 +147261,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -137882,6 +147642,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -138201,6 +147963,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -138436,6 +148200,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -138683,6 +148449,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -138929,6 +148697,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -139152,6 +148922,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -139394,6 +149166,68 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaTelemetryDestination, err := client.Beta.Organization.TelemetryDestinations.New(context.TODO(), anthropic.BetaOrganizationTelemetryDestinationNewParams{
+		EndpointURL: "https://gateway.example.com",
+		Workspaces: anthropic.BetaTelemetryDestinationWorkspacesParamsUnion{
+			OfAll: &anthropic.BetaTelemetryDestinationWorkspacesAllParams{},
+		},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaTelemetryDestination.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaTelemetryDestination, err := client.Beta.Organization.TelemetryDestinations.New(context.TODO(), anthropic.BetaOrganizationTelemetryDestinationNewParams{
+		EndpointURL: "https://gateway.example.com",
+		Workspaces: anthropic.BetaTelemetryDestinationWorkspacesParamsUnion{
+			OfAll: &anthropic.BetaTelemetryDestinationWorkspacesAllParams{},
+		},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaTelemetryDestination.ID)
+}
+```
+
 ### List Telemetry Destinations
 
 `client.Beta.Organization.TelemetryDestinations.List(ctx, params) (*PageCursor[BetaTelemetryDestination], error)`
@@ -139535,6 +149369,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -139777,6 +149613,58 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.TelemetryDestinations.List(context.TODO(), anthropic.BetaOrganizationTelemetryDestinationListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.TelemetryDestinations.List(context.TODO(), anthropic.BetaOrganizationTelemetryDestinationListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ### Retrieve a Telemetry Destination
 
 `client.Beta.Organization.TelemetryDestinations.Get(ctx, destinationID, query) (*BetaTelemetryDestination, error)`
@@ -139906,6 +149794,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -140147,6 +150037,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaTelemetryDestination, err := client.Beta.Organization.TelemetryDestinations.Get(
+		context.TODO(),
+		"destination_id",
+		anthropic.BetaOrganizationTelemetryDestinationGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaTelemetryDestination.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaTelemetryDestination, err := client.Beta.Organization.TelemetryDestinations.Get(
+		context.TODO(),
+		"destination_id",
+		anthropic.BetaOrganizationTelemetryDestinationGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaTelemetryDestination.ID)
+}
+```
+
 ### Update a Telemetry Destination
 
 `client.Beta.Organization.TelemetryDestinations.Update(ctx, destinationID, params) (*BetaTelemetryDestination, error)`
@@ -140318,6 +150268,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -140559,6 +150511,66 @@ func main() {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaTelemetryDestination, err := client.Beta.Organization.TelemetryDestinations.Update(
+		context.TODO(),
+		"destination_id",
+		anthropic.BetaOrganizationTelemetryDestinationUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaTelemetryDestination.ID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaTelemetryDestination, err := client.Beta.Organization.TelemetryDestinations.Update(
+		context.TODO(),
+		"destination_id",
+		anthropic.BetaOrganizationTelemetryDestinationUpdateParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaTelemetryDestination.ID)
+}
+```
+
 ### Delete a Telemetry Destination
 
 `client.Beta.Organization.TelemetryDestinations.Delete(ctx, destinationID, body) (*BetaDeletedTelemetryDestination, error)`
@@ -140691,6 +150703,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -140740,6 +150754,66 @@ func main() {
 {
   "telemetry_destination_id": "telemetry_destination_id",
   "type": "telemetry_destination_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedTelemetryDestination, err := client.Beta.Organization.TelemetryDestinations.Delete(
+		context.TODO(),
+		"destination_id",
+		anthropic.BetaOrganizationTelemetryDestinationDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedTelemetryDestination.TelemetryDestinationID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedTelemetryDestination, err := client.Beta.Organization.TelemetryDestinations.Delete(
+		context.TODO(),
+		"destination_id",
+		anthropic.BetaOrganizationTelemetryDestinationDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedTelemetryDestination.TelemetryDestinationID)
 }
 ```
 
@@ -140871,6 +150945,8 @@ Send one test span, named `anthropic.test`, to the destination with its register
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -140938,6 +151014,66 @@ func main() {
     "type": "success"
   },
   "type": "telemetry_destination_test"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaTelemetryDestinationTestResponse, err := client.Beta.Organization.TelemetryDestinations.Test(
+		context.TODO(),
+		"destination_id",
+		anthropic.BetaOrganizationTelemetryDestinationTestParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaTelemetryDestinationTestResponse.Result)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaTelemetryDestinationTestResponse, err := client.Beta.Organization.TelemetryDestinations.Test(
+		context.TODO(),
+		"destination_id",
+		anthropic.BetaOrganizationTelemetryDestinationTestParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaTelemetryDestinationTestResponse.Result)
 }
 ```
 
@@ -141085,6 +151221,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -141153,6 +151291,66 @@ func main() {
     }
   ],
   "next_page": "next_page"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.TelemetryDestinations.Workspaces.List(
+		context.TODO(),
+		"destination_id",
+		anthropic.BetaOrganizationTelemetryDestinationWorkspaceListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Organization.TelemetryDestinations.Workspaces.List(
+		context.TODO(),
+		"destination_id",
+		anthropic.BetaOrganizationTelemetryDestinationWorkspaceListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
 }
 ```
 
@@ -141294,6 +151492,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -141359,6 +151559,70 @@ func main() {
   "telemetry_destination_id": "telemetry_destination_id",
   "type": "telemetry_destination_workspace",
   "workspace_id": "workspace_id"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaTelemetryDestinationWorkspace, err := client.Beta.Organization.TelemetryDestinations.Workspaces.Add(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationTelemetryDestinationWorkspaceAddParams{
+			DestinationID: "destination_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaTelemetryDestinationWorkspace.TelemetryDestinationID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaTelemetryDestinationWorkspace, err := client.Beta.Organization.TelemetryDestinations.Workspaces.Add(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationTelemetryDestinationWorkspaceAddParams{
+			DestinationID: "destination_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaTelemetryDestinationWorkspace.TelemetryDestinationID)
 }
 ```
 
@@ -141500,6 +151764,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -141556,6 +151822,70 @@ func main() {
   "telemetry_destination_id": "telemetry_destination_id",
   "type": "telemetry_destination_workspace_deleted",
   "workspace_id": "workspace_id"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedTelemetryDestinationWorkspace, err := client.Beta.Organization.TelemetryDestinations.Workspaces.Remove(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationTelemetryDestinationWorkspaceRemoveParams{
+			DestinationID: "destination_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedTelemetryDestinationWorkspace.TelemetryDestinationID)
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedTelemetryDestinationWorkspace, err := client.Beta.Organization.TelemetryDestinations.Workspaces.Remove(
+		context.TODO(),
+		"workspace_id",
+		anthropic.BetaOrganizationTelemetryDestinationWorkspaceRemoveParams{
+			DestinationID: "destination_id",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedTelemetryDestinationWorkspace.TelemetryDestinationID)
 }
 ```
 
@@ -141724,6 +152054,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -141993,6 +152325,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -142241,6 +152575,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -142528,6 +152864,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -142774,6 +153112,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -142977,6 +153317,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -143182,6 +153524,8 @@ Every request must include the beta header `anthropic-beta: ce-project-tags-2026
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -143408,6 +153752,8 @@ Every request must include the beta header `anthropic-beta: ce-project-tags-2026
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -143662,6 +154008,8 @@ Every request must include the beta header `anthropic-beta: ce-project-tags-2026
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -143895,6 +154243,8 @@ A write that returns `503` may have applied. Retrying it is safe.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -144133,6 +154483,8 @@ Every request must include the beta header `anthropic-beta: ce-project-tags-2026
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -144349,6 +154701,8 @@ A write that returns `503` may have applied. Retrying it is safe.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -144578,6 +154932,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -144813,6 +155169,8 @@ A write that returns `503` may have applied. Retrying it is safe.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -145069,6 +155427,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -145300,6 +155660,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -145564,6 +155926,8 @@ A write that returns `503` may have applied. Retrying it is safe.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -145847,6 +156211,8 @@ A write that returns `503` may have applied. Retrying it is safe.
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -146050,6 +156416,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -146257,6 +156625,8 @@ A write that returns `503` may have applied. Retrying it is safe.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -146482,6 +156852,8 @@ Set a Slack channel up for Claude Tag and return it with its identifier. If the 
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -146970,6 +157342,8 @@ List the set-up Slack channels of one Slack workspace, newest first by `created_
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -147425,6 +157799,8 @@ Get one Slack channel and its settings. By default `settings` holds what the cha
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -147876,6 +158252,8 @@ Change the settings a Slack channel stores. The update is partial: a setting lef
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -148339,6 +158717,8 @@ Remove a Slack channel from Claude Tag. This deletes the channel's stored settin
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -148565,6 +158945,8 @@ List the set-up Slack workspaces the organization owns, newest first by `created
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -149022,6 +159404,8 @@ Get one Slack workspace and its settings. By default `settings` holds what the w
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -149476,6 +159860,8 @@ Change the settings a Slack workspace stores. The update is partial: a setting l
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -149953,13 +160339,15 @@ List the organization's Bundles, newest first by `created_at`. A Bundle that Cla
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
 
 - `type BetaClaudeTagBundle`
 
-  A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, Plugins, repositories and credentials. Created and edited in claude.ai; this API also changes its instructions, Plugins and repositories.
+  A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, Plugins, repositories, credentials, and domains. You can create and edit a Bundle in claude.ai or through this API. You can change its connectors or delete the Bundle only in claude.ai.
 
   - `Type Bundle`
 
@@ -149975,11 +160363,11 @@ List the organization's Bundles, newest first by `created_at`. A Bundle that Cla
 
   - `Description string`
 
-    What the Bundle is for. Null when it has none. Read-only.
+    What the Bundle is for. Null when it has none.
 
   - `DisplayName string`
 
-    The Bundle's name. Always set. Read-only.
+    The Bundle's name. Always set.
 
   - `Instructions string`
 
@@ -150055,13 +160443,266 @@ func main() {
 }
 ```
 
+### Create Bundle
+
+`client.Beta.Organization.ClaudeTag.Bundles.New(ctx, params) (*BetaClaudeTagBundle, error)`
+
+**POST** `/v1/organizations/claude_tag/bundles`
+
+Create a Bundle. The new Bundle grants nothing and is not attached to anything. Two Bundles can have the same `display_name`, so sending the request again creates a second Bundle. After a timeout or a 5xx error, wait briefly, then list the Bundles before you send the request again. The request returns 400 if the organization already has 400 or more Bundles.
+
+#### Parameters
+
+- `params BetaOrganizationClaudeTagBundleNewParams`
+
+  - `DisplayName string`
+
+    The Bundle's name: a single line of up to 200 bytes (UTF-8) that is not blank. Another Bundle can have the same name.
+
+  - `Description param.Opt[string] Optional`
+
+    What the Bundle is for, up to 2,000 bytes (UTF-8). Leading and trailing white space is removed. If null or blank, the Bundle has no description.
+
+  - `Instructions param.Opt[string] Optional`
+
+    Instructions for Claude, up to 10,000 bytes (UTF-8), added to the instructions of every session that can use the Bundle. If null or empty, the Bundle has no instructions.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagBundle`
+
+  A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, Plugins, repositories, credentials, and domains. You can create and edit a Bundle in claude.ai or through this API. You can change its connectors or delete the Bundle only in claude.ai.
+
+  - `Type Bundle`
+
+  - `ID string`
+
+    The Bundle's identifier. Starts with `capp_`.
+
+  - `CreatedAt Time`
+
+    Time the Bundle was created.
+
+    format: date-time
+
+  - `Description string`
+
+    What the Bundle is for. Null when it has none.
+
+  - `DisplayName string`
+
+    The Bundle's name. Always set.
+
+  - `Instructions string`
+
+    Instructions for Claude, added to the instructions of every session that can use the Bundle. Null when it has none.
+
+  - `UpdatedAt Time`
+
+    Time of the last change to the Bundle.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaBundleLimitExceeded` (HTTP status 400, error code `bundle_limit_exceeded`)
+
+  The organization has reached the limit on Bundles.
+
+- `ErrorCodeBetaCMEKNotRuledOut` (HTTP status 400, error code `cmek_not_ruled_out`)
+
+  The request is not supported for an organization that may use customer-managed encryption keys.
+
+- `ErrorCodeBetaCMEKOperationUnsupported` (HTTP status 400, error code `cmek_operation_unsupported`)
+
+  The request is not supported for an organization that uses customer-managed encryption keys.
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+- `ErrorCodeBetaRemoteSessionsNotEnabled` (HTTP status 403, error code `remote_sessions_not_enabled`)
+
+  Remote sessions are not enabled for the organization.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	betaClaudeTagBundle, err := client.Beta.Organization.ClaudeTag.Bundles.New(context.TODO(), anthropic.BetaOrganizationClaudeTagBundleNewParams{
+		DisplayName: "display_name",
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaClaudeTagBundle.ID)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "id",
+  "created_at": "2019-12-27T18:11:19.117Z",
+  "description": "description",
+  "display_name": "display_name",
+  "instructions": "instructions",
+  "type": "bundle",
+  "updated_at": "2019-12-27T18:11:19.117Z"
+}
+```
+
 ### Get Bundle
 
 `client.Beta.Organization.ClaudeTag.Bundles.Get(ctx, bundleID, query) (*BetaClaudeTagBundle, error)`
 
 **GET** `/v1/organizations/claude_tag/bundles/{bundle_id}`
 
-Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle Repositories return its Plugins and repositories.
+Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins, Get Bundle Repositories, List Bundle Credentials, and List Bundle Domains return its Plugins, repositories, credentials (without any secret), and domains.
 
 #### Parameters
 
@@ -150183,13 +160824,15 @@ Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and G
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
 
 - `type BetaClaudeTagBundle`
 
-  A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, Plugins, repositories and credentials. Created and edited in claude.ai; this API also changes its instructions, Plugins and repositories.
+  A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, Plugins, repositories, credentials, and domains. You can create and edit a Bundle in claude.ai or through this API. You can change its connectors or delete the Bundle only in claude.ai.
 
   - `Type Bundle`
 
@@ -150205,11 +160848,11 @@ Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and G
 
   - `Description string`
 
-    What the Bundle is for. Null when it has none. Read-only.
+    What the Bundle is for. Null when it has none.
 
   - `DisplayName string`
 
-    The Bundle's name. Always set. Read-only.
+    The Bundle's name. Always set.
 
   - `Instructions string`
 
@@ -150290,7 +160933,7 @@ func main() {
 
 **POST** `/v1/organizations/claude_tag/bundles/{bundle_id}`
 
-Change a Bundle's instructions. The update is partial: a field left out is unchanged, and `instructions` sent as null or as an empty string clears them. The later of two updates wins. Sessions that start after the change use the new instructions; sessions already running keep the ones they started with. Some Bundles are managed in claude.ai, and an update of one returns 400.
+Change a Bundle's name, description, or instructions. The update is partial: a field left out is unchanged. To clear `description` or `instructions`, send null or an empty string. The later of two updates wins. Sessions that start after the change use the new instructions; sessions already running keep the ones they started with. Some Bundles are managed in claude.ai, and an update of one returns 400.
 
 #### Parameters
 
@@ -150299,6 +160942,14 @@ Change a Bundle's instructions. The update is partial: a field left out is uncha
   The Bundle's identifier, starting with `capp_`.
 
 - `params BetaOrganizationClaudeTagBundleUpdateParams`
+
+  - `Description param.Opt[string] Optional`
+
+    What the Bundle is for, up to 2,000 bytes (UTF-8). Leading and trailing white space is removed. Null or blank clears it.
+
+  - `DisplayName param.Opt[string] Optional`
+
+    The Bundle's name: a single line of up to 200 bytes (UTF-8) that is not blank. Another Bundle can have the same name.
 
   - `Instructions param.Opt[string] Optional`
 
@@ -150416,13 +161067,15 @@ Change a Bundle's instructions. The update is partial: a field left out is uncha
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
 
 - `type BetaClaudeTagBundle`
 
-  A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, Plugins, repositories and credentials. Created and edited in claude.ai; this API also changes its instructions, Plugins and repositories.
+  A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, Plugins, repositories, credentials, and domains. You can create and edit a Bundle in claude.ai or through this API. You can change its connectors or delete the Bundle only in claude.ai.
 
   - `Type Bundle`
 
@@ -150438,11 +161091,11 @@ Change a Bundle's instructions. The update is partial: a field left out is uncha
 
   - `Description string`
 
-    What the Bundle is for. Null when it has none. Read-only.
+    What the Bundle is for. Null when it has none.
 
   - `DisplayName string`
 
-    The Bundle's name. Always set. Read-only.
+    The Bundle's name. Always set.
 
   - `Instructions string`
 
@@ -150466,6 +161119,14 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   This Bundle is managed in claude.ai and can't be changed through the API.
 
+- `ErrorCodeBetaCMEKNotRuledOut` (HTTP status 400, error code `cmek_not_ruled_out`)
+
+  The request is not supported for an organization that may use customer-managed encryption keys.
+
+- `ErrorCodeBetaCMEKOperationUnsupported` (HTTP status 400, error code `cmek_operation_unsupported`)
+
+  The request is not supported for an organization that uses customer-managed encryption keys.
+
 - `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
 
   The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
@@ -150481,6 +161142,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
 
   The credential is not a scoped API key that is bound at the organization level.
+
+- `ErrorCodeBetaRemoteSessionsNotEnabled` (HTTP status 403, error code `remote_sessions_not_enabled`)
+
+  Remote sessions are not enabled for the organization.
 
 - `ErrorCodeBetaSlackChannelSetUpSettingsConflict` (HTTP status 409, error code `slack_channel_set_up_settings_conflict`)
 
@@ -150658,6 +161323,8 @@ Get the identifiers of the Plugins a Bundle holds.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -150869,6 +161536,8 @@ Replace the Plugins a Bundle holds. `plugin_ids` replaces the whole list, null o
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -151113,6 +161782,8 @@ Get the GitHub repositories a Bundle grants Claude write access or read-only acc
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -151336,6 +162007,8 @@ Replace the GitHub repositories a Bundle grants Claude write access or read-only
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -151467,6 +162140,3442 @@ func main() {
     "acme-labs/*"
   ],
   "type": "bundle_repositories"
+}
+```
+
+## Beta › Organization › Claude Tag › Bundles › Credentials
+
+### List Bundle Credentials
+
+`client.Beta.Organization.ClaudeTag.Bundles.Credentials.List(ctx, bundleID, params) (*PageCursor[BetaClaudeTagBundleCredential], error)`
+
+**GET** `/v1/organizations/claude_tag/bundles/{bundle_id}/credentials`
+
+List the credentials a Bundle holds, newest first by `created_at`. No secret is returned.
+
+#### Parameters
+
+- `bundleID string` (path parameter)
+
+  The Bundle's identifier, starting with `capp_`.
+
+- `params BetaOrganizationClaudeTagBundleCredentialListParams`
+
+  - `Limit param.Opt[int64] Optional` (query parameter)
+
+    Number of items to return per page, between 1 and 100. Defaults to 20.
+
+    format: int32
+
+  - `Page param.Opt[string] Optional` (query parameter)
+
+    Opaque cursor from a previous response's `next_page`.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagBundleCredential`
+
+  A secret a Bundle holds for an outside service. Claude Tag adds it to the requests that a session sends to that service, and does not give it to the session.
+
+  - `Type BundleCredential`
+
+  - `ID string`
+
+    The credential's identifier. Starts with `apc_`.
+
+  - `AllowedHosts []string`
+
+    The hosts the credential is sent to. An entry is a hostname, or `*.` followed by a domain, which covers the hosts under that domain and not the domain itself. Never empty.
+
+  - `Auth BetaClaudeTagBundleCredentialAuthUnion`
+
+    How the credential authenticates.
+
+    - `type BetaClaudeTagBundleCredentialBearerAuth`
+
+      The credential sends fixed headers.
+
+      - `Type Bearer`
+
+      - `Headers []BetaClaudeTagBundleCredentialHeader`
+
+        The headers it sends. Their values are never returned.
+
+        - `Name string`
+
+          The header's name.
+
+    - `type BetaClaudeTagBundleCredentialBasicAuth`
+
+      The credential sends a username and password by HTTP Basic authentication. Neither is returned.
+
+      - `Type Basic`
+
+    - `type BetaClaudeTagBundleCredentialAnthropicOIDCAuth`
+
+      A credential of the type `anthropic_oidc`, which is managed in claude.ai.
+
+      - `Type AnthropicOIDC`
+
+    - `type BetaClaudeTagBundleCredentialAWSSigV4Auth`
+
+      A credential of the type `aws_sigv4`, which is managed in claude.ai.
+
+      - `Type AWSSigV4`
+
+    - `type BetaClaudeTagBundleCredentialBodyParamAuthResp`
+
+      A credential of the type `body_param`, which is managed in claude.ai.
+
+      - `Type BodyParam`
+
+    - `type BetaClaudeTagBundleCredentialGCPServiceAccountKeyAuth`
+
+      An access token that Claude Tag gets with a Google Cloud service-account key.
+
+      - `Type GCPServiceAccountKey`
+
+      - `Scope string`
+
+        The scope of its access tokens.
+
+      - `Subject string`
+
+        The email address of the Google Workspace user it acts as. Null when it acts as the service account.
+
+    - `type BetaClaudeTagBundleCredentialMCPOAuthAuth`
+
+      A credential of the type `mcp_oauth`, which is managed in claude.ai.
+
+      - `Type MCPOAuth`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2AuthorizationCodeAuth`
+
+      A credential of the type `oauth2_authorization_code`, which is managed in claude.ai.
+
+      - `Type OAuth2AuthorizationCode`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2ClientCredentialsAuth`
+
+      A credential of the type `oauth2_client_credentials`, which is managed in claude.ai.
+
+      - `Type OAuth2ClientCredentials`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2JWTBearerAuth`
+
+      An access token that Claude Tag gets with a signed JWT (RFC 7523).
+
+      - `Type OAuth2JWTBearer`
+
+      - `Audience string`
+
+        The JWT's `aud` claim.
+
+      - `Issuer string`
+
+        The JWT's `iss` claim.
+
+      - `JWTLifetimeSeconds int64`
+
+        How many seconds each JWT is valid.
+
+        format: int32
+
+      - `Scope string`
+
+        The JWT's `scope` claim. Null when it has none.
+
+      - `Subject string`
+
+        The JWT's `sub` claim. Null when it has none.
+
+      - `TokenEndpoint string`
+
+        The URL that exchanges the JWT for an access token.
+
+    - `type BetaClaudeTagBundleCredentialGCPIAPAuth`
+
+      A credential of the type `gcp_iap`, which is managed in claude.ai.
+
+      - `Type GCPIAP`
+
+  - `BundleID string`
+
+    The Bundle's identifier. Starts with `capp_`.
+
+  - `CreatedAt Time`
+
+    Time the credential was created.
+
+    format: date-time
+
+  - `DisplayName string`
+
+    The credential's name. Always set.
+
+  - `LastUsedAt Time`
+
+    Time the credential was last sent. Null when it never was. It can trail the last use.
+
+    format: date-time
+
+  - `PathPrefixes []string`
+
+    The starts of the paths the credential is sent to. Empty when every path is allowed. Null when `read_only` is true.
+
+  - `ReadOnly bool`
+
+    True when this API cannot update or delete the credential. A person changes it in claude.ai.
+
+  - `UpdatedAt Time`
+
+    Time of the last change to the credential.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	page, err := client.Beta.Organization.ClaudeTag.Bundles.Credentials.List(
+		context.TODO(),
+		"capp_011CZkZjLP1cWxj5EtMmdgbq",
+		anthropic.BetaOrganizationClaudeTagBundleCredentialListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "id": "apc_01SvpyRQK3nN6eH9uhRA7n1q",
+      "allowed_hosts": [
+        "api.example.com"
+      ],
+      "auth": {
+        "headers": [
+          {
+            "name": "Authorization"
+          }
+        ],
+        "type": "bearer"
+      },
+      "bundle_id": "capp_011CZkZjLP1cWxj5EtMmdgbq",
+      "created_at": "2026-12-09T18:00:00Z",
+      "display_name": "Internal billing API",
+      "last_used_at": null,
+      "path_prefixes": [
+        "/api/v1/"
+      ],
+      "read_only": false,
+      "type": "bundle_credential",
+      "updated_at": "2026-12-09T18:00:00Z"
+    }
+  ],
+  "next_page": "next_page"
+}
+```
+
+### Create Bundle Credential
+
+`client.Beta.Organization.ClaudeTag.Bundles.Credentials.New(ctx, bundleID, params) (*BetaClaudeTagBundleCredential, error)`
+
+**POST** `/v1/organizations/claude_tag/bundles/{bundle_id}/credentials`
+
+Add a credential to a Bundle. Sessions that use the Bundle can then reach the credential's hosts and paths with any HTTP method. Claude Tag adds the credential to those requests. In an Anthropic-hosted environment, this does not apply to Claude's fetch tool or to API requests and Git operations on GitHub. The secret is not tried against the service, and no response returns it. The request can be sent again after a timeout or a 5xx: it returns 409 if the credential was stored.
+
+#### Parameters
+
+- `bundleID string` (path parameter)
+
+  The Bundle's identifier, starting with `capp_`.
+
+- `params BetaOrganizationClaudeTagBundleCredentialNewParams`
+
+  - `AllowedHosts []string`
+
+    The hosts to send the credential to. 1 to 100 entries. An entry is a hostname, or `*.` followed by a domain.
+
+  - `Auth BetaClaudeTagBundleCredentialAuthParamUnion`
+
+    How the credential authenticates.
+
+  - `DisplayName string`
+
+    A single-line name, up to 255 characters.
+
+  - `PathPrefixes []string Optional`
+
+    The starts of the paths to send the credential to. Up to 8 entries of up to 128 bytes, each starting with `/`. Null or an empty list allows every path.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagBundleCredential`
+
+  A secret a Bundle holds for an outside service. Claude Tag adds it to the requests that a session sends to that service, and does not give it to the session.
+
+  - `Type BundleCredential`
+
+  - `ID string`
+
+    The credential's identifier. Starts with `apc_`.
+
+  - `AllowedHosts []string`
+
+    The hosts the credential is sent to. An entry is a hostname, or `*.` followed by a domain, which covers the hosts under that domain and not the domain itself. Never empty.
+
+  - `Auth BetaClaudeTagBundleCredentialAuthUnion`
+
+    How the credential authenticates.
+
+    - `type BetaClaudeTagBundleCredentialBearerAuth`
+
+      The credential sends fixed headers.
+
+      - `Type Bearer`
+
+      - `Headers []BetaClaudeTagBundleCredentialHeader`
+
+        The headers it sends. Their values are never returned.
+
+        - `Name string`
+
+          The header's name.
+
+    - `type BetaClaudeTagBundleCredentialBasicAuth`
+
+      The credential sends a username and password by HTTP Basic authentication. Neither is returned.
+
+      - `Type Basic`
+
+    - `type BetaClaudeTagBundleCredentialAnthropicOIDCAuth`
+
+      A credential of the type `anthropic_oidc`, which is managed in claude.ai.
+
+      - `Type AnthropicOIDC`
+
+    - `type BetaClaudeTagBundleCredentialAWSSigV4Auth`
+
+      A credential of the type `aws_sigv4`, which is managed in claude.ai.
+
+      - `Type AWSSigV4`
+
+    - `type BetaClaudeTagBundleCredentialBodyParamAuthResp`
+
+      A credential of the type `body_param`, which is managed in claude.ai.
+
+      - `Type BodyParam`
+
+    - `type BetaClaudeTagBundleCredentialGCPServiceAccountKeyAuth`
+
+      An access token that Claude Tag gets with a Google Cloud service-account key.
+
+      - `Type GCPServiceAccountKey`
+
+      - `Scope string`
+
+        The scope of its access tokens.
+
+      - `Subject string`
+
+        The email address of the Google Workspace user it acts as. Null when it acts as the service account.
+
+    - `type BetaClaudeTagBundleCredentialMCPOAuthAuth`
+
+      A credential of the type `mcp_oauth`, which is managed in claude.ai.
+
+      - `Type MCPOAuth`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2AuthorizationCodeAuth`
+
+      A credential of the type `oauth2_authorization_code`, which is managed in claude.ai.
+
+      - `Type OAuth2AuthorizationCode`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2ClientCredentialsAuth`
+
+      A credential of the type `oauth2_client_credentials`, which is managed in claude.ai.
+
+      - `Type OAuth2ClientCredentials`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2JWTBearerAuth`
+
+      An access token that Claude Tag gets with a signed JWT (RFC 7523).
+
+      - `Type OAuth2JWTBearer`
+
+      - `Audience string`
+
+        The JWT's `aud` claim.
+
+      - `Issuer string`
+
+        The JWT's `iss` claim.
+
+      - `JWTLifetimeSeconds int64`
+
+        How many seconds each JWT is valid.
+
+        format: int32
+
+      - `Scope string`
+
+        The JWT's `scope` claim. Null when it has none.
+
+      - `Subject string`
+
+        The JWT's `sub` claim. Null when it has none.
+
+      - `TokenEndpoint string`
+
+        The URL that exchanges the JWT for an access token.
+
+    - `type BetaClaudeTagBundleCredentialGCPIAPAuth`
+
+      A credential of the type `gcp_iap`, which is managed in claude.ai.
+
+      - `Type GCPIAP`
+
+  - `BundleID string`
+
+    The Bundle's identifier. Starts with `capp_`.
+
+  - `CreatedAt Time`
+
+    Time the credential was created.
+
+    format: date-time
+
+  - `DisplayName string`
+
+    The credential's name. Always set.
+
+  - `LastUsedAt Time`
+
+    Time the credential was last sent. Null when it never was. It can trail the last use.
+
+    format: date-time
+
+  - `PathPrefixes []string`
+
+    The starts of the paths the credential is sent to. Empty when every path is allowed. Null when `read_only` is true.
+
+  - `ReadOnly bool`
+
+    True when this API cannot update or delete the credential. A person changes it in claude.ai.
+
+  - `UpdatedAt Time`
+
+    Time of the last change to the credential.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaBundleAttachmentNotSupported` (HTTP status 400, error code `bundle_attachment_not_supported`)
+
+  The Bundle has an attachment this API does not support editing, so the Bundle can be changed only in claude.ai.
+
+- `ErrorCodeBetaBundleOnCall` (HTTP status 400, error code `bundle_on_call`)
+
+  This Bundle is managed in claude.ai and can't be changed through the API.
+
+- `ErrorCodeBetaCMEKNotRuledOut` (HTTP status 400, error code `cmek_not_ruled_out`)
+
+  The request is not supported for an organization that may use customer-managed encryption keys.
+
+- `ErrorCodeBetaCMEKOperationUnsupported` (HTTP status 400, error code `cmek_operation_unsupported`)
+
+  The request is not supported for an organization that uses customer-managed encryption keys.
+
+- `ErrorCodeBetaCredentialAuthRequired` (HTTP status 400, error code `credential_auth_required`)
+
+  The update lets the credential match a request that it did not match before, or changes a setting in `auth`, and leaves the secret out.
+
+- `ErrorCodeBetaCredentialHostNotAllowed` (HTTP status 400, error code `credential_host_not_allowed`)
+
+  The request includes a host that no credential may reach.
+
+- `ErrorCodeBetaCredentialHostRestricted` (HTTP status 400, error code `credential_host_restricted`)
+
+  The organization has a network rule that blocks requests to a host in the request or requires approval for them.
+
+- `ErrorCodeBetaCredentialLimitExceeded` (HTTP status 400, error code `credential_limit_exceeded`)
+
+  The Bundle holds as many credentials as it can. Only a create returns this.
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+- `ErrorCodeBetaRemoteSessionsNotEnabled` (HTTP status 403, error code `remote_sessions_not_enabled`)
+
+  Remote sessions are not enabled for the organization.
+
+- `ErrorCodeBetaCredentialAlreadyExists` (HTTP status 409, error code `credential_already_exists`)
+
+  Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`.
+
+- `ErrorCodeBetaCredentialHostInUse` (HTTP status 409, error code `credential_host_in_use`)
+
+  `allowed_hosts` covers a host that a read-only credential of the Bundle also covers.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	betaClaudeTagBundleCredential, err := client.Beta.Organization.ClaudeTag.Bundles.Credentials.New(
+		context.TODO(),
+		"capp_011CZkZjLP1cWxj5EtMmdgbq",
+		anthropic.BetaOrganizationClaudeTagBundleCredentialNewParams{
+			AllowedHosts: []string{"api.example.com"},
+			Auth: anthropic.BetaClaudeTagBundleCredentialAuthParamUnion{
+				OfBearer: &anthropic.BetaClaudeTagBundleCredentialBearerAuthParam{
+					Headers: []anthropic.BetaClaudeTagBundleCredentialHeaderParam{{
+						Name:  "Authorization",
+						Value: "Bearer YOUR_TOKEN",
+					}},
+				},
+			},
+			DisplayName: "Internal billing API",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaClaudeTagBundleCredential.ID)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "apc_01SvpyRQK3nN6eH9uhRA7n1q",
+  "allowed_hosts": [
+    "api.example.com"
+  ],
+  "auth": {
+    "headers": [
+      {
+        "name": "Authorization"
+      }
+    ],
+    "type": "bearer"
+  },
+  "bundle_id": "capp_011CZkZjLP1cWxj5EtMmdgbq",
+  "created_at": "2026-12-09T18:00:00Z",
+  "display_name": "Internal billing API",
+  "last_used_at": null,
+  "path_prefixes": [
+    "/api/v1/"
+  ],
+  "read_only": false,
+  "type": "bundle_credential",
+  "updated_at": "2026-12-09T18:00:00Z"
+}
+```
+
+### Get Bundle Credential
+
+`client.Beta.Organization.ClaudeTag.Bundles.Credentials.Get(ctx, credentialID, params) (*BetaClaudeTagBundleCredential, error)`
+
+**GET** `/v1/organizations/claude_tag/bundles/{bundle_id}/credentials/{credential_id}`
+
+Get one credential of a Bundle. No secret is returned.
+
+#### Parameters
+
+- `credentialID string` (path parameter)
+
+  The credential's identifier, starting with `apc_`.
+
+- `params BetaOrganizationClaudeTagBundleCredentialGetParams`
+
+  - `BundleID string` (path parameter)
+
+    The Bundle's identifier, starting with `capp_`.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagBundleCredential`
+
+  A secret a Bundle holds for an outside service. Claude Tag adds it to the requests that a session sends to that service, and does not give it to the session.
+
+  - `Type BundleCredential`
+
+  - `ID string`
+
+    The credential's identifier. Starts with `apc_`.
+
+  - `AllowedHosts []string`
+
+    The hosts the credential is sent to. An entry is a hostname, or `*.` followed by a domain, which covers the hosts under that domain and not the domain itself. Never empty.
+
+  - `Auth BetaClaudeTagBundleCredentialAuthUnion`
+
+    How the credential authenticates.
+
+    - `type BetaClaudeTagBundleCredentialBearerAuth`
+
+      The credential sends fixed headers.
+
+      - `Type Bearer`
+
+      - `Headers []BetaClaudeTagBundleCredentialHeader`
+
+        The headers it sends. Their values are never returned.
+
+        - `Name string`
+
+          The header's name.
+
+    - `type BetaClaudeTagBundleCredentialBasicAuth`
+
+      The credential sends a username and password by HTTP Basic authentication. Neither is returned.
+
+      - `Type Basic`
+
+    - `type BetaClaudeTagBundleCredentialAnthropicOIDCAuth`
+
+      A credential of the type `anthropic_oidc`, which is managed in claude.ai.
+
+      - `Type AnthropicOIDC`
+
+    - `type BetaClaudeTagBundleCredentialAWSSigV4Auth`
+
+      A credential of the type `aws_sigv4`, which is managed in claude.ai.
+
+      - `Type AWSSigV4`
+
+    - `type BetaClaudeTagBundleCredentialBodyParamAuthResp`
+
+      A credential of the type `body_param`, which is managed in claude.ai.
+
+      - `Type BodyParam`
+
+    - `type BetaClaudeTagBundleCredentialGCPServiceAccountKeyAuth`
+
+      An access token that Claude Tag gets with a Google Cloud service-account key.
+
+      - `Type GCPServiceAccountKey`
+
+      - `Scope string`
+
+        The scope of its access tokens.
+
+      - `Subject string`
+
+        The email address of the Google Workspace user it acts as. Null when it acts as the service account.
+
+    - `type BetaClaudeTagBundleCredentialMCPOAuthAuth`
+
+      A credential of the type `mcp_oauth`, which is managed in claude.ai.
+
+      - `Type MCPOAuth`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2AuthorizationCodeAuth`
+
+      A credential of the type `oauth2_authorization_code`, which is managed in claude.ai.
+
+      - `Type OAuth2AuthorizationCode`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2ClientCredentialsAuth`
+
+      A credential of the type `oauth2_client_credentials`, which is managed in claude.ai.
+
+      - `Type OAuth2ClientCredentials`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2JWTBearerAuth`
+
+      An access token that Claude Tag gets with a signed JWT (RFC 7523).
+
+      - `Type OAuth2JWTBearer`
+
+      - `Audience string`
+
+        The JWT's `aud` claim.
+
+      - `Issuer string`
+
+        The JWT's `iss` claim.
+
+      - `JWTLifetimeSeconds int64`
+
+        How many seconds each JWT is valid.
+
+        format: int32
+
+      - `Scope string`
+
+        The JWT's `scope` claim. Null when it has none.
+
+      - `Subject string`
+
+        The JWT's `sub` claim. Null when it has none.
+
+      - `TokenEndpoint string`
+
+        The URL that exchanges the JWT for an access token.
+
+    - `type BetaClaudeTagBundleCredentialGCPIAPAuth`
+
+      A credential of the type `gcp_iap`, which is managed in claude.ai.
+
+      - `Type GCPIAP`
+
+  - `BundleID string`
+
+    The Bundle's identifier. Starts with `capp_`.
+
+  - `CreatedAt Time`
+
+    Time the credential was created.
+
+    format: date-time
+
+  - `DisplayName string`
+
+    The credential's name. Always set.
+
+  - `LastUsedAt Time`
+
+    Time the credential was last sent. Null when it never was. It can trail the last use.
+
+    format: date-time
+
+  - `PathPrefixes []string`
+
+    The starts of the paths the credential is sent to. Empty when every path is allowed. Null when `read_only` is true.
+
+  - `ReadOnly bool`
+
+    True when this API cannot update or delete the credential. A person changes it in claude.ai.
+
+  - `UpdatedAt Time`
+
+    Time of the last change to the credential.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	betaClaudeTagBundleCredential, err := client.Beta.Organization.ClaudeTag.Bundles.Credentials.Get(
+		context.TODO(),
+		"apc_01SvpyRQK3nN6eH9uhRA7n1q",
+		anthropic.BetaOrganizationClaudeTagBundleCredentialGetParams{
+			BundleID: "capp_011CZkZjLP1cWxj5EtMmdgbq",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaClaudeTagBundleCredential.ID)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "apc_01SvpyRQK3nN6eH9uhRA7n1q",
+  "allowed_hosts": [
+    "api.example.com"
+  ],
+  "auth": {
+    "headers": [
+      {
+        "name": "Authorization"
+      }
+    ],
+    "type": "bearer"
+  },
+  "bundle_id": "capp_011CZkZjLP1cWxj5EtMmdgbq",
+  "created_at": "2026-12-09T18:00:00Z",
+  "display_name": "Internal billing API",
+  "last_used_at": null,
+  "path_prefixes": [
+    "/api/v1/"
+  ],
+  "read_only": false,
+  "type": "bundle_credential",
+  "updated_at": "2026-12-09T18:00:00Z"
+}
+```
+
+### Update Bundle Credential
+
+`client.Beta.Organization.ClaudeTag.Bundles.Credentials.Update(ctx, credentialID, params) (*BetaClaudeTagBundleCredential, error)`
+
+**POST** `/v1/organizations/claude_tag/bundles/{bundle_id}/credentials/{credential_id}`
+
+Change a credential of a Bundle. It keeps its identifier. If any field is refused, no field is stored. A field left out is unchanged. You must include the secret if the update lets the credential match requests that it did not match before or changes a setting in `auth`. A credential whose `read_only` is true is changed in claude.ai.
+
+#### Parameters
+
+- `credentialID string` (path parameter)
+
+  The credential's identifier, starting with `apc_`.
+
+- `params BetaOrganizationClaudeTagBundleCredentialUpdateParams`
+
+  - `BundleID string` (path parameter)
+
+    The Bundle's identifier, starting with `capp_`.
+
+  - `AllowedHosts []string Optional`
+
+    The hosts to send the credential to, as the whole list. 1 to 100 entries. An entry is a hostname, or `*.` followed by a domain.
+
+  - `Auth BetaClaudeTagBundleCredentialAuthUpdateUnionParam Optional`
+
+    How the credential authenticates. Its `type` must match the credential's. For `bearer` and `basic`, it replaces the whole object. For `gcp_service_account_key` and `oauth2_jwt_bearer`, a field left out is unchanged.
+
+  - `DisplayName param.Opt[string] Optional`
+
+    A single-line name, up to 255 characters.
+
+  - `PathPrefixes []string Optional`
+
+    The starts of the paths to send the credential to, as the whole list. Up to 8 entries of up to 128 bytes, each starting with `/`. Null or an empty list allows every path.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagBundleCredential`
+
+  A secret a Bundle holds for an outside service. Claude Tag adds it to the requests that a session sends to that service, and does not give it to the session.
+
+  - `Type BundleCredential`
+
+  - `ID string`
+
+    The credential's identifier. Starts with `apc_`.
+
+  - `AllowedHosts []string`
+
+    The hosts the credential is sent to. An entry is a hostname, or `*.` followed by a domain, which covers the hosts under that domain and not the domain itself. Never empty.
+
+  - `Auth BetaClaudeTagBundleCredentialAuthUnion`
+
+    How the credential authenticates.
+
+    - `type BetaClaudeTagBundleCredentialBearerAuth`
+
+      The credential sends fixed headers.
+
+      - `Type Bearer`
+
+      - `Headers []BetaClaudeTagBundleCredentialHeader`
+
+        The headers it sends. Their values are never returned.
+
+        - `Name string`
+
+          The header's name.
+
+    - `type BetaClaudeTagBundleCredentialBasicAuth`
+
+      The credential sends a username and password by HTTP Basic authentication. Neither is returned.
+
+      - `Type Basic`
+
+    - `type BetaClaudeTagBundleCredentialAnthropicOIDCAuth`
+
+      A credential of the type `anthropic_oidc`, which is managed in claude.ai.
+
+      - `Type AnthropicOIDC`
+
+    - `type BetaClaudeTagBundleCredentialAWSSigV4Auth`
+
+      A credential of the type `aws_sigv4`, which is managed in claude.ai.
+
+      - `Type AWSSigV4`
+
+    - `type BetaClaudeTagBundleCredentialBodyParamAuthResp`
+
+      A credential of the type `body_param`, which is managed in claude.ai.
+
+      - `Type BodyParam`
+
+    - `type BetaClaudeTagBundleCredentialGCPServiceAccountKeyAuth`
+
+      An access token that Claude Tag gets with a Google Cloud service-account key.
+
+      - `Type GCPServiceAccountKey`
+
+      - `Scope string`
+
+        The scope of its access tokens.
+
+      - `Subject string`
+
+        The email address of the Google Workspace user it acts as. Null when it acts as the service account.
+
+    - `type BetaClaudeTagBundleCredentialMCPOAuthAuth`
+
+      A credential of the type `mcp_oauth`, which is managed in claude.ai.
+
+      - `Type MCPOAuth`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2AuthorizationCodeAuth`
+
+      A credential of the type `oauth2_authorization_code`, which is managed in claude.ai.
+
+      - `Type OAuth2AuthorizationCode`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2ClientCredentialsAuth`
+
+      A credential of the type `oauth2_client_credentials`, which is managed in claude.ai.
+
+      - `Type OAuth2ClientCredentials`
+
+    - `type BetaClaudeTagBundleCredentialOAuth2JWTBearerAuth`
+
+      An access token that Claude Tag gets with a signed JWT (RFC 7523).
+
+      - `Type OAuth2JWTBearer`
+
+      - `Audience string`
+
+        The JWT's `aud` claim.
+
+      - `Issuer string`
+
+        The JWT's `iss` claim.
+
+      - `JWTLifetimeSeconds int64`
+
+        How many seconds each JWT is valid.
+
+        format: int32
+
+      - `Scope string`
+
+        The JWT's `scope` claim. Null when it has none.
+
+      - `Subject string`
+
+        The JWT's `sub` claim. Null when it has none.
+
+      - `TokenEndpoint string`
+
+        The URL that exchanges the JWT for an access token.
+
+    - `type BetaClaudeTagBundleCredentialGCPIAPAuth`
+
+      A credential of the type `gcp_iap`, which is managed in claude.ai.
+
+      - `Type GCPIAP`
+
+  - `BundleID string`
+
+    The Bundle's identifier. Starts with `capp_`.
+
+  - `CreatedAt Time`
+
+    Time the credential was created.
+
+    format: date-time
+
+  - `DisplayName string`
+
+    The credential's name. Always set.
+
+  - `LastUsedAt Time`
+
+    Time the credential was last sent. Null when it never was. It can trail the last use.
+
+    format: date-time
+
+  - `PathPrefixes []string`
+
+    The starts of the paths the credential is sent to. Empty when every path is allowed. Null when `read_only` is true.
+
+  - `ReadOnly bool`
+
+    True when this API cannot update or delete the credential. A person changes it in claude.ai.
+
+  - `UpdatedAt Time`
+
+    Time of the last change to the credential.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaBundleAttachmentNotSupported` (HTTP status 400, error code `bundle_attachment_not_supported`)
+
+  The Bundle has an attachment this API does not support editing, so the Bundle can be changed only in claude.ai.
+
+- `ErrorCodeBetaBundleOnCall` (HTTP status 400, error code `bundle_on_call`)
+
+  This Bundle is managed in claude.ai and can't be changed through the API.
+
+- `ErrorCodeBetaCMEKNotRuledOut` (HTTP status 400, error code `cmek_not_ruled_out`)
+
+  The request is not supported for an organization that may use customer-managed encryption keys.
+
+- `ErrorCodeBetaCMEKOperationUnsupported` (HTTP status 400, error code `cmek_operation_unsupported`)
+
+  The request is not supported for an organization that uses customer-managed encryption keys.
+
+- `ErrorCodeBetaCredentialAuthRequired` (HTTP status 400, error code `credential_auth_required`)
+
+  The update lets the credential match a request that it did not match before, or changes a setting in `auth`, and leaves the secret out.
+
+- `ErrorCodeBetaCredentialHostNotAllowed` (HTTP status 400, error code `credential_host_not_allowed`)
+
+  The request includes a host that no credential may reach.
+
+- `ErrorCodeBetaCredentialHostRestricted` (HTTP status 400, error code `credential_host_restricted`)
+
+  The organization has a network rule that blocks requests to a host in the request or requires approval for them.
+
+- `ErrorCodeBetaCredentialLimitExceeded` (HTTP status 400, error code `credential_limit_exceeded`)
+
+  The Bundle holds as many credentials as it can. Only a create returns this.
+
+- `ErrorCodeBetaCredentialReadOnly` (HTTP status 400, error code `credential_read_only`)
+
+  The credential is read-only: it is changed in claude.ai.
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+- `ErrorCodeBetaRemoteSessionsNotEnabled` (HTTP status 403, error code `remote_sessions_not_enabled`)
+
+  Remote sessions are not enabled for the organization.
+
+- `ErrorCodeBetaCredentialAlreadyExists` (HTTP status 409, error code `credential_already_exists`)
+
+  Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`.
+
+- `ErrorCodeBetaCredentialHostInUse` (HTTP status 409, error code `credential_host_in_use`)
+
+  `allowed_hosts` covers a host that a read-only credential of the Bundle also covers.
+
+- `ErrorCodeBetaSlackChannelSetUpSettingsConflict` (HTTP status 409, error code `slack_channel_set_up_settings_conflict`)
+
+  The request set the channel up, and something else then changed the channel or removed it. Nothing of `settings` was stored.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	betaClaudeTagBundleCredential, err := client.Beta.Organization.ClaudeTag.Bundles.Credentials.Update(
+		context.TODO(),
+		"apc_01SvpyRQK3nN6eH9uhRA7n1q",
+		anthropic.BetaOrganizationClaudeTagBundleCredentialUpdateParams{
+			BundleID:    "capp_011CZkZjLP1cWxj5EtMmdgbq",
+			DisplayName: anthropic.String("Internal billing API"),
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaClaudeTagBundleCredential.ID)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "apc_01SvpyRQK3nN6eH9uhRA7n1q",
+  "allowed_hosts": [
+    "api.example.com"
+  ],
+  "auth": {
+    "headers": [
+      {
+        "name": "Authorization"
+      }
+    ],
+    "type": "bearer"
+  },
+  "bundle_id": "capp_011CZkZjLP1cWxj5EtMmdgbq",
+  "created_at": "2026-12-09T18:00:00Z",
+  "display_name": "Internal billing API",
+  "last_used_at": null,
+  "path_prefixes": [
+    "/api/v1/"
+  ],
+  "read_only": false,
+  "type": "bundle_credential",
+  "updated_at": "2026-12-09T18:00:00Z"
+}
+```
+
+### Delete Bundle Credential
+
+`client.Beta.Organization.ClaudeTag.Bundles.Credentials.Delete(ctx, credentialID, params) (*BetaClaudeTagDeletedBundleCredential, error)`
+
+**DELETE** `/v1/organizations/claude_tag/bundles/{bundle_id}/credentials/{credential_id}`
+
+Delete a credential and the access to hosts that it gave. Claude Tag stops sending it within about a minute. This does not revoke the secret at the service. You cannot undo a deletion.
+
+#### Parameters
+
+- `credentialID string` (path parameter)
+
+  The credential's identifier, starting with `apc_`.
+
+- `params BetaOrganizationClaudeTagBundleCredentialDeleteParams`
+
+  - `BundleID string` (path parameter)
+
+    The Bundle's identifier, starting with `capp_`.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagDeletedBundleCredential`
+
+  Confirms that a credential was deleted.
+
+  - `Type BundleCredentialDeleted`
+
+  - `BundleCredentialID string`
+
+    The identifier the credential had.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaBundleAttachmentNotSupported` (HTTP status 400, error code `bundle_attachment_not_supported`)
+
+  The Bundle has an attachment this API does not support editing, so the Bundle can be changed only in claude.ai.
+
+- `ErrorCodeBetaBundleOnCall` (HTTP status 400, error code `bundle_on_call`)
+
+  This Bundle is managed in claude.ai and can't be changed through the API.
+
+- `ErrorCodeBetaCredentialReadOnly` (HTTP status 400, error code `credential_read_only`)
+
+  The credential is read-only: it is changed in claude.ai.
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagCredentialsNotEnabled` (HTTP status 403, error code `claude_tag_credentials_not_enabled`)
+
+  Bundle Credentials are not enabled for the organization. An organization owner can delete the credential in claude.ai.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+- `ErrorCodeBetaSlackChannelSetUpSettingsConflict` (HTTP status 409, error code `slack_channel_set_up_settings_conflict`)
+
+  The request set the channel up, and something else then changed the channel or removed it. Nothing of `settings` was stored.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	betaClaudeTagDeletedBundleCredential, err := client.Beta.Organization.ClaudeTag.Bundles.Credentials.Delete(
+		context.TODO(),
+		"apc_01SvpyRQK3nN6eH9uhRA7n1q",
+		anthropic.BetaOrganizationClaudeTagBundleCredentialDeleteParams{
+			BundleID: "capp_011CZkZjLP1cWxj5EtMmdgbq",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaClaudeTagDeletedBundleCredential.BundleCredentialID)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "bundle_credential_id": "bundle_credential_id",
+  "type": "bundle_credential_deleted"
+}
+```
+
+## Beta › Organization › Claude Tag › Bundles › Domains
+
+### List Bundle Domains
+
+`client.Beta.Organization.ClaudeTag.Bundles.Domains.List(ctx, bundleID, params) (*PageCursor[BetaClaudeTagBundleDomain], error)`
+
+**GET** `/v1/organizations/claude_tag/bundles/{bundle_id}/domains`
+
+List the hosts that a Bundle allows or blocks, newest first by `created_at`.
+
+#### Parameters
+
+- `bundleID string` (path parameter)
+
+  The Bundle's identifier, starting with `capp_`.
+
+- `params BetaOrganizationClaudeTagBundleDomainListParams`
+
+  - `Limit param.Opt[int64] Optional` (query parameter)
+
+    Number of items to return per page, between 1 and 100. Defaults to 20.
+
+    format: int32
+
+  - `Page param.Opt[string] Optional` (query parameter)
+
+    Opaque cursor from a previous response's `next_page`.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagBundleDomain`
+
+  A network rule of a Bundle. It allows or blocks requests in the sessions that can use the Bundle.
+
+  - `Type BundleDomain`
+
+  - `ID string`
+
+    The Bundle Domain's identifier. Starts with `apr_`.
+
+  - `Action BetaClaudeTagBundleDomainActionUnion`
+
+    What happens to those requests.
+
+    - `type BetaClaudeTagBundleDomainAllow`
+
+      Let the requests through.
+
+      - `Type Allow`
+
+    - `type BetaClaudeTagBundleDomainBlock`
+
+      Refuse the requests.
+
+      - `Type Block`
+
+  - `BundleID string`
+
+    The Bundle's identifier. Starts with `capp_`.
+
+  - `CreatedAt Time`
+
+    Time the Bundle Domain was created.
+
+    format: date-time
+
+  - `Match BetaClaudeTagBundleDomainMatch`
+
+    The requests it covers.
+
+    - `Condition string`
+
+      A CEL expression that the requests also fit. Null when there is none. This API cannot set it.
+
+    - `Hosts []string`
+
+      The hosts. An entry is a hostname, or `*.` followed by a domain, which covers the hosts under that domain and not the domain itself. `["*"]` covers every host. Never empty.
+
+    - `Methods []BetaClaudeTagBundleDomainMethod`
+
+      The HTTP methods. Null for every method.
+
+      - `const BetaClaudeTagBundleDomainMethodGet BetaClaudeTagBundleDomainMethod = "GET"`
+
+      - `const BetaClaudeTagBundleDomainMethodHead BetaClaudeTagBundleDomainMethod = "HEAD"`
+
+      - `const BetaClaudeTagBundleDomainMethodPost BetaClaudeTagBundleDomainMethod = "POST"`
+
+      - `const BetaClaudeTagBundleDomainMethodPut BetaClaudeTagBundleDomainMethod = "PUT"`
+
+      - `const BetaClaudeTagBundleDomainMethodPatch BetaClaudeTagBundleDomainMethod = "PATCH"`
+
+      - `const BetaClaudeTagBundleDomainMethodDelete BetaClaudeTagBundleDomainMethod = "DELETE"`
+
+      - `const BetaClaudeTagBundleDomainMethodOptions BetaClaudeTagBundleDomainMethod = "OPTIONS"`
+
+    - `PathPatterns []string`
+
+      RE2 regular expressions for the paths. Null for every path.
+
+    - `Ports []int64`
+
+      The ports. Null for every port.
+
+  - `ReadOnly bool`
+
+    True when this API cannot update or delete the Bundle Domain.
+
+  - `UpdatedAt Time`
+
+    Time of the last change to the Bundle Domain.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	page, err := client.Beta.Organization.ClaudeTag.Bundles.Domains.List(
+		context.TODO(),
+		"capp_011CZkZjLP1cWxj5EtMmdgbq",
+		anthropic.BetaOrganizationClaudeTagBundleDomainListParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "id": "apr_01SvpyRQK3nN6eH9uhRA7n1q",
+      "action": {
+        "type": "allow"
+      },
+      "bundle_id": "capp_011CZkZjLP1cWxj5EtMmdgbq",
+      "created_at": "2026-12-01T17:00:00Z",
+      "match": {
+        "condition": null,
+        "hosts": [
+          "example.com"
+        ],
+        "methods": [
+          "GET",
+          "HEAD",
+          "OPTIONS"
+        ],
+        "path_patterns": [
+          "^/docs(/|$)"
+        ],
+        "ports": [
+          443
+        ]
+      },
+      "read_only": false,
+      "type": "bundle_domain",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  ],
+  "next_page": "next_page"
+}
+```
+
+### Create Bundle Domain
+
+`client.Beta.Organization.ClaudeTag.Bundles.Domains.New(ctx, bundleID, params) (*BetaClaudeTagBundleDomain, error)`
+
+**POST** `/v1/organizations/claude_tag/bundles/{bundle_id}/domains`
+
+Allow or block requests in the sessions that can use a Bundle. In an Anthropic-hosted environment, this does not apply to Claude's fetch tool or to API requests and Git operations on GitHub. A Bundle attached closer to the channel can override a block. Allowing a named host covers only `GET`, `HEAD`, and `OPTIONS` by default and stops other methods that only the environment allowed. The request can be sent again after a timeout or a 5xx: it returns 409 if the Bundle Domain was stored.
+
+#### Parameters
+
+- `bundleID string` (path parameter)
+
+  The Bundle's identifier, starting with `capp_`.
+
+- `params BetaOrganizationClaudeTagBundleDomainNewParams`
+
+  - `Action BetaClaudeTagBundleDomainActionUnionParam`
+
+    What happens to those requests.
+
+  - `Match BetaClaudeTagBundleDomainMatchParam`
+
+    The requests to cover.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagBundleDomain`
+
+  A network rule of a Bundle. It allows or blocks requests in the sessions that can use the Bundle.
+
+  - `Type BundleDomain`
+
+  - `ID string`
+
+    The Bundle Domain's identifier. Starts with `apr_`.
+
+  - `Action BetaClaudeTagBundleDomainActionUnion`
+
+    What happens to those requests.
+
+    - `type BetaClaudeTagBundleDomainAllow`
+
+      Let the requests through.
+
+      - `Type Allow`
+
+    - `type BetaClaudeTagBundleDomainBlock`
+
+      Refuse the requests.
+
+      - `Type Block`
+
+  - `BundleID string`
+
+    The Bundle's identifier. Starts with `capp_`.
+
+  - `CreatedAt Time`
+
+    Time the Bundle Domain was created.
+
+    format: date-time
+
+  - `Match BetaClaudeTagBundleDomainMatch`
+
+    The requests it covers.
+
+    - `Condition string`
+
+      A CEL expression that the requests also fit. Null when there is none. This API cannot set it.
+
+    - `Hosts []string`
+
+      The hosts. An entry is a hostname, or `*.` followed by a domain, which covers the hosts under that domain and not the domain itself. `["*"]` covers every host. Never empty.
+
+    - `Methods []BetaClaudeTagBundleDomainMethod`
+
+      The HTTP methods. Null for every method.
+
+      - `const BetaClaudeTagBundleDomainMethodGet BetaClaudeTagBundleDomainMethod = "GET"`
+
+      - `const BetaClaudeTagBundleDomainMethodHead BetaClaudeTagBundleDomainMethod = "HEAD"`
+
+      - `const BetaClaudeTagBundleDomainMethodPost BetaClaudeTagBundleDomainMethod = "POST"`
+
+      - `const BetaClaudeTagBundleDomainMethodPut BetaClaudeTagBundleDomainMethod = "PUT"`
+
+      - `const BetaClaudeTagBundleDomainMethodPatch BetaClaudeTagBundleDomainMethod = "PATCH"`
+
+      - `const BetaClaudeTagBundleDomainMethodDelete BetaClaudeTagBundleDomainMethod = "DELETE"`
+
+      - `const BetaClaudeTagBundleDomainMethodOptions BetaClaudeTagBundleDomainMethod = "OPTIONS"`
+
+    - `PathPatterns []string`
+
+      RE2 regular expressions for the paths. Null for every path.
+
+    - `Ports []int64`
+
+      The ports. Null for every port.
+
+  - `ReadOnly bool`
+
+    True when this API cannot update or delete the Bundle Domain.
+
+  - `UpdatedAt Time`
+
+    Time of the last change to the Bundle Domain.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaBundleAttachmentNotSupported` (HTTP status 400, error code `bundle_attachment_not_supported`)
+
+  The Bundle has an attachment this API does not support editing, so the Bundle can be changed only in claude.ai.
+
+- `ErrorCodeBetaBundleOnCall` (HTTP status 400, error code `bundle_on_call`)
+
+  This Bundle is managed in claude.ai and can't be changed through the API.
+
+- `ErrorCodeBetaCMEKNotRuledOut` (HTTP status 400, error code `cmek_not_ruled_out`)
+
+  The request is not supported for an organization that may use customer-managed encryption keys.
+
+- `ErrorCodeBetaCMEKOperationUnsupported` (HTTP status 400, error code `cmek_operation_unsupported`)
+
+  The request is not supported for an organization that uses customer-managed encryption keys.
+
+- `ErrorCodeBetaCredentialHostRestricted` (HTTP status 400, error code `credential_host_restricted`)
+
+  The organization has a network rule that blocks requests to a host in the request or requires approval for them.
+
+- `ErrorCodeBetaDomainLimitExceeded` (HTTP status 400, error code `domain_limit_exceeded`)
+
+  The Bundle holds as many Bundle Domains as it can. Only a create returns this.
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+- `ErrorCodeBetaRemoteSessionsNotEnabled` (HTTP status 403, error code `remote_sessions_not_enabled`)
+
+  Remote sessions are not enabled for the organization.
+
+- `ErrorCodeBetaDomainAlreadyExists` (HTTP status 409, error code `domain_already_exists`)
+
+  Another Bundle Domain of the Bundle has the same `match` and `action`.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	betaClaudeTagBundleDomain, err := client.Beta.Organization.ClaudeTag.Bundles.Domains.New(
+		context.TODO(),
+		"capp_011CZkZjLP1cWxj5EtMmdgbq",
+		anthropic.BetaOrganizationClaudeTagBundleDomainNewParams{
+			Action: anthropic.BetaClaudeTagBundleDomainActionUnionParam{
+				OfAllow: &anthropic.BetaClaudeTagBundleDomainAllowParam{},
+			},
+			Match: anthropic.BetaClaudeTagBundleDomainMatchParam{
+				Hosts: []string{"example.com"},
+			},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaClaudeTagBundleDomain.ID)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "apr_01SvpyRQK3nN6eH9uhRA7n1q",
+  "action": {
+    "type": "allow"
+  },
+  "bundle_id": "capp_011CZkZjLP1cWxj5EtMmdgbq",
+  "created_at": "2026-12-01T17:00:00Z",
+  "match": {
+    "condition": null,
+    "hosts": [
+      "example.com"
+    ],
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ],
+    "path_patterns": [
+      "^/docs(/|$)"
+    ],
+    "ports": [
+      443
+    ]
+  },
+  "read_only": false,
+  "type": "bundle_domain",
+  "updated_at": "2026-12-01T17:00:00Z"
+}
+```
+
+### Get Bundle Domain
+
+`client.Beta.Organization.ClaudeTag.Bundles.Domains.Get(ctx, domainID, params) (*BetaClaudeTagBundleDomain, error)`
+
+**GET** `/v1/organizations/claude_tag/bundles/{bundle_id}/domains/{domain_id}`
+
+Get one Bundle Domain.
+
+#### Parameters
+
+- `domainID string` (path parameter)
+
+  The Bundle Domain's identifier, starting with `apr_`.
+
+- `params BetaOrganizationClaudeTagBundleDomainGetParams`
+
+  - `BundleID string` (path parameter)
+
+    The Bundle's identifier, starting with `capp_`.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagBundleDomain`
+
+  A network rule of a Bundle. It allows or blocks requests in the sessions that can use the Bundle.
+
+  - `Type BundleDomain`
+
+  - `ID string`
+
+    The Bundle Domain's identifier. Starts with `apr_`.
+
+  - `Action BetaClaudeTagBundleDomainActionUnion`
+
+    What happens to those requests.
+
+    - `type BetaClaudeTagBundleDomainAllow`
+
+      Let the requests through.
+
+      - `Type Allow`
+
+    - `type BetaClaudeTagBundleDomainBlock`
+
+      Refuse the requests.
+
+      - `Type Block`
+
+  - `BundleID string`
+
+    The Bundle's identifier. Starts with `capp_`.
+
+  - `CreatedAt Time`
+
+    Time the Bundle Domain was created.
+
+    format: date-time
+
+  - `Match BetaClaudeTagBundleDomainMatch`
+
+    The requests it covers.
+
+    - `Condition string`
+
+      A CEL expression that the requests also fit. Null when there is none. This API cannot set it.
+
+    - `Hosts []string`
+
+      The hosts. An entry is a hostname, or `*.` followed by a domain, which covers the hosts under that domain and not the domain itself. `["*"]` covers every host. Never empty.
+
+    - `Methods []BetaClaudeTagBundleDomainMethod`
+
+      The HTTP methods. Null for every method.
+
+      - `const BetaClaudeTagBundleDomainMethodGet BetaClaudeTagBundleDomainMethod = "GET"`
+
+      - `const BetaClaudeTagBundleDomainMethodHead BetaClaudeTagBundleDomainMethod = "HEAD"`
+
+      - `const BetaClaudeTagBundleDomainMethodPost BetaClaudeTagBundleDomainMethod = "POST"`
+
+      - `const BetaClaudeTagBundleDomainMethodPut BetaClaudeTagBundleDomainMethod = "PUT"`
+
+      - `const BetaClaudeTagBundleDomainMethodPatch BetaClaudeTagBundleDomainMethod = "PATCH"`
+
+      - `const BetaClaudeTagBundleDomainMethodDelete BetaClaudeTagBundleDomainMethod = "DELETE"`
+
+      - `const BetaClaudeTagBundleDomainMethodOptions BetaClaudeTagBundleDomainMethod = "OPTIONS"`
+
+    - `PathPatterns []string`
+
+      RE2 regular expressions for the paths. Null for every path.
+
+    - `Ports []int64`
+
+      The ports. Null for every port.
+
+  - `ReadOnly bool`
+
+    True when this API cannot update or delete the Bundle Domain.
+
+  - `UpdatedAt Time`
+
+    Time of the last change to the Bundle Domain.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	betaClaudeTagBundleDomain, err := client.Beta.Organization.ClaudeTag.Bundles.Domains.Get(
+		context.TODO(),
+		"apr_01SvpyRQK3nN6eH9uhRA7n1q",
+		anthropic.BetaOrganizationClaudeTagBundleDomainGetParams{
+			BundleID: "capp_011CZkZjLP1cWxj5EtMmdgbq",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaClaudeTagBundleDomain.ID)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "apr_01SvpyRQK3nN6eH9uhRA7n1q",
+  "action": {
+    "type": "allow"
+  },
+  "bundle_id": "capp_011CZkZjLP1cWxj5EtMmdgbq",
+  "created_at": "2026-12-01T17:00:00Z",
+  "match": {
+    "condition": null,
+    "hosts": [
+      "example.com"
+    ],
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ],
+    "path_patterns": [
+      "^/docs(/|$)"
+    ],
+    "ports": [
+      443
+    ]
+  },
+  "read_only": false,
+  "type": "bundle_domain",
+  "updated_at": "2026-12-01T17:00:00Z"
+}
+```
+
+### Update Bundle Domain
+
+`client.Beta.Organization.ClaudeTag.Bundles.Domains.Update(ctx, domainID, params) (*BetaClaudeTagBundleDomain, error)`
+
+**POST** `/v1/organizations/claude_tag/bundles/{bundle_id}/domains/{domain_id}`
+
+Change a Bundle Domain. It keeps its identifier. A field left out is unchanged, also inside `match`. A change of `action` must also send `ports`, `methods`, and `path_patterns`.
+
+#### Parameters
+
+- `domainID string` (path parameter)
+
+  The Bundle Domain's identifier, starting with `apr_`.
+
+- `params BetaOrganizationClaudeTagBundleDomainUpdateParams`
+
+  - `BundleID string` (path parameter)
+
+    The Bundle's identifier, starting with `capp_`.
+
+  - `Action BetaClaudeTagBundleDomainActionUnionParam Optional`
+
+    What happens to those requests.
+
+  - `Match BetaClaudeTagBundleDomainMatchUpdateParam Optional`
+
+    The requests to cover.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagBundleDomain`
+
+  A network rule of a Bundle. It allows or blocks requests in the sessions that can use the Bundle.
+
+  - `Type BundleDomain`
+
+  - `ID string`
+
+    The Bundle Domain's identifier. Starts with `apr_`.
+
+  - `Action BetaClaudeTagBundleDomainActionUnion`
+
+    What happens to those requests.
+
+    - `type BetaClaudeTagBundleDomainAllow`
+
+      Let the requests through.
+
+      - `Type Allow`
+
+    - `type BetaClaudeTagBundleDomainBlock`
+
+      Refuse the requests.
+
+      - `Type Block`
+
+  - `BundleID string`
+
+    The Bundle's identifier. Starts with `capp_`.
+
+  - `CreatedAt Time`
+
+    Time the Bundle Domain was created.
+
+    format: date-time
+
+  - `Match BetaClaudeTagBundleDomainMatch`
+
+    The requests it covers.
+
+    - `Condition string`
+
+      A CEL expression that the requests also fit. Null when there is none. This API cannot set it.
+
+    - `Hosts []string`
+
+      The hosts. An entry is a hostname, or `*.` followed by a domain, which covers the hosts under that domain and not the domain itself. `["*"]` covers every host. Never empty.
+
+    - `Methods []BetaClaudeTagBundleDomainMethod`
+
+      The HTTP methods. Null for every method.
+
+      - `const BetaClaudeTagBundleDomainMethodGet BetaClaudeTagBundleDomainMethod = "GET"`
+
+      - `const BetaClaudeTagBundleDomainMethodHead BetaClaudeTagBundleDomainMethod = "HEAD"`
+
+      - `const BetaClaudeTagBundleDomainMethodPost BetaClaudeTagBundleDomainMethod = "POST"`
+
+      - `const BetaClaudeTagBundleDomainMethodPut BetaClaudeTagBundleDomainMethod = "PUT"`
+
+      - `const BetaClaudeTagBundleDomainMethodPatch BetaClaudeTagBundleDomainMethod = "PATCH"`
+
+      - `const BetaClaudeTagBundleDomainMethodDelete BetaClaudeTagBundleDomainMethod = "DELETE"`
+
+      - `const BetaClaudeTagBundleDomainMethodOptions BetaClaudeTagBundleDomainMethod = "OPTIONS"`
+
+    - `PathPatterns []string`
+
+      RE2 regular expressions for the paths. Null for every path.
+
+    - `Ports []int64`
+
+      The ports. Null for every port.
+
+  - `ReadOnly bool`
+
+    True when this API cannot update or delete the Bundle Domain.
+
+  - `UpdatedAt Time`
+
+    Time of the last change to the Bundle Domain.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaBundleAttachmentNotSupported` (HTTP status 400, error code `bundle_attachment_not_supported`)
+
+  The Bundle has an attachment this API does not support editing, so the Bundle can be changed only in claude.ai.
+
+- `ErrorCodeBetaBundleOnCall` (HTTP status 400, error code `bundle_on_call`)
+
+  This Bundle is managed in claude.ai and can't be changed through the API.
+
+- `ErrorCodeBetaCMEKNotRuledOut` (HTTP status 400, error code `cmek_not_ruled_out`)
+
+  The request is not supported for an organization that may use customer-managed encryption keys.
+
+- `ErrorCodeBetaCMEKOperationUnsupported` (HTTP status 400, error code `cmek_operation_unsupported`)
+
+  The request is not supported for an organization that uses customer-managed encryption keys.
+
+- `ErrorCodeBetaCredentialHostRestricted` (HTTP status 400, error code `credential_host_restricted`)
+
+  The organization has a network rule that blocks requests to a host in the request or requires approval for them.
+
+- `ErrorCodeBetaDomainLimitExceeded` (HTTP status 400, error code `domain_limit_exceeded`)
+
+  The Bundle holds as many Bundle Domains as it can. Only a create returns this.
+
+- `ErrorCodeBetaDomainReadOnly` (HTTP status 400, error code `domain_read_only`)
+
+  The Bundle Domain is read-only.
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+- `ErrorCodeBetaRemoteSessionsNotEnabled` (HTTP status 403, error code `remote_sessions_not_enabled`)
+
+  Remote sessions are not enabled for the organization.
+
+- `ErrorCodeBetaDomainAlreadyExists` (HTTP status 409, error code `domain_already_exists`)
+
+  Another Bundle Domain of the Bundle has the same `match` and `action`.
+
+- `ErrorCodeBetaSlackChannelSetUpSettingsConflict` (HTTP status 409, error code `slack_channel_set_up_settings_conflict`)
+
+  The request set the channel up, and something else then changed the channel or removed it. Nothing of `settings` was stored.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	betaClaudeTagBundleDomain, err := client.Beta.Organization.ClaudeTag.Bundles.Domains.Update(
+		context.TODO(),
+		"apr_01SvpyRQK3nN6eH9uhRA7n1q",
+		anthropic.BetaOrganizationClaudeTagBundleDomainUpdateParams{
+			BundleID: "capp_011CZkZjLP1cWxj5EtMmdgbq",
+			Match: anthropic.BetaClaudeTagBundleDomainMatchUpdateParam{
+				Hosts: []string{"example.com", "*.example.com"},
+			},
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaClaudeTagBundleDomain.ID)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "apr_01SvpyRQK3nN6eH9uhRA7n1q",
+  "action": {
+    "type": "allow"
+  },
+  "bundle_id": "capp_011CZkZjLP1cWxj5EtMmdgbq",
+  "created_at": "2026-12-01T17:00:00Z",
+  "match": {
+    "condition": null,
+    "hosts": [
+      "example.com"
+    ],
+    "methods": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ],
+    "path_patterns": [
+      "^/docs(/|$)"
+    ],
+    "ports": [
+      443
+    ]
+  },
+  "read_only": false,
+  "type": "bundle_domain",
+  "updated_at": "2026-12-01T17:00:00Z"
+}
+```
+
+### Delete Bundle Domain
+
+`client.Beta.Organization.ClaudeTag.Bundles.Domains.Delete(ctx, domainID, params) (*BetaClaudeTagDeletedBundleDomain, error)`
+
+**DELETE** `/v1/organizations/claude_tag/bundles/{bundle_id}/domains/{domain_id}`
+
+Delete a Bundle Domain. Requests that it allowed or blocked are then decided by what else covers them.
+
+#### Parameters
+
+- `domainID string` (path parameter)
+
+  The Bundle Domain's identifier, starting with `apr_`.
+
+- `params BetaOrganizationClaudeTagBundleDomainDeleteParams`
+
+  - `BundleID string` (path parameter)
+
+    The Bundle's identifier, starting with `capp_`.
+
+  - `Betas []AnthropicBeta Optional` (header parameter)
+
+    This endpoint is in beta: requests must send `experimental-claude-tag-2026-10-21` in this header.
+
+    - `const AnthropicBetaComputerUse2024_10_22 AnthropicBeta = "computer-use-2024-10-22"`
+
+    - `const AnthropicBetaComputerUse2025_01_24 AnthropicBeta = "computer-use-2025-01-24"`
+
+    - `const AnthropicBetaOutput128k2025_02_19 AnthropicBeta = "output-128k-2025-02-19"`
+
+    - `const AnthropicBetaMCPClient2025_04_04 AnthropicBeta = "mcp-client-2025-04-04"`
+
+    - `const AnthropicBetaMCPClient2025_11_20 AnthropicBeta = "mcp-client-2025-11-20"`
+
+    - `const AnthropicBetaDevFullThinking2025_05_14 AnthropicBeta = "dev-full-thinking-2025-05-14"`
+
+    - `const AnthropicBetaInterleavedThinking2025_05_14 AnthropicBeta = "interleaved-thinking-2025-05-14"`
+
+    - `const AnthropicBetaCodeExecution2025_05_22 AnthropicBeta = "code-execution-2025-05-22"`
+
+    - `const AnthropicBetaContext1m2025_08_07 AnthropicBeta = "context-1m-2025-08-07"`
+
+    - `const AnthropicBetaContextManagement2025_06_27 AnthropicBeta = "context-management-2025-06-27"`
+
+    - `const AnthropicBetaModelContextWindowExceeded2025_08_26 AnthropicBeta = "model-context-window-exceeded-2025-08-26"`
+
+    - `const AnthropicBetaFastMode2026_02_01 AnthropicBeta = "fast-mode-2026-02-01"`
+
+    - `const AnthropicBetaOutput300k2026_03_24 AnthropicBeta = "output-300k-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_03_24 AnthropicBeta = "user-profiles-2026-03-24"`
+
+    - `const AnthropicBetaUserProfiles2026_08_18 AnthropicBeta = "user-profiles-2026-08-18"`
+
+    - `const AnthropicBetaUserProfiles2026_09_04 AnthropicBeta = "user-profiles-2026-09-04"`
+
+    - `const AnthropicBetaAdvisorTool2026_03_01 AnthropicBeta = "advisor-tool-2026-03-01"`
+
+    - `const AnthropicBetaManagedAgents2026_04_01 AnthropicBeta = "managed-agents-2026-04-01"`
+
+    - `const AnthropicBetaDreaming2026_04_21 AnthropicBeta = "dreaming-2026-04-21"`
+
+    - `const AnthropicBetaThinkingTokenCount2026_05_13 AnthropicBeta = "thinking-token-count-2026-05-13"`
+
+    - `const AnthropicBetaServerSideFallback2026_06_01 AnthropicBeta = "server-side-fallback-2026-06-01"`
+
+    - `const AnthropicBetaServerSideFallback2026_07_01 AnthropicBeta = "server-side-fallback-2026-07-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_06_01 AnthropicBeta = "fallback-credit-2026-06-01"`
+
+    - `const AnthropicBetaFallbackCredit2026_07_01 AnthropicBeta = "fallback-credit-2026-07-01"`
+
+    - `const AnthropicBetaAgentMemory2026_07_22 AnthropicBeta = "agent-memory-2026-07-22"`
+
+    - `const AnthropicBetaMidConversationToolChanges2026_07_01 AnthropicBeta = "mid-conversation-tool-changes-2026-07-01"`
+
+    - `const AnthropicBetaCompact2026_01_12 AnthropicBeta = "compact-2026-01-12"`
+
+    - `const AnthropicBetaComputerUse2025_11_24 AnthropicBeta = "computer-use-2025-11-24"`
+
+    - `const AnthropicBetaMCPTunnels2026_06_22 AnthropicBeta = "mcp-tunnels-2026-06-22"`
+
+    - `const AnthropicBetaStructuredOutputs2025_11_13 AnthropicBeta = "structured-outputs-2025-11-13"`
+
+    - `const AnthropicBetaTaskBudgets2026_03_13 AnthropicBeta = "task-budgets-2026-03-13"`
+
+    - `const AnthropicBetaThinkingDisplayUpdates2026_08_18 AnthropicBeta = "thinking-display-updates-2026-08-18"`
+
+    - `const AnthropicBetaMidConversationOutputConfig2026_07_01 AnthropicBeta = "mid-conversation-output-config-2026-07-01"`
+
+    - `const AnthropicBetaThinkingBindingControls2026_08_01 AnthropicBeta = "thinking-binding-controls-2026-08-01"`
+
+    - `const AnthropicBetaMidConversationSystemClearAt2026_08_21 AnthropicBeta = "mid-conversation-system-clear-at-2026-08-21"`
+
+    - `const AnthropicBetaCompact2026_09_04 AnthropicBeta = "compact-2026-09-04"`
+
+    - `const AnthropicBetaInlineTools2026_09_15 AnthropicBeta = "inline-tools-2026-09-15"`
+
+    - `const AnthropicBetaMCPClient2026_09_15 AnthropicBeta = "mcp-client-2026-09-15"`
+
+    - `const AnthropicBetaCEPlugins2026_09_01 AnthropicBeta = "ce-plugins-2026-09-01"`
+
+    - `const AnthropicBetaSpendLimitReads2026_09_26 AnthropicBeta = "spend-limit-reads-2026-09-26"`
+
+    - `const AnthropicBetaTelemetryDestinations2026_08_11 AnthropicBeta = "telemetry-destinations-2026-08-11"`
+
+    - `const AnthropicBetaWebhooks2026_10_07 AnthropicBeta = "webhooks-2026-10-07"`
+
+    - `const AnthropicBetaAdminUserSignOut2026_10_08 AnthropicBeta = "admin-user-sign-out-2026-10-08"`
+
+    - `const AnthropicBetaMessageThreads2026_08_12 AnthropicBeta = "message-threads-2026-08-12"`
+
+    - `const AnthropicBetaAnalyticsUsageCost2026_08_24 AnthropicBeta = "analytics-usage-cost-2026-08-24"`
+
+    - `const AnthropicBetaExperimentalClaudeTag2026_10_21 AnthropicBeta = "experimental-claude-tag-2026-10-21"`
+
+    - `const AnthropicBetaAdminIPAllowlist2026_10_22 AnthropicBeta = "admin-ip-allowlist-2026-10-22"`
+
+    - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
+
+    - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
+    - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
+
+    - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
+
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
+    - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
+    - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `type BetaClaudeTagDeletedBundleDomain`
+
+  Confirms that a Bundle Domain was deleted.
+
+  - `Type BundleDomainDeleted`
+
+  - `BundleDomainID string`
+
+    The identifier the Bundle Domain had.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=go).
+
+- `ErrorCodeBetaBundleAttachmentNotSupported` (HTTP status 400, error code `bundle_attachment_not_supported`)
+
+  The Bundle has an attachment this API does not support editing, so the Bundle can be changed only in claude.ai.
+
+- `ErrorCodeBetaBundleOnCall` (HTTP status 400, error code `bundle_on_call`)
+
+  This Bundle is managed in claude.ai and can't be changed through the API.
+
+- `ErrorCodeBetaDomainReadOnly` (HTTP status 400, error code `domain_read_only`)
+
+  The Bundle Domain is read-only.
+
+- `ErrorCodeBetaAPIKeyScopeMissing` (HTTP status 403, error code `api_key_scope_missing`)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `ErrorCodeBetaClaudeTagWritesNotEnabled` (HTTP status 403, error code `claude_tag_writes_not_enabled`)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `ErrorCodeBetaComplianceConfigurationRestricted` (HTTP status 403, error code `compliance_configuration_restricted`)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `ErrorCodeBetaOrganizationLevelScopedAPIKeyRequired` (HTTP status 403, error code `organization_level_scoped_api_key_required`)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+- `ErrorCodeBetaSlackChannelSetUpSettingsConflict` (HTTP status 409, error code `slack_channel_set_up_settings_conflict`)
+
+  The request set the channel up, and something else then changed the channel or removed it. Nothing of `settings` was stored.
+
+#### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+)
+
+func main() {
+	client := anthropic.NewClient(
+		option.WithAPIKey("my-anthropic-api-key"),
+	)
+	betaClaudeTagDeletedBundleDomain, err := client.Beta.Organization.ClaudeTag.Bundles.Domains.Delete(
+		context.TODO(),
+		"apr_01SvpyRQK3nN6eH9uhRA7n1q",
+		anthropic.BetaOrganizationClaudeTagBundleDomainDeleteParams{
+			BundleID: "capp_011CZkZjLP1cWxj5EtMmdgbq",
+		},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaClaudeTagDeletedBundleDomain.BundleDomainID)
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "bundle_domain_id": "bundle_domain_id",
+  "type": "bundle_domain_deleted"
 }
 ```
 
@@ -151609,6 +165718,8 @@ List the Slack channels and Slack workspaces a Bundle is attached to, newest fir
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -151852,6 +165963,8 @@ Attach a Bundle to a Slack channel or a Slack workspace. A Bundle attached to a 
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -152099,6 +166212,8 @@ Get one Bundle Target. Returns 404 when `target_id` is the identifier of another
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -152340,6 +166455,8 @@ Detach a Bundle from a Slack channel or a Slack workspace. A repeated detach ret
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -153316,6 +167433,8 @@ Create Agent
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -153449,6 +167568,14 @@ Create Agent
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -154421,6 +168548,8 @@ List Agents
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -154458,6 +168587,14 @@ List Agents
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -154725,6 +168862,8 @@ Get Agent
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -154858,6 +168997,14 @@ Get Agent
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -156570,6 +170717,8 @@ Update Agent
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -156703,6 +170852,14 @@ Update Agent
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -157647,6 +171804,8 @@ Archive Agent
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -157780,6 +171939,14 @@ Archive Agent
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -158736,6 +172903,8 @@ List Agent Versions
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -158773,6 +172942,14 @@ List Agent Versions
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -160118,6 +174295,8 @@ Creates a session. In a session that has an `s3_mount` or `s3_object` resource, 
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -160175,6 +174354,14 @@ Creates a session. In a session that has an `s3_mount` or `s3_object` resource, 
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -161730,6 +175917,8 @@ List Sessions
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -162036,6 +176225,8 @@ Get Session
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -162093,6 +176284,14 @@ Get Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -163585,6 +177784,8 @@ Update Session
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -163642,6 +177843,14 @@ Update Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -165116,6 +179325,8 @@ Delete Session
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -165292,6 +179503,8 @@ Archive Session
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -165349,6 +179562,14 @@ Archive Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -166942,6 +181163,8 @@ Lists the session's events. The result of a built-in tool call can be a `user.to
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -168673,6 +182896,14 @@ Lists the session's events. The result of a built-in tool call can be a `user.to
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
+
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -170358,6 +184589,8 @@ Sends events to the session. Unless it holds only `user.interrupt` events, the r
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -171059,6 +185292,8 @@ Streams the session's events. The result of a built-in tool call can be a `user.
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -172790,6 +187025,14 @@ Streams the session's events. The result of a built-in tool call can be a `user.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
+
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -174185,6 +188428,8 @@ List Session Threads
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -174246,6 +188491,14 @@ List Session Threads
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
 
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -175277,6 +189530,8 @@ Get Session Thread
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -175338,6 +189593,14 @@ Get Session Thread
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
 
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -176366,6 +190629,8 @@ Archive Session Thread
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -176427,6 +190692,14 @@ Archive Session Thread
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
 
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
@@ -177466,6 +191739,8 @@ Lists the thread's events. The result of a built-in tool call can be a `user.too
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -179197,6 +193472,14 @@ Lists the thread's events. The result of a built-in tool call can be a `user.too
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
+
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -180545,6 +194828,8 @@ Streams the thread's events. The result of a built-in tool call can be a `user.t
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -182276,6 +196561,14 @@ Streams the thread's events. The result of a built-in tool call can be a `user.t
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `const BetaManagedAgentsModelClaudeOpus5_6 BetaManagedAgentsModel = "claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `const BetaManagedAgentsModelClaudeSonnet5_6 BetaManagedAgentsModel = "claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
+
           - `const BetaManagedAgentsModelClaudeFable5_2 BetaManagedAgentsModel = "claude-fable-5-2"`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -183681,6 +197974,8 @@ Create a Memory Store
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -184016,6 +198311,8 @@ List Memory Stores
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -184234,6 +198531,8 @@ Retrieve a Memory Store
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -184566,6 +198865,8 @@ Update a Memory Store
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -184877,6 +199178,8 @@ Delete a Memory Store
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -185054,6 +199357,8 @@ Archive a Memory Store
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -185388,6 +199693,8 @@ Create a Memory
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -185661,6 +199968,8 @@ List Memories
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -185930,6 +200239,8 @@ Retrieve a Memory
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -186198,6 +200509,8 @@ Update a Memory
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -186446,6 +200759,8 @@ Delete a Memory
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -186683,6 +200998,8 @@ List Memory Versions
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -187067,6 +201384,8 @@ Retrieve a Memory Version
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -187440,6 +201759,8 @@ Redact a Memory Version
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 

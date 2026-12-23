@@ -27,6 +27,51 @@ const betaSkill = await client.beta.skills.create({
 console.log(betaSkill.id);
 ```
 
+### Example request (Claude Platform on AWS)
+
+```ts
+import fs from "fs";
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const betaSkill = await client.beta.skills.create({
+  files: [fs.createReadStream("path/to/file")]
+});
+
+console.log(betaSkill.id);
+```
+
+### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import fs from "fs";
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const betaSkill = await client.beta.skills.create({
+  files: [fs.createReadStream("path/to/file")]
+});
+
+console.log(betaSkill.id);
+```
+
+### Example request (Microsoft Foundry)
+
+```ts
+import fs from "fs";
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
+
+const betaSkill = await client.beta.skills.create({
+  files: [fs.createReadStream("path/to/file")]
+});
+
+console.log(betaSkill.id);
+```
+
 ### Example response (200)
 
 ```json
@@ -121,7 +166,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ### Types
 
 ```ts
-type AnthropicBeta = (string & {}) | "computer-use-2024-10-22" | "computer-use-2025-01-24" | "output-128k-2025-02-19" | "mcp-client-2025-04-04" | "mcp-client-2025-11-20" | "dev-full-thinking-2025-05-14" | "interleaved-thinking-2025-05-14" | "code-execution-2025-05-22" | "context-1m-2025-08-07" | "context-management-2025-06-27" | "model-context-window-exceeded-2025-08-26" | "fast-mode-2026-02-01" | "output-300k-2026-03-24" | "user-profiles-2026-03-24" | "user-profiles-2026-08-18" | "user-profiles-2026-09-04" | "advisor-tool-2026-03-01" | "managed-agents-2026-04-01" | "dreaming-2026-04-21" | "thinking-token-count-2026-05-13" | "server-side-fallback-2026-06-01" | "server-side-fallback-2026-07-01" | "fallback-credit-2026-06-01" | "fallback-credit-2026-07-01" | "agent-memory-2026-07-22" | "mid-conversation-tool-changes-2026-07-01" | "compact-2026-01-12" | "computer-use-2025-11-24" | "mcp-tunnels-2026-06-22" | "structured-outputs-2025-11-13" | "task-budgets-2026-03-13" | "thinking-display-updates-2026-08-18" | "mid-conversation-output-config-2026-07-01" | "thinking-binding-controls-2026-08-01" | "mid-conversation-system-clear-at-2026-08-21" | "compact-2026-09-04" | "inline-tools-2026-09-15" | "mcp-client-2026-09-15" | "ce-plugins-2026-09-01" | "spend-limit-reads-2026-09-26" | "telemetry-destinations-2026-08-11" | "webhooks-2026-10-07" | "admin-user-sign-out-2026-10-08" | "message-threads-2026-08-12" | "analytics-usage-cost-2026-08-24" | "experimental-claude-tag-2026-10-21" | "admin-ip-allowlist-2026-10-22" | "ce-claude-code-managed-settings-2026-10-06" | "ce-connectors-2026-09-16" | "ce-project-tags-2026-10-09" | "efs-2026-10-01" | "google-managed-data-controls-2026-09-01" | "mcp-client-2026-11-21" | "platform-efs-attestation-2026-11-05" | "user-profiles-billing-2026-10-01";
+type AnthropicBeta = (string & {}) | "computer-use-2024-10-22" | "computer-use-2025-01-24" | "output-128k-2025-02-19" | "mcp-client-2025-04-04" | "mcp-client-2025-11-20" | "dev-full-thinking-2025-05-14" | "interleaved-thinking-2025-05-14" | "code-execution-2025-05-22" | "context-1m-2025-08-07" | "context-management-2025-06-27" | "model-context-window-exceeded-2025-08-26" | "fast-mode-2026-02-01" | "output-300k-2026-03-24" | "user-profiles-2026-03-24" | "user-profiles-2026-08-18" | "user-profiles-2026-09-04" | "advisor-tool-2026-03-01" | "managed-agents-2026-04-01" | "dreaming-2026-04-21" | "thinking-token-count-2026-05-13" | "server-side-fallback-2026-06-01" | "server-side-fallback-2026-07-01" | "fallback-credit-2026-06-01" | "fallback-credit-2026-07-01" | "agent-memory-2026-07-22" | "mid-conversation-tool-changes-2026-07-01" | "compact-2026-01-12" | "computer-use-2025-11-24" | "mcp-tunnels-2026-06-22" | "structured-outputs-2025-11-13" | "task-budgets-2026-03-13" | "thinking-display-updates-2026-08-18" | "mid-conversation-output-config-2026-07-01" | "thinking-binding-controls-2026-08-01" | "mid-conversation-system-clear-at-2026-08-21" | "compact-2026-09-04" | "inline-tools-2026-09-15" | "mcp-client-2026-09-15" | "ce-plugins-2026-09-01" | "spend-limit-reads-2026-09-26" | "telemetry-destinations-2026-08-11" | "webhooks-2026-10-07" | "admin-user-sign-out-2026-10-08" | "message-threads-2026-08-12" | "analytics-usage-cost-2026-08-24" | "experimental-claude-tag-2026-10-21" | "admin-ip-allowlist-2026-10-22" | "ce-claude-code-managed-settings-2026-10-06" | "ce-connectors-2026-09-16" | "ce-project-tags-2026-10-09" | "efs-2026-10-01" | "google-managed-data-controls-2026-09-01" | "mcp-client-2026-11-21" | "platform-efs-attestation-2026-11-05" | "thinking-display-titles-2026-12-01" | "user-profiles-billing-2026-10-01";
 
 interface BetaSkillSource {
   /**
@@ -151,6 +196,45 @@ import Anthropic from "@anthropic-ai/sdk";
 const client = new Anthropic({
   apiKey: process.env["ANTHROPIC_API_KEY"] // This is the default and can be omitted
 });
+
+// Automatically fetches more pages as needed.
+for await (const betaSkill of client.beta.skills.list()) {
+  console.log(betaSkill.id);
+}
+```
+
+### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+// Automatically fetches more pages as needed.
+for await (const betaSkill of client.beta.skills.list()) {
+  console.log(betaSkill.id);
+}
+```
+
+### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+// Automatically fetches more pages as needed.
+for await (const betaSkill of client.beta.skills.list()) {
+  console.log(betaSkill.id);
+}
+```
+
+### Example request (Microsoft Foundry)
+
+```ts
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
 
 // Automatically fetches more pages as needed.
 for await (const betaSkill of client.beta.skills.list()) {
@@ -234,6 +318,42 @@ const betaSkill = await client.beta.skills.retrieve("skill_id");
 console.log(betaSkill.id);
 ```
 
+### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const betaSkill = await client.beta.skills.retrieve("skill_id");
+
+console.log(betaSkill.id);
+```
+
+### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const betaSkill = await client.beta.skills.retrieve("skill_id");
+
+console.log(betaSkill.id);
+```
+
+### Example request (Microsoft Foundry)
+
+```ts
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
+
+const betaSkill = await client.beta.skills.retrieve("skill_id");
+
+console.log(betaSkill.id);
+```
+
 ### Example response (200)
 
 ```json
@@ -289,6 +409,42 @@ import Anthropic from "@anthropic-ai/sdk";
 const client = new Anthropic({
   apiKey: process.env["ANTHROPIC_API_KEY"] // This is the default and can be omitted
 });
+
+const betaDeletedSkill = await client.beta.skills.delete("skill_id");
+
+console.log(betaDeletedSkill.id);
+```
+
+### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const betaDeletedSkill = await client.beta.skills.delete("skill_id");
+
+console.log(betaDeletedSkill.id);
+```
+
+### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const betaDeletedSkill = await client.beta.skills.delete("skill_id");
+
+console.log(betaDeletedSkill.id);
+```
+
+### Example request (Microsoft Foundry)
+
+```ts
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
 
 const betaDeletedSkill = await client.beta.skills.delete("skill_id");
 
@@ -363,6 +519,51 @@ import Anthropic from "@anthropic-ai/sdk";
 const client = new Anthropic({
   apiKey: process.env["ANTHROPIC_API_KEY"] // This is the default and can be omitted
 });
+
+const betaSkillVersion = await client.beta.skills.versions.create("skill_id", {
+  files: [fs.createReadStream("path/to/file")]
+});
+
+console.log(betaSkillVersion.id);
+```
+
+#### Example request (Claude Platform on AWS)
+
+```ts
+import fs from "fs";
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const betaSkillVersion = await client.beta.skills.versions.create("skill_id", {
+  files: [fs.createReadStream("path/to/file")]
+});
+
+console.log(betaSkillVersion.id);
+```
+
+#### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import fs from "fs";
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const betaSkillVersion = await client.beta.skills.versions.create("skill_id", {
+  files: [fs.createReadStream("path/to/file")]
+});
+
+console.log(betaSkillVersion.id);
+```
+
+#### Example request (Microsoft Foundry)
+
+```ts
+import fs from "fs";
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
 
 const betaSkillVersion = await client.beta.skills.versions.create("skill_id", {
   files: [fs.createReadStream("path/to/file")]
@@ -467,6 +668,45 @@ for await (const betaSkillVersion of client.beta.skills.versions.list("skill_id"
 }
 ```
 
+#### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+// Automatically fetches more pages as needed.
+for await (const betaSkillVersion of client.beta.skills.versions.list("skill_id")) {
+  console.log(betaSkillVersion.id);
+}
+```
+
+#### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+// Automatically fetches more pages as needed.
+for await (const betaSkillVersion of client.beta.skills.versions.list("skill_id")) {
+  console.log(betaSkillVersion.id);
+}
+```
+
+#### Example request (Microsoft Foundry)
+
+```ts
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
+
+// Automatically fetches more pages as needed.
+for await (const betaSkillVersion of client.beta.skills.versions.list("skill_id")) {
+  console.log(betaSkillVersion.id);
+}
+```
+
 #### Example response (200)
 
 ```json
@@ -541,6 +781,57 @@ const content = await response.blob();
 console.log(content);
 ```
 
+#### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const response = await client.beta.skills.versions.download("version", {
+  skill_id: "skill_id"
+});
+
+console.log(response);
+
+const content = await response.blob();
+console.log(content);
+```
+
+#### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const response = await client.beta.skills.versions.download("version", {
+  skill_id: "skill_id"
+});
+
+console.log(response);
+
+const content = await response.blob();
+console.log(content);
+```
+
+#### Example request (Microsoft Foundry)
+
+```ts
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
+
+const response = await client.beta.skills.versions.download("version", {
+  skill_id: "skill_id"
+});
+
+console.log(response);
+
+const content = await response.blob();
+console.log(content);
+```
+
 #### Parameters
 
 ```ts
@@ -570,6 +861,48 @@ import Anthropic from "@anthropic-ai/sdk";
 const client = new Anthropic({
   apiKey: process.env["ANTHROPIC_API_KEY"] // This is the default and can be omitted
 });
+
+const betaSkillVersion = await client.beta.skills.versions.retrieve("version", {
+  skill_id: "skill_id"
+});
+
+console.log(betaSkillVersion.id);
+```
+
+#### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const betaSkillVersion = await client.beta.skills.versions.retrieve("version", {
+  skill_id: "skill_id"
+});
+
+console.log(betaSkillVersion.id);
+```
+
+#### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const betaSkillVersion = await client.beta.skills.versions.retrieve("version", {
+  skill_id: "skill_id"
+});
+
+console.log(betaSkillVersion.id);
+```
+
+#### Example request (Microsoft Foundry)
+
+```ts
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
 
 const betaSkillVersion = await client.beta.skills.versions.retrieve("version", {
   skill_id: "skill_id"
@@ -632,6 +965,48 @@ import Anthropic from "@anthropic-ai/sdk";
 const client = new Anthropic({
   apiKey: process.env["ANTHROPIC_API_KEY"] // This is the default and can be omitted
 });
+
+const betaDeletedSkillVersion = await client.beta.skills.versions.delete("version", {
+  skill_id: "skill_id"
+});
+
+console.log(betaDeletedSkillVersion.id);
+```
+
+#### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const betaDeletedSkillVersion = await client.beta.skills.versions.delete("version", {
+  skill_id: "skill_id"
+});
+
+console.log(betaDeletedSkillVersion.id);
+```
+
+#### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const betaDeletedSkillVersion = await client.beta.skills.versions.delete("version", {
+  skill_id: "skill_id"
+});
+
+console.log(betaDeletedSkillVersion.id);
+```
+
+#### Example request (Microsoft Foundry)
+
+```ts
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
 
 const betaDeletedSkillVersion = await client.beta.skills.versions.delete("version", {
   skill_id: "skill_id"

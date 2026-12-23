@@ -12,8 +12,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -88,7 +90,7 @@ featureMetadata:
 
 
     runner = client.beta.messages.tool_runner(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=1024,
         tools=[get_weather, calculate_sum],
         messages=[
@@ -132,7 +134,7 @@ featureMetadata:
     });
 
     const finalMessage = await client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [getWeatherTool],
       messages: [{ role: "user", content: "What's the weather like in Paris?" }]
@@ -174,7 +176,7 @@ featureMetadata:
     });
 
     const finalMessage = await client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [calculateSumTool],
       messages: [{ role: "user", content: "What's 15 + 27?" }]
@@ -257,7 +259,7 @@ featureMetadata:
     var runner = client.Beta.Messages.ToolRunner(
         new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1024,
             Messages =
             [
@@ -336,7 +338,7 @@ featureMetadata:
     		[]anthropic.BetaTool{getWeather, calculateSum},
     		anthropic.BetaToolRunnerParams{
     			BetaMessageNewParams: anthropic.BetaMessageNewParams{
-    				Model:     anthropic.ModelClaudeOpus5_5,
+    				Model:     anthropic.ModelClaudeOpus5_6,
     				MaxTokens: 1024,
     				Messages: []anthropic.BetaMessageParam{
     					anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(
@@ -435,7 +437,7 @@ featureMetadata:
         BetaToolRunner runner = client.beta()
             .messages()
             .toolRunner(MessageCreateParams.builder()
-                .model(Model.CLAUDE_OPUS_5_5)
+                .model(Model.CLAUDE_OPUS_5_6)
                 .maxTokens(1024)
                 .addUserMessage("What's the weather like in Paris? Also, what's 15 + 27?")
                 .addTool(getWeather)
@@ -528,7 +530,7 @@ featureMetadata:
         messages: [
             ['role' => 'user', 'content' => "What's the weather like in Paris? Also, what's 15 + 27?"],
         ],
-        model: Model::CLAUDE_OPUS_5_5,
+        model: Model::CLAUDE_OPUS_5_6,
         tools: [$getWeather, $calculateSum],
     );
 
@@ -590,7 +592,7 @@ featureMetadata:
 
     # 使用 tool runner（工具运行器）
     runner = client.beta.messages.tool_runner(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       tools: [GetWeather.new, CalculateSum.new],
       messages: [
@@ -631,7 +633,7 @@ featureMetadata:
     client = anthropic.Anthropic()
     # ...
     runner = client.beta.messages.tool_runner(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=1024,
         tools=[get_weather, calculate_sum],
         messages=[
@@ -655,7 +657,7 @@ featureMetadata:
     const client = new Anthropic();
     // ...
     const runner = client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [getWeatherTool, calculateSumTool],
       messages: [
@@ -681,7 +683,7 @@ featureMetadata:
     var runner = client.Beta.Messages.ToolRunner(
         new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1024,
             Messages =
             [
@@ -716,7 +718,7 @@ featureMetadata:
     	[]anthropic.BetaTool{getWeather, calculateSum},
     	anthropic.BetaToolRunnerParams{
     		BetaMessageNewParams: anthropic.BetaMessageNewParams{
-    			Model:     anthropic.ModelClaudeOpus5_5,
+    			Model:     anthropic.ModelClaudeOpus5_6,
     			MaxTokens: 1024,
     			Messages: []anthropic.BetaMessageParam{
     				anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(
@@ -748,7 +750,7 @@ featureMetadata:
     BetaToolRunner runner = client.beta()
         .messages()
         .toolRunner(MessageCreateParams.builder()
-            .model(Model.CLAUDE_OPUS_5_5)
+            .model(Model.CLAUDE_OPUS_5_6)
             .maxTokens(1024)
             .addUserMessage("What's the weather like in Paris? Also, what's 15 + 27?")
             .addTool(getWeather)
@@ -776,7 +778,7 @@ featureMetadata:
         messages: [
             ['role' => 'user', 'content' => "What's the weather like in Paris? Also, what's 15 + 27?"],
         ],
-        model: Model::CLAUDE_OPUS_5_5,
+        model: Model::CLAUDE_OPUS_5_6,
         tools: [$getWeather, $calculateSum],
     );
 
@@ -796,7 +798,7 @@ featureMetadata:
     client = Anthropic::Client.new
     # ...
     runner = client.beta.messages.tool_runner(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       tools: [GetWeather.new, CalculateSum.new],
       messages: [
@@ -851,6 +853,21 @@ sequenceDiagram
   end
 ```
 
+### 当输出不匹配其 schema 时
+
+在极少数情况下，响应可能不匹配您的 schema。在晚于 Claude 5.5 的模型上，停止原因可以告诉您何时发生这种情况。出现该停止原因时，运行器会退出循环，除非您的代码在该轮次中更改了消息。使用 JSON 输出格式时，它可能会改为引发解析错误。请检查最终消息的停止原因是否为 `schema_enforcement_failed`。要重试，请启动一个不包含该轮次的新运行器。要了解更多信息，请参阅[结构化输出故障排除](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed)。
+
+运行器不会运行失败轮次的工具调用，以下情况除外：
+
+* 2026 年 8 月 26 日之前发布的 SDK 版本可能会运行它们，甚至包括未完成的调用。请使用[最新版本](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview#latest-versions)的 SDK。
+* 在 Python 和 TypeScript 中，`generate_tool_call_response()` (typescript: `generateToolResponse()`) 会运行它们。仅在停止原因为 `tool_use` 时调用它。
+* 在 TypeScript 和 PHP 中，如果您使用 `pushMessages()` 或 `setMessagesParams()` 将该轮次添加为最后一条消息，运行器会运行它们。请不要包含该轮次。
+* 在 Python 和 TypeScript 中，如果您开启 `run_tools_eagerly` (typescript: `runToolsEagerly`)，完整的调用可能会在轮次停止之前运行。对于有副作用的工具，请保持关闭。
+
+如果您在自己的代码中运行某个调用，请先检查停止原因是否为 `tool_use`。
+
+在[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)可用的情况下，运行器默认使用消息线程。在这种罕见情况下，那里的某些流会以 API 错误结束。请参阅消息线程中的[输出不匹配之后](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#after-output-that-does-not-match)。要在不使用线程的情况下运行，请参阅同一页面上的[其他辅助方法](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#sdk-helper-more)。
+
 ### 接管消息历史
 
 默认情况下，运行器会为您管理对话状态：在每个工具调用轮次之后，它会将助手消息和所有工具结果追加到自己的消息历史中。当您想要重试某个轮次（丢弃响应并重新发送）、注入后续消息或自行构建工具结果时，您可以接管消息历史。
@@ -865,7 +882,7 @@ sequenceDiagram
 
     ```python
     runner = client.beta.messages.tool_runner(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=1024,
         max_iterations=10,
         tools=[get_weather],
@@ -904,7 +921,7 @@ sequenceDiagram
 
     ```typescript
     const runner = client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       max_iterations: 10,
       tools: [getWeatherTool],
@@ -944,7 +961,7 @@ sequenceDiagram
     var runner = client.Beta.Messages.ToolRunner(
         new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1024,
             Messages = [new BetaUserMessageParam { Content = "What's the weather in San Francisco?" }],
         },
@@ -996,7 +1013,7 @@ sequenceDiagram
     	[]anthropic.BetaTool{getWeather},
     	anthropic.BetaToolRunnerParams{
     		BetaMessageNewParams: anthropic.BetaMessageNewParams{
-    			Model:     anthropic.ModelClaudeOpus5_5,
+    			Model:     anthropic.ModelClaudeOpus5_6,
     			MaxTokens: 1024,
     			Messages: []anthropic.BetaMessageParam{
     				anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(
@@ -1034,7 +1051,7 @@ sequenceDiagram
         .messages()
         .toolRunner(ToolRunnerCreateParams.builder()
             .initialMessageParams(MessageCreateParams.builder()
-                .model(Model.CLAUDE_OPUS_5_5)
+                .model(Model.CLAUDE_OPUS_5_6)
                 .maxTokens(1024)
                 .addUserMessage("Give me a detailed weather report for every major US city.")
                 .addTool(getWeather)
@@ -1079,7 +1096,7 @@ sequenceDiagram
         messages: [
             ['role' => 'user', 'content' => 'Give a detailed weather report for every major US city.'],
         ],
-        model: Model::CLAUDE_OPUS_5_5,
+        model: Model::CLAUDE_OPUS_5_6,
         tools: [$getWeather],
         maxIterations: 10,
     );
@@ -1115,7 +1132,7 @@ sequenceDiagram
 
     ```ruby
     runner = client.beta.messages.tool_runner(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       max_iterations: 10,
       tools: [GetWeather.new],
@@ -1192,7 +1209,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     client = anthropic.Anthropic()
     # ...
     runner = client.beta.messages.tool_runner(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=1024,
         tools=[my_tool],
         messages=[{"role": "user", "content": "Run my_tool with the query 'hello'."}],
@@ -1228,7 +1245,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     const client = new Anthropic();
     // ...
     const runner = client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [myTool],
       messages: [{ role: "user", content: "Run my_tool with the query 'hello'." }]
@@ -1303,7 +1320,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     var runner = client.Beta.Messages.ToolRunner(
         new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1024,
             Messages = [new BetaUserMessageParam { Content = "What's the weather in San Francisco?" }],
         },
@@ -1331,7 +1348,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     client = Anthropic::Client.new
     # ...
     runner = client.beta.messages.tool_runner(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       tools: [MyTool.new],
       messages: [{role: "user", content: "Run my_tool with the query 'hello'."}]
@@ -1383,7 +1400,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     client = anthropic.Anthropic()
     # ...
     runner = client.beta.messages.tool_runner(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=1024,
         tools=[search_documents],
         messages=[
@@ -1423,7 +1440,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     const client = new Anthropic();
     // ...
     const runner = client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools: [searchDocuments],
       messages: [
@@ -1490,7 +1507,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     	[]anthropic.BetaTool{searchDocuments},
     	anthropic.BetaToolRunnerParams{
     		BetaMessageNewParams: anthropic.BetaMessageNewParams{
-    			Model:     anthropic.ModelClaudeOpus5_5,
+    			Model:     anthropic.ModelClaudeOpus5_6,
     			MaxTokens: 1024,
     			Messages: []anthropic.BetaMessageParam{
     				anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(
@@ -1535,7 +1552,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
         BetaToolRunner runner = client.beta()
             .messages()
             .toolRunner(MessageCreateParams.builder()
-                .model(Model.CLAUDE_OPUS_5_5)
+                .model(Model.CLAUDE_OPUS_5_6)
                 .maxTokens(1024)
                 .addUserMessage("Search for information about the climate of San Francisco")
                 .addTool(searchDocuments)
@@ -1559,7 +1576,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
         messages: [
             ['role' => 'user', 'content' => 'Search for information about the climate of San Francisco.'],
         ],
-        model: Model::CLAUDE_OPUS_5_5,
+        model: Model::CLAUDE_OPUS_5_6,
         tools: [$searchDocuments],
     );
 
@@ -1595,7 +1612,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     client = Anthropic::Client.new
     # ...
     runner = client.beta.messages.tool_runner(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       tools: [SearchDocuments.new],
       messages: [{role: "user", content: "Search for information about the climate of San Francisco"}]
@@ -1649,7 +1666,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     client = anthropic.Anthropic()
     # ...
     runner = client.beta.messages.tool_runner(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=1024,
         tools=[calculate_sum],
         messages=[{"role": "user", "content": "What is 15 + 27?"}],
@@ -1673,7 +1690,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     const client = new Anthropic();
     // ...
     const runner = client.beta.messages.toolRunner({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "What is 15 + 27?" }],
       tools: [calculateSumTool],
@@ -1701,7 +1718,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     var runner = client.Beta.Messages.ToolRunner(
         new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1024,
             Messages = [new BetaUserMessageParam { Content = "What is 15 + 27?" }],
         },
@@ -1736,7 +1753,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     	[]anthropic.BetaTool{calculateSum},
     	anthropic.BetaToolRunnerParams{
     		BetaMessageNewParams: anthropic.BetaMessageNewParams{
-    			Model:     anthropic.ModelClaudeOpus5_5,
+    			Model:     anthropic.ModelClaudeOpus5_6,
     			MaxTokens: 1024,
     			Messages: []anthropic.BetaMessageParam{
     				anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("What is 15 + 27?")),
@@ -1779,7 +1796,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
         BetaToolRunner runner = client.beta()
             .messages()
             .toolRunner(MessageCreateParams.builder()
-                .model(Model.CLAUDE_OPUS_5_5)
+                .model(Model.CLAUDE_OPUS_5_6)
                 .maxTokens(1024)
                 .addUserMessage("What is 15 + 27?")
                 .addTool(calculateSum)
@@ -1805,7 +1822,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     client = Anthropic::Client.new
     # ...
     runner = client.beta.messages.tool_runner(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       tools: [CalculateSum.new],
       messages: [{role: "user", content: "What is 15 + 27?"}]

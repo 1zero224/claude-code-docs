@@ -46,6 +46,66 @@ const messageTokensCount = await client.messages.countTokens({
 console.log(messageTokensCount.input_tokens);
 ```
 
+## Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const messageTokensCount = await client.messages.countTokens({
+  messages: [{ content: "Hello, world", role: "user" }],
+  model: "claude-opus-5-5"
+});
+
+console.log(messageTokensCount.input_tokens);
+```
+
+## Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const messageTokensCount = await client.messages.countTokens({
+  messages: [{ content: "Hello, world", role: "user" }],
+  model: "claude-opus-5-5"
+});
+
+console.log(messageTokensCount.input_tokens);
+```
+
+## Example request (Microsoft Foundry)
+
+```ts
+import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
+
+const client = new AnthropicFoundry();
+
+const messageTokensCount = await client.messages.countTokens({
+  messages: [{ content: "Hello, world", role: "user" }],
+  model: "claude-opus-5-5"
+});
+
+console.log(messageTokensCount.input_tokens);
+```
+
+## Example request (Google Cloud, Google managed)
+
+```ts
+import { AnthropicVertex } from "@anthropic-ai/vertex-sdk";
+
+const client = new AnthropicVertex({ region: "global" });
+
+const messageTokensCount = await client.messages.countTokens({
+  messages: [{ content: "Hello, world", role: "user" }],
+  model: "claude-opus-5-5"
+});
+
+console.log(messageTokensCount.input_tokens);
+```
+
 ## Example response (200)
 
 ```json
@@ -297,6 +357,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 type MessageParam = UserMessageParam | AssistantMessageParam | SystemMessageParam;
 
 type Model =
+  /** Powerful intelligence for coding, knowledge work, and long-running agents */
+  | "claude-opus-5-6"
+  /** Efficient model for coding and agents */
+  | "claude-sonnet-5-6"
   /** Built for the most ambitious work in coding, enterprise workflows, and the sciences */
   | "claude-fable-5-2"
   /** Built for the most demanding cybersecurity and life sciences research, available through verification programs */

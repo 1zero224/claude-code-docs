@@ -3030,6 +3030,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                               See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                              - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                                Powerful intelligence for coding, knowledge work, and long-running agents
+
+                              - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                                Efficient model for coding and agents
+
                               - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                                 Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3887,6 +3895,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `const BetaThinkingConfigEnabledDisplayUpdates BetaThinkingConfigEnabledDisplay = "updates"`
 
+                - `const BetaThinkingConfigEnabledDisplayTitles BetaThinkingConfigEnabledDisplay = "titles"`
+
             - `type BetaThinkingConfigDisabledParam`
 
               - `Type Disabled`
@@ -3912,6 +3922,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                 - `const BetaThinkingConfigAdaptiveDisplayOmitted BetaThinkingConfigAdaptiveDisplay = "omitted"`
 
                 - `const BetaThinkingConfigAdaptiveDisplayUpdates BetaThinkingConfigAdaptiveDisplay = "updates"`
+
+                - `const BetaThinkingConfigAdaptiveDisplayTitles BetaThinkingConfigAdaptiveDisplay = "titles"`
 
         - `Default`
 
@@ -4377,6 +4389,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `UserProfileID param.Opt[string] Optional` (header parameter)
@@ -4592,6 +4606,92 @@ func main() {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.New(context.TODO(), anthropic.BetaMessageBatchNewParams{
+		Requests: []anthropic.BetaMessageBatchNewParamsRequest{{
+			CustomID: "my-custom-id-1",
+			Params: anthropic.BetaMessageBatchNewParamsRequestParams{
+				MaxTokens: 1024,
+				Messages: []anthropic.BetaMessageParam{{
+					OfUser: &anthropic.BetaUserMessageParam{
+						Content: []anthropic.BetaContentBlockParamUnion{{
+							OfText: &anthropic.BetaTextBlockParam{
+								Text: "x",
+							},
+						}},
+					},
+				}},
+				Model: anthropic.ModelClaudeOpus5_5,
+			},
+		}},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.New(context.TODO(), anthropic.BetaMessageBatchNewParams{
+		Requests: []anthropic.BetaMessageBatchNewParamsRequest{{
+			CustomID: "my-custom-id-1",
+			Params: anthropic.BetaMessageBatchNewParamsRequestParams{
+				MaxTokens: 1024,
+				Messages: []anthropic.BetaMessageParam{{
+					OfUser: &anthropic.BetaUserMessageParam{
+						Content: []anthropic.BetaContentBlockParamUnion{{
+							OfText: &anthropic.BetaTextBlockParam{
+								Text: "x",
+							},
+						}},
+					},
+				}},
+				Model: anthropic.ModelClaudeOpus5_5,
+			},
+		}},
+	})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
 ## Retrieve a Message Batch
 
 `client.Beta.Messages.Batches.Get(ctx, messageBatchID, query) (*BetaMessageBatch, error)`
@@ -4721,6 +4821,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -4904,6 +5006,66 @@ func main() {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.Get(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.Get(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchGetParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
 ## List Message Batches
 
 `client.Beta.Messages.Batches.List(ctx, params) (*Page[BetaMessageBatch], error)`
@@ -5045,6 +5207,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -5231,6 +5395,58 @@ func main() {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Messages.Batches.List(context.TODO(), anthropic.BetaMessageBatchListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	page, err := client.Beta.Messages.Batches.List(context.TODO(), anthropic.BetaMessageBatchListParams{})
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", page)
+}
+```
+
 ## Cancel a Message Batch
 
 `client.Beta.Messages.Batches.Cancel(ctx, messageBatchID, body) (*BetaMessageBatch, error)`
@@ -5362,6 +5578,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -5545,6 +5763,66 @@ func main() {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.Cancel(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchCancelParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaMessageBatch, err := client.Beta.Messages.Batches.Cancel(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchCancelParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaMessageBatch.ID)
+}
+```
+
 ## Delete a Message Batch
 
 `client.Beta.Messages.Batches.Delete(ctx, messageBatchID, body) (*BetaDeletedMessageBatch, error)`
@@ -5677,6 +5955,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
+
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
@@ -5755,6 +6035,66 @@ func main() {
   "id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
+}
+```
+
+### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedMessageBatch, err := client.Beta.Messages.Batches.Delete(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedMessageBatch.ID)
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	betaDeletedMessageBatch, err := client.Beta.Messages.Batches.Delete(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchDeleteParams{},
+	)
+	if err != nil {
+		panic(err.Error())
+	}
+	fmt.Printf("%+v\n", betaDeletedMessageBatch.ID)
 }
 ```
 
@@ -5889,6 +6229,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
 
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
+
+    - `const AnthropicBetaThinkingDisplayTitles2026_12_01 AnthropicBeta = "thinking-display-titles-2026-12-01"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
 
@@ -8682,6 +9024,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                          - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                            Powerful intelligence for coding, knowledge work, and long-running agents
+
+                          - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                            Efficient model for coding and agents
+
                           - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -9331,19 +9681,20 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         - `StopReason BetaStopReason`
 
-          The reason that we stopped.
+          The reason the response stopped.
 
-          This may be one the following values:
+          Possible values:
 
-          * `"end_turn"`: the model reached a natural stopping point
-          * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-          * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-          * `"tool_use"`: the model invoked one or more tools
-          * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-          * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-          * `"model_context_window_exceeded"`: we exceeded the model's context window
+          * `"end_turn"`: The model reached a natural stopping point.
+          * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+          * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+          * `"tool_use"`: The model called one or more tools.
+          * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+          * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+          * `"model_context_window_exceeded"`: The model reached its context window limit.
+          * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-          In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+          This value is null only in the `message_start` event of a streaming response.
 
           - `const BetaStopReasonEndTurn BetaStopReason = "end_turn"`
 
@@ -9360,6 +9711,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
           - `const BetaStopReasonRefusal BetaStopReason = "refusal"`
 
           - `const BetaStopReasonModelContextWindowExceeded BetaStopReason = "model_context_window_exceeded"`
+
+          - `const BetaStopReasonSchemaEnforcementFailed BetaStopReason = "schema_enforcement_failed"`
 
         - `StopSequence string`
 
@@ -10034,6 +10387,72 @@ func main() {
 		fmt.Printf("%+v\n", stream.Current())
 	}
 	err := stream.Err()
+	if err != nil {
+		panic(err.Error())
+	}
+}
+```
+
+### Example (Claude Platform on AWS)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/aws"
+)
+
+func main() {
+	client, err := aws.NewClient(context.TODO(), aws.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	stream := client.Beta.Messages.Batches.ResultsStreaming(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchResultsParams{},
+	)
+	for stream.Next() {
+		fmt.Printf("%+v\n", stream.Current())
+	}
+	err = stream.Err()
+	if err != nil {
+		panic(err.Error())
+	}
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/googlecloud"
+)
+
+func main() {
+	client, err := googlecloud.NewClient(context.TODO(), googlecloud.ClientConfig{})
+	if err != nil {
+		panic(err.Error())
+	}
+	stream := client.Beta.Messages.Batches.ResultsStreaming(
+		context.TODO(),
+		"message_batch_id",
+		anthropic.BetaMessageBatchResultsParams{},
+	)
+	for stream.Next() {
+		fmt.Printf("%+v\n", stream.Current())
+	}
+	err = stream.Err()
 	if err != nil {
 		panic(err.Error())
 	}
@@ -13118,6 +13537,14 @@ func main() {
 
                           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                          - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                            Powerful intelligence for coding, knowledge work, and long-running agents
+
+                          - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                            Efficient model for coding and agents
+
                           - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -13767,19 +14194,20 @@ func main() {
 
         - `StopReason BetaStopReason`
 
-          The reason that we stopped.
+          The reason the response stopped.
 
-          This may be one the following values:
+          Possible values:
 
-          * `"end_turn"`: the model reached a natural stopping point
-          * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-          * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-          * `"tool_use"`: the model invoked one or more tools
-          * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-          * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-          * `"model_context_window_exceeded"`: we exceeded the model's context window
+          * `"end_turn"`: The model reached a natural stopping point.
+          * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+          * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+          * `"tool_use"`: The model called one or more tools.
+          * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+          * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+          * `"model_context_window_exceeded"`: The model reached its context window limit.
+          * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-          In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+          This value is null only in the `message_start` event of a streaming response.
 
           - `const BetaStopReasonEndTurn BetaStopReason = "end_turn"`
 
@@ -13796,6 +14224,8 @@ func main() {
           - `const BetaStopReasonRefusal BetaStopReason = "refusal"`
 
           - `const BetaStopReasonModelContextWindowExceeded BetaStopReason = "model_context_window_exceeded"`
+
+          - `const BetaStopReasonSchemaEnforcementFailed BetaStopReason = "schema_enforcement_failed"`
 
         - `StopSequence string`
 
@@ -17244,6 +17674,14 @@ func main() {
 
                         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                        - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                          Powerful intelligence for coding, knowledge work, and long-running agents
+
+                        - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                          Efficient model for coding and agents
+
                         - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -17893,19 +18331,20 @@ func main() {
 
       - `StopReason BetaStopReason`
 
-        The reason that we stopped.
+        The reason the response stopped.
 
-        This may be one the following values:
+        Possible values:
 
-        * `"end_turn"`: the model reached a natural stopping point
-        * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-        * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-        * `"tool_use"`: the model invoked one or more tools
-        * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-        * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-        * `"model_context_window_exceeded"`: we exceeded the model's context window
+        * `"end_turn"`: The model reached a natural stopping point.
+        * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+        * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+        * `"tool_use"`: The model called one or more tools.
+        * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+        * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+        * `"model_context_window_exceeded"`: The model reached its context window limit.
+        * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-        In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+        This value is null only in the `message_start` event of a streaming response.
 
         - `const BetaStopReasonEndTurn BetaStopReason = "end_turn"`
 
@@ -17922,6 +18361,8 @@ func main() {
         - `const BetaStopReasonRefusal BetaStopReason = "refusal"`
 
         - `const BetaStopReasonModelContextWindowExceeded BetaStopReason = "model_context_window_exceeded"`
+
+        - `const BetaStopReasonSchemaEnforcementFailed BetaStopReason = "schema_enforcement_failed"`
 
       - `StopSequence string`
 
@@ -21322,6 +21763,14 @@ func main() {
 
                       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                      - `const ModelClaudeOpus5_6 Model = "claude-opus-5-6"`
+
+                        Powerful intelligence for coding, knowledge work, and long-running agents
+
+                      - `const ModelClaudeSonnet5_6 Model = "claude-sonnet-5-6"`
+
+                        Efficient model for coding and agents
+
                       - `const ModelClaudeFable5_2 Model = "claude-fable-5-2"`
 
                         Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -21971,19 +22420,20 @@ func main() {
 
     - `StopReason BetaStopReason`
 
-      The reason that we stopped.
+      The reason the response stopped.
 
-      This may be one the following values:
+      Possible values:
 
-      * `"end_turn"`: the model reached a natural stopping point
-      * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-      * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-      * `"tool_use"`: the model invoked one or more tools
-      * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-      * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-      * `"model_context_window_exceeded"`: we exceeded the model's context window
+      * `"end_turn"`: The model reached a natural stopping point.
+      * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+      * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+      * `"tool_use"`: The model called one or more tools.
+      * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+      * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+      * `"model_context_window_exceeded"`: The model reached its context window limit.
+      * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-      In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+      This value is null only in the `message_start` event of a streaming response.
 
       - `const BetaStopReasonEndTurn BetaStopReason = "end_turn"`
 
@@ -22000,6 +22450,8 @@ func main() {
       - `const BetaStopReasonRefusal BetaStopReason = "refusal"`
 
       - `const BetaStopReasonModelContextWindowExceeded BetaStopReason = "model_context_window_exceeded"`
+
+      - `const BetaStopReasonSchemaEnforcementFailed BetaStopReason = "schema_enforcement_failed"`
 
     - `StopSequence string`
 

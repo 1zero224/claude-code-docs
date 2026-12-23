@@ -3014,11 +3014,19 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                         - `type: "advisor_20260301"`
 
-                        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                           The model that will complete your prompt.
 
                           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                          - `"claude-opus-5-6"`
+
+                            Powerful intelligence for coding, knowledge work, and long-running agents
+
+                          - `"claude-sonnet-5-6"`
+
+                            Efficient model for coding and agents
 
                           - `"claude-fable-5-2"`
 
@@ -3416,7 +3424,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               Identifies one hop of a fallback transition.
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+              - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                 The model that will complete your prompt.
 
@@ -3498,7 +3506,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             - `"max"`
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
@@ -3749,7 +3757,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
       - `union_member_0: array of BetaFallbackParam`
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -3865,7 +3873,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `"drop_block"`
 
-            - `display: optional "summarized" or "omitted" or "updates"`
+            - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
               Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -3874,6 +3882,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
               - `"omitted"`
 
               - `"updates"`
+
+              - `"titles"`
 
           - `beta_thinking_config_disabled: object`
 
@@ -3891,7 +3901,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-            - `display: optional "summarized" or "omitted" or "updates"`
+            - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
               Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -3900,6 +3910,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
               - `"omitted"`
 
               - `"updates"`
+
+              - `"titles"`
 
       - `Default: "default"`
 
@@ -3942,6 +3954,32 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `output_config: optional object`
 
       Configuration options for the model's output, such as the output format.
+
+    - `resumption: optional BetaResumptionEnabled or BetaResumptionDisabled`
+
+      With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`, and `stop_details.resumption` says whether a token continues the turn. After a refusal, the token is for another model. `{"type": "disabled"}`, the default, returns no token.
+
+      - `beta_resumption_enabled: object`
+
+        Pause the turn at a limit.
+
+        - `type: "enabled"`
+
+        - `token: optional string`
+
+          The token in `stop_details.resumption` of the response that this request continues.
+
+      - `beta_resumption_disabled: object`
+
+        End the response at a limit.
+
+        - `type: "disabled"`
+
+    - `server_timeout_minutes: optional number`
+
+      How many minutes the server works on the request: an integer from 15 to 60. The default is 60. The value is an upper bound and is not precise. A request that is still running at the timeout ends in a `timeout_error`. With `resumption` enabled, it ends with `stop_reason: "server_timeout"` instead, unless it has no new output or the server cannot stop it cleanly. A client that enables `resumption` can set its own timeout to the same value.
+
+      minimum: 15, maximum: 60
 
     - `service_tier: optional "auto" or "standard_only"`
 
@@ -4367,7 +4405,11 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `--user-profile-id: optional string` (header parameter)
 
@@ -4535,4 +4577,20 @@ ant beta:messages:batches create \
   "results_url": "https://api.anthropic.com/v1/messages/batches/msgbatch_013Zva2CMHLNnXjNJJKqJ2EF/results",
   "type": "message_batch"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches create \
+  --request '{custom_id: my-custom-id-1, params: {max_tokens: 1024, messages: [{content: [{text: x, type: text}], role: user}], model: claude-opus-5-5}}'
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches create \
+  --request '{custom_id: my-custom-id-1, params: {max_tokens: 1024, messages: [{content: [{text: x, type: text}], role: user}], model: claude-opus-5-5}}'
 ```

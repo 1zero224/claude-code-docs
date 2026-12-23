@@ -50,7 +50,9 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
     dotnet add package Anthropic.Bedrock --version 0.14.1
     ```
 
-    如果您的项目还引用了 `Anthropic` 包，请将其保持在版本 13 以下。
+    如果您的项目还引用了 `Anthropic` 包，请确保其版本低于 13。
+
+    请设置 `AWS_REGION` 环境变量，因为此版本无法使用您 AWS 配置文件中的区域。
 
     [列出可用模型](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#list-available-models) 中的示例还需要 AWS 的 Bedrock 客户端。使用 `dotnet add package AWSSDK.Bedrock` 安装它。
   </Tab>
@@ -150,9 +152,24 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
 
 前往 [AWS Console > Bedrock > 模型访问](https://console.aws.amazon.com/bedrock/home?region=us-west-2#/modelaccess)并申请访问 Anthropic 模型。请注意，Anthropic 模型的可用性因区域而异。有关最新信息，请参阅 [AWS 关于各区域模型可用性的文档](https://docs.aws.amazon.com/bedrock/latest/userguide/models-regions.html)。
 
+### 数据保留
+
+[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（包括 Claude Opus 5.6）需要 30 天的"data retention"（数据保留），除非您有资格在"zero data retention"（零数据保留）条件下使用它们。如果您需要零数据保留，请咨询您的客户团队，确认您是否符合条件。
+
+除非 Anthropic 或 AWS 已确认您的账户可以在 “zero data retention”（零数据保留）下使用 Claude Opus 5.6，否则该模型只能在会保留提示和响应的[数据保留模式](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html)（例如 `aws_review`）下运行：
+
+* 如果您的账户已启用数据保留（例如为了使用 Claude Fable），那么 Claude Opus 5.6 的提示和响应也会被保留。在您配置了该设置的每个区域中，它都适用于您的整个 AWS 账户。项目也可以有自己的设置。
+* 如果数据保留已关闭，且您的账户未获得零数据保留确认，Amazon Bedrock 会拒绝对该模型的请求。要启用 30 天保留，请从 AWS 的 [Anthropic 模型卡片](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-anthropic.html)中打开该模型的卡片，并按照其中的说明操作。
+
+如果您符合 [Amazon Bedrock 上的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock) 的资格，您自己对该模型的使用可以符合零数据保留条件。这不需要 Amazon S3 存储桶。在依赖此项之前，请与 AWS 确认您的账户已启用零数据保留。如果您已连接存储桶，请询问 AWS 该存储桶是否会接收此模型的数据。[Cyber Verification Program 有其自身的要求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#amazon-bedrock)。
+
+如果您需要零数据保留，请继续使用 Claude Opus 5.5，直到您的 AWS 或 Anthropic 客户团队确认您的账户。
+
+在 AWS GovCloud (US) 中，Claude Opus 5.6 仅在零数据保留下提供，且仅面向符合 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 资格的客户。您无需设置 Enterprise Frontier Safeguards 即可获得此访问权限。请咨询您的 AWS 客户团队，了解您的账户能否在该区域使用此模型。
+
 ### API 模型 ID
 
-要调用某个模型，请传入其推理配置文件（inference profile）ID：由前缀、一个句点和基础模型 ID 组成。例如，global.anthropic.claude-opus-5-5 调用 Claude Opus 5.5。前缀决定 AWS 通过[跨区域推理](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html)（CRIS）将请求路由到何处。要了解前缀如何影响路由和定价，请参阅[全局端点与区域端点](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#global-vs-regional-endpoints)。
+要调用某个模型，请传入其推理配置文件（inference profile）ID：由前缀、一个句点和基础模型 ID 组成。例如，global.anthropic.claude-opus-5-6 调用 Claude Opus 5.6。前缀决定 AWS 通过[跨区域推理](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html)（CRIS）将请求路由到何处。要了解前缀如何影响路由和定价，请参阅[全局端点与区域端点](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#global-vs-regional-endpoints)。
 
 您也可以传入推理配置文件的完整 ARN 来代替推理配置文件 ID：`arn:aws:bedrock:{region}:{account-id}:inference-profile/{inference-profile-id}`。
 
@@ -165,6 +182,7 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
 | Claude Fable 5.1 | `anthropic.claude-fable-5-1` | Yes | Yes | No | No | No |
 | Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | `anthropic.claude-mythos-5-1` | Yes | Yes | No | No | No |
 | Claude Fable 5 | `anthropic.claude-fable-5` | Yes | Yes | No | No | No |
+| Claude Opus 5.6 | `anthropic.claude-opus-5-6` | Yes | Yes | No | No | No |
 | Claude Opus 5.5 | `anthropic.claude-opus-5-5` | Yes | Yes | Yes | Yes | Yes |
 | Claude Opus 5 | `anthropic.claude-opus-5` | Yes | Yes | Yes | No | Yes |
 | Claude Opus 4.8 | `anthropic.claude-opus-4-8` | Yes | Yes | Yes | Yes | Yes |
@@ -172,6 +190,7 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
 | Claude Opus 4.6 | `anthropic.claude-opus-4-6-v1` | Yes | Yes | Yes | No | Yes |
 | Claude Opus 4.5 ([deprecated](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | `anthropic.claude-opus-4-5-20251101-v1:0` | Yes | Yes | Yes | No | No |
 | Claude Opus 4.1 ([deprecated](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | `anthropic.claude-opus-4-1-20250805-v1:0` | No | Yes | No | No | No |
+| Claude Sonnet 5.6 | `anthropic.claude-sonnet-5-6` | Yes | Yes | No | No | No |
 | Claude Sonnet 5.5 | `anthropic.claude-sonnet-5-5` | Yes | Yes | Yes | Yes | Yes |
 | Claude Sonnet 5 | `anthropic.claude-sonnet-5` | Yes | Yes | Yes | No | Yes |
 | Claude Sonnet 4.6 | `anthropic.claude-sonnet-4-6` | Yes | Yes | Yes | Yes | Yes |
@@ -339,11 +358,29 @@ AWS 会在模型的生命周期内陆续添加前缀，因此该表可能与 AWS
 
 ### 发送请求
 
+在调用 Claude Opus 5.6 等 [Covered Model](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（受管控模型）之前，请确保您满足其[数据保留要求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#data-retention)。
+
 以下示例展示如何在 Bedrock 上使用 Claude 生成文本：
 
 <Tabs>
   <Tab title="cURL">
-    使用 AWS 凭证调用 `InvokeModel` API 需要 SigV4 请求签名，SDK 和 `ant` CLI 会为您处理这一点。如需可通过独立 cURL 命令调用的 Bedrock 端点，请参阅[使用 Amazon Bedrock 中的 Claude 发送您的第一个请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#making-your-first-request)。
+    cURL 使用环境变量中的 AWS 凭证对请求进行签名。对于包含冒号的模型 ID，请使用 cURL 8.9.0 或更高版本，这些版本能正确签名该路径。
+
+    ```bash
+    # 根据您的 AWS CLI 配置设置这些变量
+    eval "$(aws configure export-credentials --format env)"
+
+    curl https://bedrock-runtime.us-west-2.amazonaws.com/model/global.anthropic.claude-opus-5-6/invoke \
+      --aws-sigv4 "aws:amz:us-west-2:bedrock" \
+      -u "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+      -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+      -H "content-type: application/json" \
+      -d '{
+        "anthropic_version": "bedrock-2023-05-31",
+        "max_tokens": 1024,
+        "messages": [{"role": "user", "content": "Hello, world"}]
+      }'
+    ```
   </Tab>
 
   <Tab title="CLI">
@@ -360,12 +397,12 @@ AWS 会在模型的生命周期内陆续添加前缀，因此该表可能与 AWS
 
     ```bash
     ANTHROPIC_BEDROCK_REGION=us-west-2 ant messages create \
-      --model global.anthropic.claude-opus-5-5 \
+      --model global.anthropic.claude-opus-5-6 \
       --max-tokens 1024 \
       --message '{role: user, content: "Hello, world"}'
     ```
 
-    CLI 发送 [API 版本 `2026-10-21`](https://platform.claude.com/docs/zh-CN/api/versioning)，[模型表](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)中版本号为 4.6 或更低的模型在 Amazon Bedrock 上不支持该版本。要调用这些模型，请使用[安装用于访问 Bedrock 的 SDK](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#install-an-sdk-for-accessing-bedrock) 中的 SDK 版本。
+    默认情况下，CLI 发送 [API 版本 `2026-10-21`](https://platform.claude.com/docs/zh-CN/api/versioning)，[模型表](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)中版本号为 4.6 或更低的模型在 Amazon Bedrock 上不支持该版本。要调用这些模型，请在[通过 stdin 传入的请求体](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/using#stdin)中将 `anthropic_version` 设置为 `bedrock-2023-05-31`，如[通过 InvokeModel 发送 beta](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#send-a-beta-through-invoke-model) 中所示。
   </Tab>
 
   <Tab title="Python">
@@ -596,7 +633,7 @@ AWS 会在模型的生命周期内陆续添加前缀，因此该表可能与 AWS
     )
 
     response = bedrock.invoke_model(
-        body=body, modelId="global.anthropic.claude-opus-5-5"
+        body=body, modelId="global.anthropic.claude-opus-5-6"
     )
 
     response_body = json.loads(response.get("body").read())
@@ -606,6 +643,305 @@ AWS 会在模型的生命周期内陆续添加前缀，因此该表可能与 AWS
 </Tabs>
 
 更多详情请参阅 [SDK、CLI 和库](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview)以及 [Amazon Bedrock 文档](https://docs.aws.amazon.com/bedrock/)。
+
+### 通过 InvokeModel 发送 beta
+
+SDK 和 `ant` CLI 会调用此端点上的 InvokeModel API。InvokeModel 从请求体的 `anthropic_beta` 数组中读取 beta，而不是从标头中读取。
+
+如果您使用 SDK，请按照[安装用于访问 Bedrock 的 SDK](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#install-an-sdk-for-accessing-bedrock) 中指定的版本进行安装。
+
+此请求发送 `compact-2026-09-04` beta，以通过 [Bedrock 上的按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#compaction-on-demand-on-bedrock)总结对话：
+
+<CodeGroup>
+  <CodeGroupItem>
+    ```bash cURL
+    curl https://bedrock-runtime.us-west-2.amazonaws.com/model/global.anthropic.claude-opus-5-6/invoke \
+      --aws-sigv4 "aws:amz:us-west-2:bedrock" \
+      -u "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+      -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+      -H "content-type: application/json" \
+      -d '{
+        "anthropic_version": "bedrock-2023-05-31",
+        "anthropic_beta": ["compact-2026-09-04"],
+        "max_tokens": 16000,
+        "messages": [
+          {"role": "user", "content": "Name the main entities for a recipe app."},
+          {"role": "assistant", "content": "Recipe, Ingredient, and Step."},
+          {"role": "user", "content": "Now suggest field names for Recipe."}
+        ],
+        "compaction": {"type": "summarize"}
+      }'
+    ```
+
+    要设置凭证变量，请参阅[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
+  </CodeGroupItem>
+
+  <CodeGroupItem>
+    ```bash CLI
+    ANTHROPIC_BEDROCK_REGION=us-west-2 ant beta:messages create \
+      --beta compact-2026-09-04 <<'YAML'
+    anthropic_version: bedrock-2023-05-31
+    model: global.anthropic.claude-opus-5-6
+    max_tokens: 16000
+    messages:
+      - role: user
+        content: Name the main entities for a recipe app.
+      - role: assistant
+        content: Recipe, Ingredient, and Step.
+      - role: user
+        content: Now suggest field names for Recipe.
+    compaction:
+      type: summarize
+    YAML
+    ```
+
+    CLI 会将 beta 放入请求体中。有关 API 版本以及需要保持未设置的设置，请参阅[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
+  </CodeGroupItem>
+
+  ```python Python
+  from anthropic import AnthropicBedrock
+
+  client = AnthropicBedrock(aws_region="us-west-2")
+
+  response = client.beta.messages.create(
+      model="global.anthropic.claude-opus-4-6-v1",
+      max_tokens=16000,
+      # SDK 会将此项放入请求体中
+      betas=["compact-2026-09-04"],
+      messages=[
+          {"role": "user", "content": "Name the main entities for a recipe app."},
+          {"role": "assistant", "content": "Recipe, Ingredient, and Step."},
+          {"role": "user", "content": "Now suggest field names for Recipe."},
+      ],
+      compaction={"type": "summarize"},
+  )
+  print(f"Stop reason: {response.stop_reason}")
+  ```
+
+  ```typescript TypeScript
+  import AnthropicBedrock from "@anthropic-ai/bedrock-sdk";
+
+  const client = new AnthropicBedrock({ awsRegion: "us-west-2" });
+
+  const response = await client.beta.messages.create({
+    model: "global.anthropic.claude-opus-4-6-v1",
+    max_tokens: 16000,
+    // SDK 会将此项放入请求体中
+    betas: ["compact-2026-09-04"],
+    messages: [
+      { role: "user", content: "Name the main entities for a recipe app." },
+      { role: "assistant", content: "Recipe, Ingredient, and Step." },
+      { role: "user", content: "Now suggest field names for Recipe." }
+    ],
+    compaction: { type: "summarize" }
+  });
+  console.log(`Stop reason: ${response.stop_reason}`);
+  ```
+
+  ```csharp C#
+  using Anthropic.Bedrock;
+  using Anthropic.Models.Beta;
+  using Anthropic.Models.Beta.Messages;
+
+  AnthropicBedrockClient client = new(
+      await AnthropicBedrockCredentialsHelper.FromEnv()
+      ?? throw new InvalidOperationException("AWS credentials not configured.")
+  );
+
+  var response = await client.Beta.Messages.Create(new MessageCreateParams
+  {
+      Model = "global.anthropic.claude-opus-4-6-v1",
+      MaxTokens = 16000,
+      // SDK 会将此项放入请求体中
+      Betas = [AnthropicBeta.Compact2026_09_04],
+      Messages =
+      [
+          new() { Role = Role.User, Content = "Name the main entities for a recipe app." },
+          new() { Role = Role.Assistant, Content = "Recipe, Ingredient, and Step." },
+          new() { Role = Role.User, Content = "Now suggest field names for Recipe." },
+      ],
+      Compaction = new BetaCompactionConfig(), // type defaults to "summarize"
+  });
+
+  Console.WriteLine($"Stop reason: {response.StopReason?.Raw()}");
+  ```
+
+  ```go Go
+  import (
+  	"context"
+  	"fmt"
+  	"log"
+
+  	"github.com/anthropics/anthropic-sdk-go"
+  	"github.com/anthropics/anthropic-sdk-go/bedrock"
+  )
+  // ...
+  	ctx := context.Background()
+  	client := anthropic.NewClient(bedrock.WithLoadDefaultConfig(ctx))
+
+  	response, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
+  		Model:     "global.anthropic.claude-opus-4-6-v1",
+  		MaxTokens: 16000,
+  		// SDK 会将此项放入请求体中
+  		Betas: []anthropic.AnthropicBeta{anthropic.AnthropicBetaCompact2026_09_04},
+  		Messages: []anthropic.BetaMessageParam{
+  			anthropic.NewBetaUserMessage(
+  				anthropic.NewBetaTextBlock("Name the main entities for a recipe app."),
+  			),
+  			{
+  				Role: anthropic.BetaMessageParamRoleAssistant,
+  				Content: []anthropic.BetaContentBlockParamUnion{
+  					anthropic.NewBetaTextBlock("Recipe, Ingredient, and Step."),
+  				},
+  			},
+  			anthropic.NewBetaUserMessage(
+  				anthropic.NewBetaTextBlock("Now suggest field names for Recipe."),
+  			),
+  		},
+  		Compaction: anthropic.BetaCompactionConfigUnionParam{
+  			OfSummarize: &anthropic.BetaSummarizeCompactionParam{},
+  		},
+  	})
+  	if err != nil {
+  		log.Fatal(err)
+  	}
+  	fmt.Println("Stop reason:", response.StopReason)
+  ```
+
+  ```java Java
+  import com.anthropic.bedrock.backends.BedrockBackend;
+  import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+  import com.anthropic.models.beta.AnthropicBeta;
+  import com.anthropic.models.beta.messages.BetaCompactionConfig;
+  import com.anthropic.models.beta.messages.MessageCreateParams;
+
+  void main() {
+      var client = AnthropicOkHttpClient.builder()
+          .backend(BedrockBackend.fromEnv())
+          .build();
+
+      var params = MessageCreateParams.builder()
+          .model("global.anthropic.claude-opus-4-6-v1")
+          .maxTokens(16000)
+          // SDK 会将此项放入请求体中
+          .addBeta(AnthropicBeta.COMPACT_2026_09_04)
+          .addUserMessage("Name the main entities for a recipe app.")
+          .addAssistantMessage("Recipe, Ingredient, and Step.")
+          .addUserMessage("Now suggest field names for Recipe.")
+          .compaction(BetaCompactionConfig.builder().build()) // type defaults to "summarize"
+          .build();
+
+      var response = client.beta().messages().create(params);
+      response.stopReason().ifPresent(reason -> IO.println("Stop reason: " + reason));
+  }
+  ```
+
+  ```php PHP
+  use Anthropic\Bedrock\Client;
+  use Anthropic\Beta\AnthropicBeta;
+  use Anthropic\Beta\Messages\BetaCompactionConfig;
+
+  $client = Client::fromEnvironment(region: 'us-west-2');
+
+  $response = $client->beta->messages->create(
+      model: 'global.anthropic.claude-opus-4-6-v1',
+      maxTokens: 16000,
+      // SDK 会将此项放入请求体中
+      betas: [AnthropicBeta::COMPACT_2026_09_04],
+      messages: [
+          ['role' => 'user', 'content' => 'Name the main entities for a recipe app.'],
+          ['role' => 'assistant', 'content' => 'Recipe, Ingredient, and Step.'],
+          ['role' => 'user', 'content' => 'Now suggest field names for Recipe.'],
+      ],
+      compaction: BetaCompactionConfig::with(), // type defaults to 'summarize'
+  );
+
+  echo "Stop reason: {$response->stopReason}", PHP_EOL;
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::BedrockClient.new(aws_region: "us-west-2")
+
+  response = client.beta.messages.create(
+    model: "global.anthropic.claude-opus-4-6-v1",
+    max_tokens: 16000,
+    messages: [
+      { role: "user", content: "Name the main entities for a recipe app." },
+      { role: "assistant", content: "Recipe, Ingredient, and Step." },
+      { role: "user", content: "Now suggest field names for Recipe." }
+    ],
+    compaction: { type: "summarize" },
+    # 此 SDK 版本以标头形式发送 betas，因此请改为设置请求体字段
+    request_options: { extra_body: { anthropic_beta: ["compact-2026-09-04"] } }
+  )
+  puts "Stop reason: #{response.stop_reason}"
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      platforms::bedrock,
+      types::beta::{
+          AnthropicBeta,
+          messages::{BetaCompactionConfig, BetaMessageParam, MessageCreateParams},
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = bedrock::ClientBuilder::from_env()
+          .region("us-west-2")
+          // 编号为 4.6 或更低的模型必需
+          .default_header("anthropic-version", "bedrock-2023-05-31")
+          .build()?;
+
+      let params = MessageCreateParams::builder()
+          .model("global.anthropic.claude-opus-4-6-v1")
+          .max_tokens(16_000)
+          // SDK 会将此项放入请求体中
+          .add_beta(AnthropicBeta::Compact2026_09_04)
+          .messages([
+              BetaMessageParam::user("Name the main entities for a recipe app."),
+              BetaMessageParam::assistant("Recipe, Ingredient, and Step."),
+              BetaMessageParam::user("Now suggest field names for Recipe."),
+          ])
+          .compaction(BetaCompactionConfig::summarize())
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      if let Some(stop_reason) = response.stop_reason {
+          println!("Stop reason: {stop_reason}");
+      }
+      Ok(())
+  }
+  ```
+
+  ```python Boto3 (Python)
+  import json
+
+  import boto3
+
+  bedrock = boto3.client(service_name="bedrock-runtime", region_name="us-west-2")
+
+  body = {
+      "anthropic_version": "bedrock-2023-05-31",
+      "anthropic_beta": ["compact-2026-09-04"],
+      "max_tokens": 16000,
+      "messages": [
+          {"role": "user", "content": "Name the main entities for a recipe app."},
+          {"role": "assistant", "content": "Recipe, Ingredient, and Step."},
+          {"role": "user", "content": "Now suggest field names for Recipe."},
+      ],
+      "compaction": {"type": "summarize"},
+  }
+
+  response = bedrock.invoke_model(
+      modelId="global.anthropic.claude-opus-5-6", body=json.dumps(body)
+  )
+  message = json.loads(response["body"].read())
+  print(f"Stop reason: {message['stop_reason']}")
+  ```
+</CodeGroup>
+
+要发送其他 beta，请将压缩 beta 的名称和参数替换为您的 beta 对应的名称和参数。
 
 ### Bearer 令牌身份验证
 
@@ -621,13 +957,13 @@ AWS 会在模型的生命周期内陆续添加前缀，因此该表可能与 AWS
   </Tab>
 
   <Tab title="CLI">
-    `ant` CLI 会从 `AWS_BEARER_TOKEN_BEDROCK` 环境变量中读取令牌。有关需要保持未设置的设置以及需要改用 SDK 的模型，请参阅[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
+    `ant` CLI 会从 `AWS_BEARER_TOKEN_BEDROCK` 环境变量中读取令牌。有关需要保持未设置的设置以及需要使用较早 API 版本的模型，请参阅[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
 
     ```bash
     AWS_BEARER_TOKEN_BEDROCK="your-bearer-token" \
       ANTHROPIC_BEDROCK_REGION=us-west-2 \
       ant messages create \
-        --model us.anthropic.claude-opus-5-5 \
+        --model us.anthropic.claude-opus-5-6 \
         --max-tokens 1024 \
         --message '{role: user, content: "Hello!"}'
     ```
@@ -849,7 +1185,9 @@ Anthropic 建议您至少以 30 天滚动周期记录您的活动，以便了解
 * [思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)
 * [工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)，包括 [Bash 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/bash-tool)、[计算机使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)、[记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool)和[文本编辑器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/text-editor-tool)
 * [引用](https://platform.claude.com/docs/zh-CN/build-with-claude/citations)
+* [Bedrock 上的按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#compaction-on-demand-on-bedrock)，在[支持的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#feature-availability)上通过 InvokeModel API 使用，处于 beta 阶段
 * [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)
+* [Resumable Messages](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption)，处于 beta 阶段，通过 InvokeModel API 使用
 * [用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)，在[接受用户配置文件 ID 的模型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)上使用（需将 ID 放在[请求体](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#send-the-id-on-amazon-bedrock)中发送，而不是放在标头中）
 
 ### 不支持的功能
@@ -859,14 +1197,14 @@ Anthropic 建议您至少以 30 天滚动周期记录您的活动，以便了解
 * Agent 基础设施（Agent Skills、MCP 连接器、programmatic tool calling（程序化工具调用））
 * API 端点（Message Batches、Models、Admin、Compliance、用量和成本）
 * Claude Managed Agents
-* 服务器端回退（[`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)；请改用[客户端回退模式](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)）
+* 服务器端回退（[`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)；请改用[客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/client-side-fallback)模式）
 * 自动提示缓存（[顶层 `cache_control` 字段](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#automatic-caching)；请改用[显式缓存断点](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#explicit-cache-breakpoints)）
 
 ### Bedrock 上的计算机使用和浏览器使用工具集
 
 [计算机使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)和[浏览器使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool)工具集可通过 InvokeModel API 在部分模型上使用。这两个工具集适用于相同的模型。有关模型列表，请参阅[浏览器使用工具的可用性](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool#feature-availability)中 Amazon Bedrock（`bedrock-runtime`）的条目。
 
-要使用其中之一，请向 `tools` 数组添加一个类型为 `computer_toolset_20260801` 或 `browser_toolset_20260801` 的条目。这两个工具集都不需要 beta 标头。
+要使用其中之一，请向 `tools` 数组添加一个类型为 `computer_toolset_20260801` 或 `browser_toolset_20260801` 的条目。
 
 ### Bedrock 上的 PDF 支持
 
@@ -882,10 +1220,16 @@ Anthropic 建议您至少以 30 天滚动周期记录您的活动，以便了解
 
 在 InvokeModel 请求中，`role: "system"` 消息可以设置 `output_config.effort` 以[在对话中更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)。按消息设置 effort 处于 beta 阶段，请求需要同时满足以下两项：
 
-* 请求体的 `anthropic_beta` 数组中包含 `mid-conversation-output-config-2026-07-01` beta
+* `mid-conversation-output-config-2026-07-01` beta，按[通过 InvokeModel 发送 beta](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#send-a-beta-through-invoke-model) 中所示的方式发送
 * 使用[按消息设置 effort 的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#feature-availability)中为 Amazon Bedrock（`bedrock-runtime`）列出的模型
 
 如果缺少任一项，请求可能会返回 400 错误 `messages.N.output_config: Extra inputs are not permitted`。`N` 是该 `system` 消息在 `messages` 中的索引。
+
+### Bedrock 上的按需压缩
+
+[按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)处于 beta 阶段。要使用它，请调用 InvokeModel API，而不是 Converse API。有关支持的模型，请参阅[按需压缩的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#feature-availability)中 Amazon Bedrock（`bedrock-runtime`）的条目。
+
+[通过 InvokeModel 发送 beta](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#send-a-beta-through-invoke-model) 中的请求会请求一份摘要，响应中包含一个 `compaction` 内容块。在之后每个包含该块的请求中，都以相同的方式发送 `compact-2026-09-04` beta。有关响应以及该块接下来应放置的位置，请参阅按需压缩页面上的[请求摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#request-a-summary)和[从摘要继续](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#continue-from-the-summary)。
 
 ### 上下文窗口
 
@@ -925,15 +1269,28 @@ Bedrock 提供两种端点类型：
 
 <Tabs>
   <Tab title="cURL">
-    使用 AWS 凭证调用 `InvokeModel` API 需要 SigV4 请求签名，SDK 和 `ant` CLI 会为您处理这一点。如需可通过独立 cURL 命令调用的 Bedrock 端点，请参阅[使用 Amazon Bedrock 中的 Claude 发送您的第一个请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#making-your-first-request)。
+    要设置凭证变量，请参阅[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
+
+    ```bash
+    curl https://bedrock-runtime.us-west-2.amazonaws.com/model/global.anthropic.claude-opus-5-6/invoke \
+      --aws-sigv4 "aws:amz:us-west-2:bedrock" \
+      -u "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+      -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+      -H "content-type: application/json" \
+      -d '{
+        "anthropic_version": "bedrock-2023-05-31",
+        "max_tokens": 1024,
+        "messages": [{"role": "user", "content": "Hello, world"}]
+      }'
+    ```
   </Tab>
 
   <Tab title="CLI">
-    有关需要保持未设置的设置以及需要改用 SDK 的模型，请参阅[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
+    有关需要保持未设置的设置以及需要使用较早 API 版本的模型，请参阅[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
 
     ```bash
     ANTHROPIC_BEDROCK_REGION=us-west-2 ant messages create \
-      --model global.anthropic.claude-opus-5-5 \
+      --model global.anthropic.claude-opus-5-6 \
       --max-tokens 1024 \
       --message '{role: user, content: "Hello, world"}'
     ```
@@ -1109,15 +1466,28 @@ Bedrock 提供两种端点类型：
 
 <Tabs>
   <Tab title="cURL">
-    使用 AWS 凭证调用 `InvokeModel` API 需要 SigV4 请求签名，SDK 和 `ant` CLI 会为您处理这一点。如需可通过独立 cURL 命令调用的 Bedrock 端点，请参阅[使用 Amazon Bedrock 中的 Claude 发送您的第一个请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#making-your-first-request)。
+    要设置凭证变量，请参阅[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
+
+    ```bash
+    curl https://bedrock-runtime.us-west-2.amazonaws.com/model/us.anthropic.claude-opus-5-6/invoke \
+      --aws-sigv4 "aws:amz:us-west-2:bedrock" \
+      -u "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+      -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+      -H "content-type: application/json" \
+      -d '{
+        "anthropic_version": "bedrock-2023-05-31",
+        "max_tokens": 1024,
+        "messages": [{"role": "user", "content": "Hello, world"}]
+      }'
+    ```
   </Tab>
 
   <Tab title="CLI">
-    有关需要保持未设置的设置以及需要改用 SDK 的模型，请参阅[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
+    有关需要保持未设置的设置以及需要使用较早 API 版本的模型，请参阅[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
 
     ```bash
     ANTHROPIC_BEDROCK_REGION=us-west-2 ant messages create \
-      --model us.anthropic.claude-opus-5-5 \
+      --model us.anthropic.claude-opus-5-6 \
       --max-tokens 1024 \
       --message '{role: user, content: "Hello, world"}'
     ```

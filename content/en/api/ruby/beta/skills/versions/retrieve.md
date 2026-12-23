@@ -139,7 +139,11 @@ Get Skill Version
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
+
+  - `:"resumption-2026-10-08"`
 
 - `workspace_id: optional String` (header parameter)
 
@@ -222,4 +226,40 @@ puts(beta_skill_version)
   "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_version"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_skill_version = anthropic.beta.skills.versions.retrieve("version", skill_id: "skill_id")
+
+puts(beta_skill_version)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_skill_version = anthropic.beta.skills.versions.retrieve("version", skill_id: "skill_id")
+
+puts(beta_skill_version)
+```
+
+## Example (Microsoft Foundry)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::FoundryClient.new
+
+beta_skill_version = anthropic.beta.skills.versions.retrieve("version", skill_id: "skill_id")
+
+puts(beta_skill_version)
 ```

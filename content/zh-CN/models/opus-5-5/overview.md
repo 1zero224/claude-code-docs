@@ -1,36 +1,32 @@
 ---
 title: Claude Opus 5.5
 url: https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview
-description: Claude Opus 5.5 概述：其用途、各平台上的模型 ID、上下文窗口、输出限制、定价、可用性，以及使用它进行构建的指南和资源。
+description: Claude Opus 5.5 参考：生命周期状态、各平台上的模型 ID、上下文窗口、输出限制、定价以及迁移资源。Claude Opus 5.5 是旧版模型；Claude Opus 5.6 是当前的 Opus 模型。
 ---
 
-**Latest.** Released September 22, 2026.
+**Legacy.** Released September 22, 2026.
 
-For long-running agentic coding and knowledge work
+Although Claude Opus 5.5 is still available, you should consider migrating to Claude Opus 5.6. [See Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) · [Migrate to Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/migration-guide#migrating-from-claude-opus-5-5)
 
 Model ID: `claude-opus-5-5`
 
 Context window: 1M tokens · Max output: 128K tokens · Input pricing: $4 / MTok · Output pricing: $20 / MTok
 
-[Announcement](https://www.anthropic.com/claude-opus-5-5) · [What’s new](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5) · [Migration guide](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide)
+[Announcement](https://www.anthropic.com/claude-opus-5-5)
 
-## 概述
+## 与当前模型阵容的对比情况
 
-Claude Opus 5.5 专为长时间运行的智能体编码和知识工作而构建。典型用途包括持续数小时的自主编码智能体、大规模重构、复杂系统工程、视觉密集型工作流和计算机使用。
-
-## 对比情况
-
-| Model | Context | Max output | Price / MTok | Latency | Thinking | Default effort | Knowledge cutoff |
-| :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview) | 1M | 128K | $8 / $40 | Moderate | Adaptive (always on) | `high` | Jun 2026 |
-| **Claude Opus 5.5** (this model) | 1M | 128K | $4 / $20 | Moderate | Adaptive (always on) | `medium` | Jun 2026 |
-| [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) | 1M | 128K | $2 / $10 | Fast | Adaptive | `high` | Jun 2026 |
-| [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) | 1M | 128K | From $0.10 / $0.50 | Fastest | Adaptive | `medium` | Jun 2026 |
+| Model | Context | Max output | Price / MTok | Thinking | Default effort | Knowledge cutoff |
+| :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview) | 1M | 128K | $8 / $40 | Adaptive (always on) | `high` | Jun 2026 |
+| [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) | 1M | 128K | $4 / $20 | Adaptive (always on) | `medium` | Oct 2026 |
+| **Claude Opus 5.5** (this model) | 1M | 128K | $4 / $20 | Adaptive (always on) | `medium` | Jun 2026 |
+| [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) | 1M | 128K | $2 / $10 | Adaptive (always on) | `medium` | Oct 2026 |
+| [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) | 1M | 128K | From $0.10 / $0.50 | Adaptive | `medium` | Jun 2026 |
 
 * **Context:** 1M tokens is roughly 555k words or 2.5M Unicode characters on the current tokenizer (introduced with Claude Opus 4.7); models before it fit about 750k words in 1M tokens. 200k tokens is roughly 150k words.
 * **Max output:** Synchronous Messages API limit. On the Message Batches API, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Haiku 5.5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, and Claude Sonnet 4.6 support up to 300k output tokens with the output-300k-2026-03-24 beta header.
-* **Price / MTok:** Input / output, base price per million tokens. Batch API requests are 50% off; prompt caching reads cost 10% of the base input price (2.5% on Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1, 5% on Claude Opus 5.5 and Claude Sonnet 5.5). See Pricing for the full list.
-* **Latency:** Comparative latency, relative to the current lineup, as published in the models overview. Actual latency depends on prompt length, output length, and thinking effort.
+* **Price / MTok:** Input / output, base price per million tokens. Batch API requests are 50% off; prompt caching reads cost 10% of the base input price (2.5% on Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1, 5% on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5). See Pricing for the full list.
 * **Thinking:** Adaptive thinking lets the model decide how much to think, steered by effort. Extended thinking is the manual budget\_tokens mode on earlier models.
 * **Default effort:** The effort parameter’s default on the Claude API. Models without a value don’t support the parameter.
 * **Knowledge cutoff:** Reliable knowledge cutoff: the date through which the model’s knowledge is most extensive and reliable.
@@ -71,7 +67,6 @@ Claude Opus 5.5 专为长时间运行的智能体编码和知识工作而构建�
 | [Max output (Batch API, beta)](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#extended-output-beta) | 300K tokens |
 | [Thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking) | Adaptive (always on) |
 | [Default effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) | `medium` |
-| Comparative latency | Moderate |
 | Input → output | Text and images → text |
 | Reliable knowledge cutoff | Jun 2026 |
 | Training data cutoff | Jun 2026 |
@@ -80,7 +75,7 @@ Claude Opus 5.5 专为长时间运行的智能体编码和知识工作而构建�
 
 | Feature | Value |
 | :---- | :---- |
-| [Status](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations) | Active (latest) |
+| [Status](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations) | Active (legacy) |
 | Released | September 22, 2026 |
 | Retirement | Not sooner than September 22, 2027 |
 | Platforms | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry), [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
@@ -95,16 +90,16 @@ Claude Opus 5.5 专为长时间运行的智能体编码和知识工作而构建�
 ## 资源
 
 <CardGroup cols={3}>
+  <Card title="迁移到 Claude Opus 5.6" icon="arrows-left-right" href="https://platform.claude.com/docs/zh-CN/models/opus-5-6/migration-guide#migrating-from-claude-opus-5-5">
+    从 Claude Opus 5.5 迁移到 Claude Opus 5.6 时有哪些变化。
+  </Card>
+
+  <Card title="Claude Opus 5.6" icon="arrow-right" href="https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview">
+    当前的 Opus 模型：概述、规格和资源。
+  </Card>
+
   <Card title="为 Claude Opus 5.5 编写提示" icon="lightbulb" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5">
     Claude Opus 5.5 特有的行为差异和提示模式。
-  </Card>
-
-  <Card title="Effort" icon="sliders" href="https://platform.claude.com/docs/zh-CN/build-with-claude/effort">
-    用于控制思考深度、延迟和成本。为每种工作负载选择合适的级别。
-  </Card>
-
-  <Card title="自适应思考" icon="brain" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking">
-    自适应思考的工作原理以及思考块的保留方式。
   </Card>
 
   <Card title="快速模式" icon="lightning" href="https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode">

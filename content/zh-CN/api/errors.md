@@ -22,6 +22,8 @@ API 遵循可预测的 HTTP 错误代码格式：
 
 * 403 - `permission_error`：您的 API 密钥没有使用指定资源的权限。请在 [Claude Console](https://platform.claude.com) 中检查您组织的访问权限和工作区设置。
 
+  在 Claude Code 和 Claude Agent SDK 中，继续来自另一个组织的对话可能会导致 403。有关修复方法，请参阅[来自另一个组织的对话出现 403 错误](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#another-organization-403)。
+
   在 Claude Models on Google Cloud (Anthropic managed) 上，Google Cloud 会在将每个请求转发给 Anthropic 之前对其进行检查。要修复 403，请执行以下操作：
 
   * 检查您的项目是否已启用 `claude.googleapis.com`。
@@ -38,6 +40,8 @@ API 遵循可预测的 HTTP 错误代码格式：
 
   要在代码中区分支出上限和速率限制，请检查[错误代码](https://platform.claude.com/docs/zh-CN/api/errors#error-codes)。
 
+  429 也可能带有错误代码 `schema_compilation_rate_limit_exceeded`。这表示您的组织已用完其编译 JSON 输出 schema 的时间配额。请稍后重试，或减少发送的不同 schema 数量。请参阅"结构化输出 schema 规则"中的 [Schema 编译](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#schema-compilation)。
+
 * 500 - `api_error`：Anthropic 系统内部发生了意外错误。如果响应的 `x-should-retry` 标头为 `false`，请不要重试（请参阅[重试](https://platform.claude.com/docs/zh-CN/api/errors#retries)）。如果错误持续存在，请携带[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id) 联系支持团队。如果错误类型为 `timeout_error`，请参阅 504 条目。
 
 * 504 - `timeout_error`：请求在处理过程中超时。API 也会以其他状态码返回 `timeout_error`，例如当请求在响应开始之前达到服务器的时间限制时返回 500。对于长时间运行的 Messages API 请求，请使用[流式传输 Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)。有关更多选项，请参阅[长请求](https://platform.claude.com/docs/zh-CN/api/errors#long-requests)。
@@ -47,6 +51,8 @@ API 遵循可预测的 HTTP 错误代码格式：
   <Warning>
     当 API 在所有用户范围内遇到高流量时，可能会出现 529 错误。
   </Warning>
+
+  529 也可能表示 API 目前无法编译您的 JSON 输出 schema。请稍后重试。请参阅"结构化输出 schema 规则"中的 [Schema 编译](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#schema-compilation)。
 
 当通过 “server-sent events”（服务器发送事件），即 SSE 接收[流式传输](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)响应时，错误可能在 API 返回 200 响应之后发生。在这种情况下，错误处理不遵循这些标准机制。有关流中错误的结构，请参阅[错误事件](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming#error-events)。
 
@@ -492,7 +498,7 @@ Python、TypeScript 和 Rust SDK 在顶层响应对象上以 `_request_id` (rust
   client = AnthropicAWS(aws_region="us-west-2")
 
   response = client.messages.with_raw_response.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -508,7 +514,7 @@ Python、TypeScript 和 Rust SDK 在顶层响应对象上以 `_request_id` (rust
 
   const { response: raw, request_id } = await client.messages
     .create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     })
@@ -720,6 +726,8 @@ Python、TypeScript 和 Rust SDK 在顶层响应对象上以 `_request_id` (rust
 
 有关更多详细信息，请参阅[无需处理事件即可获取最终消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming#get-the-final-message-without-handling-events)。
 
+如果请求可能达到服务器的时间限制，您可以启用 Resumable Messages（目前处于 beta 阶段）。这样，达到该限制的请求将以带有 `stop_reason: "server_timeout"` 的 200 响应结束，而不是返回 `timeout_error`。要启用它们，请参阅 [Resumable Messages](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption)。有关该限制及其例外情况，请参阅[服务器超时](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-requests#server-timeout)。
+
 ## 常见验证错误
 
 ### 不支持预填充
@@ -756,7 +764,7 @@ Claude 4.7 及更高版本的模型不支持扩展思考。向这些模型中的
 "thinking.type.enabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.
 ```
 
-请改用 [adaptive thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（自适应思考）。有关参数映射，请参阅[迁移到自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking#migrating-to-adaptive-thinking)。要根据症状修复此错误，请参阅[400 错误提示不支持 `"thinking.type.enabled"`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-type-enabled)。
+请改用 [adaptive thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive)（自适应思考）。有关参数映射，请参阅[扩展思考迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking/migration)。要根据症状修复此错误，请参阅扩展思考故障排查中的[不支持扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking/troubleshooting#extended-thinking-not-supported)。
 
 ### 不支持自适应思考
 
@@ -770,13 +778,13 @@ adaptive thinking is not supported on this model
 
 ### 无法禁用思考
 
-向[思考始终开启的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#rejected-configurations)发送 `thinking: {"type": "disabled"}` 会返回 400 `invalid_request_error`：
+向[思考始终开启的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#thinking-types-by-model)发送 `thinking: {"type": "disabled"}` 会返回 400 `invalid_request_error`：
 
 ```text wrap
 "thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and to minimize thinking, set "output_config.effort" to "low".
 ```
 
-省略 `thinking` (csharp, go: `Thinking`) 字段即可使用自适应思考。要降低成本或延迟，请降低 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）级别。如果您的目标是隐藏思考文本，思考始终开启的模型已经[默认省略它](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
+省略 `thinking` (csharp, go: `Thinking`) 字段即可使用自适应思考。要降低成本或延迟，请降低 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）级别。如果您的目标是隐藏思考文本，思考始终开启的模型已经[默认省略它](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#display-defaults-by-model)。
 
 在 [Claude Mythos Preview](https://anthropic.com/glasswing)（唯一接受扩展思考的思考始终开启模型）上，修复方法相同，但消息内容为：
 
@@ -794,13 +802,13 @@ To turn thinking off on this model, send "thinking": {"type": "between_tools"} i
 
 ### 思考关闭时不支持该 effort 级别
 
-当您使用 `"disabled"` 或 `"between_tools"` 关闭思考时，[某些模型会限制 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-effort-thinking-disabled)。此时将 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 设置为 `xhigh` 或 `max` 会返回 400 `invalid_request_error`：
+当您使用 `"disabled"` 或 `"between_tools"` 关闭思考时，[某些模型会限制 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off/troubleshooting#effort-too-high)。此时将 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 设置为 `xhigh` 或 `max` 会返回 400 `invalid_request_error`：
 
 ```text wrap
 output_config.effort 'xhigh' is not supported when thinking is disabled on this model. Use effort 'high' or below, or enable thinking.
 ```
 
-在这些模型上，在思考关闭的情况下[在对话中途更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-effort-cannot-change) 也会返回 400 错误。错误会指出设置新级别的消息的位置：
+在这些模型上，在思考关闭的情况下[在对话中途更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off/troubleshooting#effort-changed-during-the-conversation) 也会返回 400 错误。错误会指出设置新级别的消息的位置：
 
 ```text wrap
 messages.N: output_config.effort 'low' differs from the 'high' in effect before it; effort cannot change when thinking is disabled on this model. Use effort 'high', or enable thinking.
@@ -819,7 +827,7 @@ messages.N: output_config.effort 'low' differs from the 'high' in effect before 
 "thinking.type.between_tools" is not supported for this model.
 ```
 
-省略 `thinking` (csharp, go: `Thinking`) 字段，或发送[您的模型接受的值](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)。要在思考始终开启的模型上尽量减少思考，请将 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 设置为 `low`。
+省略 `thinking` (csharp, go: `Thinking`) 字段，或发送[您的模型接受的值](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#thinking-types-by-model)。要在思考始终开启的模型上尽量减少思考，请将 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 设置为 `low`。如果您正在迁移到 Claude Sonnet 5.6，请参阅关闭思考故障排查中的 [`between_tools` 错误](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off/troubleshooting#between-tools-not-supported)。
 
 ### 不支持强制工具使用
 
@@ -873,6 +881,24 @@ block_binding: Extra inputs are not permitted
 
 请添加该标头、开启思考，或移除该字段。
 
+### 需要数据保留
+
+某些[模型需要 30 天数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。如果您的[旧版零数据保留（Legacy ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)安排不涵盖您调用的模型，Claude API 会返回 400 `invalid_request_error`：
+
+```text wrap
+In order to access this model, your organization or workspace must have data retention enabled.
+```
+
+对于 Claude Mythos 模型，该错误则为 404 `not_found_error`。404 也可能表示您无权访问该模型，因此在开启保留之前，请让您的客户团队确认您的访问权限。
+
+要在数据保留的情况下使用该模型，请从[已启用 30 天保留的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace)调用它。该设置涵盖该工作区对所有模型的请求。
+
+要保持零数据保留，请执行以下操作之一：
+
+* 如果您的组织符合条件，请使用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)。
+* 对于 Claude Opus 5.6，请检查您的组织是否可以[在 Legacy ZDR 下获得资格](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#legacy-zdr-eligibility)。
+* 使用不需要数据保留的模型，例如 Claude Opus 5.5。
+
 ### 出站 Web 身份联合已禁用（Claude Platform on AWS）
 
 如果对 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 的每个请求都返回 `"Outbound web identity federation is disabled for your account"`，请为每个 AWS 账户运行一次 `aws iam enable-outbound-web-identity-federation`。有关详细信息，请参阅[启用出站 Web 身份联合](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#enable-outbound-web-identity-federation)。
@@ -885,11 +911,13 @@ block_binding: Extra inputs are not permitted
 
 使用您用于 Claude 的相同客户端、代理和 TLS 设置，请求使用 P-384 的 `https://code.claude.com/docs`。如果握手失败并出现 `wrong curve` 等错误，请启用 TLS 1.3（推荐）或 P-384 曲线（`secp384r1`）。Claude API 将来会要求使用 TLS 1.3。
 
+在代理或网关上，请将任一修复方法应用于其出站连接。请保持现有的 TLS 版本和曲线处于启用状态，因为关闭它们可能会导致连接中断。
+
 ## 后续步骤
 
 <CardGroup cols={3}>
   <Card title="思考功能故障排查" icon="wrench" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting">
-    针对思考配置 400 错误、空思考块和 `max_tokens` 停止的以症状为先的修复方法。
+    修复空的或缺失的思考块、被截断的回答、丢失的缓存命中，以及与思考块相关的错误。
   </Card>
 
   <Card title="速率限制" icon="gauge" href="https://platform.claude.com/docs/zh-CN/api/rate-limits">

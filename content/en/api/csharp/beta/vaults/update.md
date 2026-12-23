@@ -141,7 +141,11 @@ Update a Vault
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -214,4 +218,38 @@ Console.WriteLine(betaManagedAgentsVault);
   "type": "vault",
   "updated_at": "2026-03-15T10:00:00Z"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Vaults;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+VaultUpdateParams parameters = new() { VaultID = "vlt_011CZkZDLs7fYzm1hXNPeRjv" };
+
+var betaManagedAgentsVault = await client.Beta.Vaults.Update(parameters);
+
+Console.WriteLine(betaManagedAgentsVault);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Vaults;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+VaultUpdateParams parameters = new() { VaultID = "vlt_011CZkZDLs7fYzm1hXNPeRjv" };
+
+var betaManagedAgentsVault = await client.Beta.Vaults.Update(parameters);
+
+Console.WriteLine(betaManagedAgentsVault);
 ```

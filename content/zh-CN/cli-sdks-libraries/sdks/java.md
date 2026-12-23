@@ -15,7 +15,7 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
 <Tabs>
   <Tab title="Gradle">
     ```kotlin
-    implementation("com.anthropic:anthropic-java:3.25.0")
+    implementation("com.anthropic:anthropic-java:3.27.0")
     ```
   </Tab>
 
@@ -24,7 +24,7 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
     <dependency>
         <groupId>com.anthropic</groupId>
         <artifactId>anthropic-java</artifactId>
-        <version>3.25.0</version>
+        <version>3.27.0</version>
     </dependency>
     ```
   </Tab>
@@ -37,8 +37,8 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
 <Tabs>
   <Tab title="Gradle">
     ```kotlin
-    implementation("com.anthropic:anthropic-java:3.25.0")
-    implementation("com.anthropic:anthropic-java-mcp:3.25.0")
+    implementation("com.anthropic:anthropic-java:3.27.0")
+    implementation("com.anthropic:anthropic-java-mcp:3.27.0")
     ```
   </Tab>
 
@@ -47,12 +47,12 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
     <dependency>
         <groupId>com.anthropic</groupId>
         <artifactId>anthropic-java</artifactId>
-        <version>3.25.0</version>
+        <version>3.27.0</version>
     </dependency>
     <dependency>
         <groupId>com.anthropic</groupId>
         <artifactId>anthropic-java-mcp</artifactId>
-        <version>3.25.0</version>
+        <version>3.27.0</version>
     </dependency>
     ```
   </Tab>
@@ -84,7 +84,7 @@ AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 MessageCreateParams params = MessageCreateParams.builder()
     .maxTokens(1024L)
     .addUserMessage("Hello, Claude")
-    .model(Model.CLAUDE_OPUS_5_5)
+    .model(Model.CLAUDE_OPUS_5_6)
     .build();
 
 Message message = client.messages().create(params);
@@ -189,7 +189,7 @@ AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 MessageCreateParams params = MessageCreateParams.builder()
     .maxTokens(1024L)
     .addUserMessage("Hello, Claude")
-    .model(Model.CLAUDE_OPUS_5_5)
+    .model(Model.CLAUDE_OPUS_5_6)
     .build();
 
 CompletableFuture<Message> message = client.async().messages().create(params);
@@ -210,7 +210,7 @@ AnthropicClientAsync client = AnthropicOkHttpClientAsync.fromEnv();
 MessageCreateParams params = MessageCreateParams.builder()
     .maxTokens(1024L)
     .addUserMessage("Hello, Claude")
-    .model(Model.CLAUDE_OPUS_5_5)
+    .model(Model.CLAUDE_OPUS_5_6)
     .build();
 
 CompletableFuture<Message> message = client.messages().create(params);
@@ -394,7 +394,7 @@ Message message = messageAccumulator.message();
 
 [Claude 的工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)让您可以将外部工具和函数直接集成到 AI 模型的响应中。模型可以在适当时输出调用工具或函数的指令（包含参数），而不仅仅是生成纯文本。您为工具定义 JSON schema，模型使用这些 schema 来确定何时以及如何使用这些工具。
 
-工具使用功能支持"strict"（严格）模式，该模式保证 AI 模型的 JSON 输出符合您在输入参数中提供的 JSON schema。
+工具使用功能支持"strict"（严格）模式，该模式使 AI 模型的 JSON 输出遵循您在输入参数中提供的 JSON schema。
 
 SDK 可以根据任意 Java 类的结构自动推导出工具及其参数：类名（转换为 “snake case”（蛇形命名））提供工具名称，类的字段定义工具的参数。
 
@@ -473,7 +473,7 @@ import java.util.List;
 AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
 MessageCreateParams.Builder createParamsBuilder = MessageCreateParams.builder()
-    .model(Model.CLAUDE_OPUS_5_5)
+    .model(Model.CLAUDE_OPUS_5_6)
     .maxTokens(2048)
     .addTool(GetWeather.class)
     .addUserMessage("What's the temperature in New York?");
@@ -535,7 +535,7 @@ import com.anthropic.models.beta.messages.MessageCreateParams;
 import com.anthropic.models.messages.Model;
 
 MessageCreateParams.Builder createParamsBuilder = MessageCreateParams.builder()
-    .model(Model.CLAUDE_OPUS_5_5)
+    .model(Model.CLAUDE_OPUS_5_6)
     .maxTokens(2048)
     .addTool(GetWeather.class, JsonSchemaLocalValidation.NO)
     .addUserMessage("What's the temperature in New York?");
@@ -867,7 +867,7 @@ import com.anthropic.models.messages.Model;
 MessageCreateParams params = MessageCreateParams.builder()
     .maxTokens(1024L)
     .addUserMessage("Hello, Claude")
-    .model(Model.CLAUDE_OPUS_5_5)
+    .model(Model.CLAUDE_OPUS_5_6)
     .build();
 
 // 使用 toBuilder() 创建修改后的副本
@@ -933,7 +933,7 @@ import com.anthropic.models.messages.Model;
 MessageCreateParams params = MessageCreateParams.builder()
     .maxTokens(1024L)
     .addUserMessage("Hello, Claude")
-    .model(Model.CLAUDE_OPUS_5_5)
+    .model(Model.CLAUDE_OPUS_5_6)
     // 仅作示例：用字符串代替文档中规定的列表
     .stopSequences(JsonValue.from("STOP"))
     .build();
@@ -981,7 +981,7 @@ import com.anthropic.models.messages.Model;
 
 MessageCreateParams params = MessageCreateParams.builder()
     .maxTokens(1024L)
-    .model(Model.CLAUDE_OPUS_5_5)
+    .model(Model.CLAUDE_OPUS_5_6)
     // 仅作示例：省略了 messages，因此 create() 会收到来自 API 的错误
     .messages(JsonMissing.of())
     .build();
@@ -1198,7 +1198,7 @@ AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 MessageCreateParams params = MessageCreateParams.builder()
     .maxTokens(1024L)
     .addUserMessage("Hello, Claude")
-    .model(Model.CLAUDE_OPUS_5_5)
+    .model(Model.CLAUDE_OPUS_5_6)
     .build();
 
 HttpResponseFor<Message> message = client.messages().withRawResponse().create(params);
@@ -1310,7 +1310,7 @@ void main() {
 
     BetaMessage message = client.beta().messages().create(
         MessageCreateParams.builder()
-            .model(Model.CLAUDE_OPUS_5_5)
+            .model(Model.CLAUDE_OPUS_5_6)
             .maxTokens(1024L)
             .addBeta(AnthropicBeta.CONTEXT_MANAGEMENT_2025_06_27)
             .addUserMessage("Hello, Claude")

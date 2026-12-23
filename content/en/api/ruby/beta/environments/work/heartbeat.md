@@ -141,7 +141,11 @@ Record a heartbeat for a work item to maintain the lease.
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
+
+  - `:"resumption-2026-10-08"`
 
 ## Returns
 
@@ -212,4 +216,34 @@ puts(beta_self_hosted_work_heartbeat_response)
   "ttl_seconds": 0,
   "type": "work_heartbeat"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_self_hosted_work_heartbeat_response = anthropic.beta.environments.work.heartbeat(
+  "work_id",
+  environment_id: "env_011CZkZ9X2dpNyB7HsEFoRfW"
+)
+
+puts(beta_self_hosted_work_heartbeat_response)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_self_hosted_work_heartbeat_response = anthropic.beta.environments.work.heartbeat(
+  "work_id",
+  environment_id: "env_011CZkZ9X2dpNyB7HsEFoRfW"
+)
+
+puts(beta_self_hosted_work_heartbeat_response)
 ```

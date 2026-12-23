@@ -41,6 +41,52 @@ const betaMessageBatch = await client.beta.messages.batches.create({
 console.log(betaMessageBatch.id);
 ```
 
+### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const betaMessageBatch = await client.beta.messages.batches.create({
+  requests: [
+    {
+      custom_id: "my-custom-id-1",
+      params: {
+        max_tokens: 1024,
+        messages: [{ content: "Hello, world", role: "user" }],
+        model: "claude-opus-5-5"
+      }
+    }
+  ]
+});
+
+console.log(betaMessageBatch.id);
+```
+
+### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const betaMessageBatch = await client.beta.messages.batches.create({
+  requests: [
+    {
+      custom_id: "my-custom-id-1",
+      params: {
+        max_tokens: 1024,
+        messages: [{ content: "Hello, world", role: "user" }],
+        model: "claude-opus-5-5"
+      }
+    }
+  ]
+});
+
+console.log(betaMessageBatch.id);
+```
+
 ### Example response (200)
 
 ```json
@@ -146,7 +192,7 @@ interface Request {
   params: MessageCreateParamsNonStreaming;
 }
 
-type AnthropicBeta = (string & {}) | "computer-use-2024-10-22" | "computer-use-2025-01-24" | "output-128k-2025-02-19" | "mcp-client-2025-04-04" | "mcp-client-2025-11-20" | "dev-full-thinking-2025-05-14" | "interleaved-thinking-2025-05-14" | "code-execution-2025-05-22" | "context-1m-2025-08-07" | "context-management-2025-06-27" | "model-context-window-exceeded-2025-08-26" | "fast-mode-2026-02-01" | "output-300k-2026-03-24" | "user-profiles-2026-03-24" | "user-profiles-2026-08-18" | "user-profiles-2026-09-04" | "advisor-tool-2026-03-01" | "managed-agents-2026-04-01" | "dreaming-2026-04-21" | "thinking-token-count-2026-05-13" | "server-side-fallback-2026-06-01" | "server-side-fallback-2026-07-01" | "fallback-credit-2026-06-01" | "fallback-credit-2026-07-01" | "agent-memory-2026-07-22" | "mid-conversation-tool-changes-2026-07-01" | "compact-2026-01-12" | "computer-use-2025-11-24" | "mcp-tunnels-2026-06-22" | "structured-outputs-2025-11-13" | "task-budgets-2026-03-13" | "thinking-display-updates-2026-08-18" | "mid-conversation-output-config-2026-07-01" | "thinking-binding-controls-2026-08-01" | "mid-conversation-system-clear-at-2026-08-21" | "compact-2026-09-04" | "inline-tools-2026-09-15" | "mcp-client-2026-09-15" | "ce-plugins-2026-09-01" | "spend-limit-reads-2026-09-26" | "telemetry-destinations-2026-08-11" | "webhooks-2026-10-07" | "admin-user-sign-out-2026-10-08" | "message-threads-2026-08-12" | "analytics-usage-cost-2026-08-24" | "experimental-claude-tag-2026-10-21" | "admin-ip-allowlist-2026-10-22" | "ce-claude-code-managed-settings-2026-10-06" | "ce-connectors-2026-09-16" | "ce-project-tags-2026-10-09" | "efs-2026-10-01" | "google-managed-data-controls-2026-09-01" | "mcp-client-2026-11-21" | "platform-efs-attestation-2026-11-05" | "user-profiles-billing-2026-10-01";
+type AnthropicBeta = (string & {}) | "computer-use-2024-10-22" | "computer-use-2025-01-24" | "output-128k-2025-02-19" | "mcp-client-2025-04-04" | "mcp-client-2025-11-20" | "dev-full-thinking-2025-05-14" | "interleaved-thinking-2025-05-14" | "code-execution-2025-05-22" | "context-1m-2025-08-07" | "context-management-2025-06-27" | "model-context-window-exceeded-2025-08-26" | "fast-mode-2026-02-01" | "output-300k-2026-03-24" | "user-profiles-2026-03-24" | "user-profiles-2026-08-18" | "user-profiles-2026-09-04" | "advisor-tool-2026-03-01" | "managed-agents-2026-04-01" | "dreaming-2026-04-21" | "thinking-token-count-2026-05-13" | "server-side-fallback-2026-06-01" | "server-side-fallback-2026-07-01" | "fallback-credit-2026-06-01" | "fallback-credit-2026-07-01" | "agent-memory-2026-07-22" | "mid-conversation-tool-changes-2026-07-01" | "compact-2026-01-12" | "computer-use-2025-11-24" | "mcp-tunnels-2026-06-22" | "structured-outputs-2025-11-13" | "task-budgets-2026-03-13" | "thinking-display-updates-2026-08-18" | "mid-conversation-output-config-2026-07-01" | "thinking-binding-controls-2026-08-01" | "mid-conversation-system-clear-at-2026-08-21" | "compact-2026-09-04" | "inline-tools-2026-09-15" | "mcp-client-2026-09-15" | "ce-plugins-2026-09-01" | "spend-limit-reads-2026-09-26" | "telemetry-destinations-2026-08-11" | "webhooks-2026-10-07" | "admin-user-sign-out-2026-10-08" | "message-threads-2026-08-12" | "analytics-usage-cost-2026-08-24" | "experimental-claude-tag-2026-10-21" | "admin-ip-allowlist-2026-10-22" | "ce-claude-code-managed-settings-2026-10-06" | "ce-connectors-2026-09-16" | "ce-project-tags-2026-10-09" | "efs-2026-10-01" | "google-managed-data-controls-2026-09-01" | "mcp-client-2026-11-21" | "platform-efs-attestation-2026-11-05" | "thinking-display-titles-2026-12-01" | "user-profiles-billing-2026-10-01";
 
 interface BetaMessageBatchRequestCounts {
   /** Number of requests in the Message Batch that have been canceled. This is zero until processing of the entire Message Batch has ended. */
@@ -331,6 +377,10 @@ interface MessageCreateParamsNonStreaming {
 type BetaMessageParam = BetaUserMessageParam | BetaAssistantMessageParam | BetaSystemMessageParam;
 
 type Model =
+  /** Powerful intelligence for coding, knowledge work, and long-running agents */
+  | "claude-opus-5-6"
+  /** Efficient model for coding and agents */
+  | "claude-sonnet-5-6"
   /** Built for the most ambitious work in coding, enterprise workflows, and the sciences */
   | "claude-fable-5-2"
   /** Built for the most demanding cybersecurity and life sciences research, available through verification programs */
@@ -1226,8 +1276,9 @@ interface BetaThinkingConfigEnabled {
   /**
    * Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=typescript#controlling-thinking-display).
    * - `"updates"`: beta header: thinking-display-updates-2026-08-18
+   * - `"titles"`: beta header: thinking-display-titles-2026-12-01
    */
-  display?: "summarized" | "omitted" | "updates" | null;
+  display?: "summarized" | "omitted" | "updates" | "titles" | null;
 }
 
 interface BetaThinkingConfigDisabled {
@@ -1245,8 +1296,9 @@ interface BetaThinkingConfigAdaptive {
   /**
    * Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=typescript#controlling-thinking-display).
    * - `"updates"`: beta header: thinking-display-updates-2026-08-18
+   * - `"titles"`: beta header: thinking-display-titles-2026-12-01
    */
-  display?: "summarized" | "omitted" | "updates" | null;
+  display?: "summarized" | "omitted" | "updates" | "titles" | null;
 }
 
 interface BetaThinkingBlockBinding {
@@ -2390,6 +2442,30 @@ const betaMessageBatch = await client.beta.messages.batches.retrieve("message_ba
 console.log(betaMessageBatch.id);
 ```
 
+### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const betaMessageBatch = await client.beta.messages.batches.retrieve("message_batch_id");
+
+console.log(betaMessageBatch.id);
+```
+
+### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const betaMessageBatch = await client.beta.messages.batches.retrieve("message_batch_id");
+
+console.log(betaMessageBatch.id);
+```
+
 ### Example response (200)
 
 ```json
@@ -2456,6 +2532,32 @@ import Anthropic from "@anthropic-ai/sdk";
 const client = new Anthropic({
   apiKey: process.env["ANTHROPIC_API_KEY"] // This is the default and can be omitted
 });
+
+// Automatically fetches more pages as needed.
+for await (const betaMessageBatch of client.beta.messages.batches.list()) {
+  console.log(betaMessageBatch.id);
+}
+```
+
+### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+// Automatically fetches more pages as needed.
+for await (const betaMessageBatch of client.beta.messages.batches.list()) {
+  console.log(betaMessageBatch.id);
+}
+```
+
+### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
 
 // Automatically fetches more pages as needed.
 for await (const betaMessageBatch of client.beta.messages.batches.list()) {
@@ -2547,6 +2649,30 @@ const betaMessageBatch = await client.beta.messages.batches.cancel("message_batc
 console.log(betaMessageBatch.id);
 ```
 
+### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const betaMessageBatch = await client.beta.messages.batches.cancel("message_batch_id");
+
+console.log(betaMessageBatch.id);
+```
+
+### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
+
+const betaMessageBatch = await client.beta.messages.batches.cancel("message_batch_id");
+
+console.log(betaMessageBatch.id);
+```
+
 ### Example response (200)
 
 ```json
@@ -2615,6 +2741,30 @@ import Anthropic from "@anthropic-ai/sdk";
 const client = new Anthropic({
   apiKey: process.env["ANTHROPIC_API_KEY"] // This is the default and can be omitted
 });
+
+const betaDeletedMessageBatch = await client.beta.messages.batches.delete("message_batch_id");
+
+console.log(betaDeletedMessageBatch.id);
+```
+
+### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const betaDeletedMessageBatch = await client.beta.messages.batches.delete("message_batch_id");
+
+console.log(betaDeletedMessageBatch.id);
+```
+
+### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
 
 const betaDeletedMessageBatch = await client.beta.messages.batches.delete("message_batch_id");
 
@@ -2692,6 +2842,32 @@ import Anthropic from "@anthropic-ai/sdk";
 const client = new Anthropic({
   apiKey: process.env["ANTHROPIC_API_KEY"] // This is the default and can be omitted
 });
+
+const stream = await client.beta.messages.batches.results("message_batch_id");
+for await (const betaMessageBatchIndividualResponse of stream) {
+  console.log(betaMessageBatchIndividualResponse.custom_id);
+}
+```
+
+### Example request (Claude Platform on AWS)
+
+```ts
+import { AnthropicAws } from "@anthropic-ai/aws-sdk";
+
+const client = new AnthropicAws();
+
+const stream = await client.beta.messages.batches.results("message_batch_id");
+for await (const betaMessageBatchIndividualResponse of stream) {
+  console.log(betaMessageBatchIndividualResponse.custom_id);
+}
+```
+
+### Example request (Google Cloud, Anthropic managed)
+
+```ts
+import { AnthropicGoogleCloud } from "@anthropic-ai/google-cloud-sdk";
+
+const client = new AnthropicGoogleCloud();
 
 const stream = await client.beta.messages.batches.results("message_batch_id");
 for await (const betaMessageBatchIndividualResponse of stream) {
@@ -2883,19 +3059,20 @@ interface BetaMessage {
   /** Structured information about why model output stopped. This is `null` when the `stop_reason` has no additional detail to report. */
   stop_details: BetaRefusalStopDetails | null;
   /**
-   * The reason that we stopped.
+   * The reason the response stopped.
    *
-   * This may be one the following values:
+   * Possible values:
    *
-   * * `"end_turn"`: the model reached a natural stopping point
-   * * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-   * * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-   * * `"tool_use"`: the model invoked one or more tools
-   * * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-   * * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-   * * `"model_context_window_exceeded"`: we exceeded the model's context window
+   * * `"end_turn"`: The model reached a natural stopping point.
+   * * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+   * * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+   * * `"tool_use"`: The model called one or more tools.
+   * * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+   * * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+   * * `"model_context_window_exceeded"`: The model reached its context window limit.
+   * * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
    *
-   * In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+   * This value is null only in the `message_start` event of a streaming response.
    */
   stop_reason: BetaStopReason | null;
   /** Which custom stop sequence was generated, if any. This value will be a non-null string if one of your custom stop sequences was generated. */
@@ -2970,7 +3147,7 @@ interface BetaRefusalStopDetails {
   recommended_model: string | null; // beta header: server-side-fallback-2026-06-01 or server-side-fallback-2026-07-01
 }
 
-type BetaStopReason = "end_turn" | "max_tokens" | "stop_sequence" | "tool_use" | "pause_turn" | "compaction" | "refusal" | "model_context_window_exceeded";
+type BetaStopReason = "end_turn" | "max_tokens" | "stop_sequence" | "tool_use" | "pause_turn" | "compaction" | "refusal" | "model_context_window_exceeded" | "schema_enforcement_failed";
 
 interface BetaUsage {
   /** Breakdown of cached tokens by TTL */

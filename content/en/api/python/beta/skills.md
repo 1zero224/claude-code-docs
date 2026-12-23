@@ -141,6 +141,8 @@ Create Skill
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -278,6 +280,42 @@ print(beta_skill.id)
   "type": "skill",
   "updated_at": "2024-10-30T23:58:27.427722Z"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_skill = client.beta.skills.create(
+    files=[b"Example data"],
+)
+print(beta_skill.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_skill = client.beta.skills.create(
+    files=[b"Example data"],
+)
+print(beta_skill.id)
+```
+
+### Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+beta_skill = client.beta.skills.create(
+    files=[b"Example data"],
+)
+print(beta_skill.id)
 ```
 
 ## List Skills
@@ -427,6 +465,8 @@ List Skills
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -552,6 +592,39 @@ print(page.id)
   ],
   "next_page": "next_page"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+page = client.beta.skills.list()
+page = page.data[0]
+print(page.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+page = client.beta.skills.list()
+page = page.data[0]
+print(page.id)
+```
+
+### Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+page = client.beta.skills.list()
+page = page.data[0]
+print(page.id)
 ```
 
 ## Get Skill
@@ -684,6 +757,8 @@ Get Skill
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -805,6 +880,42 @@ print(beta_skill.id)
   "type": "skill",
   "updated_at": "2024-10-30T23:58:27.427722Z"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_skill = client.beta.skills.retrieve(
+    skill_id="skill_id",
+)
+print(beta_skill.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_skill = client.beta.skills.retrieve(
+    skill_id="skill_id",
+)
+print(beta_skill.id)
+```
+
+### Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+beta_skill = client.beta.skills.retrieve(
+    skill_id="skill_id",
+)
+print(beta_skill.id)
 ```
 
 ## Delete Skill
@@ -937,6 +1048,8 @@ Delete Skill
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1006,6 +1119,42 @@ print(beta_deleted_skill.id)
   "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_deleted"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_deleted_skill = client.beta.skills.delete(
+    skill_id="skill_id",
+)
+print(beta_deleted_skill.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_deleted_skill = client.beta.skills.delete(
+    skill_id="skill_id",
+)
+print(beta_deleted_skill.id)
+```
+
+### Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+beta_deleted_skill = client.beta.skills.delete(
+    skill_id="skill_id",
+)
+print(beta_deleted_skill.id)
 ```
 
 ## Domain types
@@ -1265,6 +1414,8 @@ Create Skill Version
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1372,6 +1523,45 @@ print(beta_skill_version.id)
   "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_version"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_skill_version = client.beta.skills.versions.create(
+    skill_id="skill_id",
+    files=[b"Example data"],
+)
+print(beta_skill_version.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_skill_version = client.beta.skills.versions.create(
+    skill_id="skill_id",
+    files=[b"Example data"],
+)
+print(beta_skill_version.id)
+```
+
+#### Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+beta_skill_version = client.beta.skills.versions.create(
+    skill_id="skill_id",
+    files=[b"Example data"],
+)
+print(beta_skill_version.id)
 ```
 
 ### List Skill Versions
@@ -1516,6 +1706,8 @@ List Skill Versions
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1612,6 +1804,45 @@ print(page.id)
   ],
   "next_page": "next_page"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+page = client.beta.skills.versions.list(
+    skill_id="skill_id",
+)
+page = page.data[0]
+print(page.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+page = client.beta.skills.versions.list(
+    skill_id="skill_id",
+)
+page = page.data[0]
+print(page.id)
+```
+
+#### Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+page = client.beta.skills.versions.list(
+    skill_id="skill_id",
+)
+page = page.data[0]
+print(page.id)
 ```
 
 ### Download Skill Version Content
@@ -1750,6 +1981,8 @@ Download a skill version's content as a zip archive.
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1773,6 +2006,51 @@ client = Anthropic(
         "ANTHROPIC_API_KEY"
     ),  # This is the default and can be omitted
 )
+response = client.beta.skills.versions.download(
+    version="version",
+    skill_id="skill_id",
+)
+print(response)
+content = response.read()
+print(content)
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+response = client.beta.skills.versions.download(
+    version="version",
+    skill_id="skill_id",
+)
+print(response)
+content = response.read()
+print(content)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+response = client.beta.skills.versions.download(
+    version="version",
+    skill_id="skill_id",
+)
+print(response)
+content = response.read()
+print(content)
+```
+
+#### Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
 response = client.beta.skills.versions.download(
     version="version",
     skill_id="skill_id",
@@ -1918,6 +2196,8 @@ Get Skill Version
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -2009,6 +2289,45 @@ print(beta_skill_version.id)
   "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_version"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_skill_version = client.beta.skills.versions.retrieve(
+    version="version",
+    skill_id="skill_id",
+)
+print(beta_skill_version.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_skill_version = client.beta.skills.versions.retrieve(
+    version="version",
+    skill_id="skill_id",
+)
+print(beta_skill_version.id)
+```
+
+#### Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+beta_skill_version = client.beta.skills.versions.retrieve(
+    version="version",
+    skill_id="skill_id",
+)
+print(beta_skill_version.id)
 ```
 
 ### Delete Skill Version
@@ -2147,6 +2466,8 @@ Delete Skill Version
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -2216,4 +2537,43 @@ print(beta_deleted_skill_version.id)
   "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_deleted_skill_version = client.beta.skills.versions.delete(
+    version="version",
+    skill_id="skill_id",
+)
+print(beta_deleted_skill_version.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_deleted_skill_version = client.beta.skills.versions.delete(
+    version="version",
+    skill_id="skill_id",
+)
+print(beta_deleted_skill_version.id)
+```
+
+#### Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+beta_deleted_skill_version = client.beta.skills.versions.delete(
+    version="version",
+    skill_id="skill_id",
+)
+print(beta_deleted_skill_version.id)
 ```

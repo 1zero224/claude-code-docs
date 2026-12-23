@@ -137,7 +137,11 @@ Create a Vault
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
+
+  - `:"resumption-2026-10-08"`
 
 - `workspace_id: optional String` (header parameter)
 
@@ -209,4 +213,28 @@ puts(beta_managed_agents_vault)
   "type": "vault",
   "updated_at": "2026-03-15T10:00:00Z"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_managed_agents_vault = anthropic.beta.vaults.create(display_name: "Example vault")
+
+puts(beta_managed_agents_vault)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_managed_agents_vault = anthropic.beta.vaults.create(display_name: "Example vault")
+
+puts(beta_managed_agents_vault)
 ```

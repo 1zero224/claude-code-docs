@@ -154,7 +154,7 @@ description: 通过一次申请，申请 Enterprise Frontier Safeguards 和 Ente
 
 <Where cloud="aws gcp" label="Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed)">
 
-1. 在 Console 的[计划](https://platform.claude.com/settings/programs)页面上，点击**打开验证门户**。您只能从 Console 登录门户。
+1. 在 Console 的[授权或计划](https://platform.claude.com/settings/grants)页面上，点击**打开验证门户**。您只能从 Console 登录门户。
 2. 登录并在 **Enterprise Frontier Safeguards** 卡片上点击**应用**。
 3. 点击**开始申请**并按照提示操作。
 

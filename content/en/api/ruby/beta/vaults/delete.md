@@ -131,7 +131,11 @@ Delete a Vault
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
+
+  - `:"resumption-2026-10-08"`
 
 - `workspace_id: optional String` (header parameter)
 
@@ -177,4 +181,28 @@ puts(beta_managed_agents_deleted_vault)
   "type": "vault_deleted",
   "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_managed_agents_deleted_vault = anthropic.beta.vaults.delete("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+
+puts(beta_managed_agents_deleted_vault)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_managed_agents_deleted_vault = anthropic.beta.vaults.delete("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+
+puts(beta_managed_agents_deleted_vault)
 ```

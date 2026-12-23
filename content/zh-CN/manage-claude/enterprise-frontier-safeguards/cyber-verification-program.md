@@ -31,6 +31,8 @@ EFS 不会为您注册该计划，因此请单独申请。该计划有其自己�
 
 请改为从已开启该计划并使用 EFS 或 [Anthropic 管理的存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)的工作区发送需要该计划的请求。
 
+如果您没有涵盖该计划的豁免，请联系您的 Anthropic 客户团队讨论您的选择。如果您没有客户团队，请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。
+
 ## 如果您使用 Amazon Bedrock
 
 要使用该计划，您的组织需要拥有涵盖该计划的[数据保留豁免](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#legacy-zdr)。[Amazon Bedrock 上的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock) 本身并不会使该计划可用。

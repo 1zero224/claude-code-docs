@@ -2996,6 +2996,14 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
                         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                        - `:"claude-opus-5-6"`
+
+                          Powerful intelligence for coding, knowledge work, and long-running agents
+
+                        - `:"claude-sonnet-5-6"`
+
+                          Efficient model for coding and agents
+
                         - `:"claude-fable-5-2"`
 
                           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3694,6 +3702,26 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
       minimum: 0
 
+- `resumption: optional BetaResumptionParam | nil`
+
+  Accepted here so that you can count the request that continues a paused turn. The request must match the paused request in the fields that this endpoint accepts. The block that the token stands for is counted. Counting does not use the token up.
+
+  - `class BetaResumptionEnabled`
+
+    Pause the turn at a limit.
+
+    - `type: :enabled`
+
+    - `token: optional String | nil`
+
+      The token in `stop_details.resumption` of the response that this request continues.
+
+  - `class BetaResumptionDisabled`
+
+    End the response at a limit.
+
+    - `type: :disabled`
+
 - `speed: optional :standard | :fast | nil`
 
   The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
@@ -3760,7 +3788,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
         - `:drop_block`
 
-    - `display_: optional :summarized | :omitted | :updates | nil`
+    - `display_: optional :summarized | :omitted | :updates | :titles | nil`
 
       Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=ruby#controlling-thinking-display).
 
@@ -3769,6 +3797,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
       - `:omitted`
 
       - `:updates`
+
+      - `:titles`
 
   - `class BetaThinkingConfigDisabled`
 
@@ -3786,7 +3816,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
       Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-    - `display_: optional :summarized | :omitted | :updates | nil`
+    - `display_: optional :summarized | :omitted | :updates | :titles | nil`
 
       Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=ruby#controlling-thinking-display).
 
@@ -3795,6 +3825,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
       - `:omitted`
 
       - `:updates`
+
+      - `:titles`
 
 - `tool_choice: optional BetaToolChoice`
 
@@ -4124,7 +4156,11 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
+
+  - `:"resumption-2026-10-08"`
 
 - `user_profile_id: optional String` (header parameter)
 
@@ -4290,6 +4326,66 @@ anthropic = Anthropic::BedrockMantleClient.new
 beta_message_tokens_count = anthropic.beta.messages.count_tokens(
   messages: [{content: "Hello, world", role: :user}],
   model: :"anthropic.claude-opus-5-5"
+)
+
+puts(beta_message_tokens_count)
+```
+
+## Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_message_tokens_count = anthropic.beta.messages.count_tokens(
+  messages: [{content: "Hello, world", role: :user}],
+  model: Anthropic::Model::CLAUDE_OPUS_5_5
+)
+
+puts(beta_message_tokens_count)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_message_tokens_count = anthropic.beta.messages.count_tokens(
+  messages: [{content: "Hello, world", role: :user}],
+  model: Anthropic::Model::CLAUDE_OPUS_5_5
+)
+
+puts(beta_message_tokens_count)
+```
+
+## Example (Microsoft Foundry)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::FoundryClient.new
+
+beta_message_tokens_count = anthropic.beta.messages.count_tokens(
+  messages: [{content: "Hello, world", role: :user}],
+  model: Anthropic::Model::CLAUDE_OPUS_5_5
+)
+
+puts(beta_message_tokens_count)
+```
+
+## Example (Google Cloud, Google managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::VertexClient.new(region: "global")
+
+beta_message_tokens_count = anthropic.beta.messages.count_tokens(
+  messages: [{content: "Hello, world", role: :user}],
+  model: Anthropic::Model::CLAUDE_OPUS_5_5
 )
 
 puts(beta_message_tokens_count)

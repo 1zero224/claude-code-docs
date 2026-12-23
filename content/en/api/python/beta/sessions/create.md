@@ -73,11 +73,19 @@ Create Session
 
       Replacement model. Accepts the model string, e.g. `claude-opus-5-5`, or a `model_config` object. Omit to use the agent's model.
 
-      - `type BetaManagedAgentsModel = Union[Literal["claude-fable-5-2", "claude-haiku-5-5", "claude-sonnet-5-5", 13 more], str]`
+      - `type BetaManagedAgentsModel = Union[Literal["claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2", 15 more], str]`
 
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `"claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `"claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `"claude-fable-5-2"`
 
@@ -1291,7 +1299,11 @@ Create Session
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `workspace_id: Optional[str]` (header parameter)
 
@@ -1356,6 +1368,14 @@ Create Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `"claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `"claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `"claude-fable-5-2"`
 
@@ -2632,4 +2652,52 @@ print(beta_managed_agents_session.id)
   ],
   "deployment_id": "deployment_id"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_session = client.beta.sessions.create(
+    agent="agent_011CZkYpogX7uDKUyvBTophP",
+    environment_id="env_011CZkZ9X2dpNyB7HsEFoRfW",
+    initial_events=[
+        {
+            "type": "user.message",
+            "content": [
+                {
+                    "type": "text",
+                    "text": "Where is my order #1234?",
+                }
+            ],
+        }
+    ],
+)
+print(beta_managed_agents_session.id)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_session = client.beta.sessions.create(
+    agent="agent_011CZkYpogX7uDKUyvBTophP",
+    environment_id="env_011CZkZ9X2dpNyB7HsEFoRfW",
+    initial_events=[
+        {
+            "type": "user.message",
+            "content": [
+                {
+                    "type": "text",
+                    "text": "Where is my order #1234?",
+                }
+            ],
+        }
+    ],
+)
+print(beta_managed_agents_session.id)
 ```

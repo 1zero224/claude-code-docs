@@ -175,6 +175,8 @@ List Deployment Runs
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -452,6 +454,44 @@ await foreach (var item in page.Paginate())
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.DeploymentRuns;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+DeploymentRunListParams parameters = new();
+
+var page = await client.Beta.DeploymentRuns.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.DeploymentRuns;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+DeploymentRunListParams parameters = new();
+
+var page = await client.Beta.DeploymentRuns.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
 ## Get Deployment Run
 
 `BetaManagedAgentsDeploymentRun Beta.DeploymentRuns.Retrieve(parameters, cancellationToken = default)`
@@ -579,6 +619,8 @@ Get Deployment Run
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -848,6 +890,40 @@ Console.WriteLine(betaManagedAgentsDeploymentRun);
   },
   "type": "deployment_run"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.DeploymentRuns;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+DeploymentRunRetrieveParams parameters = new() { DeploymentRunID = "deployment_run_id" };
+
+var betaManagedAgentsDeploymentRun = await client.Beta.DeploymentRuns.Retrieve(parameters);
+
+Console.WriteLine(betaManagedAgentsDeploymentRun);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.DeploymentRuns;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+DeploymentRunRetrieveParams parameters = new() { DeploymentRunID = "deployment_run_id" };
+
+var betaManagedAgentsDeploymentRun = await client.Beta.DeploymentRuns.Retrieve(parameters);
+
+Console.WriteLine(betaManagedAgentsDeploymentRun);
 ```
 
 ## Domain types

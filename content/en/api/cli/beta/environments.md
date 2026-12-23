@@ -241,6 +241,8 @@ Create a new environment with the specified configuration.
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -443,6 +445,22 @@ ant beta:environments create \
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments create \
+  --name python-data-analysis
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments create \
+  --name python-data-analysis
+```
+
 ## List Environments
 
 `$ ant beta:environments list`
@@ -578,6 +596,8 @@ List environments with pagination support.
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -792,6 +812,20 @@ ant beta:environments list
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments list
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments list
+```
+
 ## Get Environment
 
 `$ ant beta:environments retrieve`
@@ -915,6 +949,8 @@ Retrieve a specific environment by ID.
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -1112,6 +1148,22 @@ ant beta:environments retrieve \
   "updated_at": "2026-03-15T10:00:00Z",
   "scope": "organization"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments retrieve \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments retrieve \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
 ```
 
 ## Update Environment
@@ -1352,6 +1404,8 @@ Update an existing environment's configuration.
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -1562,6 +1616,22 @@ ant beta:environments update \
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments update \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments update \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
+```
+
 ## Delete Environment
 
 `$ ant beta:environments delete`
@@ -1686,6 +1756,8 @@ Delete an environment by ID. Returns a confirmation of the deletion.
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -1743,6 +1815,22 @@ ant beta:environments delete \
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
   "type": "environment_deleted"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments delete \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments delete \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
 ```
 
 ## Archive Environment
@@ -1868,6 +1956,8 @@ Archive an environment by ID. Archived environments cannot be used to create new
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -2065,6 +2155,22 @@ ant beta:environments archive \
   "updated_at": "2026-03-15T10:00:00Z",
   "scope": "organization"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments archive \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments archive \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
 ```
 
 ## Domain types
@@ -2762,6 +2868,8 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -2895,6 +3003,24 @@ ant beta:environments:work retrieve \
   "stopped_at": "stopped_at",
   "type": "work"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work retrieve \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW \
+  --work-id work_id
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work retrieve \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW \
+  --work-id work_id
 ```
 
 ### Poll for Work
@@ -3035,6 +3161,8 @@ Long poll for work items in the queue.
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--anthropic-worker-id: optional string` (header parameter)
@@ -3151,6 +3279,22 @@ ant beta:environments:work poll \
   "stopped_at": "stopped_at",
   "type": "work"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work poll \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work poll \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
 ```
 
 ### Acknowledge Work
@@ -3281,6 +3425,8 @@ Acknowledge receipt of a work item, transitioning it from 'queued' to 'starting'
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -3394,6 +3540,24 @@ ant beta:environments:work ack \
   "stopped_at": "stopped_at",
   "type": "work"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work ack \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW \
+  --work-id work_id
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work ack \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW \
+  --work-id work_id
 ```
 
 ### Record Heartbeat
@@ -3532,6 +3696,8 @@ Record a heartbeat for a work item to maintain the lease.
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -3598,6 +3764,24 @@ ant beta:environments:work heartbeat \
   "ttl_seconds": 0,
   "type": "work_heartbeat"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work heartbeat \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW \
+  --work-id work_id
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work heartbeat \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW \
+  --work-id work_id
 ```
 
 ### Stop Work
@@ -3729,6 +3913,8 @@ Stop a work item, initiating graceful or forced shutdown.
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -3863,6 +4049,24 @@ ant beta:environments:work stop \
   "stopped_at": "stopped_at",
   "type": "work"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work stop \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW \
+  --work-id work_id
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work stop \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW \
+  --work-id work_id
 ```
 
 ### List Work Items
@@ -4001,6 +4205,8 @@ This endpoint accepts the environment key as a bearer token. It rejects a Claude
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 #### Returns
@@ -4122,6 +4328,22 @@ ant beta:environments:work list \
   ],
   "next_page": "next_page"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work list \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work list \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
 ```
 
 ### Update Work Item
@@ -4255,6 +4477,8 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -4396,6 +4620,26 @@ ant beta:environments:work update \
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work update \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW \
+  --work-id work_id \
+  --metadata '{foo: string}'
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work update \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW \
+  --work-id work_id \
+  --metadata '{foo: string}'
+```
+
 ### Get Queue Statistics
 
 `$ ant beta:environments:work stats`
@@ -4520,6 +4764,8 @@ Get statistics about the work queue for an environment.
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -4585,4 +4831,20 @@ ant beta:environments:work stats \
   "type": "work_queue_stats",
   "workers_polling": 0
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work stats \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:environments:work stats \
+  --environment-id env_011CZkZ9X2dpNyB7HsEFoRfW
 ```

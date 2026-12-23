@@ -93,13 +93,17 @@ Before you deploy a key, check the following:
 * **Your Claude Desktop policy**: in a [device's](https://claude.com/docs/third-party/claude-desktop/ssh-access.md#add-a-key-to-claude-code-managed-settings) or a host's first Claude Code managed settings, also set `parentSettingsBehavior` to `"merge"`, or they replace the [policy that Claude Desktop supplies](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#managed-configuration-on-the-remote-host). Where managed settings exist already, add the key to them and leave `parentSettingsBehavior` as it is.
 * **Running sessions**: a change to one of these keys on a device, or to `disableSideloadFlags` on a host, applies only to sessions that start after it. To stop the hooks of a session that is already running, [end its engine on the host](https://claude.com/docs/third-party/claude-desktop/ssh-disconnects.md#when-an-idle-engine-ends).
 
+> [!WARNING]
+>
+> If you rely on a key such as `pluginConfigs`, `blockedMarketplaces`, or `disableSideloadFlags` on devices to keep all plugin hooks off SSH hosts, set `allowManagedHooksOnly` or `disableAllHooks` before devices update to Claude Desktop 19.56994.0 or later. In earlier versions, such a key stops Claude Desktop from copying any plugin's hooks. From 19.56994.0, Claude Desktop can copy the hooks that Claude Code runs on the device, even with such a key set.
+
 ### When plugin hooks stay on the device
 
 A plugin runs on the host without its hooks in cases such as these:
 
 * The device gets its configuration from the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md).
 * The inference provider is the [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api.md), or Code sessions get [`code` (not `cli`) settings from a Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway-config#apply-code-settings-in-the-code-tab).
-* The device's Claude Code managed settings set a key such as `allowManagedHooksOnly`, `pluginConfigs`, or `disableSideloadFlags`.
+* The device's Claude Code managed settings keep Claude Code from running the plugin's hooks on the device, for example with `allowManagedHooksOnly` or a [`strictKnownMarketplaces`](https://code.claude.com/docs/en/settings-reference#strictknownmarketplaces) list that doesn't allow the plugin's marketplace.
 * The plugin has a [mod](https://claude.com/docs/third-party/claude-desktop/code-mods.md#claude-code-mods). Claude Desktop leaves out the whole `hooks` directory, so the mod doesn't run on the host either.
 * The plugin declares `userConfig` options or dependencies, or comes from a marketplace that the user added from a folder or file on the device.
 
@@ -122,7 +126,7 @@ A plugin's hooks aren't guaranteed to run on a host, and [some sessions start wi
 
 * **A hook that can't start on the host**: by default, the action goes ahead. To stop it instead, see [Block the action when a hook fails](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails). For a `PreToolUse` hook, the session shows this message, the first time only: `A hook of the "<plugin>" plugin gave no usable answer, so it didn't check this action.`
 * **Policy that only devices have**: Claude Code on the host doesn't read the device's Claude Code managed settings. A [policy mod](https://code.claude.com/docs/en/plugins/mods/admin#enforce-a-policy-with-a-mod-of-your-own) that those settings install isn't copied, so copied hooks run without it. Install it through each host's managed settings too.
-* **Policy on files and network**: `allowedWorkspaceFolders`, `blockReadsOutsideWorkingDirectories`, `coworkEgressAllowedHosts`, and permission rules don't apply to a command that a hook runs.
+* **Policy on files and network**: `allowedWorkspaceFolders`, `blockReadsOutsideWorkingDirectories`, `allowedEgressHosts`, and permission rules don't apply to a command that a hook runs.
 * **Marketplace lists on a host**: `strictKnownMarketplaces` and `blockedMarketplaces` in the host's managed settings don't stop a copied plugin's hooks. To stop them, set `disableSideloadFlags` there.
 * **Environment variables**: hooks run with the host's environment. A variable that only the device sets, and that Claude Desktop doesn't send, is empty on the host. A hook that deletes or writes under the path in that variable can then delete or write other files.
 * **A plugin that is turned off or removed on the device**: new sessions start without it, but running sessions can keep its hooks. To be sure that the hooks have stopped, [end the sessions' engines on the host](https://claude.com/docs/third-party/claude-desktop/ssh-disconnects.md#when-an-idle-engine-ends).

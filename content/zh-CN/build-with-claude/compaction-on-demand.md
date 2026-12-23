@@ -13,8 +13,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -25,6 +27,9 @@ featureMetadata:
   supportedPlatforms:
     Claude API: beta
     Amazon Bedrock: beta
+    Amazon Bedrock (bedrock-runtime):
+      availability: beta
+      note: 可通过 InvokeModel API 使用。请按照 `bedrock-runtime` 页面的[通过 InvokeModel 发送 beta](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#send-a-beta-through-invoke-model)部分所示，在请求体中发送该 beta。
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
     Claude Models on Google Cloud (Google managed): beta
@@ -76,7 +81,7 @@ featureMetadata:
     -H "anthropic-beta: compact-2026-09-04" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "messages": [
         {"role": "user", "content": "I am building a recipe app. Help me name the main entities in the data model."},
@@ -89,7 +94,7 @@ featureMetadata:
 
   ```bash CLI
   ant beta:messages create --beta compact-2026-09-04 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   # max_tokens 限制整个调用（包括任何思考内容），因此请为较长的摘要预留空间。
   max_tokens: 16000
   messages:
@@ -122,7 +127,7 @@ featureMetadata:
   ]
 
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       # max_tokens 限制的是整个调用（包括所有思考内容），因此请为较长的摘要预留空间。
       max_tokens=16000,
       betas=["compact-2026-09-04"],
@@ -149,7 +154,7 @@ featureMetadata:
   ];
 
   const response = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     // max_tokens 限制整个调用（包括任何思考内容），因此请为较长的摘要预留空间。
     max_tokens: 16000,
     betas: ["compact-2026-09-04"],
@@ -181,7 +186,7 @@ featureMetadata:
 
   var response = await client.Beta.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       // MaxTokens 限制整个调用（包括任何思考内容）的令牌数，因此请为较长的摘要预留空间。
       MaxTokens = 16000,
       Betas = [AnthropicBeta.Compact2026_09_04],
@@ -204,7 +209,7 @@ featureMetadata:
   }
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	// MaxTokens 限制整个调用（包括所有思考内容），因此请为较长的摘要预留空间。
   	MaxTokens: 16000,
   	Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaCompact2026_09_04},
@@ -228,7 +233,7 @@ featureMetadata:
       var client = AnthropicOkHttpClient.fromEnv();
 
       var params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           // maxTokens 限制的是整个调用（包括任何思考内容），因此请为较长的摘要预留足够空间。
           .maxTokens(16000)
           .addBeta(AnthropicBeta.COMPACT_2026_09_04)
@@ -264,7 +269,7 @@ featureMetadata:
   ];
 
   $response = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       // maxTokens 限制整个调用（包括任何思考内容），因此请为较长的摘要预留足够空间。
       maxTokens: 16000,
       betas: [AnthropicBeta::COMPACT_2026_09_04],
@@ -291,7 +296,7 @@ featureMetadata:
   ]
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     # max_tokens 限制的是整个调用（包括所有思考内容），因此请为较长的摘要预留空间。
     max_tokens: 16000,
     betas: [Anthropic::AnthropicBeta::COMPACT_2026_09_04],
@@ -324,7 +329,7 @@ featureMetadata:
   ];
 
   // max_tokens 限制整个调用（包括所有思考内容），因此请为较长的摘要预留空间。
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, history, 16_000)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, history, 16_000)
       .add_beta(AnthropicBeta::Compact2026_09_04)
       .compaction(BetaCompactionConfig::summarize());
   let response = client.beta().messages().create(params).await?;
@@ -341,7 +346,7 @@ API 会对请求中的每条消息进行一次总结。它单独返回该块，�
   "id": "msg_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "content": [
     {
       "type": "compaction",
@@ -366,6 +371,8 @@ API 会对请求中的每条消息进行一次总结。它单独返回该块，�
 
 请求的 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 限制的是整个调用，包括摘要之前的任何思考。达到该限制的调用[不会返回摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#when-no-summary-comes-back)。本示例允许 16,000 个令牌。
 
+Claude Opus 5.6 会编写较长的摘要，因此在该模型上请将限制设置为至少 16,000。在 `xhigh` 或 `max` [effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)下，请将其设置为至少 64,000，并[对响应进行流式传输](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)。
+
 ### 在发送之前检查请求
 
 压缩请求有以下要求：
@@ -383,7 +390,7 @@ API 会对请求中的每条消息进行一次总结。它单独返回该块，�
 
 ```json
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "max_tokens": 2048,
   "messages": [
     {
@@ -470,7 +477,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
   for turn, question in enumerate(QUESTIONS, start=1):
       history.append({"role": "user", "content": question})
       response = client.beta.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=8192,
           system=SYSTEM,
           betas=["compact-2026-09-04"],
@@ -482,7 +489,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
       conversation_tokens = response.usage.input_tokens + response.usage.output_tokens
       if conversation_tokens > COMPACT_AT_TOKENS and turn < len(QUESTIONS):
           summary = client.beta.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=16000,
               system=SYSTEM,
               betas=["compact-2026-09-04"],
@@ -520,7 +527,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
     const turn = index + 1;
     history.push({ role: "user", content: question });
     const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 8192,
       system: systemPrompt,
       betas: ["compact-2026-09-04"],
@@ -532,7 +539,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
     const conversationTokens = response.usage.input_tokens + response.usage.output_tokens;
     if (conversationTokens > compactAtTokens && turn < questions.length) {
       const summary = await client.beta.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 16000,
         system: systemPrompt,
         betas: ["compact-2026-09-04"],
@@ -577,7 +584,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
       history.Add(new BetaUserMessageParam { Content = question });
       var response = await client.Beta.Messages.Create(new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 8192,
           System = SystemPrompt,
           Betas = [AnthropicBeta.Compact2026_09_04],
@@ -594,7 +601,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
       {
           var summary = await client.Beta.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 16000,
               System = SystemPrompt,
               Betas = [AnthropicBeta.Compact2026_09_04],
@@ -640,7 +647,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
   	turn := index + 1
   	history = append(history, anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(question)))
   	response, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 8192,
   		System:    system,
   		Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaCompact2026_09_04},
@@ -655,7 +662,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
   	conversationTokens := response.Usage.InputTokens + response.Usage.OutputTokens
   	if conversationTokens > compactAtTokens && turn < len(questions) {
   		summary, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  			Model:     anthropic.ModelClaudeOpus5_5,
+  			Model:     anthropic.ModelClaudeOpus5_6,
   			MaxTokens: 16000,
   			System:    system,
   			Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaCompact2026_09_04},
@@ -704,7 +711,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
       for (int turn = 1; turn <= questions.size(); turn++) {
           history.add(BetaMessageParam.ofUser(questions.get(turn - 1)));
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(8192)
               .system(SYSTEM)
               .addBeta(AnthropicBeta.COMPACT_2026_09_04)
@@ -717,7 +724,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
           long conversationTokens = response.usage().inputTokens() + response.usage().outputTokens();
           if (conversationTokens > COMPACT_AT_TOKENS && turn < questions.size()) {
               var summaryParams = MessageCreateParams.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
+                  .model(Model.CLAUDE_OPUS_5_6)
                   .maxTokens(16000)
                   .system(SYSTEM)
                   .addBeta(AnthropicBeta.COMPACT_2026_09_04)
@@ -764,7 +771,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
       $turn = $index + 1;
       $history[] = BetaMessageParam::with(role: Role::USER, content: $question);
       $response = $client->beta->messages->create(
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           maxTokens: 8192,
           system: SYSTEM,
           betas: [AnthropicBeta::COMPACT_2026_09_04],
@@ -776,7 +783,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
       $conversationTokens = $response->usage->inputTokens + $response->usage->outputTokens;
       if ($conversationTokens > COMPACT_AT_TOKENS && $turn < count($questions)) {
           $summary = $client->beta->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 16000,
               system: SYSTEM,
               betas: [AnthropicBeta::COMPACT_2026_09_04],
@@ -813,7 +820,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
   questions.each.with_index(1) do |question, turn|
     history << { role: "user", content: question }
     response = client.beta.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 8192,
       system_: SYSTEM,
       betas: [Anthropic::AnthropicBeta::COMPACT_2026_09_04],
@@ -825,7 +832,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
     conversation_tokens = response.usage.input_tokens + response.usage.output_tokens
     if conversation_tokens > COMPACT_AT_TOKENS && turn < questions.length
       summary = client.beta.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 16000,
         system_: SYSTEM,
         betas: [Anthropic::AnthropicBeta::COMPACT_2026_09_04],
@@ -868,7 +875,7 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
       "Which fields should have default values?",
   ];
 
-  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [], 8192)
+  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_6, [], 8192)
       .system(SYSTEM)
       .add_beta(AnthropicBeta::Compact2026_09_04);
   for (turn, question) in (1..).zip(questions) {
@@ -928,6 +935,8 @@ SDK [tool runner](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-u
 
 无论是否提供 `instructions`，总结器都会读取整个对话，包括之前的思考。在您的 `instructions` 中，请说明摘要必须保留哪些内容，并告诉模型不要调用工具。总结调用与其他任何请求一样，在相同的安全保障措施下运行。
 
+在 Claude Opus 5.6 和 Claude Sonnet 5.6 上，默认提示会告诉 Claude 省略您的系统提示或系统消息中声明不得透露的值。它还会要求保留保护每个值的规则，并允许摘要包含用户分享的内容。请在您自己的提示中给出相同的指令。摘要仍可能包含机密值，因此请不要向最终用户展示它。
+
 ## 处理缺失的摘要或错误
 
 只有当总结调用以文本正常结束且没有工具调用时，才会生成摘要。否则，响应仍然是 200，但 `content` 为空，因此请在查找该块之前检查 `stop_reason`。该调用仍会计费并在 `usage.iterations` 中报告；如果根本无法进行调用，则用量为零。`stop_reason` 是总结调用结束时的停止原因。在所有情况下，您都可以在没有摘要的情况下继续，并稍后再压缩。
@@ -986,7 +995,7 @@ SDK [tool runner](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-u
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Mythos Preview、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Mythos Preview、[Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
 
 #### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
 
@@ -994,23 +1003,31 @@ SDK [tool runner](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-u
 | ----- | ----- | ----- |
 | [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
 
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+1. 可通过 InvokeModel API 使用。请按照 `bedrock-runtime` 页面的[通过 InvokeModel 发送 beta](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#send-a-beta-through-invoke-model)部分所示，在请求体中发送该 beta。
+
 #### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
 
 #### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
 
 #### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
 
 ### 所需的 beta 请求头
 

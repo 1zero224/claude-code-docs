@@ -3034,6 +3034,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                               See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                              - `ClaudeOpus5_6("claude-opus-5-6")`
+
+                                Powerful intelligence for coding, knowledge work, and long-running agents
+
+                              - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+                                Efficient model for coding and agents
+
                               - `ClaudeFable5_2("claude-fable-5-2")`
 
                                 Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3893,6 +3901,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `Updates("updates")`
 
+                - `Titles("titles")`
+
             - `class BetaThinkingConfigDisabled`
 
               - `JsonElement Type = "disabled"`
@@ -3918,6 +3928,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                 - `Omitted("omitted")`
 
                 - `Updates("updates")`
+
+                - `Titles("titles")`
 
         - `JsonElement`
 
@@ -4385,6 +4397,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string userProfileID` (header parameter)
@@ -4726,6 +4740,374 @@ Console.WriteLine(betaMessageBatch);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using Anthropic.Models.Beta.Messages.Batches;
+using Messages = Anthropic.Models.Beta.Messages;
+using ModelsMessages = Anthropic.Models.Messages;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+BatchCreateParams parameters = new()
+{
+    Requests =
+    [
+        new()
+        {
+            CustomID = "my-custom-id-1",
+            Params = new()
+            {
+                MaxTokens = 1024,
+                Messages = [new Messages::BetaUserMessageParam("Hello, world")],
+                Model = ModelsMessages::Model.ClaudeOpus5_5,
+                BillingPolicy = new() { BillTo = Messages::BetaBillTo.Self },
+                CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                Compaction = new() { Instructions = "instructions" },
+                Container = new Messages::BetaContainerParams()
+                {
+                    ID = "id",
+                    Skills =
+                    [
+                        new()
+                        {
+                            SkillID = "pdf",
+                            Type = Messages::BetaSkillParamsType.Anthropic,
+                            Version = "latest",
+                        },
+                    ],
+                },
+                ContextManagement = new()
+                {
+                    Edits =
+                    [
+                        new Messages::BetaClearToolUses20250919Edit()
+                        {
+                            ClearAtLeast = new(0),
+                            ClearToolInputs = true,
+                            ExcludeTools = ["string"],
+                            Keep = new(0),
+                            Trigger = new Messages::BetaInputTokensTrigger(1),
+                        },
+                    ],
+                },
+                Diagnostics = new() { PreviousMessageID = "previous_message_id" },
+                FallbackCreditToken = "x",
+                Fallbacks = new Messages::Default(),
+                InferenceGeo = "inference_geo",
+                McpServers =
+                [
+                    new()
+                    {
+                        Name = "name",
+                        Url = "url",
+                        AuthorizationToken = "authorization_token",
+                        ToolConfiguration = new() { AllowedTools = ["string"], Enabled = true },
+                    },
+                ],
+                Metadata = new() { UserID = "13803d75-b4b5-4c3e-b2a2-6f21399b021b" },
+                OutputConfig = new()
+                {
+                    Effort = Messages::Effort.Low,
+                    Format = new()
+                    {
+                        Schema = new Dictionary<string, JsonElement>()
+                        {
+                            { "foo", JsonSerializer.SerializeToElement("bar") },
+                        },
+                    },
+                    TaskBudget = new() { Total = 1024, Remaining = 0 },
+                },
+                OutputFormat = new()
+                {
+                    Schema = new Dictionary<string, JsonElement>()
+                    {
+                        { "foo", JsonSerializer.SerializeToElement("bar") },
+                    },
+                },
+                ServiceTier = ServiceTier.Auto,
+                Speed = Speed.Standard,
+                StopSequences = ["string"],
+                Stream = false,
+                System = new(
+                    [
+                        new Messages::BetaTextBlockParam()
+                        {
+                            Text = "Today's date is 2024-06-01.",
+                            CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                            Citations =
+                            [
+                                new Messages::BetaCitationCharLocationParam()
+                                {
+                                    CitedText = "The grass is green. The sky is blue.",
+                                    DocumentIndex = 0,
+                                    DocumentTitle = "x",
+                                    EndCharIndex = 0,
+                                    StartCharIndex = 0,
+                                },
+                            ],
+                        },
+                    ]
+                ),
+                Thinking = new Messages::BetaThinkingConfigAdaptive()
+                {
+                    BlockBinding = new()
+                    {
+                        PrefixMismatchBehavior = Messages::BetaThinkingPrefixMismatchBehavior.Error,
+                    },
+                    Display = Messages::Display.Summarized,
+                },
+                Thread = new Messages::BetaThreadCreateParams(),
+                ToolChoice = new Messages::BetaToolChoiceAuto() { DisableParallelToolUse = true },
+                Tools =
+                [
+                    new Messages::BetaTool()
+                    {
+                        InputSchema = new()
+                        {
+                            Properties = new Dictionary<string, JsonElement>()
+                            {
+                                {
+                                    "location",
+                                    JsonSerializer.Deserialize<JsonElement>(
+                                        """
+                                        {
+                                          "description": "The city and state, e.g. San Francisco, CA",
+                                          "type": "string"
+                                        }
+                                        """
+                                    )
+                                },
+                                {
+                                    "unit",
+                                    JsonSerializer.Deserialize<JsonElement>(
+                                        """
+                                        {
+                                          "description": "Unit for the output - one of (celsius, fahrenheit)",
+                                          "type": "string"
+                                        }
+                                        """
+                                    )
+                                },
+                            },
+                            Required = ["location"],
+                        },
+                        Name = "name",
+                        AllowedCallers = [Messages::BetaToolAllowedCaller.Direct],
+                        CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                        DeferLoading = true,
+                        Description = "Get the current weather in a given location",
+                        EagerInputStreaming = true,
+                        InputExamples =
+                        [
+                            new Dictionary<string, JsonElement>()
+                            {
+                                { "foo", JsonSerializer.SerializeToElement("bar") },
+                            },
+                        ],
+                        Strict = true,
+                        Type = Messages::BetaToolType.Custom,
+                    },
+                ],
+            },
+        },
+    ],
+};
+
+var betaMessageBatch = await client.Beta.Messages.Batches.Create(parameters);
+
+Console.WriteLine(betaMessageBatch);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using Anthropic.Models.Beta.Messages.Batches;
+using Messages = Anthropic.Models.Beta.Messages;
+using ModelsMessages = Anthropic.Models.Messages;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+BatchCreateParams parameters = new()
+{
+    Requests =
+    [
+        new()
+        {
+            CustomID = "my-custom-id-1",
+            Params = new()
+            {
+                MaxTokens = 1024,
+                Messages = [new Messages::BetaUserMessageParam("Hello, world")],
+                Model = ModelsMessages::Model.ClaudeOpus5_5,
+                BillingPolicy = new() { BillTo = Messages::BetaBillTo.Self },
+                CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                Compaction = new() { Instructions = "instructions" },
+                Container = new Messages::BetaContainerParams()
+                {
+                    ID = "id",
+                    Skills =
+                    [
+                        new()
+                        {
+                            SkillID = "pdf",
+                            Type = Messages::BetaSkillParamsType.Anthropic,
+                            Version = "latest",
+                        },
+                    ],
+                },
+                ContextManagement = new()
+                {
+                    Edits =
+                    [
+                        new Messages::BetaClearToolUses20250919Edit()
+                        {
+                            ClearAtLeast = new(0),
+                            ClearToolInputs = true,
+                            ExcludeTools = ["string"],
+                            Keep = new(0),
+                            Trigger = new Messages::BetaInputTokensTrigger(1),
+                        },
+                    ],
+                },
+                Diagnostics = new() { PreviousMessageID = "previous_message_id" },
+                FallbackCreditToken = "x",
+                Fallbacks = new Messages::Default(),
+                InferenceGeo = "inference_geo",
+                McpServers =
+                [
+                    new()
+                    {
+                        Name = "name",
+                        Url = "url",
+                        AuthorizationToken = "authorization_token",
+                        ToolConfiguration = new() { AllowedTools = ["string"], Enabled = true },
+                    },
+                ],
+                Metadata = new() { UserID = "13803d75-b4b5-4c3e-b2a2-6f21399b021b" },
+                OutputConfig = new()
+                {
+                    Effort = Messages::Effort.Low,
+                    Format = new()
+                    {
+                        Schema = new Dictionary<string, JsonElement>()
+                        {
+                            { "foo", JsonSerializer.SerializeToElement("bar") },
+                        },
+                    },
+                    TaskBudget = new() { Total = 1024, Remaining = 0 },
+                },
+                OutputFormat = new()
+                {
+                    Schema = new Dictionary<string, JsonElement>()
+                    {
+                        { "foo", JsonSerializer.SerializeToElement("bar") },
+                    },
+                },
+                ServiceTier = ServiceTier.Auto,
+                Speed = Speed.Standard,
+                StopSequences = ["string"],
+                Stream = false,
+                System = new(
+                    [
+                        new Messages::BetaTextBlockParam()
+                        {
+                            Text = "Today's date is 2024-06-01.",
+                            CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                            Citations =
+                            [
+                                new Messages::BetaCitationCharLocationParam()
+                                {
+                                    CitedText = "The grass is green. The sky is blue.",
+                                    DocumentIndex = 0,
+                                    DocumentTitle = "x",
+                                    EndCharIndex = 0,
+                                    StartCharIndex = 0,
+                                },
+                            ],
+                        },
+                    ]
+                ),
+                Thinking = new Messages::BetaThinkingConfigAdaptive()
+                {
+                    BlockBinding = new()
+                    {
+                        PrefixMismatchBehavior = Messages::BetaThinkingPrefixMismatchBehavior.Error,
+                    },
+                    Display = Messages::Display.Summarized,
+                },
+                Thread = new Messages::BetaThreadCreateParams(),
+                ToolChoice = new Messages::BetaToolChoiceAuto() { DisableParallelToolUse = true },
+                Tools =
+                [
+                    new Messages::BetaTool()
+                    {
+                        InputSchema = new()
+                        {
+                            Properties = new Dictionary<string, JsonElement>()
+                            {
+                                {
+                                    "location",
+                                    JsonSerializer.Deserialize<JsonElement>(
+                                        """
+                                        {
+                                          "description": "The city and state, e.g. San Francisco, CA",
+                                          "type": "string"
+                                        }
+                                        """
+                                    )
+                                },
+                                {
+                                    "unit",
+                                    JsonSerializer.Deserialize<JsonElement>(
+                                        """
+                                        {
+                                          "description": "Unit for the output - one of (celsius, fahrenheit)",
+                                          "type": "string"
+                                        }
+                                        """
+                                    )
+                                },
+                            },
+                            Required = ["location"],
+                        },
+                        Name = "name",
+                        AllowedCallers = [Messages::BetaToolAllowedCaller.Direct],
+                        CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                        DeferLoading = true,
+                        Description = "Get the current weather in a given location",
+                        EagerInputStreaming = true,
+                        InputExamples =
+                        [
+                            new Dictionary<string, JsonElement>()
+                            {
+                                { "foo", JsonSerializer.SerializeToElement("bar") },
+                            },
+                        ],
+                        Strict = true,
+                        Type = Messages::BetaToolType.Custom,
+                    },
+                ],
+            },
+        },
+    ],
+};
+
+var betaMessageBatch = await client.Beta.Messages.Batches.Create(parameters);
+
+Console.WriteLine(betaMessageBatch);
+```
+
 ## Retrieve a Message Batch
 
 `BetaMessageBatch Beta.Messages.Batches.Retrieve(parameters, cancellationToken = default)`
@@ -4855,6 +5237,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -5010,6 +5394,40 @@ Console.WriteLine(betaMessageBatch);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+BatchRetrieveParams parameters = new() { MessageBatchID = "message_batch_id" };
+
+var betaMessageBatch = await client.Beta.Messages.Batches.Retrieve(parameters);
+
+Console.WriteLine(betaMessageBatch);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+BatchRetrieveParams parameters = new() { MessageBatchID = "message_batch_id" };
+
+var betaMessageBatch = await client.Beta.Messages.Batches.Retrieve(parameters);
+
+Console.WriteLine(betaMessageBatch);
+```
+
 ## List Message Batches
 
 `BatchListPage Beta.Messages.Batches.List(parameters, cancellationToken = default)`
@@ -5151,6 +5569,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -5315,6 +5735,44 @@ await foreach (var item in page.Paginate())
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+BatchListParams parameters = new();
+
+var page = await client.Beta.Messages.Batches.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+BatchListParams parameters = new();
+
+var page = await client.Beta.Messages.Batches.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
 ## Cancel a Message Batch
 
 `BetaMessageBatch Beta.Messages.Batches.Cancel(parameters, cancellationToken = default)`
@@ -5446,6 +5904,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -5601,6 +6061,40 @@ Console.WriteLine(betaMessageBatch);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+BatchCancelParams parameters = new() { MessageBatchID = "message_batch_id" };
+
+var betaMessageBatch = await client.Beta.Messages.Batches.Cancel(parameters);
+
+Console.WriteLine(betaMessageBatch);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+BatchCancelParams parameters = new() { MessageBatchID = "message_batch_id" };
+
+var betaMessageBatch = await client.Beta.Messages.Batches.Cancel(parameters);
+
+Console.WriteLine(betaMessageBatch);
+```
+
 ## Delete a Message Batch
 
 `BetaDeletedMessageBatch Beta.Messages.Batches.Delete(parameters, cancellationToken = default)`
@@ -5733,6 +6227,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -5794,6 +6290,40 @@ Console.WriteLine(betaDeletedMessageBatch);
   "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+BatchDeleteParams parameters = new() { MessageBatchID = "message_batch_id" };
+
+var betaDeletedMessageBatch = await client.Beta.Messages.Batches.Delete(parameters);
+
+Console.WriteLine(betaDeletedMessageBatch);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+BatchDeleteParams parameters = new() { MessageBatchID = "message_batch_id" };
+
+var betaDeletedMessageBatch = await client.Beta.Messages.Batches.Delete(parameters);
+
+Console.WriteLine(betaDeletedMessageBatch);
 ```
 
 ## Retrieve Message Batch results
@@ -5927,6 +6457,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -8612,6 +9144,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+                            Powerful intelligence for coding, knowledge work, and long-running agents
+
+                          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+                            Efficient model for coding and agents
+
                           - `ClaudeFable5_2("claude-fable-5-2")`
 
                             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -9233,19 +9773,20 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         - `required BetaStopReason? StopReason`
 
-          The reason that we stopped.
+          The reason the response stopped.
 
-          This may be one the following values:
+          Possible values:
 
-          * `"end_turn"`: the model reached a natural stopping point
-          * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-          * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-          * `"tool_use"`: the model invoked one or more tools
-          * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-          * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-          * `"model_context_window_exceeded"`: we exceeded the model's context window
+          * `"end_turn"`: The model reached a natural stopping point.
+          * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+          * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+          * `"tool_use"`: The model called one or more tools.
+          * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+          * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+          * `"model_context_window_exceeded"`: The model reached its context window limit.
+          * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-          In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+          This value is null only in the `message_start` event of a streaming response.
 
           - `EndTurn("end_turn")`
 
@@ -9262,6 +9803,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
           - `Refusal("refusal")`
 
           - `ModelContextWindowExceeded("model_context_window_exceeded")`
+
+          - `SchemaEnforcementFailed("schema_enforcement_failed")`
 
         - `required string? StopSequence`
 
@@ -9855,6 +10398,50 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ```csharp
 using System;
 using Anthropic.Models.Beta.Messages.Batches;
+
+BatchResultsParams parameters = new() { MessageBatchID = "message_batch_id" };
+
+await foreach (
+    var betaMessageBatchIndividualResponse in client.Beta.Messages.Batches.ResultsStreaming(
+        parameters
+    )
+)
+{
+    Console.WriteLine(betaMessageBatchIndividualResponse);
+}
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+BatchResultsParams parameters = new() { MessageBatchID = "message_batch_id" };
+
+await foreach (
+    var betaMessageBatchIndividualResponse in client.Beta.Messages.Batches.ResultsStreaming(
+        parameters
+    )
+)
+{
+    Console.WriteLine(betaMessageBatchIndividualResponse);
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages.Batches;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
 
 BatchResultsParams parameters = new() { MessageBatchID = "message_batch_id" };
 
@@ -12780,6 +13367,14 @@ await foreach (
 
                           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+                            Powerful intelligence for coding, knowledge work, and long-running agents
+
+                          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+                            Efficient model for coding and agents
+
                           - `ClaudeFable5_2("claude-fable-5-2")`
 
                             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -13401,19 +13996,20 @@ await foreach (
 
         - `required BetaStopReason? StopReason`
 
-          The reason that we stopped.
+          The reason the response stopped.
 
-          This may be one the following values:
+          Possible values:
 
-          * `"end_turn"`: the model reached a natural stopping point
-          * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-          * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-          * `"tool_use"`: the model invoked one or more tools
-          * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-          * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-          * `"model_context_window_exceeded"`: we exceeded the model's context window
+          * `"end_turn"`: The model reached a natural stopping point.
+          * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+          * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+          * `"tool_use"`: The model called one or more tools.
+          * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+          * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+          * `"model_context_window_exceeded"`: The model reached its context window limit.
+          * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-          In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+          This value is null only in the `message_start` event of a streaming response.
 
           - `EndTurn("end_turn")`
 
@@ -13430,6 +14026,8 @@ await foreach (
           - `Refusal("refusal")`
 
           - `ModelContextWindowExceeded("model_context_window_exceeded")`
+
+          - `SchemaEnforcementFailed("schema_enforcement_failed")`
 
         - `required string? StopSequence`
 
@@ -16700,6 +17298,14 @@ await foreach (
 
                         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+                          Powerful intelligence for coding, knowledge work, and long-running agents
+
+                        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+                          Efficient model for coding and agents
+
                         - `ClaudeFable5_2("claude-fable-5-2")`
 
                           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -17321,19 +17927,20 @@ await foreach (
 
       - `required BetaStopReason? StopReason`
 
-        The reason that we stopped.
+        The reason the response stopped.
 
-        This may be one the following values:
+        Possible values:
 
-        * `"end_turn"`: the model reached a natural stopping point
-        * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-        * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-        * `"tool_use"`: the model invoked one or more tools
-        * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-        * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-        * `"model_context_window_exceeded"`: we exceeded the model's context window
+        * `"end_turn"`: The model reached a natural stopping point.
+        * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+        * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+        * `"tool_use"`: The model called one or more tools.
+        * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+        * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+        * `"model_context_window_exceeded"`: The model reached its context window limit.
+        * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-        In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+        This value is null only in the `message_start` event of a streaming response.
 
         - `EndTurn("end_turn")`
 
@@ -17350,6 +17957,8 @@ await foreach (
         - `Refusal("refusal")`
 
         - `ModelContextWindowExceeded("model_context_window_exceeded")`
+
+        - `SchemaEnforcementFailed("schema_enforcement_failed")`
 
       - `required string? StopSequence`
 
@@ -20582,6 +21191,14 @@ await foreach (
 
                       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                      - `ClaudeOpus5_6("claude-opus-5-6")`
+
+                        Powerful intelligence for coding, knowledge work, and long-running agents
+
+                      - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+                        Efficient model for coding and agents
+
                       - `ClaudeFable5_2("claude-fable-5-2")`
 
                         Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -21203,19 +21820,20 @@ await foreach (
 
     - `required BetaStopReason? StopReason`
 
-      The reason that we stopped.
+      The reason the response stopped.
 
-      This may be one the following values:
+      Possible values:
 
-      * `"end_turn"`: the model reached a natural stopping point
-      * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-      * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-      * `"tool_use"`: the model invoked one or more tools
-      * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-      * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-      * `"model_context_window_exceeded"`: we exceeded the model's context window
+      * `"end_turn"`: The model reached a natural stopping point.
+      * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+      * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+      * `"tool_use"`: The model called one or more tools.
+      * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+      * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+      * `"model_context_window_exceeded"`: The model reached its context window limit.
+      * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-      In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+      This value is null only in the `message_start` event of a streaming response.
 
       - `EndTurn("end_turn")`
 
@@ -21232,6 +21850,8 @@ await foreach (
       - `Refusal("refusal")`
 
       - `ModelContextWindowExceeded("model_context_window_exceeded")`
+
+      - `SchemaEnforcementFailed("schema_enforcement_failed")`
 
     - `required string? StopSequence`
 

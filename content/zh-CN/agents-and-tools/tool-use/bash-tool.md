@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -58,7 +60,7 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -77,7 +79,7 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --tool '{type: bash_20250124, name: bash}' \
     --message '{role: user, content: List all Python files in the current directory.}'
@@ -87,7 +89,7 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[{"type": "bash_20250124", "name": "bash"}],
       messages=[
@@ -102,7 +104,7 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [{ type: "bash_20250124", name: "bash" }],
     messages: [
@@ -122,7 +124,7 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = [new ToolBash20250124()],
           Messages =
@@ -139,7 +141,7 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfBashTool20250124: &anthropic.ToolBash20250124Param{}},
@@ -162,7 +164,7 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
 
       Message response = client.messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .addTool(ToolBash20250124.builder().build())
               .addUserMessage("List all Python files in the current directory.")
@@ -180,7 +182,7 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       tools: [new ToolBash20250124()],
       messages: [
@@ -195,7 +197,7 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [{type: "bash_20250124", name: "bash"}],
     messages: [
@@ -211,7 +213,7 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
 
   let question = MessageParam::user("List all Python files in the current directory.");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .add_tool(ToolBash20250124::new())
@@ -226,7 +228,7 @@ Claude 会以 `stop_reason: "tool_use"` 和一个 `tool_use` 块进行响应，�
 ```json Output
 {
   "id": "msg_01XAbCDeFgHiJkLmNoPQrStU",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "tool_use",
   "role": "assistant",
   "content": [
@@ -1016,7 +1018,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
         -H "x-api-key: $ANTHROPIC_API_KEY" \
         -H "anthropic-version: 2026-10-21" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "tools": [
             {
@@ -1058,7 +1060,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       tools:
         - type: bash_20250124
@@ -1087,7 +1089,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       client = anthropic.Anthropic()
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           tools=[{"type": "bash_20250124", "name": "bash"}],
           messages=[
@@ -1123,7 +1125,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       const client = new Anthropic();
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         tools: [{ type: "bash_20250124", name: "bash" }],
         messages: [
@@ -1164,7 +1166,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       var response = await client.Messages.Create(
           new()
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Tools = [new ToolBash20250124()],
               Messages =
@@ -1207,7 +1209,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       client := anthropic.NewClient()
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	Tools: []anthropic.ToolUnionParam{
       		{OfBashTool20250124: &anthropic.ToolBash20250124Param{}},
@@ -1248,7 +1250,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
           AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
           MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .addTool(ToolBash20250124.builder().build())
               .addUserMessage("List all Python files in the current directory.")
@@ -1291,7 +1293,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       $client = new Client();
 
       $response = $client->messages->create(
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           maxTokens: 1024,
           tools: [new ToolBash20250124()],
           messages: [
@@ -1327,7 +1329,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       client = Anthropic::Client.new
 
       response = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         tools: [{type: "bash_20250124", name: "bash"}],
         messages: [
@@ -1375,7 +1377,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       ];
 
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages(messages)
           .add_tool(ToolBash20250124::new())

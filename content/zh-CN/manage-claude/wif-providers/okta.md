@@ -107,7 +107,7 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello, Claude"}]
     }'
@@ -129,7 +129,7 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
   # 如果规则对所有工作区或多个工作区启用，请将 ANTHROPIC_PROFILE
   # 设置为一个设置了 workspace_id 的联合配置文件。
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -167,7 +167,7 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
   )
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -207,7 +207,7 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
   });
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }]
   });
@@ -234,7 +234,7 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
 
   var message = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }],
   });
@@ -324,7 +324,7 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
   		}),
   	)
   	message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -400,7 +400,7 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
           .build();
 
       var message = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessage("Hello, Claude")
           .build());
@@ -450,7 +450,7 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
   );
 
   $message = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
   );
@@ -486,7 +486,7 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
   )
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{role: "user", content: "Hello, Claude"}]
   )
@@ -542,7 +542,7 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
 
       let question = MessageParam::user("Hello, Claude");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();

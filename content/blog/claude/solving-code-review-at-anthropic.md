@@ -213,7 +213,7 @@ Most of the pieces to do this with your team exist today.
 
 - Write down risk tiers, set from the change rather than the author; start strict and loosen with evidence.
 - Keep the lighter approval paths for authors you trust.
-- Use CODEOWNERS and branch protection so auth, billing, CI and release workflows, and installers always need a person.
+- Use [CODEOWNERS and branch protection](https://claude.dev/blog/rethinking-claude-code-best-practices/#protect-your-checks) so auth, billing, CI and release workflows, and installers always need a person.
 - Never let a bot's approval replace a required human's; dismiss approvals on new commits.
 
 ### Merge and after

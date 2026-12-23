@@ -163,7 +163,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(prompt: str):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": prompt}],
           )
@@ -206,7 +206,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       async function getCompletion(prompt: string): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: prompt }]
         });
@@ -248,7 +248,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = prompt }],
           });
@@ -318,7 +318,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       func getCompletion(prompt string) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -371,7 +371,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       String getCompletion(String prompt) {
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(prompt)
               .build();
@@ -411,7 +411,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       function getCompletion(Client $client, string $prompt): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -471,7 +471,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(client, prompt)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -501,7 +501,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       async fn get_completion(client: &Client, prompt: &str) -> anthropic::Result<String> {
           let question = MessageParam::user(prompt);
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages([question])
               .build();
@@ -592,7 +592,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(prompt: str):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=2048,
               messages=[{"role": "user", "content": prompt}],
           )
@@ -648,7 +648,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       async function getCompletion(prompt: string): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 2048,
           messages: [{ role: "user", content: prompt }]
         });
@@ -729,7 +729,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 2048,
               Messages = [new UserMessageParam { Content = prompt }],
           });
@@ -821,7 +821,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       func getCompletion(prompt string) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 2048,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -930,7 +930,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       String getCompletion(String prompt) {
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(2048L)
               .addUserMessage(prompt)
               .build();
@@ -1002,7 +1002,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       function getCompletion(Client $client, string $prompt): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 2048,
               messages: [
                   [
@@ -1076,7 +1076,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(client, prompt)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 2048,
           messages: [
             {
@@ -1139,7 +1139,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(prompt: str):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": prompt}],
           )
@@ -1184,7 +1184,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       async function getCompletion(prompt: string): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: prompt }]
         });
@@ -1254,7 +1254,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = prompt }],
           });
@@ -1352,7 +1352,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       func getCompletion(prompt string) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -1438,7 +1438,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       String getCompletion(String prompt) {
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(prompt)
               .build();
@@ -1505,7 +1505,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       function getCompletion(Client $client, string $prompt): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -1589,7 +1589,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(client, prompt)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -1643,7 +1643,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       async fn get_completion(client: &Client, prompt: &str) -> anthropic::Result<String> {
           let question = MessageParam::user(prompt);
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages([question])
               .build();
@@ -1742,7 +1742,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(prompt: str):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=2048,
               messages=[{"role": "user", "content": prompt}],
           )
@@ -1758,7 +1758,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
           # 通常最佳做法是使用与生成被评估输出的模型不同的模型进行评估
           response = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": tone_prompt}],
           )
@@ -1799,7 +1799,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       async function getCompletion(prompt: string): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 2048,
           messages: [{ role: "user", content: prompt }]
         });
@@ -1816,7 +1816,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
         // 最佳实践通常是使用与生成被评估输出所用模型不同的模型进行评估
         const response = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: tonePrompt }]
         });
@@ -1858,7 +1858,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 2048,
               Messages = [new UserMessageParam { Content = prompt }],
           });
@@ -1878,7 +1878,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
           // 最佳实践通常是使用与生成被评估输出的模型不同的模型进行评估
           var response = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = tonePrompt }],
           });
@@ -1939,7 +1939,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       func getCompletion(prompt string) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 2048,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -1960,7 +1960,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       	// 最佳实践通常是使用与生成被评估输出的模型不同的模型进行评估
       	response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(tonePrompt)),
@@ -2012,7 +2012,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       String getCompletion(String prompt) {
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(2048L)
               .addUserMessage(prompt)
               .build();
@@ -2029,7 +2029,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
           // 通常最佳做法是使用与生成被评估输出的模型不同的模型进行评估
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(tonePrompt)
               .build();
@@ -2063,7 +2063,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       function getCompletion(Client $client, string $prompt): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 2048,
               messages: [
                   [
@@ -2087,7 +2087,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
           // 通常最佳做法是使用与生成被评估输出的模型不同的模型进行评估
           $response = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -2141,7 +2141,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(client, prompt)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 2048,
           messages: [
             {
@@ -2164,7 +2164,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
         # 通常最佳实践是使用与生成被评估输出的模型不同的模型进行评估
         response = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -2187,7 +2187,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       async fn get_completion(client: &Client, prompt: &str) -> anthropic::Result<String> {
           let question = MessageParam::user(prompt);
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(2048)
               .messages([question])
               .build();
@@ -2212,7 +2212,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
           // （即用于生成被评估输出的模型）
           let question = MessageParam::user(tone_prompt);
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages([question])
               .build();
@@ -2286,7 +2286,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(prompt: str):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": prompt}],
           )
@@ -2310,7 +2310,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
           # 通常最佳做法是使用与生成被评估输出的模型不同的模型进行评估
           response = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": binary_prompt}],
           )
@@ -2358,7 +2358,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       async function getCompletion(prompt: string): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: prompt }]
         });
@@ -2387,7 +2387,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
         // 最佳实践通常是使用与生成被评估输出所用模型不同的模型进行评估
         const response = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: binaryPrompt }]
         });
@@ -2426,7 +2426,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = prompt }],
           });
@@ -2456,7 +2456,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
           // 最佳实践通常是使用与生成被评估输出的模型不同的模型进行评估
           var response = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = binaryPrompt }],
           });
@@ -2522,7 +2522,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       func getCompletion(prompt string) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -2552,7 +2552,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       	// 最佳实践通常是使用与生成被评估输出的模型不同的模型进行评估
       	response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(binaryPrompt)),
@@ -2603,7 +2603,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       String getCompletion(String prompt) {
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(prompt)
               .build();
@@ -2629,7 +2629,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
           // 通常最佳做法是使用与生成被评估输出的模型不同的模型进行评估
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(binaryPrompt)
               .build();
@@ -2667,7 +2667,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       function getCompletion(Client $client, string $prompt): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -2700,7 +2700,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
           // 通常最佳做法是使用与生成被评估输出的模型不同的模型进行评估
           $response = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -2756,7 +2756,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(client, prompt)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -2786,7 +2786,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
         # 通常最佳实践是使用与生成被评估输出的模型不同的模型进行评估
         response = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -2812,7 +2812,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       async fn get_completion(client: &Client, prompt: &str) -> anthropic::Result<String> {
           let question = MessageParam::user(prompt);
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages([question])
               .build();
@@ -2846,7 +2846,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
           // （即用于生成被评估输出的模型）
           let question = MessageParam::user(binary_prompt);
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages([question])
               .build();
@@ -2957,7 +2957,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(conversation: list):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=conversation,
           )
@@ -2976,7 +2976,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
           # 通常最佳做法是使用与生成被评估输出的模型不同的模型进行评估
           response = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": ordinal_prompt}],
           )
@@ -3041,7 +3041,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       async function getCompletion(conversation: Anthropic.MessageParam[]): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: conversation
         });
@@ -3068,7 +3068,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
         // 最佳实践通常是使用与生成被评估输出所用模型不同的模型进行评估
         const response = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: ordinalPrompt }]
         });
@@ -3122,7 +3122,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [.. conversation.Select<Turn, MessageParam>(turn =>
                   turn.Role == "user"
@@ -3150,7 +3150,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
           // 最佳实践通常是使用与生成被评估输出的模型不同的模型进行评估
           var response = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = ordinalPrompt }],
           });
@@ -3235,7 +3235,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       func getCompletion(conversation []turn) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages:  toMessageParams(conversation),
       	})
@@ -3260,7 +3260,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       	// 最佳实践通常是使用与生成被评估输出的模型不同的模型进行评估
       	response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(ordinalPrompt)),
@@ -3321,7 +3321,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       String getCompletion(List<Turn> conversation) {
           var builder = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L);
           for (var turn : conversation) {
               if (turn.role().equals("user")) {
@@ -3349,7 +3349,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
           // 通常最佳做法是使用与生成被评估输出的模型不同的模型进行评估
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(ordinalPrompt)
               .build();
@@ -3395,7 +3395,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
       function getCompletion(Client $client, array $conversation): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: $conversation,
           );
@@ -3420,7 +3420,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
           // 通常最佳做法是使用与生成被评估输出的模型不同的模型进行评估
           $response = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -3486,7 +3486,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
       def get_completion(client, conversation)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: conversation
         )
@@ -3507,7 +3507,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
         # 通常最佳实践是使用与生成被评估输出的模型不同的模型进行评估
         response = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -3532,7 +3532,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
           conversation: &[MessageParam],
       ) -> anthropic::Result<String> {
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages(conversation.to_vec())
               .build();
@@ -3567,7 +3567,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
           // （即用于生成被评估输出的模型）
           let question = MessageParam::user(ordinal_prompt);
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages([question])
               .build();
@@ -3678,7 +3678,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
     def grade_completion(output, golden_answer):
         grader_message = client.messages.create(
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             max_tokens=2048,
             messages=[
                 {"role": "user", "content": build_grader_prompt(output, golden_answer)}
@@ -3710,7 +3710,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
     def get_completion(prompt: str):
         message = client.messages.create(
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             max_tokens=1024,
             messages=[{"role": "user", "content": prompt}],
         )
@@ -3737,7 +3737,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
     async function gradeCompletion(output: string, goldenAnswer: string): Promise<string> {
       const graderResponse = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 2048,
         messages: [{ role: "user", content: buildGraderPrompt(output, goldenAnswer) }]
       });
@@ -3762,7 +3762,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
     async function getCompletion(prompt: string): Promise<string> {
       const message = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [{ role: "user", content: prompt }]
       });
@@ -3796,7 +3796,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
     {
         var graderResponse = await client.Messages.Create(new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 2048,
             Messages = [new UserMessageParam { Content = BuildGraderPrompt(output, goldenAnswer) }],
         });
@@ -3818,7 +3818,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
     {
         var message = await client.Messages.Create(new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1024,
             Messages = [new UserMessageParam { Content = prompt }],
         });
@@ -3874,7 +3874,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
     func gradeCompletion(output, goldenAnswer string) string {
     	graderResponse, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-    		Model:     anthropic.ModelClaudeOpus5_5,
+    		Model:     anthropic.ModelClaudeOpus5_6,
     		MaxTokens: 2048,
     		Messages: []anthropic.MessageParam{
     			anthropic.NewUserMessage(anthropic.NewTextBlock(buildGraderPrompt(output, goldenAnswer))),
@@ -3891,7 +3891,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
     func getCompletion(prompt string) string {
     	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-    		Model:     anthropic.ModelClaudeOpus5_5,
+    		Model:     anthropic.ModelClaudeOpus5_6,
     		MaxTokens: 1024,
     		Messages: []anthropic.MessageParam{
     			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -3955,7 +3955,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
     String gradeCompletion(String output, String goldenAnswer) {
         var params = MessageCreateParams.builder()
-            .model(Model.CLAUDE_OPUS_5_5)
+            .model(Model.CLAUDE_OPUS_5_6)
             .maxTokens(2048L)
             .addUserMessage(buildGraderPrompt(output, goldenAnswer))
             .build();
@@ -3965,7 +3965,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
     String getCompletion(String prompt) {
         var params = MessageCreateParams.builder()
-            .model(Model.CLAUDE_OPUS_5_5)
+            .model(Model.CLAUDE_OPUS_5_6)
             .maxTokens(1024L)
             .addUserMessage(prompt)
             .build();
@@ -4000,7 +4000,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
     function gradeCompletion(Client $client, string $output, string $goldenAnswer): string
     {
         $graderResponse = $client->messages->create(
-            model: Model::CLAUDE_OPUS_5_5,
+            model: Model::CLAUDE_OPUS_5_6,
             maxTokens: 2048,
             messages: [
                 [
@@ -4029,7 +4029,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
     function getCompletion(Client $client, string $prompt): string
     {
         $message = $client->messages->create(
-            model: Model::CLAUDE_OPUS_5_5,
+            model: Model::CLAUDE_OPUS_5_6,
             maxTokens: 1024,
             messages: [
                 [
@@ -4080,7 +4080,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
     def grade_completion(client, output, golden_answer)
       grader_response = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 2048,
         messages: [
           {
@@ -4106,7 +4106,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
     def get_completion(client, prompt)
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         messages: [
           {
@@ -4143,7 +4143,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
     ) -> anthropic::Result<bool> {
         let question = MessageParam::user(build_grader_prompt(output, golden_answer));
         let params = MessageCreateParams::builder()
-            .model(Model::ClaudeOpus5_5)
+            .model(Model::ClaudeOpus5_6)
             .max_tokens(2048)
             .messages([question])
             .build();
@@ -4155,7 +4155,7 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
     async fn get_completion(client: &Client, prompt: &str) -> anthropic::Result<String> {
         let question = MessageParam::user(prompt);
         let params = MessageCreateParams::builder()
-            .model(Model::ClaudeOpus5_5)
+            .model(Model::ClaudeOpus5_6)
             .max_tokens(1024)
             .messages([question])
             .build();

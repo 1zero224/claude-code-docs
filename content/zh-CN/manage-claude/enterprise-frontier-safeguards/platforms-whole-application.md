@@ -10,12 +10,16 @@ description: 当您的路径无需资格检查时，让一个用户配置文件�
 
 ## 1. 让用户配置文件获得批准
 
-首先，[设置您的组织](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up)。您需要一个已获批准的用户配置文件。即使设置过程中创建了另一个用户配置文件，也请继续使用已获批准的那一个。
+如果您尚未完成，请先[设置您的组织](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up)，并使用 Claude Console 完成其中的工作区步骤。
 
-在您[创建已开启 EFS 的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#set-up-key-and-bucket)或为工作区开启 EFS 时，Claude Console 可能会询问有关您终端用户的问题。如果您还没有已获批准的用户配置文件，下一步操作取决于该问题：
+您需要一个已获批准用于您整个应用程序的用户配置文件。即使设置过程中创建了另一个用户配置文件，也请继续使用任何已获得该批准的用户配置文件。
 
-* **如果询问了：** 在选择 EFS 的情况下回答**否**会创建或选择用户配置文件，该用户配置文件已被[标记为 non-promptable](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)。复制 Console 显示的 ID，然后[等待 Anthropic 的批准](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-onboard#check-status)。
-* **如果没有询问，或者您使用的是 Admin API：** [创建用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#send-the-create-request)，并向您的 Anthropic 客户团队申请 EFS 批准。
+在您[创建已开启 EFS 的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#set-up-key-and-bucket)或为工作区开启 EFS 时，Claude Console 可能会询问有关您终端用户的问题。如果您的应用程序还没有已获批准的用户配置文件，下一步操作取决于 Console 是否询问了该问题：
+
+* **如果询问了：** 在选择 EFS 的情况下回答**否**会创建或选择用户配置文件，该用户配置文件已被[标记为 non-promptable](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)。从 Console 的**用户个人资料**页面复制其 ID，然后[等待 Anthropic 的批准](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-onboard#check-status)。
+* **如果没有询问，或者您是通过 Admin API 开启的 EFS：** [创建一个 `application` 用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#send-the-create-request)，并为其申请 EFS 批准。
+
+如需申请批准或跟进批准进度，请联系您的 Anthropic 客户团队。如果您没有客户团队，请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。
 
 ## 2. 在每个请求中发送用户配置文件 ID
 

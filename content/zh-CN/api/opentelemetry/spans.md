@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -139,7 +141,7 @@ span 可以具有以下属性：
 
 对于 Messages API 请求，API span 和 SDK span 之间的令牌计数可能不同：
 
-* **API span：** 令牌计数可能包括不计费的令牌。例如，[在任何输出之前的拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#how-refusals-are-billed)在某些类别中不计费，但其 span 仍然包含其令牌。即使应用程序取消了请求，这些计数也会保留。
+* **API span：** 令牌计数可能包括不计费的令牌。例如，[在任何输出之前的拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/pricing)在某些类别中不计费，但其 span 仍然包含其令牌。即使应用程序取消了请求，这些计数也会保留。
 * **SDK span：** 令牌计数是响应报告的计数。对于失败或已取消的请求，这些计数可能低于 API span 上的计数，或者不存在。
 
 ## Span

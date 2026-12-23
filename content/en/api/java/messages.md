@@ -3647,6 +3647,14 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+    - `CLAUDE_OPUS_5_6("claude-opus-5-6")`
+
+      Powerful intelligence for coding, knowledge work, and long-running agents
+
+    - `CLAUDE_SONNET_5_6("claude-sonnet-5-6")`
+
+      Efficient model for coding and agents
+
     - `CLAUDE_FABLE_5_2("claude-fable-5-2")`
 
       Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3775,19 +3783,20 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   - `Optional<StopReason> stopReason`
 
-    The reason that we stopped.
+    The reason the response stopped.
 
-    This may be one the following values:
+    Possible values:
 
-    * `"end_turn"`: the model reached a natural stopping point
-    * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-    * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-    * `"tool_use"`: the model invoked one or more tools
-    * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-    * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-    * `"model_context_window_exceeded"`: we exceeded the model's context window
+    * `"end_turn"`: The model reached a natural stopping point.
+    * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+    * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+    * `"tool_use"`: The model called one or more tools.
+    * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+    * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+    * `"model_context_window_exceeded"`: The model reached its context window limit.
+    * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-    In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+    This value is null only in the `message_start` event of a streaming response.
 
     - `END_TURN("end_turn")`
 
@@ -3802,6 +3811,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
     - `REFUSAL("refusal")`
 
     - `MODEL_CONTEXT_WINDOW_EXCEEDED("model_context_window_exceeded")`
+
+    - `SCHEMA_ENFORCEMENT_FAILED("schema_enforcement_failed")`
 
   - `Optional<String> stopSequence`
 
@@ -4387,6 +4398,126 @@ public final class Main {
             .maxTokens(1024L)
             .addUserMessage("Hello, world")
             .model(Model.of("anthropic.claude-opus-5-5"))
+            .build();
+        Message message = client.messages().create(params);
+    }
+}
+```
+
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.messages.Message;
+import com.anthropic.models.messages.MessageCreateParams;
+import com.anthropic.models.messages.Model;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        MessageCreateParams params = MessageCreateParams.builder()
+            .maxTokens(1024L)
+            .addUserMessage("Hello, world")
+            .model(Model.CLAUDE_OPUS_5_5)
+            .build();
+        Message message = client.messages().create(params);
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.messages.Message;
+import com.anthropic.models.messages.MessageCreateParams;
+import com.anthropic.models.messages.Model;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        MessageCreateParams params = MessageCreateParams.builder()
+            .maxTokens(1024L)
+            .addUserMessage("Hello, world")
+            .model(Model.CLAUDE_OPUS_5_5)
+            .build();
+        Message message = client.messages().create(params);
+    }
+}
+```
+
+### Example (Microsoft Foundry)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.foundry.backends.FoundryBackend;
+import com.anthropic.models.messages.Message;
+import com.anthropic.models.messages.MessageCreateParams;
+import com.anthropic.models.messages.Model;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(FoundryBackend.fromEnv())
+            .build();
+
+        MessageCreateParams params = MessageCreateParams.builder()
+            .maxTokens(1024L)
+            .addUserMessage("Hello, world")
+            .model(Model.CLAUDE_OPUS_5_5)
+            .build();
+        Message message = client.messages().create(params);
+    }
+}
+```
+
+### Example (Google Cloud, Google managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.messages.Message;
+import com.anthropic.models.messages.MessageCreateParams;
+import com.anthropic.models.messages.Model;
+import com.anthropic.vertex.backends.VertexBackend;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(VertexBackend.fromEnv())
+            .build();
+
+        MessageCreateParams params = MessageCreateParams.builder()
+            .maxTokens(1024L)
+            .addUserMessage("Hello, world")
+            .model(Model.CLAUDE_OPUS_5_5)
             .build();
         Message message = client.messages().create(params);
     }
@@ -7369,6 +7500,122 @@ public final class Main {
         MessageCountTokensParams params = MessageCountTokensParams.builder()
             .addUserMessage("Hello, world")
             .model(Model.of("anthropic.claude-opus-5-5"))
+            .build();
+        MessageTokensCount messageTokensCount = client.messages().countTokens(params);
+    }
+}
+```
+
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.messages.MessageCountTokensParams;
+import com.anthropic.models.messages.MessageTokensCount;
+import com.anthropic.models.messages.Model;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        MessageCountTokensParams params = MessageCountTokensParams.builder()
+            .addUserMessage("Hello, world")
+            .model(Model.CLAUDE_OPUS_5_5)
+            .build();
+        MessageTokensCount messageTokensCount = client.messages().countTokens(params);
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.messages.MessageCountTokensParams;
+import com.anthropic.models.messages.MessageTokensCount;
+import com.anthropic.models.messages.Model;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        MessageCountTokensParams params = MessageCountTokensParams.builder()
+            .addUserMessage("Hello, world")
+            .model(Model.CLAUDE_OPUS_5_5)
+            .build();
+        MessageTokensCount messageTokensCount = client.messages().countTokens(params);
+    }
+}
+```
+
+### Example (Microsoft Foundry)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.foundry.backends.FoundryBackend;
+import com.anthropic.models.messages.MessageCountTokensParams;
+import com.anthropic.models.messages.MessageTokensCount;
+import com.anthropic.models.messages.Model;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(FoundryBackend.fromEnv())
+            .build();
+
+        MessageCountTokensParams params = MessageCountTokensParams.builder()
+            .addUserMessage("Hello, world")
+            .model(Model.CLAUDE_OPUS_5_5)
+            .build();
+        MessageTokensCount messageTokensCount = client.messages().countTokens(params);
+    }
+}
+```
+
+### Example (Google Cloud, Google managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.messages.MessageCountTokensParams;
+import com.anthropic.models.messages.MessageTokensCount;
+import com.anthropic.models.messages.Model;
+import com.anthropic.vertex.backends.VertexBackend;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(VertexBackend.fromEnv())
+            .build();
+
+        MessageCountTokensParams params = MessageCountTokensParams.builder()
+            .addUserMessage("Hello, world")
+            .model(Model.CLAUDE_OPUS_5_5)
             .build();
         MessageTokensCount messageTokensCount = client.messages().countTokens(params);
     }
@@ -21358,6 +21605,14 @@ public final class Main {
 
     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+    - `CLAUDE_OPUS_5_6("claude-opus-5-6")`
+
+      Powerful intelligence for coding, knowledge work, and long-running agents
+
+    - `CLAUDE_SONNET_5_6("claude-sonnet-5-6")`
+
+      Efficient model for coding and agents
+
     - `CLAUDE_FABLE_5_2("claude-fable-5-2")`
 
       Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -21486,19 +21741,20 @@ public final class Main {
 
   - `Optional<StopReason> stopReason`
 
-    The reason that we stopped.
+    The reason the response stopped.
 
-    This may be one the following values:
+    Possible values:
 
-    * `"end_turn"`: the model reached a natural stopping point
-    * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-    * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-    * `"tool_use"`: the model invoked one or more tools
-    * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-    * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-    * `"model_context_window_exceeded"`: we exceeded the model's context window
+    * `"end_turn"`: The model reached a natural stopping point.
+    * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+    * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+    * `"tool_use"`: The model called one or more tools.
+    * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+    * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+    * `"model_context_window_exceeded"`: The model reached its context window limit.
+    * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-    In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+    This value is null only in the `message_start` event of a streaming response.
 
     - `END_TURN("end_turn")`
 
@@ -21513,6 +21769,8 @@ public final class Main {
     - `REFUSAL("refusal")`
 
     - `MODEL_CONTEXT_WINDOW_EXCEEDED("model_context_window_exceeded")`
+
+    - `SCHEMA_ENFORCEMENT_FAILED("schema_enforcement_failed")`
 
   - `Optional<String> stopSequence`
 
@@ -25396,6 +25654,14 @@ public final class Main {
 
   See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+  - `CLAUDE_OPUS_5_6("claude-opus-5-6")`
+
+    Powerful intelligence for coding, knowledge work, and long-running agents
+
+  - `CLAUDE_SONNET_5_6("claude-sonnet-5-6")`
+
+    Efficient model for coding and agents
+
   - `CLAUDE_FABLE_5_2("claude-fable-5-2")`
 
     Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -26578,6 +26844,8 @@ public final class Main {
 
       - `MODEL_CONTEXT_WINDOW_EXCEEDED("model_context_window_exceeded")`
 
+      - `SCHEMA_ENFORCEMENT_FAILED("schema_enforcement_failed")`
+
     - `Optional<String> stopSequence`
 
   - `MessageDeltaUsage usage`
@@ -27428,6 +27696,14 @@ public final class Main {
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+      - `CLAUDE_OPUS_5_6("claude-opus-5-6")`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `CLAUDE_SONNET_5_6("claude-sonnet-5-6")`
+
+        Efficient model for coding and agents
+
       - `CLAUDE_FABLE_5_2("claude-fable-5-2")`
 
         Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -27556,19 +27832,20 @@ public final class Main {
 
     - `Optional<StopReason> stopReason`
 
-      The reason that we stopped.
+      The reason the response stopped.
 
-      This may be one the following values:
+      Possible values:
 
-      * `"end_turn"`: the model reached a natural stopping point
-      * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-      * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-      * `"tool_use"`: the model invoked one or more tools
-      * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-      * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-      * `"model_context_window_exceeded"`: we exceeded the model's context window
+      * `"end_turn"`: The model reached a natural stopping point.
+      * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+      * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+      * `"tool_use"`: The model called one or more tools.
+      * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+      * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+      * `"model_context_window_exceeded"`: The model reached its context window limit.
+      * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-      In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+      This value is null only in the `message_start` event of a streaming response.
 
       - `END_TURN("end_turn")`
 
@@ -27583,6 +27860,8 @@ public final class Main {
       - `REFUSAL("refusal")`
 
       - `MODEL_CONTEXT_WINDOW_EXCEEDED("model_context_window_exceeded")`
+
+      - `SCHEMA_ENFORCEMENT_FAILED("schema_enforcement_failed")`
 
     - `Optional<String> stopSequence`
 
@@ -28486,6 +28765,14 @@ public final class Main {
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+        - `CLAUDE_OPUS_5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `CLAUDE_SONNET_5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
+
         - `CLAUDE_FABLE_5_2("claude-fable-5-2")`
 
           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -28614,19 +28901,20 @@ public final class Main {
 
       - `Optional<StopReason> stopReason`
 
-        The reason that we stopped.
+        The reason the response stopped.
 
-        This may be one the following values:
+        Possible values:
 
-        * `"end_turn"`: the model reached a natural stopping point
-        * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-        * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-        * `"tool_use"`: the model invoked one or more tools
-        * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-        * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-        * `"model_context_window_exceeded"`: we exceeded the model's context window
+        * `"end_turn"`: The model reached a natural stopping point.
+        * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+        * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+        * `"tool_use"`: The model called one or more tools.
+        * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+        * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+        * `"model_context_window_exceeded"`: The model reached its context window limit.
+        * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-        In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+        This value is null only in the `message_start` event of a streaming response.
 
         - `END_TURN("end_turn")`
 
@@ -28641,6 +28929,8 @@ public final class Main {
         - `REFUSAL("refusal")`
 
         - `MODEL_CONTEXT_WINDOW_EXCEEDED("model_context_window_exceeded")`
+
+        - `SCHEMA_ENFORCEMENT_FAILED("schema_enforcement_failed")`
 
       - `Optional<String> stopSequence`
 
@@ -29387,6 +29677,8 @@ public final class Main {
   - `REFUSAL("refusal")`
 
   - `MODEL_CONTEXT_WINDOW_EXCEEDED("model_context_window_exceeded")`
+
+  - `SCHEMA_ENFORCEMENT_FAILED("schema_enforcement_failed")`
 
 ### System Message Param
 
@@ -40123,6 +40415,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+        - `CLAUDE_OPUS_5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `CLAUDE_SONNET_5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
+
         - `CLAUDE_FABLE_5_2("claude-fable-5-2")`
 
           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -42313,6 +42613,76 @@ public final class Main {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.messages.Model;
+import com.anthropic.models.messages.batches.BatchCreateParams;
+import com.anthropic.models.messages.batches.MessageBatch;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        BatchCreateParams params = BatchCreateParams.builder()
+            .addRequest(BatchCreateParams.Request.builder()
+                .customId("my-custom-id-1")
+                .params(BatchCreateParams.Request.Params.builder()
+                    .maxTokens(1024L)
+                    .addUserMessage("Hello, world")
+                    .model(Model.CLAUDE_OPUS_5_5)
+                    .build())
+                .build())
+            .build();
+        MessageBatch messageBatch = client.messages().batches().create(params);
+    }
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.messages.Model;
+import com.anthropic.models.messages.batches.BatchCreateParams;
+import com.anthropic.models.messages.batches.MessageBatch;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        BatchCreateParams params = BatchCreateParams.builder()
+            .addRequest(BatchCreateParams.Request.builder()
+                .customId("my-custom-id-1")
+                .params(BatchCreateParams.Request.Params.builder()
+                    .maxTokens(1024L)
+                    .addUserMessage("Hello, world")
+                    .model(Model.CLAUDE_OPUS_5_5)
+                    .build())
+                .build())
+            .build();
+        MessageBatch messageBatch = client.messages().batches().create(params);
+    }
+}
+```
+
 ### Retrieve a Message Batch
 
 `MessageBatch messages().batches().retrieve(params = BatchRetrieveParams.none(), requestOptions = RequestOptions.none())`
@@ -42488,6 +42858,54 @@ public final class Main {
   },
   "results_url": "https://api.anthropic.com/v1/messages/batches/msgbatch_013Zva2CMHLNnXjNJJKqJ2EF/results",
   "type": "message_batch"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.messages.batches.BatchRetrieveParams;
+import com.anthropic.models.messages.batches.MessageBatch;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        MessageBatch messageBatch = client.messages().batches().retrieve("message_batch_id");
+    }
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.messages.batches.BatchRetrieveParams;
+import com.anthropic.models.messages.batches.MessageBatch;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        MessageBatch messageBatch = client.messages().batches().retrieve("message_batch_id");
+    }
 }
 ```
 
@@ -42688,6 +43106,54 @@ public final class Main {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.messages.batches.BatchListPage;
+import com.anthropic.models.messages.batches.BatchListParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        BatchListPage page = client.messages().batches().list();
+    }
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.messages.batches.BatchListPage;
+import com.anthropic.models.messages.batches.BatchListParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        BatchListPage page = client.messages().batches().list();
+    }
+}
+```
+
 ### Cancel a Message Batch
 
 `MessageBatch messages().batches().cancel(params = BatchCancelParams.none(), requestOptions = RequestOptions.none())`
@@ -42868,6 +43334,54 @@ public final class Main {
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.messages.batches.BatchCancelParams;
+import com.anthropic.models.messages.batches.MessageBatch;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        MessageBatch messageBatch = client.messages().batches().cancel("message_batch_id");
+    }
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.messages.batches.BatchCancelParams;
+import com.anthropic.models.messages.batches.MessageBatch;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        MessageBatch messageBatch = client.messages().batches().cancel("message_batch_id");
+    }
+}
+```
+
 ### Delete a Message Batch
 
 `DeletedMessageBatch messages().batches().delete(params = BatchDeleteParams.none(), requestOptions = RequestOptions.none())`
@@ -42954,6 +43468,54 @@ public final class Main {
   "id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.messages.batches.BatchDeleteParams;
+import com.anthropic.models.messages.batches.DeletedMessageBatch;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        DeletedMessageBatch deletedMessageBatch = client.messages().batches().delete("message_batch_id");
+    }
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.messages.batches.BatchDeleteParams;
+import com.anthropic.models.messages.batches.DeletedMessageBatch;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        DeletedMessageBatch deletedMessageBatch = client.messages().batches().delete("message_batch_id");
+    }
 }
 ```
 
@@ -43776,6 +44338,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `CLAUDE_OPUS_5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `CLAUDE_SONNET_5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
+
           - `CLAUDE_FABLE_5_2("claude-fable-5-2")`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -43904,19 +44474,20 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         - `Optional<StopReason> stopReason`
 
-          The reason that we stopped.
+          The reason the response stopped.
 
-          This may be one the following values:
+          Possible values:
 
-          * `"end_turn"`: the model reached a natural stopping point
-          * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-          * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-          * `"tool_use"`: the model invoked one or more tools
-          * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-          * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-          * `"model_context_window_exceeded"`: we exceeded the model's context window
+          * `"end_turn"`: The model reached a natural stopping point.
+          * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+          * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+          * `"tool_use"`: The model called one or more tools.
+          * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+          * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+          * `"model_context_window_exceeded"`: The model reached its context window limit.
+          * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-          In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+          This value is null only in the `message_start` event of a streaming response.
 
           - `END_TURN("end_turn")`
 
@@ -43931,6 +44502,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
           - `REFUSAL("refusal")`
 
           - `MODEL_CONTEXT_WINDOW_EXCEEDED("model_context_window_exceeded")`
+
+          - `SCHEMA_ENFORCEMENT_FAILED("schema_enforcement_failed")`
 
         - `Optional<String> stopSequence`
 
@@ -44191,6 +44764,56 @@ public final class Main {
 
     public static void main(String[] args) {
         AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+        StreamResponse<MessageBatchIndividualResponse> messageBatchIndividualResponse = client.messages().batches().resultsStreaming("message_batch_id");
+    }
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.core.http.StreamResponse;
+import com.anthropic.models.messages.batches.BatchResultsParams;
+import com.anthropic.models.messages.batches.MessageBatchIndividualResponse;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        StreamResponse<MessageBatchIndividualResponse> messageBatchIndividualResponse = client.messages().batches().resultsStreaming("message_batch_id");
+    }
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.core.http.StreamResponse;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.messages.batches.BatchResultsParams;
+import com.anthropic.models.messages.batches.MessageBatchIndividualResponse;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
 
         StreamResponse<MessageBatchIndividualResponse> messageBatchIndividualResponse = client.messages().batches().resultsStreaming("message_batch_id");
     }

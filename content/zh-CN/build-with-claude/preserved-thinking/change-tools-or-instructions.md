@@ -9,7 +9,9 @@ featureMetadata:
     - claude-mythos-5-2
     - claude-fable-5-1
     - claude-mythos-5-1
+    - claude-opus-5-6
     - claude-opus-5-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-haiku-5-5
   supportedPlatforms:
@@ -28,7 +30,7 @@ featureMetadata:
 
 ## 原样发回助手轮次
 
-按顺序发回每个响应的完整 `content` 数组，包括文本为空的思考块。文本为空的块是完整的，因为它的 `signature` 以加密形式保存了推理内容。包含 [`fallback` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#continuing-the-conversation)的轮次有其单独的规则。
+按顺序发回每个响应的完整 `content` 数组，包括文本为空的思考块。文本为空的块是完整的，因为它的 `signature` 以加密形式保存了推理内容。包含 [`fallback` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback/responses#send-the-turn-back)的轮次有其单独的规则。
 
 [序列化器、过滤器和流解析器](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#append-assistant-turns-exactly-as-returned-details)可能会破坏这一点。
 
@@ -53,6 +55,8 @@ featureMetadata:
 
 * **针对单个轮次的提醒：** [发送一条会自行清除的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#per-turn-reminders)。
 * **您的用户在工具循环期间输入的话语：** [将其添加到用户消息中](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#user-words)。
+* **在 Claude Opus 5.6 上，位于工具结果之后的决策或交接说明：** [以一行介绍它的文字开头](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#placement-after-tool-results)，否则模型可能会忽略它。
+* **要求 Claude Sonnet 5.6 只给出一个数字的问题：** 在用户消息中[将您的指令放在问题之前](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#number-only-questions)，否则模型可能会计算错误。
 
 ## 其他人可以编辑的文本
 
@@ -128,7 +132,7 @@ featureMetadata:
 
 Claude 会失去您省略的推理。可以省略最早的块、最新的块或全部块，但不能省略中间的块。每个块都记录了它是在哪个块之后产生的，因此空缺会使其后的块失效。在一个轮次中彼此之间没有其他块的思考块会一起接受前缀检查，因此要么全部省略，要么都不省略。一旦某个块被省略，就要一直省略它。
 
-当工具调用尚未完成时，请[发回该轮次的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)，以便 Claude 带着其推理完成这一回合。
+当工具调用尚未完成时，请[发回该轮次的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#send-thinking-blocks-back)，以便 Claude 带着其推理完成这一回合。
 
 ### 工具循环中您的指令
 

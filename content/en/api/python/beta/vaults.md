@@ -139,6 +139,8 @@ Create a Vault
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -216,6 +218,30 @@ print(beta_managed_agents_vault.id)
   "type": "vault",
   "updated_at": "2026-03-15T10:00:00Z"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_vault = client.beta.vaults.create(
+    display_name="Example vault",
+)
+print(beta_managed_agents_vault.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_vault = client.beta.vaults.create(
+    display_name="Example vault",
+)
+print(beta_managed_agents_vault.id)
 ```
 
 ## List Vaults
@@ -356,6 +382,8 @@ List Vaults
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -437,6 +465,28 @@ print(page.id)
   ],
   "next_page": "page_MjAyNS0wNS0xNFQwMDowMDowMFo="
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+page = client.beta.vaults.list()
+page = page.data[0]
+print(page.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+page = client.beta.vaults.list()
+page = page.data[0]
+print(page.id)
 ```
 
 ## Retrieve a Vault
@@ -567,6 +617,8 @@ Retrieve a Vault
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -644,6 +696,30 @@ print(beta_managed_agents_vault.id)
   "type": "vault",
   "updated_at": "2026-03-15T10:00:00Z"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_vault = client.beta.vaults.retrieve(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_vault.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_vault = client.beta.vaults.retrieve(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_vault.id)
 ```
 
 ## Update a Vault
@@ -784,6 +860,8 @@ Update a Vault
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -861,6 +939,30 @@ print(beta_managed_agents_vault.id)
   "type": "vault",
   "updated_at": "2026-03-15T10:00:00Z"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_vault = client.beta.vaults.update(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_vault.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_vault = client.beta.vaults.update(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_vault.id)
 ```
 
 ## Delete a Vault
@@ -991,6 +1093,8 @@ Delete a Vault
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1042,6 +1146,30 @@ print(beta_managed_agents_deleted_vault.id)
   "type": "vault_deleted",
   "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_deleted_vault = client.beta.vaults.delete(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_deleted_vault.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_deleted_vault = client.beta.vaults.delete(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_deleted_vault.id)
 ```
 
 ## Archive a Vault
@@ -1172,6 +1300,8 @@ Archive a Vault
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1249,6 +1379,30 @@ print(beta_managed_agents_vault.id)
   "type": "vault",
   "updated_at": "2026-03-15T10:00:00Z"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_vault = client.beta.vaults.archive(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_vault.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_vault = client.beta.vaults.archive(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_vault.id)
 ```
 
 ## Domain types
@@ -1615,6 +1769,8 @@ Create a Credential
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1822,6 +1978,40 @@ print(beta_managed_agents_credential.id)
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_credential = client.beta.vaults.credentials.create(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+    auth={
+        "token": "bearer_exampletoken",
+        "mcp_server_url": "https://example-server.modelcontextprotocol.io/sse",
+        "type": "static_bearer",
+    },
+)
+print(beta_managed_agents_credential.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_credential = client.beta.vaults.credentials.create(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+    auth={
+        "token": "bearer_exampletoken",
+        "mcp_server_url": "https://example-server.modelcontextprotocol.io/sse",
+        "type": "static_bearer",
+    },
+)
+print(beta_managed_agents_credential.id)
+```
+
 ### List Credentials
 
 `beta.vaults.credentials.list(vault_id, **kwargs) -> SyncPageCursor[BetaManagedAgentsCredential]`
@@ -1963,6 +2153,8 @@ List Credentials
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -2172,6 +2364,32 @@ print(page.id)
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+page = client.beta.vaults.credentials.list(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+page = page.data[0]
+print(page.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+page = client.beta.vaults.credentials.list(
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+page = page.data[0]
+print(page.id)
+```
+
 ### Retrieve a Credential
 
 `beta.vaults.credentials.retrieve(credential_id, **kwargs) -> BetaManagedAgentsCredential`
@@ -2303,6 +2521,8 @@ Retrieve a Credential
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -2505,6 +2725,32 @@ print(beta_managed_agents_credential.id)
   "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
   "display_name": "Example credential"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_credential = client.beta.vaults.credentials.retrieve(
+    credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_credential.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_credential = client.beta.vaults.credentials.retrieve(
+    credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_credential.id)
 ```
 
 ### Update a Credential
@@ -2779,6 +3025,8 @@ Update a Credential
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -2982,6 +3230,32 @@ print(beta_managed_agents_credential.id)
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_credential = client.beta.vaults.credentials.update(
+    credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_credential.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_credential = client.beta.vaults.credentials.update(
+    credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_credential.id)
+```
+
 ### Delete a Credential
 
 `beta.vaults.credentials.delete(credential_id, **kwargs) -> BetaManagedAgentsDeletedCredential`
@@ -3114,6 +3388,8 @@ Delete a Credential
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -3166,6 +3442,32 @@ print(beta_managed_agents_deleted_credential.id)
   "type": "vault_credential_deleted",
   "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_deleted_credential = client.beta.vaults.credentials.delete(
+    credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_deleted_credential.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_deleted_credential = client.beta.vaults.credentials.delete(
+    credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_deleted_credential.id)
 ```
 
 ### Archive a Credential
@@ -3299,6 +3601,8 @@ Archive a Credential
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -3503,6 +3807,32 @@ print(beta_managed_agents_credential.id)
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_credential = client.beta.vaults.credentials.archive(
+    credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_credential.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_credential = client.beta.vaults.credentials.archive(
+    credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_credential.id)
+```
+
 ### Validate an MCP OAuth Credential
 
 `beta.vaults.credentials.mcp_oauth_validate(credential_id, **kwargs) -> BetaManagedAgentsCredentialValidation`
@@ -3634,6 +3964,8 @@ Validate an MCP OAuth Credential
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -3776,4 +4108,34 @@ print(beta_managed_agents_credential_validation.credential_id)
   "validated_at": "2026-03-15T10:00:00Z",
   "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_credential_validation = (
+    client.beta.vaults.credentials.mcp_oauth_validate(
+        credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+        vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+    )
+)
+print(beta_managed_agents_credential_validation.credential_id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_credential_validation = (
+    client.beta.vaults.credentials.mcp_oauth_validate(
+        credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+        vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+    )
+)
+print(beta_managed_agents_credential_validation.credential_id)
 ```

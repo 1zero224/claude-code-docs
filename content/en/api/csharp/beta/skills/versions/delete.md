@@ -139,7 +139,11 @@ Delete Skill Version
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -201,4 +205,58 @@ Console.WriteLine(betaDeletedSkillVersion);
   "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+VersionDeleteParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var betaDeletedSkillVersion = await client.Beta.Skills.Versions.Delete(parameters);
+
+Console.WriteLine(betaDeletedSkillVersion);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+VersionDeleteParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var betaDeletedSkillVersion = await client.Beta.Skills.Versions.Delete(parameters);
+
+Console.WriteLine(betaDeletedSkillVersion);
+```
+
+## Example (Microsoft Foundry)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Foundry;
+
+var client = new AnthropicFoundryClient(
+    DefaultAnthropicFoundryCredentials.FromEnv()
+        ?? throw new InvalidOperationException("Set ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY.")
+);
+
+VersionDeleteParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var betaDeletedSkillVersion = await client.Beta.Skills.Versions.Delete(parameters);
+
+Console.WriteLine(betaDeletedSkillVersion);
 ```

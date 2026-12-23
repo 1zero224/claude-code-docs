@@ -549,6 +549,8 @@ Create Deployment
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: optional String` (header parameter)
@@ -1172,6 +1174,44 @@ puts(beta_managed_agents_deployment)
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.create(
+  agent: {id: "agent_011CZkYpogX7uDKUyvBTophP", type: :agent},
+  environment_id: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+  initial_events: [
+    {content: [{text: "Compile yesterday's orders into report.md.", type: :text}], type: :"user.message"}
+  ],
+  name: "Daily order report"
+)
+
+puts(beta_managed_agents_deployment)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.create(
+  agent: {id: "agent_011CZkYpogX7uDKUyvBTophP", type: :agent},
+  environment_id: "env_011CZkZ9X2dpNyB7HsEFoRfW",
+  initial_events: [
+    {content: [{text: "Compile yesterday's orders into report.md.", type: :text}], type: :"user.message"}
+  ],
+  name: "Daily order report"
+)
+
+puts(beta_managed_agents_deployment)
+```
+
 ## List Deployments
 
 `beta.deployments.list(**kwargs) -> PageCursor<BetaManagedAgentsDeployment>`
@@ -1337,6 +1377,8 @@ List Deployments
   - `:"mcp-client-2026-11-21"`
 
   - `:"platform-efs-attestation-2026-11-05"`
+
+  - `:"thinking-display-titles-2026-12-01"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -1959,6 +2001,30 @@ puts(page)
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+page = anthropic.beta.deployments.list
+
+puts(page)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+page = anthropic.beta.deployments.list
+
+puts(page)
+```
+
 ## Get Deployment
 
 `beta.deployments.retrieve(deployment_id, **kwargs) -> BetaManagedAgentsDeployment`
@@ -2086,6 +2152,8 @@ Get Deployment
   - `:"mcp-client-2026-11-21"`
 
   - `:"platform-efs-attestation-2026-11-05"`
+
+  - `:"thinking-display-titles-2026-12-01"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -2703,6 +2771,30 @@ puts(beta_managed_agents_deployment)
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.retrieve("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.retrieve("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment)
+```
+
 ## Update Deployment
 
 `beta.deployments.update(deployment_id, **kwargs) -> BetaManagedAgentsDeployment`
@@ -3250,6 +3342,8 @@ Update Deployment
   - `:"mcp-client-2026-11-21"`
 
   - `:"platform-efs-attestation-2026-11-05"`
+
+  - `:"thinking-display-titles-2026-12-01"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -3867,6 +3961,30 @@ puts(beta_managed_agents_deployment)
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.update("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.update("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment)
+```
+
 ## Archive Deployment
 
 `beta.deployments.archive(deployment_id, **kwargs) -> BetaManagedAgentsDeployment`
@@ -3994,6 +4112,8 @@ Archive Deployment
   - `:"mcp-client-2026-11-21"`
 
   - `:"platform-efs-attestation-2026-11-05"`
+
+  - `:"thinking-display-titles-2026-12-01"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -4611,6 +4731,30 @@ puts(beta_managed_agents_deployment)
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.archive("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.archive("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment)
+```
+
 ## Run Deployment Now
 
 `beta.deployments.run(deployment_id, **kwargs) -> BetaManagedAgentsDeploymentRun`
@@ -4738,6 +4882,8 @@ Run Deployment Now
   - `:"mcp-client-2026-11-21"`
 
   - `:"platform-efs-attestation-2026-11-05"`
+
+  - `:"thinking-display-titles-2026-12-01"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -5008,6 +5154,30 @@ puts(beta_managed_agents_deployment_run)
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_managed_agents_deployment_run = anthropic.beta.deployments.run("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment_run)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_managed_agents_deployment_run = anthropic.beta.deployments.run("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment_run)
+```
+
 ## Pause Deployment
 
 `beta.deployments.pause(deployment_id, **kwargs) -> BetaManagedAgentsDeployment`
@@ -5135,6 +5305,8 @@ Pause Deployment
   - `:"mcp-client-2026-11-21"`
 
   - `:"platform-efs-attestation-2026-11-05"`
+
+  - `:"thinking-display-titles-2026-12-01"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -5752,6 +5924,30 @@ puts(beta_managed_agents_deployment)
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.pause("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.pause("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment)
+```
+
 ## Unpause Deployment
 
 `beta.deployments.unpause(deployment_id, **kwargs) -> BetaManagedAgentsDeployment`
@@ -5879,6 +6075,8 @@ Unpause Deployment
   - `:"mcp-client-2026-11-21"`
 
   - `:"platform-efs-attestation-2026-11-05"`
+
+  - `:"thinking-display-titles-2026-12-01"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -6494,6 +6692,30 @@ puts(beta_managed_agents_deployment)
     "type": "limit"
   }
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.unpause("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_managed_agents_deployment = anthropic.beta.deployments.unpause("depl_011CZkZcDH3vPqd7xnEfwTai")
+
+puts(beta_managed_agents_deployment)
 ```
 
 ## Domain types

@@ -131,7 +131,11 @@ Delete File
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `workspace_id: Optional[str]` (header parameter)
 
@@ -199,4 +203,40 @@ print(beta_deleted_file.id)
   "id": "file_011CNha8iCJcU1wXNR6q4V8w",
   "type": "file_deleted"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_deleted_file = client.beta.files.delete(
+    file_id="file_id",
+)
+print(beta_deleted_file.id)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_deleted_file = client.beta.files.delete(
+    file_id="file_id",
+)
+print(beta_deleted_file.id)
+```
+
+## Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+beta_deleted_file = client.beta.files.delete(
+    file_id="file_id",
+)
+print(beta_deleted_file.id)
 ```

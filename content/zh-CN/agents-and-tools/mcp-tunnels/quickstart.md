@@ -261,7 +261,7 @@ description: 使用本地 Docker Compose 部署将 Claude 连接到私有 MCP �
   </Step>
 
   <Step title="从 Claude 调用">
-    在 Console 中，前往[会话](https://platform.claude.com/sessions)页面（`platform.claude.com/sessions`）并点击**创建会话**。在**智能体**下拉菜单中，选择**新建智能体**，为代理命名，并保留预填的模型。在 **MCP 服务器**下，点击 **MCP 服务器**，选择您的隧道，并将**子域名**设置为 `echo`，将**路径**设置为 `mcp`。示例服务器不需要身份验证，因此请忽略卡片上的**连接**或 **Needs vault**。选择一个环境。如果出现警告，提示该环境阻止 MCP 服务器，请参阅[在智能体中使用隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#use-the-tunnel-in-an-agent)。点击**创建会话**，然后提问：
+    在 Console 中，前往[会话](https://platform.claude.com/sessions)页面（`platform.claude.com/sessions`）并点击**创建会话**。在**智能体**下拉菜单中，选择**新建智能体**，为智能体命名，并保留预填的模型。在 **MCP 服务器**下，点击 **MCP 服务器**，选择您的隧道，并将**子域名**设置为 `echo`，将**路径**设置为 `mcp`。示例服务器不需要身份验证，因此请忽略卡片上的**连接**或 **需要保管库**。选择一个环境。如果出现警告，提示该环境阻止 MCP 服务器，请参阅[在智能体中使用隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#use-the-tunnel-in-an-agent)。点击**创建会话**，然后提问：
 
     > Use the hello tool to greet tunnel.
 
@@ -277,7 +277,7 @@ description: 使用本地 Docker Compose 部署将 Claude 连接到私有 MCP �
 
 <CardGroup cols={2}>
   <Card title="使用 Docker Compose 部署" icon="cube" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-compose">
-    经过加固的单主机部署，可选择是否启用编程访问。
+    经过加固的单主机部署，可选择是否启用程序化访问。
   </Card>
 
   <Card title="使用 Helm 部署" icon="stack" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm">

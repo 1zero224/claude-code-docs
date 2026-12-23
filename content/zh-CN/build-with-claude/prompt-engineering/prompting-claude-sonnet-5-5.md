@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering
 description: Claude Sonnet 5.5 特有的提示模式：effort、主动性与范围、无预先思考运行、JSON 输出、进度更新、工具使用、轮次中途消息、编码验证、工具调用、视觉输入以及拒绝。
 ---
 
-本指南介绍 Claude Sonnet 5.5 特有的提示模式。有关该模型的 API 变更，请参阅 [Claude Sonnet 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5)。有关适用于所有当前 Claude 模型的技巧，请参阅[提示最佳实践](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices)。
+本指南介绍 Claude Sonnet 5.5 特有的提示模式。有关该模型的规格，请参阅 [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)。有关适用于所有当前 Claude 模型的技巧，请参阅[提示最佳实践](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices)。
 
 现有的 Claude Sonnet 5 提示无需修改即可表现良好，[为 Claude Sonnet 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5)中的模式仍然是一个合理的起点。对于最困难的长周期工作，Opus 模型是更好的选择。请从与您观察到的情况相符的部分开始：
 
@@ -19,10 +19,6 @@ description: Claude Sonnet 5.5 特有的提示模式：effort、主动性与范�
 * 模型调用工具时大小写错误，或以略有不同的名称传递参数：[容错的工具调用处理](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#tolerant-tool-call-handling)
 * 关于密集图表或技术图纸的回答遗漏细节：[用于复杂视觉输入的工具](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#tools-for-complex-visual-inputs)
 * 请求返回 `stop_reason: "refusal"`：[安全防护拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#safeguard-refusals)
-
-<Note>
-  有关从 Claude Sonnet 5 迁移时的五项破坏性 API 变更，请参阅 [Claude Sonnet 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migrating-from-claude-sonnet-5)。
-</Note>
 
 ## 校准 effort
 
@@ -104,7 +100,7 @@ Think the problem through before you answer.
 
 ## 面向用户的进度更新
 
-在工具调用之间，Claude Sonnet 5.5 会写下面向用户的说明，介绍它刚刚发现了什么以及接下来要做什么。超过一两句话的说明会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的形式返回。较短的评论仍为 `text`。在默认的 `thinking.display` 下，进度更新块的文本为空，因此只渲染 `text` 块的客户端在长时间的智能体轮次中可能看起来没有任何输出。这在聊天界面以及用户实时跟踪模型工作的其他产品中最为重要。
+在工具调用之间，Claude Sonnet 5.5 会写下面向用户的说明，介绍它刚刚发现了什么以及接下来要做什么。超过一两句话的说明会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates)的形式返回。较短的评论仍为 `text`。在默认的 `thinking.display` 下，进度更新块的文本为空，因此只渲染 `text` 块的客户端在长时间的智能体轮次中可能看起来没有任何输出。这在聊天界面以及用户实时跟踪模型工作的其他产品中最为重要。
 
 ### 显示模型的说明
 
@@ -180,7 +176,7 @@ Claude Sonnet 5.5 偶尔会以仅大小写不同的名称调用已声明的工�
 
 ## 安全防护拒绝
 
-Claude Sonnet 5.5 运行的安全分类器可能会拒绝请求。拒绝以正常响应的形式返回，带有 `stop_reason: "refusal"`，并由 `stop_details.category` 指明[拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)：
+Claude Sonnet 5.5 运行的安全分类器可能会拒绝请求。拒绝以正常响应的形式返回，带有 `stop_reason: "refusal"`，并由 `stop_details.category` 指明[拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories)：
 
 * `cyber`：该请求可能助长网络危害，例如恶意软件或漏洞利用开发。允许在源代码中查找漏洞。不允许高风险的两用网络安全工作。
 * `bio`：该请求可能助长生物危害，例如危险的实验室方法。日常健康和教育类问题不受影响。
@@ -188,8 +184,8 @@ Claude Sonnet 5.5 运行的安全分类器可能会拒绝请求。拒绝以正�
 * `reasoning_extraction`：该请求要求模型在响应文本中复现其内部推理。
 * `general_harms`：该请求属于其他使用政策领域。良性工作也可能触发此类别。
 
-如果 `cyber` 分类器阻止了您组织的合法安全工作，您可以申请加入 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)。如果 `bio` 分类器阻止了您组织的生命科学工作，您可以申请加入[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。
+如果 `cyber` 分类器阻止了您组织的合法安全工作，您可以申请加入 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)。如果 `bio` 分类器阻止了您组织在 Claude API 上的生命科学工作，您可以申请加入[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。
 
-[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)（beta）可以在另一个模型上重试被拒绝的请求。使用 `fallbacks: "default"` 时，API 会在 Claude Sonnet 5 上重试 `cyber` 和 `frontier_llm` 拒绝。它不会重试 `bio`、`reasoning_extraction` 或 `general_harms` 拒绝。有关被拒绝请求的费用，请参阅[拒绝如何计费](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#how-refusals-are-billed)。
+[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)（beta）可以在另一个模型上重试被拒绝的请求。使用 `fallbacks: "default"` 时，API 会在 Claude Sonnet 5 上重试 `cyber` 和 `frontier_llm` 拒绝。它不会重试 `bio`、`reasoning_extraction` 或 `general_harms` 拒绝。有关被拒绝请求的费用，请参阅[拒绝与回退定价](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/pricing)。
 
-如果您的提示要求模型在响应中包含其推理，请删除这些指令，因为它们会招致 `reasoning_extraction` 拒绝。使用自适应思考时，请改为从[摘要思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)块中读取推理（`display: "summarized"`）。您仍然可以要求对答案进行简短解释或对所采取的操作进行总结；请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
+如果您的提示要求模型在响应中包含其推理，请删除这些指令，因为它们会招致 `reasoning_extraction` 拒绝。使用自适应思考时，请改为从[摘要思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#summaries)块中读取推理（`display: "summarized"`）。您仍然可以要求对答案进行简短解释或对所采取的操作进行总结；请参阅[推理提取](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)。

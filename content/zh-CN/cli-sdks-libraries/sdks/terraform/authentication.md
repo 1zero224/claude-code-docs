@@ -4,11 +4,11 @@ url: https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/au
 description: 在流水线中或终端上为 Terraform provider 提供凭据，并使用多个身份。
 ---
 
-在设置凭据之前，请查看[各资源的凭据](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#credentials-for-each-resource)，了解您的资源所需的范围。对于流水线和其他自动化场景，请使用 [Workload Identity Federation](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)（工作负载身份联合）。当您自己在终端上运行 Terraform 时，请使用 `ant auth login` 配置文件。 除[云平台](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#cloud-platforms)部分中的内容外，本页中的 provider 块和凭据均适用于 Claude API。
+在设置凭据之前，请查看[各资源的凭据](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#credentials-for-each-resource)，了解您的资源所需的范围。对于流水线和其他自动化场景，请使用 [Workload Identity Federation](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)（工作负载身份联合）。当您自己在终端上运行 Terraform 时，请使用 `ant auth login` 配置文件。除[云平台](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#cloud-platforms)部分中的内容外，本页中的 provider 块和凭据均适用于 Claude API。
 
 ## 从流水线运行 Terraform
 
-1. [设置联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#set-up-federation)以创建服务账户、颁发者和规则。 如果要改用 Terraform 创建这三者，请先使用 `ant auth login --profile admin --scope org:admin` 登录。然后在终端上应用一次 [示例：团队的工作区和 CI 身份](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#example-a-teams-workspace-and-ci-identity)。
+1. [设置联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#set-up-federation)以创建服务账户、颁发者和规则。如果要改用 Terraform 创建这三者，请先使用 `ant auth login --profile admin --scope org:admin` 登录。然后在终端上应用一次 [示例：团队的工作区和 CI 身份](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#example-a-teams-workspace-and-ci-identity)。
 2. 在作业中，将工作负载的身份令牌保存到文件中。您的[身份提供商](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#identity-providers)对应的指南说明了令牌的来源。
 3. 编写一个[联合配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#federation-profile-example)，在其中指定您的规则、服务账户、组织和令牌文件。如果规则涵盖所有工作区或多个工作区，则由配置文件中的 `workspace_id` 设置指定要使用的工作区。将其保存为[配置目录](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#configuration-directory)中的 `configs/<name>.json`。
 4. 将 `ANTHROPIC_PROFILE` 设置为 `<name>`。
@@ -33,7 +33,7 @@ description: 在流水线中或终端上为 Terraform provider 提供凭据，�
 
 ## 组织凭据
 
-在 Claude API 上，[Workload Identity Federation 配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#profile-configuration-file)可以在[权限和约束](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#permissions-and-constraints)规定的限制范围内管理[组织资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#organization-resources)。 该配置文件的联合规则必须授予 `org:admin` 范围，并且必须以 `organization_role` 为 `admin` 的服务账户为目标。默认值 `developer` 是不够的。请按照[引导工作负载以管理 WIF](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#bootstrap-a-workload-to-manage-wif) 中的说明，在 Claude Console 中创建 `org:admin` 规则。
+在 Claude API 上，[Workload Identity Federation 配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#profile-configuration-file)可以在[权限和约束](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#permissions-and-constraints)规定的限制范围内管理[组织资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#organization-resources)。该配置文件的联合规则必须授予 `org:admin` 范围，并且必须以 `organization_role` 为 `admin` 的服务账户为目标。默认值 `developer` 是不够的。请按照[引导工作负载以管理 WIF](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#bootstrap-a-workload-to-manage-wif) 中的说明，在 Claude Console 中创建 `org:admin` 规则。
 
 在终端上，组织管理员可以使用 `ant auth login --profile admin --scope org:admin` 登录（请参阅[管理员访问](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication#admin-access)）。这会使 `admin` 成为活动配置文件。要切换回来，请运行 `ant profile activate default`。
 
@@ -45,7 +45,7 @@ description: 在流水线中或终端上为 Terraform provider 提供凭据，�
 
 声明并设置变量 `github_repository_id` 和 `github_repository_owner_id`，它们是字符串，分别保存团队 GitHub 仓库及其所有者的数字 ID。要查找这两个 ID，请运行 `gh api repos/example-org/research-agents --jq '.id, .owner.id'`，并将 `example-org/research-agents` 替换为您仓库的完整名称。该命令会先打印仓库的 ID，然后打印其所有者的 ID。
 
-该示例的资源块使用默认 provider 块，因此在应用之前请使用 `ant auth login --profile admin --scope org:admin` 登录。只有当您的配置还在已存在的工作区中管理[Managed Agents 资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#managed-agents-resources)时，您才需要[同时管理组织和工作区资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#manage-organization-and-workspace-resources-together)中的别名块。 对于 Terraform 创建的工作区，请参阅[使用 Terraform 创建的工作区](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#use-a-workspace-that-terraform-creates)。
+该示例的资源块使用默认 provider 块，因此在应用之前请使用 `ant auth login --profile admin --scope org:admin` 登录。只有当您的配置还在已存在的工作区中管理[Managed Agents 资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#managed-agents-resources)时，您才需要[同时管理组织和工作区资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#manage-organization-and-workspace-resources-together)中的别名块。对于 Terraform 创建的工作区，请参阅[使用 Terraform 创建的工作区](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#use-a-workspace-that-terraform-creates)。
 
 如果您的组织已经有用于 GitHub Actions 的颁发者，请不要新建。请按照[导入现有资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/operations#import-existing-resources)中的说明将其纳入 Terraform 管理，并将 `name` 设置为它现有的名称。如果该颁发者支持一条具有 `org:admin` 范围的规则，请在 Claude Console 中对该颁发者进行之后的任何更改。
 

@@ -72,7 +72,7 @@ August 3–7, 2026
 
 **跨会话消息传递**：在 macOS 和 Linux 上，您的 Claude Code 会话现在可以相互发送消息，因此 Claude 可以将发现或决定从一个会话传递到另一个会话，而不是您重新解释它。
 
-本周还有：**自托管环境**在您的组织运营的基础设施上运行 Claude Code 云会话，在 Team 和 Enterprise 计划上处于公开测试版；**auto mode** 从 8 月 14 日开始成为 Pro、Max 和 Team 计划上新会话的默认权限模式；**VS Code extension** 获得 Focus view。
+本周还有：**自托管环境**在您的组织运营的基础设施上运行 Claude Code 云会话，在 Team 和 Enterprise 计划上处于公开测试版；**自动模式**从 8 月 14 日开始成为 Pro、Max 和 Team 计划上新会话的默认权限模式；**VS Code extension** 获得 Focus view。
 
 [阅读 Week 32 摘要 →](https://code.claude.com/docs/zh-CN/whats-new/2026-w32)
 
@@ -92,7 +92,7 @@ July 13–17, 2026
 
 **Artifacts 调用您的 MCP 连接器**：已发布的 artifact 可以在查看者打开页面时通过每个查看者自己的 MCP 连接器拉取实时数据并采取行动，本周还添加了公开共享链接、Team 和 Enterprise 上的编辑器角色以及从 Claude Tag 会话创建的 artifacts。
 
-本周还有：**屏幕阅读器模式**用纯线性文本替换视觉终端界面，适用于 VoiceOver 和 NVDA 等屏幕阅读器；**`/fork`** 将您的对话复制到新的后台会话中，同时您继续工作；**auto mode** 在 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 上不再需要选择加入变量。
+本周还有：**屏幕阅读器模式**用纯线性文本替换视觉终端界面，适用于 VoiceOver 和 NVDA 等屏幕阅读器；**`/fork`** 将您的对话复制到新的后台会话中，同时您继续工作；**自动模式**在 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 上不再需要选择加入变量。
 
 [阅读 Week 29 摘要 →](https://code.claude.com/docs/zh-CN/whats-new/2026-w29)
 
@@ -132,7 +132,7 @@ June 15–19, 2026
 
 **Artifacts**：将会话的输出转换为 claude.ai 上的实时、可共享页面，在会话工作时原地更新，现在在 Team 和 Enterprise 计划中处于测试版。
 
-本周还有：**拒绝和询问规则与工具参数匹配**，使用 `Tool(param:value)`，例如 `Agent(model:opus)`；**`/config key=value`** 从提示、`-p` 模式和远程控制中设置任何设置；**自动模式阻止破坏性 git 命令**，当您没有要求丢弃本地工作时。
+本周还有：**拒绝和询问规则与工具参数匹配**，使用 `Tool(param:value)`，例如 `Agent(model:opus)`；**`/config key=value`** 从提示、`-p` 模式和 Remote Control 中设置任何设置；**自动模式阻止破坏性 git 命令**，当您没有要求丢弃本地工作时。
 
 [阅读 Week 25 摘要 →](https://code.claude.com/docs/zh-CN/whats-new/2026-w25)
 
@@ -150,7 +150,7 @@ June 8–12, 2026
 
 June 1–5, 2026
 
-**Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 上的 Auto mode**：auto mode 现在在第三方提供商上可用，支持 Opus 4.7 和 Opus 4.8，用后台安全检查替换权限提示。
+**Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 上的自动模式**：自动模式现在在第三方提供商上可用，支持 Opus 4.7 和 Opus 4.8，用后台安全检查替换权限提示。
 
 本周还有：**更安全的自动编辑**在 `acceptEdits` 模式下写入可以运行代码的文件前提示；**`/plugin list`** 内联打印您安装的插件；**版本要求**让托管部署要求批准的 Claude Code 版本范围。
 
@@ -170,7 +170,7 @@ May 25–29, 2026
 
 May 18–22, 2026
 
-**Pro 计划上的 Auto mode**：auto mode 现在在 Pro 账户上运行，支持 Sonnet 4.6 和 Opus，用后台安全检查替换权限提示。
+**Pro 计划上的自动模式**：自动模式现在在 Pro 账户上运行，支持 Sonnet 4.6 和 Opus，用后台安全检查替换权限提示。
 
 本周还有：**`/usage`** 按 skill、subagent、plugin 和 MCP server 分解驱动您计划限制的因素；新的 **`/code-review`** 命令报告正确性错误；**后台会话**出现在 `/resume` 中，固定时保持活跃。
 
@@ -192,7 +192,7 @@ May 4–8, 2026
 
 **插件从 `.zip` 存档和 URL 加载**：`--plugin-dir` 现在接受 `.zip` 文件，`--plugin-url` 为当前会话获取插件存档。
 
-本周还有：**`worktree.baseRef`** 选择新的 worktrees 是从远程默认分支还是本地 `HEAD` 分支；**auto mode 硬拒绝规则**无条件阻止操作，无论允许例外如何；**hooks 看到活跃的努力级别**通过 `effort.level` 和 `$CLAUDE_EFFORT`。
+本周还有：**`worktree.baseRef`** 选择新的 worktrees 是从远程默认分支还是本地 `HEAD` 分支；**自动模式硬拒绝规则**无条件阻止操作，无论允许例外如何；**hooks 看到活跃的努力级别**通过 `effort.level` 和 `$CLAUDE_EFFORT`。
 
 [阅读 Week 19 摘要 →](https://code.claude.com/docs/zh-CN/whats-new/2026-w19)
 
@@ -250,7 +250,7 @@ March 30 – April 3, 2026
 
 March 23–27, 2026
 
-**Auto mode** 在研究预览版中推出：分类器处理您的权限提示，以便安全操作无中断运行，风险操作被阻止。这是批准所有内容和 `--dangerously-skip-permissions` 之间的中间地带。
+**自动模式**在研究预览版中推出：分类器处理您的权限提示，以便安全操作无中断运行，风险操作被阻止。这是批准所有内容和 `--dangerously-skip-permissions` 之间的中间地带。
 
 本周还有：桌面应用中的计算机使用、Web 上的 PR 自动修复、使用 `/` 的成绩单搜索、适用于 Windows 的本机 PowerShell 工具和条件 `if` hooks。
 

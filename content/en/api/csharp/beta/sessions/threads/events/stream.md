@@ -141,7 +141,11 @@ Stream Session Thread Events
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -2125,6 +2129,14 @@ Stream Session Thread Events
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
+
           - `ClaudeFable5_2("claude-fable-5-2")`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3416,5 +3428,57 @@ await foreach (
   ],
   "type": "user.message",
   "processed_at": "2026-03-15T10:00:00Z"
+}
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads.Events;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EventStreamParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ThreadID = "sthr_011CZkZVWa6oJjw1rgXZpnBt",
+};
+
+await foreach (
+    var betaManagedAgentsStreamSessionThreadEvents in client.Beta.Sessions.Threads.Events.StreamStreaming(
+        parameters
+    )
+)
+{
+    Console.WriteLine(betaManagedAgentsStreamSessionThreadEvents);
+}
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads.Events;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EventStreamParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ThreadID = "sthr_011CZkZVWa6oJjw1rgXZpnBt",
+};
+
+await foreach (
+    var betaManagedAgentsStreamSessionThreadEvents in client.Beta.Sessions.Threads.Events.StreamStreaming(
+        parameters
+    )
+)
+{
+    Console.WriteLine(betaManagedAgentsStreamSessionThreadEvents);
 }
 ```

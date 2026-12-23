@@ -101,7 +101,7 @@ messages.2.content.0: a `tool_result` can set `status: "running"`, or follow an 
 
 ### `uses async tools, which that model does not support`
 
-对于 [`fallbacks` 列表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#naming-your-own-fallback-models)中每个不支持异步工具的模型，将其移除或替换为[支持异步工具的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools#availability-feature-support)。如果没有剩余的模型，请省略 `fallbacks`。
+对于 [`fallbacks` 列表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback#name-your-own-fallback-models)中每个不支持异步工具的模型，将其移除或替换为[支持异步工具的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools#availability-feature-support)。如果没有剩余的模型，请省略 `fallbacks`。
 
 **原因：** 该请求使用了异步工具，而其某个回退模型不支持异步工具。
 

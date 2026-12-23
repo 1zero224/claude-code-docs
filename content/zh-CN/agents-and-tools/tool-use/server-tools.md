@@ -36,7 +36,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [
         {
@@ -52,7 +52,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
   # 初始请求。如果输出中的 "stop_reason" 为 "pause_turn"，请重新运行，并将
   # 助手内容追加到 messages 中。
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   tools:
     - {type: web_search_20250305, name: web_search, max_uses: 10}
@@ -66,7 +66,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
 
   # 带有网络搜索的初始请求
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[
           {
@@ -90,7 +90,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
 
       # 发送继续对话的请求
       continuation = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=4096,
           messages=messages,
           tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 10}],
@@ -106,7 +106,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
 
   // 带有网络搜索的初始请求
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       {
@@ -138,7 +138,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
 
     // 发送继续请求
     const continuation = await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 4096,
       messages,
       tools: [
@@ -161,7 +161,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [
           new UserMessageParam
@@ -179,7 +179,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
       // 使用已暂停的内容继续对话
       var continuationParams = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 4096,
           Messages = [
               new UserMessageParam
@@ -213,7 +213,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
   }
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Search for comprehensive information about quantum computing breakthroughs in 2025")),
@@ -227,7 +227,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
   if response.StopReason == anthropic.StopReasonPauseTurn {
   	// 将暂停的响应原样传回，以便 Claude 继续该轮次
   	continuation, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 4096,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Search for comprehensive information about quantum computing breakthroughs in 2025")),
@@ -252,7 +252,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addUserMessage("Search for comprehensive information about quantum computing breakthroughs in 2025")
           .addTool(WebSearchTool20250305.builder()
@@ -264,7 +264,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
 
       if (response.stopReason().map(StopReason.PAUSE_TURN::equals).orElse(false)) {
           MessageCreateParams continuationParams = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(4096L)
               .addUserMessage("Search for comprehensive information about quantum computing breakthroughs in 2025")
               .addMessage(response)
@@ -292,7 +292,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
               'content' => 'Search for comprehensive information about quantum computing breakthroughs in 2025'
           ]
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       tools: [
           [
               'type' => 'web_search_20250305',
@@ -317,7 +317,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
       $continuation = $client->messages->create(
           maxTokens: 4096,
           messages: $messages,
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           tools: [
               [
                   'type' => 'web_search_20250305',
@@ -337,7 +337,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       {
@@ -368,7 +368,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
     ]
 
     continuation = client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 4096,
       messages: messages,
       tools: [
@@ -394,7 +394,7 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
       "Search for comprehensive information about quantum computing breakthroughs in 2025",
   );
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(4096)
       .messages([question])
       .add_tool(WebSearchTool20250305::new().max_uses(10))
@@ -421,6 +421,8 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
 * **保留工具状态：** 在续接请求中包含相同的工具。暂停的轮次可能以一个其工具尚未运行的 `server_tool_use` 块结束，如果续接请求中缺少该工具，API 会返回验证错误。
 * **保留容器：** 如果响应中包含 `container`（例如使用[代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool)时），请在续接请求中传回其 ID。如果不传回该 ID，请求将在新容器中运行，该轮次中先前产生的文件都会丢失。
 * **按需重复：** 续接的轮次可能会再次暂停。检查每个响应的 `stop_reason`，并持续续接直到获得不同的停止原因，同时像对待任何重试循环一样限制续接次数。请按顺序将每个暂停的响应保留在 `messages` 中。续接只包含新内容，因此如果请求遗漏了先前某个暂停的响应，就会丢失相应的工作成果，并可能返回 400 错误。
+
+如果请求启用了 Resumable Messages（目前处于 beta 阶段），请使用其恢复令牌继续 `pause_turn` 响应。启用 Resumable Messages 但没有令牌的续接请求可能会返回 400 错误。有关步骤，请参阅 Resumable Messages 与其他功能中的[服务器工具](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-special-cases#server-tools)。
 
 有关其他 `stop_reason` 值和通用处理模式，请参阅[停止原因与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons)。
 
@@ -538,7 +540,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [
         {
@@ -566,7 +568,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
   # 结果块，请运行客户端工具，然后追加 assistant 内容和一条仅包含
   # 这些工具的 tool_result 块的用户消息并重新运行。
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   messages:
     - role: user
@@ -608,7 +610,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
   ]
 
   response = client.messages.create(
-      model="claude-opus-5-5", max_tokens=4096, tools=tools, messages=messages
+      model="claude-opus-5-6", max_tokens=4096, tools=tools, messages=messages
   )
 
   tool_results = [
@@ -626,7 +628,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
       # 若本次响应中的 server_tool_use 块没有对应的结果块，则表示其尚未完成；其结果将在后续响应中返回。
       # 仅回传客户端 tool_result 块，并使用相同的工具。
       continuation = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=4096,
           tools=tools,
           messages=[
@@ -670,7 +672,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
   ];
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     tools: [webFetchTool, runCommandTool],
     messages
@@ -692,7 +694,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
     // 如果本次响应中的 server_tool_use 块没有对应的结果块，则表示它尚未完成；其结果将在后续响应中返回。
     // 仅发回客户端的 tool_result 块，并使用相同的工具。
     const continuation = await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 4096,
       tools: [webFetchTool, runCommandTool],
       messages: [
@@ -738,7 +740,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Tools = tools,
       Messages = [userMessage]
@@ -764,7 +766,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
       // 仅发回客户端的 tool_result 块，并使用相同的工具。
       var continuation = await client.Messages.Create(new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 4096,
           Tools = tools,
           Messages =
@@ -811,7 +813,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
   userMessage := anthropic.NewUserMessage(anthropic.NewTextBlock("Summarize https://example.com/article and run uname -a to tell me what system this is on."))
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Tools:     tools,
   	Messages:  []anthropic.MessageParam{userMessage},
@@ -833,7 +835,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
   	// 如果此响应中的 server_tool_use 块没有对应的结果块，则表示它尚未完成；其结果将在后续响应中返回。
   	// 仅发回客户端 tool_result 块，并使用相同的工具。
   	continuation, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 4096,
   		Tools:     tools,
   		Messages: []anthropic.MessageParam{
@@ -870,7 +872,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
       String prompt = "Summarize https://example.com/article and run uname -a to tell me what system this is on.";
 
       Message response = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addTool(WebFetchTool20250910.builder()
               .maxUses(5L)
@@ -897,7 +899,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
           // 若本次响应中的 server_tool_use 块没有对应的结果块，则表示其尚未完成；其结果将在后续响应中返回。
           // 仅回传客户端的 tool_result 块，并使用相同的工具。
           Message continuation = client.messages().create(MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(4096L)
               .addTool(WebFetchTool20250910.builder()
                   .maxUses(5L)
@@ -938,7 +940,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
   $response = $client->messages->create(
       maxTokens: 4096,
       messages: [$userMessage],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       tools: $tools,
   );
 
@@ -964,7 +966,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
               ['role' => 'assistant', 'content' => $response->content],
               ['role' => 'user', 'content' => $toolResults],
           ],
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           tools: $tools,
       );
       // 如果 web_fetch 被延迟，它将在本次请求中运行，其
@@ -998,7 +1000,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
   }
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     tools: tools,
     messages: [user_message]
@@ -1020,7 +1022,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
     # 若本次响应中的 server_tool_use 块没有对应的结果块，则表示其尚未完成；其结果将在后续响应中返回。
     # 仅发回客户端的 tool_result 块，并使用相同的工具。
     continuation = client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 4096,
       tools: tools,
       messages: [
@@ -1056,7 +1058,7 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
           this is on.";
       let question = MessageParam::user(prompt);
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(4096)
           .messages([question])
           .add_tool(WebFetchTool20250910::new().max_uses(5))
@@ -1171,6 +1173,8 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
 ## 批量请求
 
 所有服务器工具都支持批量处理。在批处理中，智能体循环的运行方式与同步请求相同，但每个轮次的迭代上限更高。如果循环达到该上限，响应将以 `stop_reason: "pause_turn"` 结束；您可以通过提交包含返回内容的后续请求来续接。有关详细信息，请参阅[服务器工具与智能体循环](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#server-tools-and-the-agentic-loop)。
+
+Resumable Messages（目前处于 beta 阶段）不适用于批处理请求。请参阅 Resumable Messages 与其他功能中的 [Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-special-cases#message-batches)。
 
 常见的批处理工作负载包括：使用来自网络的信息丰富数据集、根据最新来源核查大量文档，以及对大量文件运行分析代码。
 

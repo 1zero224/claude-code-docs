@@ -75,6 +75,7 @@ Anthropic 希望在未来某个时候能够再次公开提供过去的模型。�
 | claude-fable-5 | Active | N/A | Not sooner than June 9, 2027 |
 | claude-mythos-5 | Active | N/A | Not sooner than June 9, 2027 |
 | claude-mythos-preview | Deprecated | June 9, 2026 | To be announced |
+| claude-opus-5-6 | Active | N/A | Not sooner than December 21, 2027 |
 | claude-opus-5-5 | Active | N/A | Not sooner than September 22, 2027 |
 | claude-opus-5 | Active | N/A | Not sooner than July 24, 2027 |
 | claude-opus-4-8 | Active | N/A | Not sooner than May 28, 2027 |
@@ -83,6 +84,7 @@ Anthropic 希望在未来某个时候能够再次公开提供过去的模型。�
 | claude-opus-4-5-20251101 | Deprecated | November 23, 2026 | January 22, 2027 |
 | claude-opus-4-1-20250805 | Retired | June 5, 2026 | August 5, 2026 |
 | claude-opus-4-20250514 | Retired | April 14, 2026 | June 15, 2026 |
+| claude-sonnet-5-6 | Active | N/A | Not sooner than December 21, 2027 |
 | claude-sonnet-5-5 | Active | N/A | Not sooner than September 28, 2027 |
 | claude-sonnet-5 | Active | N/A | Not sooner than June 30, 2027 |
 | claude-sonnet-4-6 | Active | N/A | Not sooner than February 17, 2027 |
@@ -104,11 +106,11 @@ Anthropic 希望在未来某个时候能够再次公开提供过去的模型。�
 
 | 退役日期 | 已弃用模型 | 推荐替代方案 |
 | ----- | ----- | ----- |
-| 2027 年 1 月 22 日 | `claude-opus-4-5-20251101` | `claude-opus-5-5` |
+| 2027 年 1 月 22 日 | `claude-opus-4-5-20251101` | `claude-opus-5-6` 或 `claude-opus-5-5` |
 
 此次退役包括 `claude-opus-4-5`，即同一模型不带日期的 ID。
 
-如需迁移，请参阅 Claude Opus 5.5 迁移指南中的[从 Claude Opus 4.5 或更早版本迁移](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-45)。
+请迁移到 Claude Opus 5.6。如果您的组织无法满足该模型的[数据保留要求](https://platform.claude.com/docs/zh-CN/models/opus-5-6/migration-guide?from-model=opus-4-5#data-retention)，请改为迁移到 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)。[Claude Opus 5.6 迁移指南](https://platform.claude.com/docs/zh-CN/models/opus-5-6/migration-guide#migrating-from-claude-opus-45)列出了需要更改的内容。其中大多数更改也适用于 Claude Opus 5.5。有关两者的区别，请参阅 [Claude Opus 5.6 的新功能](https://platform.claude.com/docs/zh-CN/models/opus-5-6/whats-new-opus-5-6)。
 
 如果您使用 Claude API 以外的平台，请参阅[哪些退役日期适用于您](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)。
 
@@ -122,11 +124,11 @@ Anthropic 希望在未来某个时候能够再次公开提供过去的模型。�
 
 | 退役日期 | 已弃用模型 | 推荐替代方案 |
 | ----- | ----- | ----- |
-| 2026 年 11 月 30 日 | `claude-sonnet-4-5-20250929` | `claude-sonnet-5-5` |
+| 2026 年 11 月 30 日 | `claude-sonnet-4-5-20250929` | `claude-sonnet-5-6` |
 
 此次退役包括 `claude-sonnet-4-5`，即同一模型不带日期的 ID。
 
-如需迁移，请参阅 Claude Sonnet 5.5 迁移指南中的[从 Claude Sonnet 4.5 或更早版本迁移](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migrating-from-sonnet-45)。
+如需迁移，请参阅 [Claude Sonnet 5.6 迁移指南](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/migration-guide#migrating-from-sonnet-45)。
 
 如果您使用 Claude API 以外的平台，请参阅[哪些退役日期适用于您](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)。
 

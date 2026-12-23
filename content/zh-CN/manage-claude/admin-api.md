@@ -19,7 +19,7 @@ Admin API 适用于 Claude Console 和 Claude Enterprise 组织。
 Claude Enterprise（claude.ai）组织使用在 claude.ai 中创建的 Enterprise Admin API 密钥调用 Admin API。在本页中，只有成员、邀请和[组织信息](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#accessing-organization-info)端点适用于它们。在本页之外，它们还可以调用以下 API 和端点：
 
 * [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)（目前处于 beta 阶段），需要使用具有 `read:analytics` 作用域的密钥。
-* Enterprise 专属端点：群组、自定义角色读取、[支出限额 API](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api)，以及[插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)。
+* Enterprise 专属端点：群组、自定义角色读取、[Claude Academy 注册记录](https://platform.claude.com/docs/zh-CN/manage-claude/academy-enrollments)、[支出限额 API](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api)，以及[插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)。
 * [Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api)、[项目标签端点](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags) 和 [Claude Code 托管设置 API](https://platform.claude.com/docs/zh-CN/api/beta/organization/claude_code/managed_settings)，它们为 Enterprise 专属且目前处于 beta 阶段。
 * [IP 允许列表端点](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)，它们目前处于 beta 阶段，Claude Console 组织也可以使用。
 
@@ -271,7 +271,7 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
 
 ## Admin API 的工作原理
 
-使用[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)中的任意凭证进行身份验证，然后管理以下资源：
+使用[Admin API 身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)中的任意凭证进行身份验证，然后管理以下资源：
 
 * 组织成员及其角色
 * 组织邀请
@@ -2064,7 +2064,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 
 ## 合规 API
 
-使用 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 检索您组织的审计和活动数据。Admin API 密钥只能读取活动源（Activity Feed）。例外情况是 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)：在您的组织可使用该 API 期间创建的 Admin API 密钥也可以访问该 API。通过该 API，该密钥可以读取被标记的消息并响应 Safety Cases。如需完整访问权限，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
+使用 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 检索您组织的审计和活动数据。Console Admin API 密钥只能访问该 API 的一部分。要比较各种密钥类型，请参阅 Compliance API 设置页面上的[您需要哪种密钥？](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)。
 
 ## 组织 webhook
 
@@ -2072,7 +2072,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 
 ## 云平台
 
-在以下云平台上，请将请求发送到该平台的基础 URL。请使用该平台的凭证，而不是[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)中所述的凭证。
+在以下云平台上，请将请求发送到该平台的基础 URL。请使用该平台的凭证，而不是[Admin API 身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)中所述的凭证。
 
 在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，仅以下 Admin API 端点可用：
 
@@ -2105,7 +2105,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 
 <AccordionGroup>
   <Accordion title="使用 Admin API 需要哪些权限？">
-    在 Claude Console 组织中，您需要具有 admin 组织角色才能创建 Console Admin API 密钥或使用 `org:admin` 作用域登录。有关 Admin API 接受的每种凭据以及角色如何适用于每种凭据，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)部分。Claude Enterprise 组织则改用 Enterprise Admin API 密钥。请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。
+    在 Claude Console 组织中，您需要具有 admin 组织角色才能创建 Console Admin API 密钥或使用 `org:admin` 作用域登录。有关 Admin API 接受的每种凭据以及角色如何适用于每种凭据，请参阅[Admin API 身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)部分。Claude Enterprise 组织则改用 Enterprise Admin API 密钥。请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。
   </Accordion>
 
   <Accordion title="Admin API 可以创建 API 密钥吗？">

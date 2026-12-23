@@ -28,7 +28,7 @@ Admin API 密钥无法调用 Claude。Claude Console 将开发者 API 密钥称�
 
 ## Claude Console 组织
 
-个人 Console 账户无法创建 Admin API 密钥。若要使用 Admin API，请按照 Admin API 页面的[可用性](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#availability)部分所述设置组织。在组织中，使用以下两种凭据之一来管理整个组织：
+个人 Console 账户无法创建 Admin API 密钥。若要使用 Admin API，请按照 Admin API 页面的 [Admin API 可用性](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#availability)部分所述设置组织。在组织中，使用以下两种凭据之一来管理整个组织：
 
 * **Console Admin API 密钥**适用于没有"identity provider"（[身份提供商](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#workload-identity-federation)）的自动化作业，或仅接受密钥的工具。该密钥是属于组织而非个人、需要存储的密钥。请参阅[为 Claude Console 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-console-organization)。
 * **具有 `org:admin` 作用域的令牌**适用于在终端操作的人员，或其平台具有身份提供商的自动化作业。该令牌有效期短，以个人或服务账户的身份执行操作。仅具有此作用域时，它无法调用 Claude。请参阅[获取具有 `org:admin` 作用域的访问令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#get-a-token-with-the-org-admin-scope)。
@@ -52,7 +52,7 @@ Admin API 密钥无法调用 Claude。Claude Console 将开发者 API 密钥称�
 
   <Step title="创建密钥">
     <Warning>
-      在您的组织可以使用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 期间创建的密钥，还可以读取该组织被标记的消息并响应其 Safety Cases。您无法排除此访问权限，因此请限制可以创建和持有密钥的人员。
+      在您的组织可以使用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 期间创建的密钥，还可以读取并响应该组织的 Safety Cases。您无法排除此访问权限，因此请限制可以创建和持有密钥的人员。
     </Warning>
 
     点击**创建管理密钥**，为密钥命名，选择[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)时间，然后点击**添加**。
@@ -75,10 +75,9 @@ Console Admin API 密钥管理创建它的 Claude Console 组织。该密钥没�
 | [速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api) | 读取组织的速率限制并设置工作区限制 |
 | [Claude Code 分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-code-analytics-api) | 报告 Claude Code 生产力 |
 | [Compliance API 活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed) | 读取组织范围的活动事件 |
+| [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) | 如果您在该 API 可用期间创建密钥，则可读取并响应 Safety Cases |
 
 Console Admin API 密钥还可以通过处于 beta 阶段的端点读取和替换 IP 允许列表。请参阅[使用 Admin API 管理 IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)。
-
-在您的组织可以使用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 期间创建的密钥，也可以访问该 API。
 
 ## 获取具有 `org:admin` 作用域的访问令牌
 

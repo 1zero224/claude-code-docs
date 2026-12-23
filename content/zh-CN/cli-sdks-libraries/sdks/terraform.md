@@ -48,7 +48,7 @@ provider "anthropic" {
 
 请将以下块添加到 `main.tf` 中。
 
-此示例基于provider 仓库中的 [`managed-agents/quickstart`](https://github.com/anthropics/terraform-provider-anthropic/tree/main/examples/managed-agents/quickstart) 示例。它创建一个具有[受限网络](https://platform.claude.com/docs/zh-CN/managed-agents/environments#networking)的环境、一个关闭了网页搜索和网页抓取的智能体，以及会话所需 ID 的输出：
+此示例基于 provider 仓库中的 [`managed-agents/quickstart`](https://github.com/anthropics/terraform-provider-anthropic/tree/main/examples/managed-agents/quickstart) 示例。它创建一个具有[受限网络](https://platform.claude.com/docs/zh-CN/managed-agents/environments#networking)的环境、一个关闭了网页搜索和网页抓取的智能体，以及会话所需 ID 的输出：
 
 ```hcl
 # agent 工具的运行位置：一个隔离的云容器。受限
@@ -77,7 +77,7 @@ resource "anthropic_beta_agent" "assistant" {
   description = "General-purpose assistant with the built-in toolset."
 
   model = {
-    id = "claude-opus-5-5"
+    id = "claude-opus-5-6"
   }
 
   system = "You are a concise, careful assistant."

@@ -131,7 +131,11 @@ Delete Session Resource
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -182,4 +186,50 @@ Console.WriteLine(betaManagedAgentsDeleteSessionResource);
   "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "type": "session_resource_deleted"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+ResourceDeleteParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ResourceID = "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+};
+
+var betaManagedAgentsDeleteSessionResource = await client.Beta.Sessions.Resources.Delete(
+    parameters
+);
+
+Console.WriteLine(betaManagedAgentsDeleteSessionResource);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ResourceDeleteParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ResourceID = "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+};
+
+var betaManagedAgentsDeleteSessionResource = await client.Beta.Sessions.Resources.Delete(
+    parameters
+);
+
+Console.WriteLine(betaManagedAgentsDeleteSessionResource);
 ```

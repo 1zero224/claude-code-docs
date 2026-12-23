@@ -84,6 +84,10 @@ To let Claude reach a site that no plugin covers, on a Pro, Max, or Ultra plan l
 
 Then ask again. If Claude still can't reach the site, wait a few minutes and start a new chat. Network settings in the Claude Science desktop app don't apply in Claude by themselves.
 
+## When R shows an SSL connect error
+
+If R on [your own compute](https://claude.com/docs/claude-science-in-claude/your-own-compute.md) fails with `SSL connect error`, the site may use outdated encryption that its admin needs to update. Until then, ask Claude to download the file with R's `curl` package, with `ssl_cipher_list` and `ssl_ec_curves` set to `"DEFAULT"`.
+
 ## When a service needs an API key
 
 [Save an API key](https://claude.com/docs/claude-science-in-claude/connectors-and-skills.md#save-an-api-key-for-a-site) for a site listed in **Settings > Capabilities > Credentials**. Add the key there or on the card under Claude's reply, and keep it out of your messages.
@@ -104,7 +108,7 @@ Use a connector when the service has one, because it doesn't put a key where cod
 If Claude can't run code on your own computer, look for a notice above the message box:
 
 * **Can’t reach**, followed by your computer's name: check that the computer is awake and online, with the Claude desktop app open. A VPN or firewall can also block the connection. Then select **Try again**.
-* **Code can’t run on this computer yet**, in the desktop app: select **See how to fix**. Depending on the cause, reinstall the app, update your operating system, or, on Windows, turn on **Virtual Machine Platform** in **Windows Features** and restart your computer. Code runs in the cloud until you fix it.
+* **Code can’t run on this computer yet**, in the desktop app: select **See how to fix**. Depending on the cause, reinstall the app, update your operating system, or, on Windows, turn on **Virtual Machine Platform** in **Windows Features** and restart your computer. Code runs in the cloud until you fix it, if your organization allows that.
 
 If the desktop app asks whether Claude can use your computer, select **Allow for 30 days** to run code there. If you declined earlier, turn on **Allow Claude access to this computer** in **Settings > Desktop app**.
 
@@ -141,7 +145,7 @@ If a figure, table, or other preview stays blank or won't open, your network, VP
 
 ## When Claude asks for approval often
 
-To have Claude ask less often, select **Auto** in the permission setting in the message box. Claude then keeps working without stopping to ask about each step, and automated safety checks run before it takes most actions. If your message box shows separate **Chat** and **Cowork** options, you don't have this setting yet. [Claude Cowork and chat are one Claude](https://support.claude.com/en/articles/16761823) explains it.
+To have Claude ask less often, select **Auto** in the permission setting in the message box. Claude then keeps working without stopping to ask about each step, and [automated safety checks](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5) run before it takes most actions. If your message box shows separate **Chat** and **Cowork** options, you don't have this setting yet. [Claude Cowork and chat are one Claude](https://support.claude.com/en/articles/16761823) explains it.
 
 If you have a custom role on an Enterprise plan and a connector's approval prompt doesn't offer **Always allow**, ask an Owner to set that connector to **Always allow** for your role in [**Organization settings > Roles**](https://claude.ai/admin-settings/roles).
 
@@ -149,8 +153,8 @@ If you have a custom role on an Enterprise plan and a connector's approval promp
 
 If Claude switches models or pauses during a conversation, these Help Center articles say which kinds of requests can be flagged and what happens next:
 
-* [Why Claude switched models in your conversation with Opus 5 or Opus 5.5](https://support.claude.com/en/articles/16049681)
-* [Why Claude switched models in your conversation with Sonnet 5.5](https://support.claude.com/en/articles/17161993)
+* [Why Claude switched models in your conversation with Opus models](https://support.claude.com/en/articles/16049681)
+* [Why Claude switched models in your conversation with Sonnet models](https://support.claude.com/en/articles/17161993)
 * [Why Claude switched models in your conversation with Fable models](https://support.claude.com/en/articles/15363606)
 
 If your organization is in the [Life Sciences Verification Program](https://support.claude.com/en/articles/16975617) (beta) and your admin has assigned more than one use case for you, check that the use case selected matches your work. See [how to check or switch your use case](https://support.claude.com/en/articles/16975617).

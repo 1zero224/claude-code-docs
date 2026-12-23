@@ -171,7 +171,7 @@ Here is our current guidance for how to resolve and avoid these anti-patterns.
 
 ### Applying this guidance
 
-We also capture this guidance in a [skill](https://github.com/anthropics/skills/tree/main/skills/claude-api) that can be run in Claude Code. To audit your Claude Code instructions, such as `CLAUDE.md` and skills, update in your terminal, run this in a session:
+We also capture this guidance in a [skill](https://github.com/anthropics/skills/tree/main/skills/claude-api) that can be run in Claude Code. To [audit your Claude Code instructions](https://claude.dev/blog/rethinking-claude-code-best-practices/#remove-unnecessary-instructions), such as `CLAUDE.md` and skills, update in your terminal, run this in a session:
 
 ```text
 $ claude update

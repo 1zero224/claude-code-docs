@@ -161,11 +161,11 @@ npx skills add https://github.com/anthropics/skills --skill claude-api
 
 * **拒绝处理**，在读取响应内容之前添加对 `stop_reason: "refusal"` 的检查，并更新针对早期预览版结构编写的回退代码
 
-* **回退设置**，为以下目标模型添加代码，使用[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)（通常为 `fallbacks: "default"`）、[SDK 中间件](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)或[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)重试被拒绝的请求：
+* **回退设置**，为以下目标模型添加代码，使用[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)（通常为 `fallbacks: "default"`）、[SDK 中间件](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/client-side-fallback)或[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)重试被拒绝的请求：
 
   * Claude Fable 5.2、Claude Fable 5.1 和 Claude Fable 5
-  * Claude Opus 5.5 和 Claude Opus 5
-  * Claude Sonnet 5.5
+  * Claude Opus 5.6、Claude Opus 5.5 和 Claude Opus 5
+  * Claude Sonnet 5.6 和 Claude Sonnet 5.5
 
 有关每个最新模型所需更改的完整列表，请参阅[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
 

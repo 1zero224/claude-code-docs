@@ -1,7 +1,7 @@
 ---
 title: 回退抵扣
 url: https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit
-description: 当您在另一个模型上重试被拒绝的请求时，避免重复支付提示缓存费用。
+description: 在另一个模型上重试被拒绝的请求，而无需为缓存对话支付两次费用。
 featureMetadata:
   status: beta
   betaHeader: fallback-credit-2026-07-01
@@ -11,8 +11,10 @@ featureMetadata:
     - claude-fable-5-1
     - claude-mythos-5-1
     - claude-fable-5
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
   supportedPlatforms:
     Claude API: beta
@@ -30,696 +32,667 @@ featureMetadata:
     Microsoft Foundry: beta
 ---
 
-提示缓存是按模型划分的。当某个模型拒绝请求而您在另一个模型上重试时，已为第一个模型缓存的对话前缀必须完整写入新模型的缓存。缓存写入的费用高于缓存读取。“Fallback credit”（回退抵扣）可以消除这笔额外费用。拒绝响应会携带一个抵扣令牌，您在重试时回传该令牌，重试就会按照对话从一开始就在新模型上进行的方式计费。
+> **回退抵扣目前处于 beta 阶段:** 在首次请求和重试时都发送 `fallback-credit-2026-07-01` beta 标头。
 
-只有当您自行构建重试时（通过原始 HTTP 或使用自定义重试逻辑），才需要阅读本页。[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)和[借助 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)会自动应用回退抵扣。如果您使用其中任一方式，请跳过本页。
+让 Claude Code 将此功能添加到您的项目中
 
-[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)介绍了如何检测拒绝以及如何选择回退方式。如果您对缓存读取和缓存写入这些术语不熟悉，[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)对其进行了解释。
+```text
+/claude-api 按照 https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit 的说明，在本项目的拒绝重试中兑换回退抵扣
+```
 
-## 基本流程
+“Fallback credit”（回退抵扣）可以降低在另一个模型上重试被拒绝请求的成本。拒绝响应会返回一个令牌，发送该令牌的重试会按照对话从一开始就在该模型上进行的方式计费。该令牌还可以让第二个模型完成部分回答。
 
-<Steps>
-  <Step title="通过 beta 标头选择启用">
-    发送可能被拒绝的请求时，附带 `anthropic-beta: fallback-credit-2026-07-01` 标头。`server-side-fallback-2026-07-01` 标头也会提供相同的字段，但 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 除外，这两个平台对该标头会返回 400 错误。`fallback-credit-2026-06-01` 标头也被接受，并提供相同的字段。
-  </Step>
+## 何时使用回退抵扣
 
-  <Step title="从拒绝响应中读取两个字段">
-    发生拒绝时，`stop_details` 包含两个字段：
+在以下情况下使用回退抵扣：
 
-    * **`fallback_credit_token`：** 表示该抵扣的不透明字符串
-    * **`fallback_has_prefill_claim`：** 一个布尔值，告诉您应使用哪种重试请求体形态
+* 在拒绝后自行编写重试
+* 缓存较长的对话或系统提示
+* 希望第二个模型接续回答，而不是从头开始
 
-    当该拒绝没有可用抵扣时，两者均为 `null`。
-  </Step>
+当您不需要自定义逻辑时，请使用[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)或[客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/client-side-fallback)。两者都会自动为您应用抵扣。当您的请求使用 Resumable Messages 时，请[在另一个模型上恢复](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-refusals#retry-on-another-model)。其令牌提供相同的抵扣。
 
-  <Step title="构建重试请求">
-    从被拒绝的请求体开始。将 `model` 设置为回退模型，并将令牌作为顶层 `fallback_credit_token` 参数添加。如果请求使用了 “fast mode”（快速模式），请删除 `speed`（请参阅[使用手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#with-a-manual-retry)）。根据下表选择请求体形态。
-  </Step>
+回退抵扣仅在 Messages API 上可用。使用 Managed Agents 时，请按照[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#managed-agents)中的说明处理被拒绝的轮次。
 
-  <Step title="使用相同的标头发送重试">
-    使用相同的 `fallback-credit-2026-07-01` beta 标头发送重试。重试需要该标头才能兑换令牌。
-  </Step>
-</Steps>
+## 回退抵扣的作用
 
-`fallback_has_prefill_claim` 字段告诉您重试是否可以接续被拒绝模型的部分输出，而不是从头开始：
+每个模型都有自己的提示缓存。在另一个模型上重试时，会将对话写入该模型的缓存，而缓存写入的费用高于缓存读取。使用令牌后，第一个模型从其缓存中读取的部分将按读取价格计费。
 
-| `fallback_has_prefill_claim` | 重试请求体 |
-| ----- | ----- |
-| `true` | 您构建的请求体，再追加一条 assistant 消息，其 `content` 回传被拒绝响应的 `content`。重试模型会从被拒绝模型停止的位置继续生成响应，已完成的服务器工具调用不会再次运行。 |
-| `false` | 您构建的请求体。 |
+假设缓存了 100,000 个令牌，且回退模型的输入价格为每百万令牌 5 美元。不使用令牌时，再次缓存这些令牌需要 0.625 美元，使用令牌时则需要 0.05 美元。拒绝响应和重试中的其他令牌照常计费。
 
-## 示例
+有关受支持的模型，请参阅[可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#feature-availability)。
 
-以下示例发出一个可能被拒绝的请求，并在针对 Claude Opus 4.8 的重试中兑换抵扣令牌。当某次重试尝试被拒绝时，示例会沿着拒绝阶梯逐级降级：即[当重试被拒绝时](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#when-a-retry-is-rejected)中介绍的、逐步简化的一系列重试形态。
+## 基本用法
 
-<CodeGroup exclude="shell:cURL, shell:CLI">
+在两个请求上都发送该 beta 标头。发生拒绝时，请在 5 分钟内将相同的请求发送到[允许的回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/fallback-models#permitted-fallback-models)，并附带来自 `stop_details` 的令牌。当没有可抵扣的内容时，令牌为 `null`，此时重试不附带令牌。
+
+<CodeGroup exclude="shell">
   <CodeGroupItem language="cURL">
-    此工作流需要的逻辑超出了单个 shell 命令所能实现的范围。请使用 [Anthropic SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 运行它。
+    此示例需要的逻辑超出了单个 shell 命令所能实现的范围。请使用 [Anthropic SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 运行它。
   </CodeGroupItem>
 
   <CodeGroupItem language="CLI">
-    此工作流需要的逻辑超出了单个 shell 命令所能实现的范围。请使用 [Anthropic SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 运行它。
+    此示例需要的逻辑超出了单个 shell 命令所能实现的范围。请使用 [Anthropic SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 运行它。
   </CodeGroupItem>
 
   ```python Python
-  client = Anthropic()
-
-  request = {
-      "max_tokens": 1024,
-      "messages": [{"role": "user", "content": "Hello, Claude"}],
-  }
+  client = anthropic.Anthropic()
+  messages: list[BetaMessageParam] = [
+      {"role": "user", "content": "How do I prevent buffer overflows in C?"}
+  ]
 
 
-  def send(model: str, body: dict[str, object]) -> BetaMessage:
+  def send(
+      model: str, messages: list[BetaMessageParam], token: str | None = None
+  ) -> BetaMessage:
       return client.beta.messages.create(
-          model=model, betas=["fallback-credit-2026-07-01"], **body
+          model=model,
+          max_tokens=1024,
+          cache_control={"type": "ephemeral"},
+          messages=messages,
+          fallback_credit_token=token or anthropic.omit,
+          betas=["fallback-credit-2026-07-01"],
       )
 
 
-  response = send("claude-fable-5", request)
-
-  if (
-      response.stop_reason == "refusal"
-      and (details := response.stop_details)
-      and (token := details.fallback_credit_token)
-  ):
-      exact_body = request | {"fallback_credit_token": token}
-      # 优先使用接续形式，除非 claim 为 False
-      if details.fallback_has_prefill_claim is not False:
-          echoed = [block.model_dump() for block in response.content]
-          match echoed:
-              case [*_, {"type": "text"} as final_block]:
-                  final_block["text"] = final_block["text"].rstrip()
-          attempt = exact_body | {
-              "messages": [
-                  *request["messages"],
-                  {"role": "assistant", "content": echoed},
-              ]
-          }
-      else:
-          attempt = exact_body
-
-      try:
-          response = send("claude-opus-4-8", attempt)
-      except BadRequestError as error:
-          if "redemption temporarily unavailable" in error.message:
-              raise  # Transient: retry with the token within its five-minute window
-          try:
-              # 回退到未更改的请求体，仍携带令牌
-              response = send("claude-opus-4-8", exact_body)
-          except BadRequestError as retry_error:
-              if "redemption temporarily unavailable" in retry_error.message:
-                  raise  # Transient: retry with the token within its five-minute window
-              # 令牌本身被拒绝：放弃该令牌并在不携带它的情况下重试。
-              response = send("claude-opus-4-8", request)
-
-  print(json.dumps({"stop_reason": response.stop_reason, "model": response.model}))
+  response = send("claude-opus-5-5", messages)
+  details = response.stop_details
+  if details and details.type == "refusal":
+      token = details.fallback_credit_token
+      response = send("claude-opus-4-8", messages, token)
+  print(response.model)
   ```
 
   ```typescript TypeScript
   const client = new Anthropic();
-
   const request: Anthropic.Beta.MessageCreateParamsNonStreaming = {
-    model: "claude-fable-5",
+    model: "claude-opus-5-5",
     max_tokens: 1024,
-    messages: [{ role: "user", content: "Hello, Claude" }],
+    cache_control: { type: "ephemeral" },
+    messages: [{ role: "user", content: "How do I prevent buffer overflows in C?" }],
     betas: ["fallback-credit-2026-07-01"]
   };
 
   let response = await client.beta.messages.create(request);
-
-  if (
-    response.stop_reason === "refusal" &&
-    response.stop_details?.type === "refusal" &&
-    response.stop_details.fallback_credit_token
-  ) {
-    const { fallback_credit_token, fallback_has_prefill_claim } = response.stop_details;
-    const fallbackModel = "claude-opus-4-8";
-
-    const exactRetry: Anthropic.Beta.MessageCreateParamsNonStreaming = {
+  const details = response.stop_details;
+  if (details?.type === "refusal") {
+    response = await client.beta.messages.create({
       ...request,
-      model: fallbackModel,
-      fallback_credit_token
-    };
-
-    // 优先采用最丰富的形态，每次被拒绝后逐级降级：先是接续
-    // 形态（除非该声明为假），然后是仍携带令牌的未更改请求体，
-    // 最后是放弃该令牌。
-    let attempt = exactRetry;
-    if (fallback_has_prefill_claim !== false) {
-      const finalBlock = response.content.at(-1);
-      const echoed: Anthropic.Beta.BetaContentBlockParam[] =
-        finalBlock?.type === "text"
-          ? [
-              ...response.content.slice(0, -1),
-              { ...finalBlock, text: finalBlock.text.trimEnd() }
-            ]
-          : response.content;
-      attempt = {
-        ...exactRetry,
-        messages: [...request.messages, { role: "assistant", content: echoed }]
-      };
-    }
-
-    try {
-      response = await client.beta.messages.create(attempt);
-    } catch (error) {
-      // 仅在与形态相关的 400 错误时降级。"redemption temporarily
-      // unavailable" 是暂时性错误：应在令牌的
-      // 五分钟窗口内以相同方式重试。
-      if (
-        !(error instanceof Anthropic.BadRequestError) ||
-        error.message.includes("redemption temporarily unavailable")
-      ) {
-        throw error;
-      }
-      try {
-        response = await client.beta.messages.create(exactRetry);
-      } catch (retryError) {
-        if (
-          !(retryError instanceof Anthropic.BadRequestError) ||
-          retryError.message.includes("redemption temporarily unavailable")
-        ) {
-          throw retryError;
-        }
-        response = await client.beta.messages.create({ ...request, model: fallbackModel });
-      }
-    }
+      model: "claude-opus-4-8",
+      fallback_credit_token: details.fallback_credit_token ?? undefined
+    });
   }
-
-  const { stop_reason, model } = response;
-  console.log(JSON.stringify({ stop_reason, model }));
+  console.log(response.model);
   ```
 
   ```csharp C#
-  var client = new AnthropicClient();
-  const string beta = "fallback-credit-2026-07-01";
-
-  List<BetaMessageParam> requestMessages = [new BetaUserMessageParam { Content = "Hello, Claude" }];
-  MessageCreateParams Request(Model model) => new()
+  AnthropicClient client = new();
+  MessageCreateParams request = new()
   {
-      Model = model,
+      Model = Model.ClaudeOpus5_5,
       MaxTokens = 1024,
-      Messages = requestMessages,
-      Betas = [beta],
+      CacheControl = new BetaCacheControlEphemeral(),
+      Messages =
+      [
+          new BetaUserMessageParam
+          {
+              Content = "How do I prevent buffer overflows in C?",
+          },
+      ],
+      Betas = [AnthropicBeta.FallbackCredit2026_07_01],
   };
-  var response = await client.Beta.Messages.Create(Request(Model.ClaudeFable5));
 
-  if (
-      response.StopReason == BetaStopReason.Refusal
-      && response.StopDetails is { FallbackCreditToken: string token } details
-  )
+  var response = await client.Beta.Messages.Create(request);
+  if (response.StopDetails is { } stop && stop.TryPickRefusal(out var details))
   {
-      var exactBody = Request(Model.ClaudeOpus4_8) with { FallbackCreditToken = token };
-      var attempt = exactBody;
-      // 除非声明为假，否则优先采用延续形式
-      if (details.FallbackHasPrefillClaim is not false)
-      {
-          var echoed = JsonArray.Create(response.RawData["content"])!;
-          if (
-              echoed is [.., JsonObject lastBlock]
-              && lastBlock["type"]?.GetValue<string>() is "text"
-              && lastBlock["text"]?.GetValue<string>() is string text
-          )
-          {
-              lastBlock["text"] = text.TrimEnd();
-          }
-          attempt = exactBody with
-          {
-              Messages =
-              [
-                  .. requestMessages,
-                  new BetaAssistantMessageParam
-                  {
-                      Content = new BetaMessageContentParam(
-                          JsonSerializer.SerializeToElement(echoed)
-                      ),
-                  },
-              ],
-          };
-      }
-      // 瞬时的“兑换暂时不可用”拒绝会从以下
-      // 每个 catch 过滤器中传播出去：在令牌的五分钟窗口内携带该令牌重试。
-      try
-      {
-          response = await client.Beta.Messages.Create(attempt);
-      }
-      catch (AnthropicBadRequestException e)
-          when (!e.Message.Contains("redemption temporarily unavailable"))
-      {
-          try
-          {
-              // 回退到未更改的请求体，仍携带令牌
-              response = await client.Beta.Messages.Create(exactBody);
-          }
-          catch (AnthropicBadRequestException retryError)
-              when (!retryError.Message.Contains("redemption temporarily unavailable"))
-          {
-              // 令牌本身被拒绝：放弃该令牌并在不携带它的情况下重试。
-              response = await client.Beta.Messages.Create(Request(Model.ClaudeOpus4_8));
-          }
-      }
+      var retry = request with { Model = Model.ClaudeOpus4_8 };
+      if (details.FallbackCreditToken is string token)
+          retry = retry with { FallbackCreditToken = token };
+      response = await client.Beta.Messages.Create(retry);
   }
-
-  Console.WriteLine(
-      JsonSerializer.Serialize(
-          new { stop_reason = response.StopReason?.Raw(), model = response.Model.Raw() }
-      )
-  );
+  Console.WriteLine(response.Model.Raw());
   ```
 
   ```go Go
   ctx := context.Background()
   client := anthropic.NewClient()
-
   request := anthropic.BetaMessageNewParams{
-  	MaxTokens: 1024,
-  	Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaFallbackCredit2026_07_01},
+  	Model:        anthropic.ModelClaudeOpus5_5,
+  	MaxTokens:    1024,
+  	CacheControl: anthropic.NewBetaCacheControlEphemeralParam(),
   	Messages: []anthropic.BetaMessageParam{
-  		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello, Claude")),
+  		anthropic.NewBetaUserMessage(
+  			anthropic.NewBetaTextBlock(
+  				"How do I prevent buffer overflows in C?",
+  			),
+  		),
+  	},
+  	Betas: []anthropic.AnthropicBeta{
+  		anthropic.AnthropicBetaFallbackCredit2026_07_01,
   	},
   }
 
-  send := func(model anthropic.Model, body anthropic.BetaMessageNewParams) (*anthropic.BetaMessage, error) {
-  	body.Model = model
-  	return client.Beta.Messages.New(ctx, body)
-  }
-  // 非瞬时的 400 表示此尝试形态或令牌被拒绝，
-  // 应运行阶梯的下一级。"redemption temporarily
-  // unavailable" 是瞬时的：将其呈现出来，并在令牌的
-  // 五分钟窗口内使用该令牌重试。
-  canFallBack := func(err error) bool {
-  	apiErr, ok := errors.AsType[*anthropic.Error](err)
-  	return ok && apiErr.StatusCode == 400 &&
-  		!strings.Contains(apiErr.Error(), "redemption temporarily unavailable")
-  }
-
-  response, err := send(anthropic.ModelClaudeFable5, request)
+  response, err := client.Beta.Messages.New(ctx, request)
   if err != nil {
   	log.Fatal(err)
   }
-
   if response.StopReason == anthropic.BetaStopReasonRefusal {
   	details := response.StopDetails
+  	retry := request
+  	retry.Model = anthropic.ModelClaudeOpus4_8
   	if token := details.FallbackCreditToken; token != "" {
-  		exactBody := request
-  		exactBody.FallbackCreditToken = anthropic.BetaMessageNewParamsFallbackCreditTokenUnion{
-  			OfString: anthropic.String(token),
-  		}
-  		attempt := exactBody
-  		// 除非声明为假，否则优先使用延续形态
-  		if details.FallbackHasPrefillClaim || !details.JSON.FallbackHasPrefillClaim.Valid() {
-  			echoed := response.ToParam()
-  			if blocks := echoed.OfAssistant.Content; len(blocks) > 0 {
-  				if text := blocks[len(blocks)-1].OfText; text != nil {
-  					text.Text = strings.TrimRightFunc(text.Text, unicode.IsSpace)
-  				}
-  			}
-  			attempt.Messages = append(slices.Clone(request.Messages), echoed)
-  		}
-  		response, err = send(anthropic.ModelClaudeOpus4_8, attempt)
-  		if err != nil && canFallBack(err) {
-  			// 回退到未更改的请求体，仍携带令牌
-  			response, err = send(anthropic.ModelClaudeOpus4_8, exactBody)
-  			if err != nil && canFallBack(err) {
-  				// 令牌本身被拒绝：放弃它并在不带令牌的情况下重试。
-  				response, err = send(anthropic.ModelClaudeOpus4_8, request)
-  			}
-  		}
-  		if err != nil {
-  			log.Fatal(err)
-  		}
+  		retry.FallbackCreditToken.OfString = anthropic.String(token)
+  	}
+  	if response, err = client.Beta.Messages.New(ctx, retry); err != nil {
+  		log.Fatal(err)
   	}
   }
-
-  summary, err := json.Marshal(struct {
-  	StopReason anthropic.BetaStopReason `json:"stop_reason"`
-  	Model      anthropic.Model          `json:"model"`
-  }{response.StopReason, response.Model})
-  if err != nil {
-  	log.Fatal(err)
-  }
-  fmt.Println(string(summary))
+  fmt.Println(response.Model)
   ```
 
   ```java Java
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+  MessageCreateParams request = MessageCreateParams.builder()
+      .model(Model.CLAUDE_OPUS_5_5)
+      .maxTokens(1024)
+      .cacheControl(BetaCacheControlEphemeral.builder().build())
+      .addUserMessage("How do I prevent buffer overflows in C?")
+      .addBeta(AnthropicBeta.FALLBACK_CREDIT_2026_07_01)
+      .build();
 
-  MessageCreateParams.Builder request() {
-      return MessageCreateParams.builder()
-          .maxTokens(1024L)
-          .addUserMessage("Hello, Claude")
-          .addBeta(AnthropicBeta.FALLBACK_CREDIT_2026_07_01);
+  BetaMessage response = client.beta().messages().create(request);
+  if (response.stopDetails().flatMap(BetaStopDetails::refusal).orElse(null)
+          instanceof BetaRefusalStopDetails details) {
+      MessageCreateParams.Builder retry = request.toBuilder()
+          .model(Model.CLAUDE_OPUS_4_8);
+      details.fallbackCreditToken().ifPresent(retry::fallbackCreditToken);
+      response = client.beta().messages().create(retry.build());
+  }
+  IO.println(response.model().asString());
+  ```
+
+  ```php PHP
+  $client = new Client();
+  $request = [
+      'model' => Model::CLAUDE_OPUS_5_5,
+      'maxTokens' => 1024,
+      'cacheControl' => ['type' => 'ephemeral'],
+      'messages' => [
+          [
+              'role' => 'user',
+              'content' => 'How do I prevent buffer overflows in C?',
+          ],
+      ],
+      'betas' => [AnthropicBeta::FALLBACK_CREDIT_2026_07_01],
+  ];
+
+  $response = $client->beta->messages->create(...$request);
+  $details = $response->stopDetails;
+  if ($details instanceof \Anthropic\Beta\Messages\BetaRefusalStopDetails) {
+      $retry = [
+          ...$request,
+          'model' => Model::CLAUDE_OPUS_4_8,
+          'fallbackCreditToken' => $details->fallbackCreditToken,
+      ];
+      $response = $client->beta->messages->create(...$retry);
+  }
+  echo $response->model, PHP_EOL;
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+  request = {
+    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    max_tokens: 1024,
+    cache_control: {type: :ephemeral},
+    messages: [
+      {role: "user", content: "How do I prevent buffer overflows in C?"}
+    ],
+    betas: [Anthropic::AnthropicBeta::FALLBACK_CREDIT_2026_07_01]
   }
 
-  BetaMessage send(Model model, MessageCreateParams.Builder body) {
-      return client.beta().messages().create(body.model(model).build());
+  response = client.beta.messages.create(**request)
+  details = response.stop_details
+  if details.is_a?(Anthropic::Beta::BetaRefusalStopDetails)
+    retry_request = request.merge(
+      model: Anthropic::Model::CLAUDE_OPUS_4_8,
+      fallback_credit_token: details.fallback_credit_token
+    ).compact
+    response = client.beta.messages.create(**retry_request)
+  end
+  puts response.model
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+  let messages = client.beta().messages();
+  let question = BetaMessageParam::user("How do I prevent buffer overflows in C?");
+  let request = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .cache_control(BetaCacheControlEphemeral::new())
+      .add_beta(AnthropicBeta::FallbackCredit2026_07_01)
+      .build();
+
+  let mut response = messages.create(&request).await?;
+  if let Some(BetaStopDetails::Refusal(details)) = &response.stop_details {
+      let mut retry = request.model(Model::ClaudeOpus4_8);
+      if let Some(token) = &details.fallback_credit_token {
+          retry = retry.fallback_credit_token(token);
+      }
+      response = messages.create(retry).await?;
+  }
+  println!("{}", response.model);
+  ```
+</CodeGroup>
+
+## 接续部分响应
+
+当 `fallback_has_prefill_claim` 为 `true` 时，请将被拒绝的 `content` 作为一条 assistant 消息添加到末尾。回退模型会从该处继续，已经运行过的服务器工具不会再次运行。省略没有结果的工具调用，然后去除尾部空白。
+
+<CodeGroup exclude="shell">
+  ```python Python
+  client = anthropic.Anthropic()
+  messages: list[BetaMessageParam] = [
+      {"role": "user", "content": "How do I prevent buffer overflows in C?"}
+  ]
+
+
+  def send(
+      model: str, messages: list[BetaMessageParam], token: str | None = None
+  ) -> BetaMessage:
+      return client.beta.messages.create(
+          model=model,
+          max_tokens=1024,
+          cache_control={"type": "ephemeral"},
+          messages=messages,
+          fallback_credit_token=token or anthropic.omit,
+          betas=["fallback-credit-2026-07-01"],
+      )
+
+
+  def continuation(content: list[BetaContentBlock]) -> BetaMessageParam:
+      blocks = [block for block in content if block.type != "tool_use"]
+      if blocks and blocks[-1].type == "text":
+          blocks[-1] = blocks[-1].model_copy(update={"text": blocks[-1].text.rstrip()})
+      return {"role": "assistant", "content": blocks}
+
+
+  response = send("claude-opus-5-5", messages)
+  details = response.stop_details
+  if details and details.type == "refusal":
+      token = details.fallback_credit_token
+      if details.fallback_has_prefill_claim:
+          messages = [*messages, continuation(response.content)]
+      response = send("claude-opus-4-8", messages, token)
+  print(response.model)
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+  const request: Anthropic.Beta.MessageCreateParamsNonStreaming = {
+    model: "claude-opus-5-5",
+    max_tokens: 1024,
+    cache_control: { type: "ephemeral" },
+    messages: [{ role: "user", content: "How do I prevent buffer overflows in C?" }],
+    betas: ["fallback-credit-2026-07-01"]
+  };
+
+  function continuation(
+    content: Anthropic.Beta.BetaContentBlock[]
+  ): Anthropic.Beta.BetaMessageParam {
+    const blocks = content.filter((block) => block.type !== "tool_use");
+    const last = blocks.at(-1);
+    if (last?.type === "text") {
+      blocks[blocks.length - 1] = { ...last, text: last.text.trimEnd() };
+    }
+    return { role: "assistant", content: blocks };
+  }
+
+  let response = await client.beta.messages.create(request);
+  const details = response.stop_details;
+  if (details?.type === "refusal") {
+    response = await client.beta.messages.create({
+      ...request,
+      model: "claude-opus-4-8",
+      fallback_credit_token: details.fallback_credit_token ?? undefined,
+      messages: details.fallback_has_prefill_claim
+        ? [...request.messages, continuation(response.content)]
+        : request.messages
+    });
+  }
+  console.log(response.model);
+  ```
+
+  ```csharp C#
+  AnthropicClient client = new();
+  MessageCreateParams request = new()
+  {
+      Model = Model.ClaudeOpus5_5,
+      MaxTokens = 1024,
+      CacheControl = new BetaCacheControlEphemeral(),
+      Messages =
+      [
+          new BetaUserMessageParam
+          {
+              Content = "How do I prevent buffer overflows in C?",
+          },
+      ],
+      Betas = [AnthropicBeta.FallbackCredit2026_07_01],
+  };
+
+  static BetaMessageParam Continuation(BetaMessage refused)
+  {
+      var blocks = JsonArray.Create(refused.RawData["content"])!;
+      blocks.RemoveAll(block => (string?)block?["type"] == "tool_use");
+      if (blocks is [.., JsonObject last] && (string?)last["type"] == "text")
+          last["text"] = ((string)last["text"]!).TrimEnd();
+      return new BetaAssistantMessageParam
+      {
+          Content = new BetaMessageContentParam(
+              JsonSerializer.SerializeToElement(blocks)),
+      };
+  }
+
+  var response = await client.Beta.Messages.Create(request);
+  if (response.StopDetails is { } stop && stop.TryPickRefusal(out var details))
+  {
+      var retry = request with { Model = Model.ClaudeOpus4_8 };
+      if (details.FallbackCreditToken is string token)
+          retry = retry with { FallbackCreditToken = token };
+      if (details.FallbackHasPrefillClaim is true)
+          retry = retry with
+          {
+              Messages = [.. request.Messages, Continuation(response)],
+          };
+      response = await client.Beta.Messages.Create(retry);
+  }
+  Console.WriteLine(response.Model.Raw());
+  ```
+
+  ```go Go
+  func continuation(refused *anthropic.BetaMessage) anthropic.BetaMessageParam {
+  	turn := refused.ToParam()
+  	blocks := slices.DeleteFunc(turn.OfAssistant.Content,
+  		func(block anthropic.BetaContentBlockParamUnion) bool {
+  			return block.OfToolUse != nil
+  		})
+  	if len(blocks) > 0 {
+  		if text := blocks[len(blocks)-1].OfText; text != nil {
+  			text.Text = strings.TrimRightFunc(text.Text, unicode.IsSpace)
+  		}
+  	}
+  	turn.OfAssistant.Content = blocks
+  	return turn
+  }
+
+  func main() {
+  	ctx := context.Background()
+  	client := anthropic.NewClient()
+  	request := anthropic.BetaMessageNewParams{
+  		Model:        anthropic.ModelClaudeOpus5_5,
+  		MaxTokens:    1024,
+  		CacheControl: anthropic.NewBetaCacheControlEphemeralParam(),
+  		Messages: []anthropic.BetaMessageParam{
+  			anthropic.NewBetaUserMessage(
+  				anthropic.NewBetaTextBlock(
+  					"How do I prevent buffer overflows in C?",
+  				),
+  			),
+  		},
+  		Betas: []anthropic.AnthropicBeta{
+  			anthropic.AnthropicBetaFallbackCredit2026_07_01,
+  		},
+  	}
+
+  	response, err := client.Beta.Messages.New(ctx, request)
+  	if err != nil {
+  		log.Fatal(err)
+  	}
+  	if response.StopReason == anthropic.BetaStopReasonRefusal {
+  		details := response.StopDetails
+  		retry := request
+  		retry.Model = anthropic.ModelClaudeOpus4_8
+  		if token := details.FallbackCreditToken; token != "" {
+  			retry.FallbackCreditToken.OfString = anthropic.String(token)
+  		}
+  		if details.FallbackHasPrefillClaim {
+  			retry.Messages = append(
+  				slices.Clone(request.Messages),
+  				continuation(response),
+  			)
+  		}
+  		if response, err = client.Beta.Messages.New(ctx, retry); err != nil {
+  			log.Fatal(err)
+  		}
+  	}
+  	fmt.Println(response.Model)
+  }
+  ```
+
+  ```java Java
+  List<BetaContentBlockParam> continuation(BetaMessage refused) {
+      List<BetaContentBlockParam> blocks = new ArrayList<>(
+          refused.content().stream()
+              .filter(block -> !block.isToolUse())
+              .map(BetaContentBlock::toParam)
+              .toList());
+      if (!blocks.isEmpty() && blocks.getLast().isText()) {
+          var last = blocks.removeLast().asText();
+          blocks.add(BetaContentBlockParam.ofText(
+              last.toBuilder().text(last.text().stripTrailing()).build()));
+      }
+      return blocks;
   }
 
   void main() {
-      BetaMessage response = send(Model.CLAUDE_FABLE_5, request());
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+      MessageCreateParams request = MessageCreateParams.builder()
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(1024)
+          .cacheControl(BetaCacheControlEphemeral.builder().build())
+          .addUserMessage("How do I prevent buffer overflows in C?")
+          .addBeta(AnthropicBeta.FALLBACK_CREDIT_2026_07_01)
+          .build();
 
-      if (response.stopReason().map(BetaStopReason.REFUSAL::equals).orElse(false)
-              && response.stopDetails().orElse(null) instanceof BetaRefusalStopDetails details
-              && details.fallbackCreditToken().orElse(null) instanceof String creditToken) {
-          MessageCreateParams.Builder attempt = request().fallbackCreditToken(creditToken);
-          // 除非该声明为假，否则优先采用延续形式
-          if (details.fallbackHasPrefillClaim().orElse(true)) {
-              List<BetaContentBlockParam> echoed = new ArrayList<>(
-                  response.content().stream().map(BetaContentBlock::toParam).toList());
-              if (!echoed.isEmpty() && echoed.getLast().isText()) {
-                  var lastText = echoed.removeLast().asText();
-                  echoed.addLast(BetaContentBlockParam.ofText(
-                      lastText.toBuilder()
-                          .text(lastText.text().stripTrailing())
-                          .build()));
-              }
-              attempt.addAssistantMessageOfContentBlockParams(echoed);
+      BetaMessage response = client.beta().messages().create(request);
+      if (response.stopDetails().flatMap(BetaStopDetails::refusal).orElse(null)
+              instanceof BetaRefusalStopDetails details) {
+          MessageCreateParams.Builder retry = request.toBuilder()
+              .model(Model.CLAUDE_OPUS_4_8);
+          details.fallbackCreditToken().ifPresent(retry::fallbackCreditToken);
+          if (details.fallbackHasPrefillClaim().orElse(false)) {
+              retry.addAssistantMessageOfContentBlockParams(
+                  continuation(response));
           }
-          try {
-              response = send(Model.CLAUDE_OPUS_4_8, attempt);
-          } catch (BadRequestException badRequest) {
-              // 瞬时错误：在令牌的五分钟有效窗口内携带令牌重试
-              if (badRequest.getMessage().contains("redemption temporarily unavailable")) {
-                  throw badRequest;
-              }
-              try {
-                  // 回退到未更改的请求体，仍携带令牌
-                  response = send(Model.CLAUDE_OPUS_4_8, request().fallbackCreditToken(creditToken));
-              } catch (BadRequestException retryBadRequest) {
-                  if (retryBadRequest.getMessage().contains("redemption temporarily unavailable")) {
-                      throw retryBadRequest;
-                  }
-                  // 令牌本身被拒绝：放弃该令牌并在不携带它的情况下重试。
-                  response = send(Model.CLAUDE_OPUS_4_8, request());
-              }
-          }
+          response = client.beta().messages().create(retry.build());
       }
-
-      IO.println("""
-          {"stop_reason": "%s", "model": "%s"}"""
-          .formatted(response.stopReason().orElseThrow(), response.model()));
+      IO.println(response.model().asString());
   }
   ```
 
   ```php PHP
   $client = new Client();
-  $beta = 'fallback-credit-2026-07-01';
-  $messages = [['role' => 'user', 'content' => 'Hello, Claude']];
-
-  $send = fn (string $model, array $messages, ?string $token = null) => $client->beta->messages->create(
-      maxTokens: 1024,
-      messages: $messages,
-      model: $model,
-      fallbackCreditToken: $token,
-      betas: [$beta],
-  );
-  $response = $send('claude-fable-5', $messages);
-
-  $token = $response->stopReason === 'refusal'
-      ? $response->stopDetails?->fallbackCreditToken
-      : null;
-
-  if ($token !== null) {
-      $attemptMessages = $messages;
-      // 除非声明为假，否则优先使用延续形式
-      if ($response->stopDetails->fallbackHasPrefillClaim !== false) {
-          $echoed = $response->content
-              |> json_encode(...)
-              |> (fn (string $json): array => json_decode($json, associative: true));
-          $lastIndex = array_key_last($echoed);
-          if ($lastIndex !== null && $echoed[$lastIndex]['type'] === 'text') {
-              $echoed[$lastIndex]['text'] = rtrim($echoed[$lastIndex]['text']);
-          }
-          $attemptMessages[] = ['role' => 'assistant', 'content' => $echoed];
+  $request = [
+      'model' => Model::CLAUDE_OPUS_5_5,
+      'maxTokens' => 1024,
+      'cacheControl' => ['type' => 'ephemeral'],
+      'messages' => [
+          [
+              'role' => 'user',
+              'content' => 'How do I prevent buffer overflows in C?',
+          ],
+      ],
+      'betas' => [AnthropicBeta::FALLBACK_CREDIT_2026_07_01],
+  ];
+  $continuation = function (BetaMessage $refused): BetaAssistantMessageParam {
+      $blocks = array_values(array_filter(
+          $refused->content,
+          fn ($block) => !$block instanceof \Anthropic\Beta\Messages\BetaToolUseBlock,
+      ));
+      $last = end($blocks);
+      if ($last instanceof \Anthropic\Beta\Messages\BetaTextBlock) {
+          $blocks[count($blocks) - 1] = $last->withText(rtrim($last->text));
       }
-      // 瞬时错误：在令牌的五分钟有效窗口内携带令牌重试
-      $isTransientRedemption = fn (BadRequestException $error): bool =>
-          str_contains($error->getMessage(), 'redemption temporarily unavailable');
-      try {
-          $response = $send('claude-opus-4-8', $attemptMessages, $token);
-      } catch (BadRequestException $error) {
-          if ($isTransientRedemption($error)) {
-              throw $error;
-          }
-          try {
-              // 回退到未更改的请求体，仍携带令牌
-              $response = $send('claude-opus-4-8', $messages, $token);
-          } catch (BadRequestException $retryError) {
-              if ($isTransientRedemption($retryError)) {
-                  throw $retryError;
-              }
-              // 令牌本身被拒绝：放弃该令牌并在不携带它的情况下重试。
-              $response = $send('claude-opus-4-8', $messages);
-          }
+
+      return BetaAssistantMessageParam::fromArray(['content' => $blocks]);
+  };
+
+  $response = $client->beta->messages->create(...$request);
+  $details = $response->stopDetails;
+  if ($details instanceof \Anthropic\Beta\Messages\BetaRefusalStopDetails) {
+      $retry = [
+          ...$request,
+          'model' => Model::CLAUDE_OPUS_4_8,
+          'fallbackCreditToken' => $details->fallbackCreditToken,
+      ];
+      if ($details->fallbackHasPrefillClaim) {
+          $retry['messages'][] = $continuation($response);
       }
+      $response = $client->beta->messages->create(...$retry);
   }
-
-  echo json_encode(['stop_reason' => $response->stopReason, 'model' => $response->model]), PHP_EOL;
+  echo $response->model, PHP_EOL;
   ```
 
   ```ruby Ruby
   client = Anthropic::Client.new
-
   request = {
+    model: Anthropic::Model::CLAUDE_OPUS_5_5,
     max_tokens: 1024,
-    messages: [{role: "user", content: "Hello, Claude"}]
+    cache_control: {type: :ephemeral},
+    messages: [
+      {role: "user", content: "How do I prevent buffer overflows in C?"}
+    ],
+    betas: [Anthropic::AnthropicBeta::FALLBACK_CREDIT_2026_07_01]
   }
 
-  send_message = ->(model, body) do
-    client.beta.messages.create(model:, betas: ["fallback-credit-2026-07-01"], **body)
+  def continuation(content)
+    blocks = content.map(&:to_h).reject { |block| block[:type] == :tool_use }
+    last = blocks.last
+    if last && last[:type] == :text
+      blocks[-1] = last.merge(text: last[:text].rstrip)
+    end
+    {role: "assistant", content: blocks}
   end
 
-  response = send_message.call(Anthropic::Model::CLAUDE_FABLE_5, request)
-
-  if response in {stop_reason: :refusal,
-                  stop_details: {fallback_credit_token: String => credit_token} => details}
-    exact_body = request.merge(fallback_credit_token: credit_token)
-
-    # 除非声明为假，否则优先使用延续形式
-    attempt = if details.fallback_has_prefill_claim != false
-      echoed = response.content.map(&:to_h)
-      if echoed.last in {type: :text, text: String => final_text}
-        echoed[-1] = echoed.last.merge(text: final_text.rstrip)
-      end
-      exact_body.merge(
-        messages: [*request[:messages], {role: "assistant", content: echoed}]
-      )
-    else
-      exact_body
+  response = client.beta.messages.create(**request)
+  details = response.stop_details
+  if details.is_a?(Anthropic::Beta::BetaRefusalStopDetails)
+    retry_request = request.merge(
+      model: Anthropic::Model::CLAUDE_OPUS_4_8,
+      fallback_credit_token: details.fallback_credit_token
+    ).compact
+    if details.fallback_has_prefill_claim
+      retry_request[:messages] += [continuation(response.content)]
     end
-
-    begin
-      response = send_message.call(Anthropic::Model::CLAUDE_OPUS_4_8, attempt)
-    rescue Anthropic::Errors::BadRequestError => error
-      # 瞬时错误：在令牌的五分钟有效期内携带令牌重试
-      raise if error.message.include?("redemption temporarily unavailable")
-      begin
-        # 回退到未更改的请求体，仍携带令牌
-        response = send_message.call(Anthropic::Model::CLAUDE_OPUS_4_8, exact_body)
-      rescue Anthropic::Errors::BadRequestError => error
-        # 瞬时错误：在令牌的五分钟有效期内携带令牌重试
-        raise if error.message.include?("redemption temporarily unavailable")
-        # 令牌本身被拒绝：放弃该令牌并在不携带它的情况下重试。
-        response = send_message.call(Anthropic::Model::CLAUDE_OPUS_4_8, request)
-      end
-    end
+    response = client.beta.messages.create(**retry_request)
   end
-
-  puts JSON.generate({stop_reason: response.stop_reason, model: response.model})
+  puts response.model
   ```
 
   ```rust Rust
-  fn is_rejection(error: &ApiError) -> bool {
-      // 临时错误：在令牌的五分钟有效窗口内使用该令牌重试
-      let transient = "redemption temporarily unavailable";
-      error.status() == 400 && !error.message().is_some_and(|text| text.contains(transient))
+  fn continuation(refused: &BetaMessage) -> BetaMessage {
+      let mut turn = refused.clone();
+      turn.content
+          .retain(|block| !matches!(block, BetaContentBlock::ToolUse(_)));
+      if let Some(BetaContentBlock::Text(block)) = turn.content.last_mut() {
+          block.text.truncate(block.text.trim_end().len());
+      }
+      turn
   }
 
   #[tokio::main]
   async fn main() -> anthropic::Result<()> {
       let client = Client::from_env()?;
       let messages = client.beta().messages();
-
-      let question = BetaMessageParam::user("Hello, Claude");
+      let question = BetaMessageParam::user("How do I prevent buffer overflows in C?");
       let request = MessageCreateParams::builder()
-          .model(Model::ClaudeFable5)
+          .model(Model::ClaudeOpus5_5)
           .max_tokens(1024)
           .messages([question])
+          .cache_control(BetaCacheControlEphemeral::new())
           .add_beta(AnthropicBeta::FallbackCredit2026_07_01)
           .build();
+
       let mut response = messages.create(&request).await?;
-
-      if response.stop_reason == Some(BetaStopReason::Refusal)
-          && let Some(BetaStopDetails::Refusal(details)) = &response.stop_details
-          && let Some(token) = &details.fallback_credit_token
-      {
-          let request = request.model(Model::ClaudeOpus4_8);
-          let exact_body = request.clone().fallback_credit_token(token);
-          let mut attempt = exact_body.clone();
-          // 优先使用续接形式，除非该声明为 false
-          if details.fallback_has_prefill_claim != Some(false) {
-              let mut echoed = response.clone();
-              if let Some(BetaContentBlock::Text(block)) = echoed.content.last_mut() {
-                  block.text.truncate(block.text.trim_end().len());
-              }
-              attempt = attempt.add_message(echoed);
+      if let Some(BetaStopDetails::Refusal(details)) = &response.stop_details {
+          let mut retry = request.model(Model::ClaudeOpus4_8);
+          if let Some(token) = &details.fallback_credit_token {
+              retry = retry.fallback_credit_token(token);
           }
-
-          let mut result = messages.create(attempt).await;
-          if matches!(&result, Err(CallError::Api(error)) if is_rejection(error)) {
-              // 回退到未更改的请求体，仍附带该令牌
-              result = messages.create(exact_body).await;
+          if details.fallback_has_prefill_claim == Some(true) {
+              retry = retry.add_message(continuation(&response));
           }
-          if matches!(&result, Err(CallError::Api(error)) if is_rejection(error)) {
-              // 令牌本身被拒绝：放弃该令牌并在不带令牌的情况下重试。
-              result = messages.create(request).await;
-          }
-          response = result?;
+          response = messages.create(retry).await?;
       }
-
-      if let Some(stop_reason) = &response.stop_reason {
-          println!("stop_reason: {stop_reason}");
-      }
-      println!("model: {}", response.model);
+      println!("{}", response.model);
       Ok(())
   }
   ```
 </CodeGroup>
 
-## 适用范围
-
-回退抵扣目前在 Claude API 和部分云平台上处于 beta 阶段。有关各平台上的模型，请参阅[可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#feature-availability)。
-
-Claude Mythos 5 或 Claude Haiku 5.5 的拒绝不携带回退抵扣。在其之后的重试需要支付写入回退模型提示缓存的全部费用。
-
-[批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)中的拒绝不携带抵扣令牌。批处理请求也无法兑换令牌：只有直接的 Messages API 请求才能兑换。API 会接受批处理请求中的令牌，但会将其忽略。
-
-### 允许的回退目标
-
-要兑换抵扣，请在被拒绝模型允许的回退目标之一上重试：
-
-| 被拒绝的模型 | 允许的回退目标 |
-| ----- | ----- |
-| Claude Fable 5.2 | Claude Fable 5.1（`claude-fable-5-1`）<br />Claude Opus 5（`claude-opus-5`）<br />Claude Opus 4.8（`claude-opus-4-8`） |
-| Claude Fable 5.1、Claude Fable 5 | Claude Opus 5（`claude-opus-5`）<br />Claude Opus 4.8（`claude-opus-4-8`） |
-| Claude Opus 5.5 | Claude Opus 5（`claude-opus-5`）<br />Claude Opus 4.8（`claude-opus-4-8`） |
-| Claude Opus 5 | Claude Opus 4.8（`claude-opus-4-8`） |
-| Claude Sonnet 5.5 | Claude Sonnet 5（`claude-sonnet-5`） |
-
-在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，在 Claude Fable 5.1 上的重试只能兑换来自 [`"cryptanalysis"` 拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)的抵扣。
-
-<Accordion title="以编程方式查询允许的回退目标">
-  在 Claude API、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed) 上，[Models API](https://platform.claude.com/docs/zh-CN/api/beta/models/list) 会在 `allowed_fallback_models` 字段中列出每个模型允许的回退目标。要获取此字段，请在 Models API 请求中发送 `server-side-fallback-2026-07-01` beta 标头。仅使用 `fallback-credit-*` 标头时，响应中不包含该字段。
-</Accordion>
-
 ## 检查抵扣是否已生效
 
-退款体现在重试的 `usage` 中。与同一请求在不带令牌时报告的数值相比，`cache_creation_input_tokens` 更低，而 `cache_read_input_tokens` 则高出相同的数量。变化为零意味着令牌已被接受，但没有需要重新定价的内容，例如因为重试模型的缓存已经是热的。
+读取重试中的 `usage.fallback_credit`。当其为 `redeemed` 时，被抵扣的令牌已从 `cache_creation_input_tokens` 转移到 `cache_read_input_tokens`。
 
-## 当重试被拒绝时
+```json Response
+{
+  "usage": {
+    "input_tokens": 32,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 100000,
+    "output_tokens": 264,
+    "fallback_credit": { "status": { "type": "redeemed" } }
+  }
+}
+```
 
-大多数重试在第一次尝试时即可兑换。如果未能兑换，API 会返回一个 400 错误，告诉您接下来该尝试什么。
+## 令牌失效时仍完成重试
 
-<Steps>
-  <Step title="接续被拒绝：移除 assistant 消息">
-    如果追加了 assistant 消息的重试被 400 错误拒绝，请在不带该消息的情况下重新发送，仍然附带令牌。本页其余部分将其称为未更改的请求体。
-  </Step>
+默认情况下，失效的令牌会返回 400 错误。若想改为按正常价格获取回答，请发送 `{"token": token, "mode": "best_effort"}` 来代替字符串。[兑换模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit/redemption#redemption-modes)对这两种方式进行了比较。若要在您自己的代码中处理该错误，请参阅[从被拒绝的回退抵扣重试中恢复](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/examples/recovering-from-a-rejected-fallback-credit-retry)。
 
-  <Step title="令牌被拒绝：去掉令牌">
-    如果未更改的请求体也被 400 错误拒绝，且错误消息中提到了 `fallback_credit_token`，请在不带令牌的情况下重试。抵扣将被放弃，但重试本身可以成功。
-  </Step>
-</Steps>
+## 注意事项
 
-<Note>
-  如果被拒绝的请求运行了服务器工具，不带令牌的重试会重新运行这些工具并再次计费。在这种情况下，请将 400 错误反馈给您的调用方，而不是继续执行不带令牌的重试。
-</Note>
+* **请求匹配：** 重试必须完全重复提示、工具和思考块。[必须匹配的字段](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit/redemption#fields-that-must-match)列出了可以更改的内容。
+* **服务器工具：** 服务器工具运行之后，只有在接续响应时令牌才有效。不带令牌的重试会再次运行这些工具并再次计费。
+* **费用：** 抵扣仅涵盖从缓存中读取的部分。详情请参阅[回退抵扣定价](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit/pricing)。
+* **冲突：** 重试不能设置 `fallbacks`，且[批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)既不返回令牌也不兑换令牌。
+* **Resumable Messages：** 启用 `resumption` 的请求不能发送 `fallback_credit_token`，其拒绝响应中的 `fallback_credit_token` 和 `fallback_has_prefill_claim` 均返回 `null`。
 
-<Accordion title="如果错误提示 ‘redemption temporarily unavailable’">
-  这种拒绝是暂时性的，并不是对您的重试形态的判定。请在令牌的 5 分钟有效期内，使用相同的令牌重试相同的请求。不要进入阶梯的下一步。
-</Accordion>
+## 关于回退抵扣的更多内容
+
+<CardGroup cols={2}>
+  <Card title="回退抵扣定价" icon="coins" href="https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit/pricing">
+    抵扣会从重试的账单中减去多少，以及响应中在何处显示。
+  </Card>
+
+  <Card title="回退抵扣故障排除" icon="tool" href="https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit/troubleshooting">
+    针对令牌缺失、抵扣未生效以及重试可能返回的每种错误的修复方法。
+  </Card>
+</CardGroup>
 
 ## 参考
 
-以下各节介绍边缘情况和完整的兑换规则。大多数集成不需要这些内容。
-
-<Accordion title="必须与被拒绝请求匹配的字段">
-  兑换时会将重试与被拒绝的请求进行比较。每个影响提示构成的字段都必须完全匹配。不影响提示构成的字段可以在重试时更改。
-
-  | 规则 | 字段 |
-  | ----- | ----- |
-  | 必须完全匹配 | `system`、`messages`、`tools`、`tool_choice`、`thinking` 和 `cache_control`，以及在您使用时的 `output_config`、`mcp_servers`、`context_management` 和 `container` |
-  | 可以在重试时更改 | `model`、`max_tokens`、`stop_sequences`、`stream`、`metadata` 和 `service_tier` |
-  | 可以删除，但不能添加 | `speed`：删除它以按标准速度运行。只有当重试模型支持快速模式时，才能保留 `"fast"`。[使用 SDK 中间件](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#with-the-sdk-middleware)时，请改为在每个回退条目上将 `speed` 设置为 null。 |
-
-  接续形态（`fallback_has_prefill_claim: true`）是 `messages` 匹配规则的唯一例外：它在 `messages` 末尾恰好添加一条 assistant 消息。
-
-  不要在重试时从较早的轮次中剥离 `thinking` 或 `redacted_thinking` 块。请求体必须与被拒绝的请求匹配，服务器会自行处理这些块。
-</Accordion>
-
-<Accordion title="Beta 标头也必须匹配">
-  在重试时发送与被拒绝请求相同的 `anthropic-beta` 标头。某个 beta 标头出现在两个请求之一而未出现在另一个请求中，即使请求体完全相同，也可能导致匹配失败。由此产生的 400 错误携带与请求体差异相同的 `request body ... does not match` 消息。因此，标头差异很容易被误读为请求体问题。除了下面列出的三类之外，不要根据请求所针对的模型来添加或删除 beta 标头。
-
-  有三类标头不受匹配约束：
-
-  * **`server-side-fallback-*`：** 重试必须去掉 `fallbacks` 参数，随之去掉此标头不会导致不匹配。
-  * **`fallback-credit-*`：** 在两个请求上都保留此标头。重试需要它来兑换令牌。
-  * **`fast-mode-2026-02-01`：** 在 Claude API 上，重试可以添加或去掉此标头。在 Claude Models on Google Cloud (Google managed) 上，重试必须省略它。
-
-  <Note>
-    对于标准[上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows#context-window-sizes-by-model)为 1M 令牌的模型，`context-1m-2025-08-07` beta 标头不起作用。为了保持两个请求一致，请在两个请求上都省略该标头，而不是只在其中一个上发送。
-  </Note>
-</Accordion>
-
-<Accordion title="当 fallback_has_prefill_claim 缺失时">
-  只有当令牌也没有值时，该字段才没有值，因此当您持有令牌时，该字段会有值；但 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 除外，在这些平台对该字段的支持逐步推出期间，该字段仍可能缺失。在这种情况下，请将重试形态视为未知，而不是视为 `false` (python: `False`)。先尝试追加 assistant 消息的形态，并依赖[当重试被拒绝时](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#when-a-retry-is-rejected)中的拒绝处理，它会回退到未更改的请求体。
-</Accordion>
-
-<Accordion title="回传被拒绝响应的 content">
-  当拒绝的令牌支持接续形态时，响应的 `content` 仅携带模型自身的输出，拒绝说明则通过 `stop_details.explanation` 传递。因此，您可以将 `content` 原样回传到追加的 assistant 消息中。
-
-  在发送之前，可能仍需进行两项调整：
-
-  * 如果您发送的最后一个块是 `text` 块，请去除其尾部空白。
-  * 省略任何没有匹配 `tool_result` 的客户端 `tool_use` 块。
-
-  如果回传的内容包含来自较早[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)的 `fallback` 块，请将该块保留在其原来出现的确切位置。它在任何请求中都会被接受，无需 beta 标头。API 使用其位置来验证其周围的思考块，因此如果该块被省略或移动，回传了该边界两侧思考块的请求将被拒绝。
-</Accordion>
-
-<Accordion title="令牌的作用域与有效期">
-  令牌只能由收到拒绝的组织和工作区兑换，包括在 Microsoft Foundry 上。在没有工作区的 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，令牌则绑定到平台的调用方身份。
-
-  令牌在拒绝发生 5 分钟后过期。过期后，请在不带令牌的情况下发送重试。令牌也是无状态的：服务器不存储与其相关的任何信息，也没有用于检查或撤销它的端点。
-</Accordion>
-
-<Accordion title="当令牌无法通过任一形态兑换时">
-  当拒绝发生在请求中服务器工具已经运行之后时，令牌只能通过接续部分响应来兑换。正是这一限制防止了已完成的工具调用再次运行并再次计费。
-
-  因此，当以下两个条件同时成立时，有一种组合会使令牌无法通过任一形态兑换：
-
-  * 请求使用了 `output_config.format` 或强制工具使用的 `tool_choice`。其中任一项都会排除追加 assistant 消息的形态。
-  * 拒绝发生在服务器工具运行之后。这会排除未更改的请求体形态。
-
-  如果未更改请求体的重试被 400 错误拒绝，且错误提示令牌必须通过接续部分响应来兑换，请丢弃该令牌。不带令牌的重试可以成功，但它会重新运行已完成的服务端工具并重新计费。请将费用或错误呈现给您的调用方，而不是静默重试。
-</Accordion>
-
-## 后续步骤
-
-<CardGroup>
-  <Card title="拒绝与回退" icon="shield" href="https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback">
-    检测拒绝，并在服务端回退、SDK 中间件和手动重试之间进行选择。
+<CardGroup cols={2}>
+  <Card title="回退抵扣兑换" icon="file" href="https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit/redemption">
+    拒绝何时携带抵扣令牌、重试必须匹配哪些内容，以及每种模式和平台如何处理。
   </Card>
+</CardGroup>
 
+## 示例
+
+<CardGroup cols={2}>
+  <Card title="从被拒绝的回退抵扣重试中恢复" icon="scales" href="https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/examples/recovering-from-a-rejected-fallback-credit-retry">
+    当 API 拒绝抵扣令牌时，逐步降级为更简单的重试，且不会让服务器工具运行两次。
+  </Card>
+</CardGroup>
+
+## 相关主题
+
+<CardGroup cols={2}>
   <Card title="提示缓存" icon="bolt" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching">
-    缓存读取和缓存写入的计费方式。
-  </Card>
-
-  <Card title="停止原因与回退" icon="code" href="https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons">
-    每个 `stop_reason` 值及其处理方式。
-  </Card>
-
-  <Card title="SDK 中间件" icon="settings" href="https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback">
-    自动应用回退抵扣的 SDK 辅助工具。
+    在多个请求之间复用提示的开头部分，使重复内容的费用更低，响应开始得更快。
   </Card>
 </CardGroup>
 
@@ -736,7 +709,7 @@ Claude Mythos 5 或 Claude Haiku 5.5 的拒绝不携带回退抵扣。在其之�
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) |
 
 #### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
 
@@ -750,7 +723,7 @@ Claude Mythos 5 或 Claude Haiku 5.5 的拒绝不携带回退抵扣。在其之�
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2、Claude Opus 5.6、Claude Sonnet 5.6 |
 
 1. 在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，该令牌绑定到您的调用方身份（没有工作区）。
 
@@ -758,13 +731,13 @@ Claude Mythos 5 或 Claude Haiku 5.5 的拒绝不携带回退抵扣。在其之�
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.6、Claude Sonnet 5.5 |
 
 #### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.6、Claude Sonnet 5.5 |
 
 1. 在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，该令牌绑定到您的调用方身份（没有工作区）。
 
@@ -772,7 +745,7 @@ Claude Mythos 5 或 Claude Haiku 5.5 的拒绝不携带回退抵扣。在其之�
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.6、Claude Sonnet 5.5 |
 
 ### 所需的 beta 请求头
 

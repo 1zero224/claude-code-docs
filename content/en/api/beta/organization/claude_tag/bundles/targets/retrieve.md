@@ -141,7 +141,11 @@ Get one Bundle Target. Returns 404 when `target_id` is the identifier of another
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 ## Returns
 

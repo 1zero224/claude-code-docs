@@ -22,7 +22,7 @@ Claude Opus 5 专为复杂的智能体编码和企业工作而构建，在长周
 
 ## 响应长度与冗长度
 
-Claude Opus 5 默认的面向用户响应比先前的 Opus 模型更长。[effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)控制的是模型[思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost)的多少，而不是它说多少：降低 effort 可以减少思考量，但并不能可靠地缩短可见响应。要控制响应长度，请明确地在提示中提出要求。
+Claude Opus 5 默认的面向用户响应比先前的 Opus 模型更长。[effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)控制的是模型[思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive)的多少，而不是它说多少：降低 effort 可以减少思考量，但并不能可靠地缩短可见响应。要控制响应长度，请明确地在提示中提出要求。
 
 一条简短的简洁性指令就很有效。例如，对于面向用户的多轮产品：
 
@@ -104,4 +104,4 @@ When you use a tool, you may say a brief sentence first. If no tool can express 
 
 ## 响应中的推理
 
-要求 Claude Opus 5 逐字或以固定格式写出其思考或推理的提示、技能和工具描述，可能会被以 `reasoning_extraction` [拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)拒绝。请改为要求对答案进行简短解释或对所采取的操作进行总结；如果您需要推理过程，请保持启用思考并读取[摘要思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)块（`display: "summarized"`）。请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
+要求 Claude Opus 5 逐字或以固定格式写出其思考或推理的提示、技能和工具描述，可能会被以 `reasoning_extraction` [拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories)拒绝。请改为要求对答案进行简短解释或对所采取的操作进行总结；如果您需要推理过程，请保持启用思考并读取[摘要思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#summaries)块（`display: "summarized"`）。请参阅[推理提取](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)。

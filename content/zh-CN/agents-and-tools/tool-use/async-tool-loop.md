@@ -1191,7 +1191,7 @@ description: 编写一个完整的 Messages API 循环，在后台运行慢速�
   def run_loop() -> None:
       while True:
           response = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               tools=tools,
               messages=messages,
@@ -1274,7 +1274,7 @@ description: 编写一个完整的 Messages API 循环，在后台运行慢速�
   async function runLoop() {
     while (true) {
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         tools,
         messages
@@ -1368,7 +1368,7 @@ description: 编写一个完整的 Messages API 循环，在后台运行慢速�
           var response = await client.Messages.Create(
               new MessageCreateParams
               {
-                  Model = Model.ClaudeOpus5_5,
+                  Model = Model.ClaudeOpus5_6,
                   MaxTokens = 1024,
                   Tools = tools,
                   Messages = messages,
@@ -1471,7 +1471,7 @@ description: 编写一个完整的 Messages API 循环，在后台运行慢速�
   func runLoop(ctx context.Context) error {
   	for {
   		response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  			Model:     anthropic.ModelClaudeOpus5_5,
+  			Model:     anthropic.ModelClaudeOpus5_6,
   			MaxTokens: 1024,
   			Tools:     tools,
   			Messages:  messages,
@@ -1572,7 +1572,7 @@ description: 编写一个完整的 Messages API 循环，在后台运行慢速�
   void runLoop() {
       while (true) {
           Message response = client.messages().create(MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .tools(tools)
               .messages(messages)
@@ -1659,7 +1659,7 @@ description: 编写一个完整的 Messages API 循环，在后台运行慢速�
   {
       while (true) {
           $response = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               tools: $tools,
               messages: $conversation->messages,
@@ -1746,7 +1746,7 @@ description: 编写一个完整的 Messages API 循环，在后台运行慢速�
   def run_loop
     loop do
       response = CLIENT.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         tools: TOOLS,
         messages: @messages
@@ -1828,7 +1828,7 @@ description: 编写一个完整的 Messages API 循环，在后台运行慢速�
       loop {
           let messages = conversation.messages.clone();
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages(messages)
               .tools(tools())

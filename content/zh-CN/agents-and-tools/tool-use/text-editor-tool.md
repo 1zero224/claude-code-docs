@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -66,7 +68,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -86,7 +88,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --tool '{type: text_editor_20250728, name: str_replace_based_edit_tool, max_characters: 10000}' \
     --message '{role: user, content: There is a syntax error in my primes.py file. Can you help me fix it?}'
@@ -96,7 +98,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[
           {
@@ -120,7 +122,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   const anthropic = new Anthropic();
 
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -146,7 +148,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = [new ToolTextEditor20250728 { MaxCharacters = 10000 }],
           Messages =
@@ -166,7 +168,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTextEditor20250728: &anthropic.ToolTextEditor20250728Param{
@@ -195,7 +197,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
               .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addTool(editorTool)
           .addUserMessage("There's a syntax error in my primes.py file. Can you help me fix it?")
@@ -210,7 +212,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       tools: [ToolTextEditor20250728::with(maxCharacters: 10000)],
       messages: [
@@ -228,7 +230,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [
       {
@@ -254,7 +256,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   let question =
       MessageParam::user("There's a syntax error in my primes.py file. Can you help me fix it?");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .add_tool(ToolTextEditor20250728::new().max_characters(10000))
@@ -436,7 +438,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -455,7 +457,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --tool '{type: text_editor_20250728, name: str_replace_based_edit_tool}' \
     --message '{role: user, content: There is a syntax error in my primes.py file. Can you help me fix it?}'
@@ -465,7 +467,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[{"type": "text_editor_20250728", "name": "str_replace_based_edit_tool"}],
       messages=[
@@ -483,7 +485,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   const anthropic = new Anthropic();
 
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -508,7 +510,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = [new ToolTextEditor20250728()],
           Messages =
@@ -528,7 +530,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTextEditor20250728: &anthropic.ToolTextEditor20250728Param{}},
@@ -553,7 +555,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
           ToolTextEditor20250728.builder().build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addTool(editorTool)
           .addUserMessage("There's a syntax error in my primes.py file. Can you help me fix it?")
@@ -568,7 +570,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       tools: [new ToolTextEditor20250728()],
       messages: [
@@ -586,7 +588,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [{type: "text_editor_20250728", name: "str_replace_based_edit_tool"}],
     messages: [
@@ -606,7 +608,7 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   let question =
       MessageParam::user("There's a syntax error in my primes.py file. Can you help me fix it?");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .add_tool(ToolTextEditor20250728::new())
@@ -621,7 +623,7 @@ Claude 首先使用文本编辑器工具查看文件：
 ```json Output
 {
   "id": "msg_01XAbCDeFgHiJkLmNoPQrStU",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "tool_use",
   "role": "assistant",
   "content": [
@@ -651,7 +653,7 @@ Claude 首先使用文本编辑器工具查看文件：
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -698,7 +700,7 @@ Claude 首先使用文本编辑器工具查看文件：
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   tools:
     - type: text_editor_20250728
@@ -763,7 +765,7 @@ Claude 首先使用文本编辑器工具查看文件：
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[{"type": "text_editor_20250728", "name": "str_replace_based_edit_tool"}],
       messages=[
@@ -806,7 +808,7 @@ Claude 首先使用文本编辑器工具查看文件：
   const anthropic = new Anthropic();
 
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -860,7 +862,7 @@ Claude 首先使用文本编辑器工具查看文件：
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = [new ToolTextEditor20250728()],
           Messages =
@@ -911,7 +913,7 @@ Claude 首先使用文本编辑器工具查看文件：
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTextEditor20250728: &anthropic.ToolTextEditor20250728Param{}},
@@ -945,7 +947,7 @@ Claude 首先使用文本编辑器工具查看文件：
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addTool(ToolTextEditor20250728.builder().build())
       .addUserMessage("There's a syntax error in my primes.py file. Can you help me fix it?")
@@ -990,7 +992,7 @@ Claude 首先使用文本编辑器工具查看文件：
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       tools: [new ToolTextEditor20250728()],
       messages: [
@@ -1033,7 +1035,7 @@ Claude 首先使用文本编辑器工具查看文件：
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [{type: "text_editor_20250728", name: "str_replace_based_edit_tool"}],
     messages: [
@@ -1126,7 +1128,7 @@ Claude 首先使用文本编辑器工具查看文件：
       ];
 
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages(messages)
           .add_tool(ToolTextEditor20250728::new())
@@ -1149,7 +1151,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
 ```json Output
 {
   "id": "msg_01VwXyZAbCdEfGhIjKlMnO",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "tool_use",
   "role": "assistant",
   "content": [
@@ -1181,7 +1183,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -1226,7 +1228,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   tools:
     - type: text_editor_20250728
@@ -1260,7 +1262,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[{"type": "text_editor_20250728", "name": "str_replace_based_edit_tool"}],
       messages=[
@@ -1305,7 +1307,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -1357,7 +1359,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = [new ToolTextEditor20250728()],
           Messages =
@@ -1407,7 +1409,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTextEditor20250728: &anthropic.ToolTextEditor20250728Param{}},
@@ -1446,7 +1448,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addTool(ToolTextEditor20250728.builder().build())
       // 之前的消息会放在这里
@@ -1501,7 +1503,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       tools: [new ToolTextEditor20250728()],
       messages: [
@@ -1546,7 +1548,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [{type: "text_editor_20250728", name: "str_replace_based_edit_tool"}],
     messages: [
@@ -1614,7 +1616,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
   ];
 
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages(messages)
       .add_tool(ToolTextEditor20250728::new())
@@ -1629,7 +1631,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
 ````json Output
 {
   "id": "msg_01IjKlMnOpQrStUvWxYzAb",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "end_turn",
   "role": "assistant",
   "content": [

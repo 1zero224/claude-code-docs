@@ -13,25 +13,25 @@ description: 选择您的代码如何进行身份验证以调用 Claude：CLI �
 请根据代码的运行位置进行选择：
 
 <CardGroup cols={2}>
-  <Card title="CLI 登录" image="https://platform.claude.com/docs/images/authentication/cli-sign-in.svg" imageHeight={32} href="https://platform.claude.com/docs/zh-CN/manage-claude/authentication#sign-in-with-the-cli">
+  <Card title="CLI 登录" icon="terminal" href="https://platform.claude.com/docs/zh-CN/manage-claude/authentication#sign-in-with-the-cli">
     在您自己的计算机上工作时使用
 
     限定于一个工作区，以您本人的身份
   </Card>
 
-  <Card title="工作负载身份联合" image="https://platform.claude.com/docs/images/authentication/workload-identity-federation.svg" imageHeight={32} href="https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation">
+  <Card title="工作负载身份联合" icon="cloud" href="https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation">
     在 CI 中，或在具有身份提供商的服务器或集群上
 
     限定于一个工作区，以服务账户的身份
   </Card>
 
-  <Card title="App Attest" image="https://platform.claude.com/docs/images/authentication/app-attest.svg" imageHeight={32} href="https://platform.claude.com/docs/zh-CN/manage-claude/app-attest">
+  <Card title="App Attest" icon="verified" href="https://platform.claude.com/docs/zh-CN/manage-claude/app-attest">
     在 iOS 或 macOS 应用中
 
     可在一个工作区中访问 Messages 和令牌计数
   </Card>
 
-  <Card title="开发者 API 密钥" image="https://platform.claude.com/docs/images/authentication/developer-api-key.svg" imageHeight={32} href="https://platform.claude.com/docs/zh-CN/manage-claude/api-keys">
+  <Card title="开发者 API 密钥" icon="key" href="https://platform.claude.com/docs/zh-CN/manage-claude/api-keys">
     在没有身份提供商的服务器上，或在要求提供密钥的工具中
 
     可访问一个或多个工作区

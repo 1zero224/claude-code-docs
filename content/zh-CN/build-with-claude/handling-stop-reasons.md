@@ -19,6 +19,10 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
 | [`pause_turn`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#pause-turn) | 服务器工具循环达到了其迭代上限。 | 将助手内容发回以继续。 |
 | [`refusal`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#refusal) | Claude 拒绝响应。 | 读取 `stop_details` 并[在回退模型上重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。 |
 | [`model_context_window_exceeded`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#model-context-window-exceeded) | 响应填满了模型的上下文窗口。 | 将响应视为已截断。 |
+| [`server_timeout`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#server-timeout)（beta） | API 在启用了 Resumable Messages 的请求达到其[服务器超时](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-requests#server-timeout)时或之前结束了该请求。 | 将响应视为已截断。如果 `stop_details.resumption` 的类型为 `available`，请[恢复轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption#resume-a-turn)。 |
+| [`schema_enforcement_failed`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#schema-enforcement-failed) | 在极少数情况下，输出与您的 schema 不匹配。 | 丢弃该响应，并且不要运行其中的工具调用。 |
+
+借助目前处于 beta 阶段的 Resumable Messages，一个轮次可以跨越多个请求。如果请求启用了它们，请遵循 [Resumable Messages](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption)，而不是本页针对 `max_tokens`、`tool_use`、`pause_turn`、`refusal` 和 `model_context_window_exceeded` 的步骤和示例。
 
 ## stop\_reason 字段
 
@@ -58,7 +62,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello!"}]
     }'
@@ -66,7 +70,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello!"}'
   ```
@@ -75,7 +79,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello!"}],
   )
@@ -90,7 +94,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello!" }]
   });
@@ -107,7 +111,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello!" }]
   });
@@ -129,7 +133,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello!")),
@@ -154,7 +158,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
 
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessage("Hello!")
           .build()
@@ -174,7 +178,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
   $response = $client->messages->create(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello!']],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
 
   if ($response->stopReason === 'end_turn') {
@@ -191,7 +195,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello!" }]
   )
@@ -209,7 +213,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
 
   let question = MessageParam::user("Hello!");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .build();
@@ -593,7 +597,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
     ```python Python
     def handle_empty_response(client, messages):
         response = client.messages.create(
-            model="claude-opus-5-5", max_tokens=1024, messages=messages
+            model="claude-opus-5-6", max_tokens=1024, messages=messages
         )
 
         # 检查响应是否为空
@@ -605,7 +609,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
             messages.append({"role": "user", "content": "Please continue"})
 
             response = client.messages.create(
-                model="claude-opus-5-5", max_tokens=1024, messages=messages
+                model="claude-opus-5-6", max_tokens=1024, messages=messages
             )
 
         return response
@@ -617,7 +621,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
       messages: Anthropic.MessageParam[]
     ): Promise<Anthropic.Message> {
       let response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages
       });
@@ -631,7 +635,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
         messages.push({ role: "user", content: "Please continue" });
 
         response = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages
         });
@@ -646,7 +650,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
     {
         var response = await client.Messages.Create(new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1024,
             Messages = messages
         });
@@ -659,7 +663,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
 
             response = await client.Messages.Create(new MessageCreateParams
             {
-                Model = Model.ClaudeOpus5_5,
+                Model = Model.ClaudeOpus5_6,
                 MaxTokens = 1024,
                 Messages = messages
             });
@@ -672,7 +676,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
     ```go Go
     func handleEmptyResponse(client anthropic.Client, messages []anthropic.MessageParam) (*anthropic.Message, error) {
     	response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-    		Model:     anthropic.ModelClaudeOpus5_5,
+    		Model:     anthropic.ModelClaudeOpus5_6,
     		MaxTokens: 1024,
     		Messages:  messages,
     	})
@@ -686,7 +690,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
     		messages = append(messages, anthropic.NewUserMessage(anthropic.NewTextBlock("Please continue")))
 
     		response, err = client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-    			Model:     anthropic.ModelClaudeOpus5_5,
+    			Model:     anthropic.ModelClaudeOpus5_6,
     			MaxTokens: 1024,
     			Messages:  messages,
     		})
@@ -703,7 +707,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
     static Message handleEmptyResponse(AnthropicClient client, List<MessageParam> messages) {
         Message response = client.messages().create(
             MessageCreateParams.builder()
-                .model(Model.CLAUDE_OPUS_5_5)
+                .model(Model.CLAUDE_OPUS_5_6)
                 .maxTokens(1024L)
                 .messages(messages)
                 .build()
@@ -718,7 +722,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
 
             response = client.messages().create(
                 MessageCreateParams.builder()
-                    .model(Model.CLAUDE_OPUS_5_5)
+                    .model(Model.CLAUDE_OPUS_5_6)
                     .maxTokens(1024L)
                     .messages(extended)
                     .build()
@@ -735,7 +739,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
         $response = $client->messages->create(
             maxTokens: 1024,
             messages: $messages,
-            model: 'claude-opus-5-5',
+            model: 'claude-opus-5-6',
         );
 
         // 检查响应是否为空
@@ -746,7 +750,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
             $response = $client->messages->create(
                 maxTokens: 1024,
                 messages: $messages,
-                model: 'claude-opus-5-5',
+                model: 'claude-opus-5-6',
             );
         }
 
@@ -757,7 +761,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
     ```ruby Ruby
     def handle_empty_response(client, messages)
       response = client.messages.create(
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: messages
       )
@@ -768,7 +772,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
         messages << { role: "user", content: "Please continue" }
 
         response = client.messages.create(
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: messages
         )
@@ -784,7 +788,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
         messages: Vec<MessageParam>,
     ) -> anthropic::Result<Message> {
         let params = MessageCreateParams::builder()
-            .model(Model::ClaudeOpus5_5)
+            .model(Model::ClaudeOpus5_6)
             .max_tokens(1024)
             .messages(messages)
             .build();
@@ -823,7 +827,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 10,
       "messages": [{"role": "user", "content": "Explain quantum physics"}]
     }'
@@ -831,7 +835,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 10 \
     --message '{role: user, content: "Explain quantum physics"}'
   ```
@@ -840,7 +844,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
   client = anthropic.Anthropic()
   # 限制令牌数的请求
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=10,
       messages=[{"role": "user", "content": "Explain quantum physics"}],
   )
@@ -856,7 +860,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
 
   // 限制令牌数量的请求
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 10,
     messages: [{ role: "user", content: "Explain quantum physics" }]
   });
@@ -874,7 +878,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
   // 限制令牌数量的请求
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 10,
       Messages = [new UserMessageParam { Content = "Explain quantum physics" }]
   });
@@ -892,7 +896,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
 
   // 限制令牌数量的请求
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 10,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Explain quantum physics")),
@@ -915,7 +919,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
   // 限制令牌数量的请求
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(10L)
           .addUserMessage("Explain quantum physics")
           .build()
@@ -935,7 +939,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
   $response = $client->messages->create(
       maxTokens: 10,
       messages: [['role' => 'user', 'content' => 'Explain quantum physics']],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   if ($response->stopReason === 'max_tokens') {
@@ -950,7 +954,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
 
   # 限制令牌数量的请求
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 10,
     messages: [{ role: "user", content: "Explain quantum physics" }]
   )
@@ -968,7 +972,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
   // 限制令牌数量的请求
   let question = MessageParam::user("Explain quantum physics");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(10)
       .messages([question])
       .build();
@@ -984,6 +988,8 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
 
 <Accordion title="不完整的工具使用块">
   如果 Claude 的响应因达到 `max_tokens` 限制而被截断，并且截断的响应包含一个不完整的工具使用块，您需要使用更高的 `max_tokens` 值重试请求，以获取完整的工具使用。
+
+  使用[严格工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)时，在任何 `max_tokens` 停止后都请使用更高的限制重试，因为响应可能会省略被截断的调用。以下示例适用于不使用严格工具的请求。
 
   <CodeGroup exclude="shell:cURL, shell:CLI">
     <CodeGroupItem language="cURL">
@@ -1002,7 +1008,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
         if last_block.type == "tool_use":
             # 使用更高的 max_tokens 发送请求
             response = client.messages.create(
-                model="claude-opus-5-5",
+                model="claude-opus-5-6",
                 max_tokens=4096,  # Increased limit
                 messages=messages,
                 tools=tools,
@@ -1015,9 +1021,9 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
       // 检查最后一个内容块是否为不完整的 tool_use
       const lastBlock = response.content[response.content.length - 1];
       if (lastBlock.type === "tool_use") {
-        // 使用更高的 max_tokens 重新发送请求
+        // 使用更高的 max_tokens 发送请求
         response = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 4096, // Increased limit
           messages: messages,
           tools: tools
@@ -1035,7 +1041,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
 
     var parameters = new MessageCreateParams
     {
-        Model = Model.ClaudeOpus5_5,
+        Model = Model.ClaudeOpus5_6,
         MaxTokens = 1024,
         Messages = messages,
         Tools = tools
@@ -1055,7 +1061,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
 
     ```go Go
     response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-    	Model:     anthropic.ModelClaudeOpus5_5,
+    	Model:     anthropic.ModelClaudeOpus5_6,
     	MaxTokens: 1024,
     	Messages:  messages,
     	Tools:     tools,
@@ -1069,7 +1075,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
     	switch lastBlock.AsAny().(type) {
     	case anthropic.ToolUseBlock:
     		response, err = client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-    			Model:     anthropic.ModelClaudeOpus5_5,
+    			Model:     anthropic.ModelClaudeOpus5_6,
     			MaxTokens: 4096,
     			Messages:  messages,
     			Tools:     tools,
@@ -1089,7 +1095,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
             // 使用更高的 max_tokens 发送请求
             response = client.messages().create(
                 MessageCreateParams.builder()
-                    .model(Model.CLAUDE_OPUS_5_5)
+                    .model(Model.CLAUDE_OPUS_5_6)
                     .maxTokens(4096L) // Increased limit
                     .messages(messages)
                     .tools(tools)
@@ -1103,7 +1109,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
     $response = $client->messages->create(
         maxTokens: 1024,
         messages: $messages,
-        model: 'claude-opus-5-5',
+        model: 'claude-opus-5-6',
         tools: $tools,
     );
 
@@ -1113,7 +1119,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
             $response = $client->messages->create(
                 maxTokens: 4096,
                 messages: $messages,
-                model: 'claude-opus-5-5',
+                model: 'claude-opus-5-6',
                 tools: $tools,
             );
         }
@@ -1122,7 +1128,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
 
     ```ruby Ruby
     response = client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       messages: messages,
       tools: tools
@@ -1132,7 +1138,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
       last_block = response.content.last
       if last_block.type == :tool_use
         response = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 4096,
           messages: messages,
           tools: tools
@@ -1162,7 +1168,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
             .description("Get the current weather in a given location");
         let question = MessageParam::user("What's the weather in San Francisco?");
         let params = MessageCreateParams::builder()
-            .model(Model::ClaudeOpus5_5)
+            .model(Model::ClaudeOpus5_6)
             .max_tokens(1024)
             .messages([question])
             .add_tool(weather_tool)
@@ -1193,7 +1199,7 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "stop_sequences": ["END", "STOP"],
       "messages": [{"role": "user", "content": "Generate text until you say END"}]
@@ -1202,7 +1208,7 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --stop-sequence END --stop-sequence STOP \
     --message '{role: user, content: "Generate text until you say END"}'
@@ -1211,7 +1217,7 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
   ```python Python
   client = anthropic.Anthropic()
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       stop_sequences=["END", "STOP"],
       messages=[{"role": "user", "content": "Generate text until you say END"}],
@@ -1225,7 +1231,7 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     stop_sequences: ["END", "STOP"],
     messages: [{ role: "user", content: "Generate text until you say END" }]
@@ -1241,7 +1247,7 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       StopSequences = ["END", "STOP"],
       Messages = [new UserMessageParam { Content = "Generate text until you say END" }]
@@ -1257,7 +1263,7 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:         anthropic.ModelClaudeOpus5_5,
+  	Model:         anthropic.ModelClaudeOpus5_6,
   	MaxTokens:     1024,
   	StopSequences: []string{"END", "STOP"},
   	Messages: []anthropic.MessageParam{
@@ -1278,7 +1284,7 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
 
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addStopSequence("END")
           .addStopSequence("STOP")
@@ -1297,7 +1303,7 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
   $response = $client->messages->create(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Generate text until you say END']],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       stopSequences: ['END', 'STOP'],
   );
 
@@ -1310,7 +1316,7 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     stop_sequences: ["END", "STOP"],
     messages: [{ role: "user", content: "Generate text until you say END" }]
@@ -1326,7 +1332,7 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
 
   let question = MessageParam::user("Generate text until you say END");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .stop_sequences(["END", "STOP"])
@@ -1356,7 +1362,7 @@ Claude 正在调用一个需要您运行的工具。
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [{
         "name": "get_weather",
@@ -1373,7 +1379,7 @@ Claude 正在调用一个需要您运行的工具。
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -1410,7 +1416,7 @@ Claude 正在调用一个需要您运行的工具。
 
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[weather_tool],
       messages=[{"role": "user", "content": "What is the weather in San Francisco?"}],
@@ -1443,7 +1449,7 @@ Claude 正在调用一个需要您运行的工具。
   }
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [weatherTool],
     messages: [{ role: "user", content: "What is the weather in San Francisco?" }]
@@ -1481,7 +1487,7 @@ Claude 正在调用一个需要您运行的工具。
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = [weatherTool],
       Messages = [new UserMessageParam { Content = "What is the weather in San Francisco?" }]
@@ -1515,7 +1521,7 @@ Claude 正在调用一个需要您运行的工具。
   }
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools:     []anthropic.ToolUnionParam{{OfTool: &weatherTool}},
   	Messages: []anthropic.MessageParam{
@@ -1553,7 +1559,7 @@ Claude 正在调用一个需要您运行的工具。
 
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(weatherTool)
           .addUserMessage("What is the weather in San Francisco?")
@@ -1588,7 +1594,7 @@ Claude 正在调用一个需要您运行的工具。
   $response = $client->messages->create(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'What is the weather in San Francisco?']],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       tools: [$weatherTool],
   );
 
@@ -1618,7 +1624,7 @@ Claude 正在调用一个需要您运行的工具。
   }
 
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [weather_tool],
     messages: [{ role: "user", content: "What is the weather in San Francisco?" }]
@@ -1655,7 +1661,7 @@ Claude 正在调用一个需要您运行的工具。
 
       let question = MessageParam::user("What is the weather in San Francisco?");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .add_tool(weather_tool)
@@ -1673,6 +1679,8 @@ Claude 正在调用一个需要您运行的工具。
   }
   ```
 </CodeGroup>
+
+如果请求启用了 Resumable Messages（目前处于 beta 阶段），工具调用可能位于该轮次较早的响应中。请参阅"Resumable Messages 与其他功能"中的[客户端工具](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-special-cases#client-tools)。
 
 #### 当服务器工具仍在等待时
 
@@ -1770,7 +1778,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "tools": [{"type": "web_search_20250305", "name": "web_search"}],
       "messages": [{"role": "user", "content": "Search for latest AI news"}]
@@ -1781,7 +1789,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
   # 检查 stop_reason；如果其值为 pause_turn，则将助手的
   # 响应追加到 --message 后重新运行。
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   tools:
     - {type: web_search_20250305, name: web_search}
@@ -1792,7 +1800,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
 
   ```python Python
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       tools=[{"type": "web_search_20250305", "name": "web_search"}],
       messages=[{"role": "user", "content": "Search for latest AI news"}],
@@ -1805,7 +1813,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
           {"role": "assistant", "content": response.content},
       ]
       continuation = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=4096,
           messages=messages,
           tools=[{"type": "web_search_20250305", "name": "web_search"}],
@@ -1814,7 +1822,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
 
   ```typescript TypeScript
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     tools: [{ type: "web_search_20250305", name: "web_search" }],
     messages: [{ role: "user", content: "Search for latest AI news" }]
@@ -1823,7 +1831,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
   if (response.stop_reason === "pause_turn") {
     // 将响应发送回去以继续对话
     const continuation = await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 4096,
       tools: [{ type: "web_search_20250305", name: "web_search" }],
       messages: [
@@ -1840,7 +1848,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Tools = tools,
       Messages = [userMessage]
@@ -1851,7 +1859,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
       // 将响应发送回去以继续对话
       var continuation = await client.Messages.Create(new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 4096,
           Tools = tools,
           Messages =
@@ -1873,7 +1881,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
   userMessage := anthropic.NewUserMessage(anthropic.NewTextBlock("Search for latest AI news"))
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Tools:     tools,
   	Messages:  []anthropic.MessageParam{userMessage},
@@ -1889,7 +1897,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
   		contentParams = append(contentParams, block.ToParam())
   	}
   	continuation, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 4096,
   		Tools:     tools,
   		Messages:  []anthropic.MessageParam{userMessage, anthropic.NewAssistantMessage(contentParams...)},
@@ -1904,7 +1912,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
   ```java Java
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addTool(WebSearchTool20250305.builder().build())
           .addUserMessage("Search for latest AI news")
@@ -1915,7 +1923,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
       // 将响应发送回去以继续对话
       Message continuation = client.messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(4096L)
               .addTool(WebSearchTool20250305.builder().build())
               .addUserMessage("Search for latest AI news")
@@ -1932,7 +1940,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
   $response = $client->messages->create(
       maxTokens: 4096,
       messages: [$userMessage],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       tools: $tools,
   );
 
@@ -1944,7 +1952,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
               $userMessage,
               ['role' => 'assistant', 'content' => $response->content],
           ],
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           tools: $tools,
       );
   }
@@ -1955,7 +1963,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
   user_message = { role: "user", content: "Search for latest AI news" }
 
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     tools: tools,
     messages: [user_message]
@@ -1964,7 +1972,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
   if response.stop_reason == :pause_turn
     # 将响应发送回去以继续对话
     continuation = client.messages.create(
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 4096,
       tools: tools,
       messages: [user_message, { role: "assistant", content: response.content }]
@@ -1975,7 +1983,7 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
   ```rust Rust
   let question = MessageParam::user("Search for latest AI news");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(4096)
       .messages([question])
       .add_tool(WebSearchTool20250305::new())
@@ -1992,6 +2000,8 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
 
 您的应用程序应在任何使用服务器工具的智能体循环中处理 `pause_turn`。有关处理多次暂停并发回容器 ID 的循环，请参阅[为 pause\_turn 实现重试逻辑](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#implement-retry-logic-for-pause-turn)。
 
+如果请求启用了 Resumable Messages（目前处于 beta 阶段），请使用其恢复令牌继续 `pause_turn` 响应。启用 Resumable Messages 但没有令牌的续接请求可能会返回 400 错误。有关步骤，请参阅 Resumable Messages 与其他功能中的[服务器工具](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-special-cases#server-tools)。
+
 ### refusal
 
 Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错误的形式返回此停止原因。
@@ -2003,7 +2013,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "[Unsafe request]"}]
     }'
@@ -2011,7 +2021,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "[Unsafe request]"}'
   ```
@@ -2019,7 +2029,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
   ```python Python
   client = anthropic.Anthropic()
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "[Unsafe request]"}],
   )
@@ -2034,7 +2044,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "[Unsafe request]" }]
   });
@@ -2051,7 +2061,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "[Unsafe request]" }]
   });
@@ -2068,7 +2078,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("[Unsafe request]")),
@@ -2079,7 +2089,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
   }
 
   if response.StopReason == "refusal" {
-  	// Claude 拒绝了回复
+  	// Claude 拒绝回复
   	fmt.Println("Claude was unable to process this request")
   	// 请考虑重新表述或修改请求
   }
@@ -2090,7 +2100,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
 
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessage("[Unsafe request]")
           .build()
@@ -2109,7 +2119,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
   $response = $client->messages->create(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => '[Unsafe request]']],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   if ($response->stopReason === 'refusal') {
@@ -2123,7 +2133,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "[Unsafe request]" }]
   )
@@ -2140,7 +2150,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
 
   let question = MessageParam::user("[Unsafe request]");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .build();
@@ -2154,11 +2164,13 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
   ```
 </CodeGroup>
 
-发生拒绝时，[`stop_details`](https://platform.claude.com/docs/zh-CN/api/messages/create#message.stop_details) 对象会标识触发拒绝的策略类别。这些类别以及完整的拒绝响应形态在[拒绝是什么样子的](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)中有介绍。对于 `refusal` 以外的所有停止原因，`stop_details` 均为 `null`。
+发生拒绝时，[`stop_details`](https://platform.claude.com/docs/zh-CN/api/messages/create#message.stop_details) 对象会标识触发拒绝的策略类别。[拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories)列出了这些类别，[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)展示了完整的拒绝响应形态。对于 `refusal` 以外的所有停止原因，`stop_details` 均为 `null`。
 
-被拒绝的请求通常可以通过在另一个 Claude 模型上重试来获得响应。对于 `reasoning_extraction` 拒绝，请改为修改提示，以[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
+例外情况是启用 Resumable Messages（目前处于 beta 阶段）的请求。在这种情况下，[每个响应都有 `stop_details`](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-responses#stop-reasons)，并且其 `type` 与 `stop_reason` 相同。
 
-要设置该重试，请[选择一种回退方式](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#picking-a-fallback-approach)，且该方式需受您的平台和模型支持。如果您自行构建重试，[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)可以让您避免两次支付提示缓存费用。请参阅[回退抵扣适用的场景](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#where-it-works)。
+被拒绝的请求通常可以通过在另一个 Claude 模型上重试来获得响应。对于 `reasoning_extraction` 拒绝，请改为修改提示，以[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)。
+
+要设置该重试，请[选择一种回退方式](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#picking-a-fallback-approach)，且该方式需受您的平台和模型支持。如果您自行构建重试，[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)可以让您避免两次支付提示缓存费用。请参阅[回退抵扣适用的场景](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#feature-availability)。
 
 ### model\_context\_window\_exceeded
 
@@ -2173,7 +2185,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 20000,
       "messages": [{"role": "user", "content": "Large input that uses most of context window..."}]
     }'
@@ -2181,7 +2193,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 20000 \
     --message '{role: user, content: "Large input that uses most of context window..."}'
   ```
@@ -2191,7 +2203,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   # 请求时设置最大令牌数，以尽可能获取更多内容
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=20000,  # Python SDK requires streaming for max_tokens above ~21k
       messages=[
           {"role": "user", "content": "Large input that uses most of context window..."}
@@ -2209,7 +2221,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   // 使用最大令牌数发起请求，以尽可能多地获取内容
   const response = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 20000,
     messages: [{ role: "user", content: "Large input that uses most of context window..." }]
   });
@@ -2227,7 +2239,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   // 使用最大令牌数发起请求，以获取尽可能多的内容
   var response = await client.Beta.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 20000,
       Messages = [new BetaUserMessageParam { Content = "Large input that uses most of context window..." }]
   });
@@ -2245,7 +2257,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   // 使用最大令牌数发起请求，以尽可能多地获取内容
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 20000,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Large input that uses most of context window...")),
@@ -2268,7 +2280,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   // 使用最大令牌数发起请求，以获取尽可能多的内容
   BetaMessage response = client.beta().messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(20000L)
           .addUserMessage("Large input that uses most of context window...")
           .build()
@@ -2288,7 +2300,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   $response = $client->beta->messages->create(
       maxTokens: 20000,
       messages: [['role' => 'user', 'content' => 'Large input that uses most of context window...']],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
 
   if ($response->stopReason === 'model_context_window_exceeded') {
@@ -2303,7 +2315,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   # 请求时设置最大令牌数，以尽可能多地获取输出
   response = client.beta.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 20000,
     messages: [{ role: "user", content: "Large input that uses most of context window..." }]
   )
@@ -2321,7 +2333,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   // 使用最大令牌数发起请求，以获取尽可能多的内容
   let question = BetaMessageParam::user("Large input that uses most of context window...");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(20_000)
       .messages([question])
       .build();
@@ -2334,6 +2346,17 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   }
   ```
 </CodeGroup>
+
+### server\_timeout
+
+API 在请求达到其[服务器超时](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-requests#server-timeout)时或之前结束了该请求。只有启用 Resumable Messages（目前处于 beta 阶段）的请求才会获得此值。请将响应视为已截断，因为 `content` 仅包含完整的块。`stop_details.resumption` 的 `type` 决定您接下来要做什么：
+
+* **`available`：** 使用该对象中的令牌[恢复轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption#resume-a-turn)。
+* **任何其他类型：** 请参阅"Resumable Messages 故障排除"中的[响应没有令牌](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-troubleshooting#the-response-has-no-token)。
+
+### schema\_enforcement\_failed
+
+在极少数情况下，使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)或[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)的响应可能与您的 schema 不匹配。在晚于 Claude 5.5 的模型上，此停止原因可以告知您何时发生这种情况。请丢弃该响应，并且不要运行其中的工具调用。要了解更多信息，请参阅[结构化输出故障排除](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed)。
 
 ## 处理停止原因的最佳实践
 
@@ -2493,6 +2516,8 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   }
   ```
 </CodeGroup>
+
+这些示例将任何其他值视为完整响应。如果您使用结构化输出或严格工具，请为 [`schema_enforcement_failed`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#schema-enforcement-failed) 添加一个分支。
 
 ### 妥善处理被截断的响应
 
@@ -2656,7 +2681,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
       for _ in range(max_requests):
           response = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=4096,
               messages=messages,
               tools=tools,
@@ -2702,7 +2727,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
     do {
       response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 4096,
         messages,
         tools,
@@ -2755,7 +2780,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
       {
           response = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 4096,
               Messages = messages,
               Tools = tools,
@@ -2809,7 +2834,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   	for range maxRequests {
   		response, err = client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  			Model:     anthropic.ModelClaudeOpus5_5,
+  			Model:     anthropic.ModelClaudeOpus5_6,
   			MaxTokens: 4096,
   			Messages:  messages,
   			Tools:     tools,
@@ -2863,7 +2888,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
       int maxRequests
   ) {
       var params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .tools(tools)
           .addUserMessage(userQuery);
@@ -2919,7 +2944,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
           $response = $client->messages->create(
               maxTokens: 4096,
               messages: $messages,
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               tools: $tools,
               container: $containerId,
           );
@@ -2958,7 +2983,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
     max_requests.times do
       response = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 4096,
         messages:,
         tools:,
@@ -2996,7 +3021,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   ) -> anthropic::Result<Message> {
       let question = MessageParam::user(user_query);
       let mut params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(4096)
           .messages([question])
           .tools(tools)
@@ -3039,6 +3064,8 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
 该函数返回最后一个响应，其中仅包含该轮次的最后一部分。若要显示整个轮次或继续对话，请同时保留那些暂停的响应。
 
+如果请求启用了 Resumable Messages（目前处于 beta 阶段），请使用其恢复令牌继续 `pause_turn` 响应。启用 Resumable Messages 但没有令牌的续接请求可能会返回 400 错误。有关步骤，请参阅 Resumable Messages 与其他功能中的[服务器工具](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-special-cases#server-tools)。
+
 ## 停止原因与错误
 
 区分 `stop_reason` 值和实际错误非常重要：
@@ -3047,7 +3074,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
 * 是响应正文的一部分
 * 表示生成为何正常停止
-* 响应包含有效内容
+* 响应包含一条消息
 
 ### 错误（失败的请求）
 
@@ -3064,7 +3091,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello!"}]
     }'
@@ -3073,7 +3100,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   ```bash CLI
   # API 出错时 CLI 以非零状态码退出；成功时会返回 stop_reason。
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello!"}'
   ```
@@ -3083,7 +3110,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   try:
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[{"role": "user", "content": "Hello!"}],
       )
@@ -3106,7 +3133,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   try {
     const response = await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello!" }]
     });
@@ -3139,7 +3166,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   {
       var response = await client.Messages.Create(new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = [new UserMessageParam { Content = "Hello!" }]
       });
@@ -3165,7 +3192,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello!")),
@@ -3197,7 +3224,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   try {
       Message response = client.messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage("Hello!")
               .build()
@@ -3224,7 +3251,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
       $response = $client->messages->create(
           maxTokens: 1024,
           messages: [['role' => 'user', 'content' => 'Hello!']],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
       );
 
       // 处理带有 stop_reason 的成功响应
@@ -3244,7 +3271,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   begin
     response = client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello!" }]
     )
@@ -3266,7 +3293,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   let question = MessageParam::user("Hello!");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .build();
@@ -3302,7 +3329,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "stream": true,
       "messages": [{"role": "user", "content": "Hello!"}]
@@ -3312,7 +3339,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   ```bash CLI
   # stop_reason 出现在 message_delta 事件中。
   ant messages create --stream \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello!"}'
   ```
@@ -3321,7 +3348,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   client = anthropic.Anthropic()
 
   with client.messages.stream(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello!"}],
   ) as stream:
@@ -3336,7 +3363,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   const client = new Anthropic();
 
   const stream = client.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello!" }]
   });
@@ -3353,7 +3380,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello!" }]
   };
@@ -3373,7 +3400,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   client := anthropic.NewClient()
 
   stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello!")),
@@ -3400,7 +3427,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .addUserMessage("Hello!")
       .build();
@@ -3423,7 +3450,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   $stream = $client->messages->createStream(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello!']],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   foreach ($stream as $event) {
@@ -3437,7 +3464,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   client = Anthropic::Client.new
 
   stream = client.messages.stream(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello!" }]
   )
@@ -3454,7 +3481,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   let question = MessageParam::user("Hello!");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .build();
@@ -3487,7 +3514,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
       while True:
           response = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=messages,
               tools=tools,
@@ -3513,7 +3540,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
     while (true) {
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages,
         tools
@@ -3544,7 +3571,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
       {
           var response = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = messages,
               Tools = tools
@@ -3579,7 +3606,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   	for {
   		response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  			Model:     anthropic.ModelClaudeOpus5_5,
+  			Model:     anthropic.ModelClaudeOpus5_6,
   			MaxTokens: 1024,
   			Messages:  messages,
   			Tools:     tools,
@@ -3616,7 +3643,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
       while (true) {
           MessageCreateParams.Builder params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .messages(messages);
           tools.forEach(params::addTool);
@@ -3646,7 +3673,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
           $response = $client->messages->create(
               maxTokens: 1024,
               messages: $messages,
-              model: 'claude-opus-5-5',
+              model: 'claude-opus-5-6',
               tools: $tools,
           );
 
@@ -3669,7 +3696,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
     loop do
       response = client.messages.create(
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: messages,
         tools: tools
@@ -3694,7 +3721,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   ) -> anthropic::Result<Message> {
       let question = MessageParam::user(user_query);
       let mut params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .tools(tools)
@@ -3719,6 +3746,8 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
 ### 确保响应完整
 
+如果请求启用了 Resumable Messages（目前处于 beta 阶段），`content` 会省略不完整的块，因此这些示例可能会丢失文本。请改为遵循 Resumable Messages 中的[恢复轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption#resume-a-turn)。
+
 <CodeGroup exclude="shell">
   ```python Python
   def get_complete_response(client, prompt, max_attempts=3):
@@ -3727,7 +3756,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
       for _ in range(max_attempts):
           response = client.messages.create(
-              model="claude-opus-5-5", messages=messages, max_tokens=4096
+              model="claude-opus-5-6", messages=messages, max_tokens=4096
           )
 
           full_response += next(
@@ -3758,7 +3787,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
     for (let i = 0; i < maxAttempts; i++) {
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 4096,
         messages
       });
@@ -3792,7 +3821,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
       {
           var response = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 4096,
               Messages = messages
           });
@@ -3831,7 +3860,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
   	for range maxAttempts {
   		response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  			Model:     anthropic.ModelClaudeOpus5_5,
+  			Model:     anthropic.ModelClaudeOpus5_6,
   			MaxTokens: 4096,
   			Messages:  messages,
   		})
@@ -3870,7 +3899,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
       for (int i = 0; i < maxAttempts; i++) {
           Message response = client.messages().create(
               MessageCreateParams.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
+                  .model(Model.CLAUDE_OPUS_5_6)
                   .maxTokens(4096L)
                   .messages(messages)
                   .build()
@@ -3907,7 +3936,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
           $response = $client->messages->create(
               maxTokens: 4096,
               messages: $messages,
-              model: 'claude-opus-5-5',
+              model: 'claude-opus-5-6',
           );
 
           $fullResponse .= array_find($response->content, static fn ($block): bool => $block->type === 'text')?->text ?? '';
@@ -3935,7 +3964,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
     max_attempts.times do
       response = client.messages.create(
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 4096,
         messages: messages
       )
@@ -3967,7 +3996,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
       for _ in 0..max_attempts {
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(4096)
               .messages(messages)
               .build();
@@ -4003,7 +4032,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
       without needing to calculate input token count
       """
       response = client.beta.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           messages=[{"role": "user", "content": prompt}],
           max_tokens=20000,  # Python SDK requires streaming for max_tokens above ~21k
       )
@@ -4031,7 +4060,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   ```typescript TypeScript
   async function getMaxPossibleTokens(client: Anthropic, prompt: string): Promise<string> {
     const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 20000,
       messages: [{ role: "user", content: prompt }]
     });
@@ -4064,7 +4093,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   {
       var response = await client.Beta.Messages.Create(new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 20000,
           Messages = [new BetaUserMessageParam { Content = prompt }]
       });
@@ -4094,7 +4123,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   ```go Go
   func getMaxPossibleTokens(client anthropic.Client, prompt string) (string, error) {
   	response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 20000,
   		Messages: []anthropic.BetaMessageParam{
   			anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(prompt)),
@@ -4135,7 +4164,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   static String getMaxPossibleTokens(AnthropicClient client, String prompt) {
       BetaMessage response = client.beta().messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(20000L)
               .addUserMessage(prompt)
               .build()
@@ -4168,7 +4197,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
       $response = $client->beta->messages->create(
           maxTokens: 20000,
           messages: [['role' => 'user', 'content' => $prompt]],
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
       );
 
       $tokens = $response->usage->outputTokens;
@@ -4188,7 +4217,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   ```ruby Ruby
   def get_max_possible_tokens(client, prompt)
     response = client.beta.messages.create(
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 20000,
       messages: [{ role: "user", content: prompt }]
     )
@@ -4224,7 +4253,7 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   async fn get_max_possible_tokens(client: &Client, prompt: &str) -> anthropic::Result<String> {
       let question = BetaMessageParam::user(prompt);
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(20_000)
           .messages([question])
           .build();

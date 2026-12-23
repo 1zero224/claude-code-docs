@@ -133,7 +133,11 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -273,4 +277,46 @@ Console.WriteLine(betaSelfHostedWork);
   "stopped_at": "stopped_at",
   "type": "work"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+WorkRetrieveParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+};
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Retrieve(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+WorkRetrieveParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+};
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Retrieve(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
 ```

@@ -23,7 +23,7 @@ description: 在提供 Claude 的各个云平台上，应在何处创建用户�
 ## 如果您使用 Amazon Bedrock
 
 * **在何处创建用户配置文件：** 在 Claude API 上的组织中，除非您[改为在 Claude Platform on AWS 上创建它们](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-create-profiles-on-claude-platform-on-aws)。
-* **需要先关联什么：** 每个向 Amazon Bedrock 发送用户配置文件 ID 的 AWS 账户。请将每个账户关联到您用于创建用户配置文件的组织。如果您希望为某个账户启用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 或 ZDR，请始终从 AWS 发起该账户的关联，并向您的 Anthropic 客户团队咨询具体方法。否则，请[从 Verification Portal 关联该账户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。然后，告知您的客户团队您关联了哪些账户。
+* **需要先关联什么：** 每个向 Amazon Bedrock 发送用户配置文件 ID 的 AWS 账户。请将每个账户关联到您用于创建用户配置文件的组织。如果您希望为某个账户启用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 或 ZDR，请始终从 AWS 发起该账户的关联。请向您的 Anthropic 客户团队咨询具体方法。有关 ZDR，请参阅[为您的终端客户设置 ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention?cloud=aws_bedrock#set-up-zdr)。对于其他任何账户，请[从 Verification Portal 关联该账户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。然后，告知您的客户团队您关联了哪些账户。
 * **ID 放在哪里：** [放在请求体中](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#send-the-id-on-amazon-bedrock)，用于[可以携带该 ID 的请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)。
 
 ### 可以携带用户配置文件 ID 的请求
@@ -234,17 +234,19 @@ Amazon Bedrock 不会读取 `anthropic-user-profile-id` 标头，因此仅在标
 * **需要先关联什么：** 如果您在此组织中创建用户配置文件，则无需关联任何内容。如果用户配置文件由其他组织创建，请参阅[如果请求返回 `400`](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)。
 * **ID 放在哪里：** 放在 `anthropic-user-profile-id` 标头中，该标头由 SDK 的[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)设置。
 * **限制和封禁：** 执行措施字段并非总会报告它们。有关这些字段显示什么内容，请参阅[在 Claude Platform on AWS 上管理用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-you-use-claude-platform-on-aws)。
+* **面向终端客户的 ZDR：** 您需要在 Verification Portal 中接受 **Platform Zero Data Retention terms**（平台零数据保留条款）。请参阅[如何在您的平台上打开该门户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#accept-the-terms)。
 
 ## 如果您使用 Claude Models on Google Cloud (Anthropic managed)
 
 * **在何处创建用户配置文件：** 在您于 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上的组织中。请使用 Google Cloud 凭据而不是 API 密钥进行身份验证。请使用[适用于 Claude Models on Google Cloud (Anthropic managed) 的 SDK 客户端](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#install-an-sdk)的最新版本或[组织级基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。
 * **需要先关联什么：** 如果您在此组织中创建用户配置文件，则无需关联任何内容。如果用户配置文件由其他组织创建，请参阅[如果请求返回 `400`](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)。
 * **ID 放在哪里：** 放在 `anthropic-user-profile-id` 标头中，该标头由 SDK 的[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)设置。
+* **面向终端客户的 ZDR：** 您需要在 Verification Portal 中接受 **Platform Zero Data Retention terms**（平台零数据保留条款）。请参阅[如何在您的平台上打开该门户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#accept-the-terms)。
 
 ## 如果您使用 Claude Models on Google Cloud (Google managed)
 
 * **在何处创建用户配置文件：** 在 Claude API 上的组织中，除非您[改为在 Claude Platform on AWS 上创建它们](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-create-profiles-on-claude-platform-on-aws)。
-* **需要先关联什么：** 每个向 Claude Models on Google Cloud (Google managed) 发送用户配置文件 ID 的 Google Cloud 项目。请将[每个项目关联](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)到您用于创建用户配置文件的组织。然后，告知您的 Anthropic 客户团队您关联了哪些项目。
+* **需要先关联什么：** 每个向 Claude Models on Google Cloud (Google managed) 发送用户配置文件 ID 的 Google Cloud 项目。如果您提供 ZDR，请在为不符合条件的终端客户关联项目之前，参阅[将 Google Cloud 项目排除在 ZDR 之外](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#keep-zdr-off-a-google-cloud-project)。请将[每个项目关联](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)到您用于创建用户配置文件的组织。然后，告知您的 Anthropic 客户团队您关联了哪些项目。
 * **ID 放在哪里：** 放在 `anthropic-user-profile-id` 标头中，而不是请求体中。
 
 使用 SDK 时，请使用[适用于 Claude Models on Google Cloud (Google managed) 的 SDK 客户端](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#install-an-sdk-for-accessing-vertex-ai)的最新版本，您可以通过 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`; rust: `vertex::Client`) 创建它。在其[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)中传入 ID，客户端会发送该标头。

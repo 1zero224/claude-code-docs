@@ -1119,6 +1119,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
+
         - `ClaudeFable5_2("claude-fable-5-2")`
 
           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3423,4 +3431,288 @@ Console.WriteLine(messageBatch);
   "results_url": "https://api.anthropic.com/v1/messages/batches/msgbatch_013Zva2CMHLNnXjNJJKqJ2EF/results",
   "type": "message_batch"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using Anthropic.Models.Messages.Batches;
+using Messages = Anthropic.Models.Messages;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+BatchCreateParams parameters = new()
+{
+    Requests =
+    [
+        new()
+        {
+            CustomID = "my-custom-id-1",
+            Params = new()
+            {
+                MaxTokens = 1024,
+                Messages = [new Messages::UserMessageParam("Hello, world")],
+                Model = Messages::Model.ClaudeOpus5_5,
+                CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                Container = new Messages::ContainerParams()
+                {
+                    ID = "id",
+                    Skills =
+                    [
+                        new()
+                        {
+                            SkillID = "pdf",
+                            Type = Messages::SkillParamsType.Anthropic,
+                            Version = "latest",
+                        },
+                    ],
+                },
+                Diagnostics = new() { PreviousMessageID = "previous_message_id" },
+                InferenceGeo = "inference_geo",
+                Metadata = new() { UserID = "13803d75-b4b5-4c3e-b2a2-6f21399b021b" },
+                OutputConfig = new()
+                {
+                    Effort = Messages::Effort.Low,
+                    Format = new()
+                    {
+                        Schema = new Dictionary<string, JsonElement>()
+                        {
+                            { "foo", JsonSerializer.SerializeToElement("bar") },
+                        },
+                    },
+                },
+                ServiceTier = ServiceTier.Auto,
+                Speed = Speed.Standard,
+                StopSequences = ["string"],
+                Stream = false,
+                System = new(
+                    [
+                        new Messages::TextBlockParam()
+                        {
+                            Text = "Today's date is 2024-06-01.",
+                            CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                            Citations =
+                            [
+                                new Messages::CitationCharLocationParam()
+                                {
+                                    CitedText = "The grass is green. The sky is blue.",
+                                    DocumentIndex = 0,
+                                    DocumentTitle = "x",
+                                    EndCharIndex = 0,
+                                    StartCharIndex = 0,
+                                },
+                            ],
+                        },
+                    ]
+                ),
+                Thinking = new Messages::ThinkingConfigAdaptive()
+                {
+                    Display = Messages::Display.Summarized,
+                },
+                ToolChoice = new Messages::ToolChoiceAuto() { DisableParallelToolUse = true },
+                Tools =
+                [
+                    new Messages::Tool()
+                    {
+                        InputSchema = new()
+                        {
+                            Properties = new Dictionary<string, JsonElement>()
+                            {
+                                {
+                                    "location",
+                                    JsonSerializer.Deserialize<JsonElement>(
+                                        """
+                                        {
+                                          "description": "The city and state, e.g. San Francisco, CA",
+                                          "type": "string"
+                                        }
+                                        """
+                                    )
+                                },
+                                {
+                                    "unit",
+                                    JsonSerializer.Deserialize<JsonElement>(
+                                        """
+                                        {
+                                          "description": "Unit for the output - one of (celsius, fahrenheit)",
+                                          "type": "string"
+                                        }
+                                        """
+                                    )
+                                },
+                            },
+                            Required = ["location"],
+                        },
+                        Name = "name",
+                        AllowedCallers = [Messages::ToolAllowedCaller.Direct],
+                        CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                        DeferLoading = true,
+                        Description = "Get the current weather in a given location",
+                        EagerInputStreaming = true,
+                        InputExamples =
+                        [
+                            new Dictionary<string, JsonElement>()
+                            {
+                                { "foo", JsonSerializer.SerializeToElement("bar") },
+                            },
+                        ],
+                        Strict = true,
+                        Type = Messages::Type.Custom,
+                    },
+                ],
+            },
+        },
+    ],
+};
+
+var messageBatch = await client.Messages.Batches.Create(parameters);
+
+Console.WriteLine(messageBatch);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using Anthropic.Models.Messages.Batches;
+using Messages = Anthropic.Models.Messages;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+BatchCreateParams parameters = new()
+{
+    Requests =
+    [
+        new()
+        {
+            CustomID = "my-custom-id-1",
+            Params = new()
+            {
+                MaxTokens = 1024,
+                Messages = [new Messages::UserMessageParam("Hello, world")],
+                Model = Messages::Model.ClaudeOpus5_5,
+                CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                Container = new Messages::ContainerParams()
+                {
+                    ID = "id",
+                    Skills =
+                    [
+                        new()
+                        {
+                            SkillID = "pdf",
+                            Type = Messages::SkillParamsType.Anthropic,
+                            Version = "latest",
+                        },
+                    ],
+                },
+                Diagnostics = new() { PreviousMessageID = "previous_message_id" },
+                InferenceGeo = "inference_geo",
+                Metadata = new() { UserID = "13803d75-b4b5-4c3e-b2a2-6f21399b021b" },
+                OutputConfig = new()
+                {
+                    Effort = Messages::Effort.Low,
+                    Format = new()
+                    {
+                        Schema = new Dictionary<string, JsonElement>()
+                        {
+                            { "foo", JsonSerializer.SerializeToElement("bar") },
+                        },
+                    },
+                },
+                ServiceTier = ServiceTier.Auto,
+                Speed = Speed.Standard,
+                StopSequences = ["string"],
+                Stream = false,
+                System = new(
+                    [
+                        new Messages::TextBlockParam()
+                        {
+                            Text = "Today's date is 2024-06-01.",
+                            CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                            Citations =
+                            [
+                                new Messages::CitationCharLocationParam()
+                                {
+                                    CitedText = "The grass is green. The sky is blue.",
+                                    DocumentIndex = 0,
+                                    DocumentTitle = "x",
+                                    EndCharIndex = 0,
+                                    StartCharIndex = 0,
+                                },
+                            ],
+                        },
+                    ]
+                ),
+                Thinking = new Messages::ThinkingConfigAdaptive()
+                {
+                    Display = Messages::Display.Summarized,
+                },
+                ToolChoice = new Messages::ToolChoiceAuto() { DisableParallelToolUse = true },
+                Tools =
+                [
+                    new Messages::Tool()
+                    {
+                        InputSchema = new()
+                        {
+                            Properties = new Dictionary<string, JsonElement>()
+                            {
+                                {
+                                    "location",
+                                    JsonSerializer.Deserialize<JsonElement>(
+                                        """
+                                        {
+                                          "description": "The city and state, e.g. San Francisco, CA",
+                                          "type": "string"
+                                        }
+                                        """
+                                    )
+                                },
+                                {
+                                    "unit",
+                                    JsonSerializer.Deserialize<JsonElement>(
+                                        """
+                                        {
+                                          "description": "Unit for the output - one of (celsius, fahrenheit)",
+                                          "type": "string"
+                                        }
+                                        """
+                                    )
+                                },
+                            },
+                            Required = ["location"],
+                        },
+                        Name = "name",
+                        AllowedCallers = [Messages::ToolAllowedCaller.Direct],
+                        CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
+                        DeferLoading = true,
+                        Description = "Get the current weather in a given location",
+                        EagerInputStreaming = true,
+                        InputExamples =
+                        [
+                            new Dictionary<string, JsonElement>()
+                            {
+                                { "foo", JsonSerializer.SerializeToElement("bar") },
+                            },
+                        ],
+                        Strict = true,
+                        Type = Messages::Type.Custom,
+                    },
+                ],
+            },
+        },
+    ],
+};
+
+var messageBatch = await client.Messages.Batches.Create(parameters);
+
+Console.WriteLine(messageBatch);
 ```

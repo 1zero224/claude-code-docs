@@ -141,6 +141,8 @@ Upload File
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: optional String` (header parameter)
@@ -264,6 +266,42 @@ puts(beta_file_metadata)
     "type": "session"
   }
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_file_metadata = anthropic.beta.files.upload(file: StringIO.new("Example data"))
+
+puts(beta_file_metadata)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_file_metadata = anthropic.beta.files.upload(file: StringIO.new("Example data"))
+
+puts(beta_file_metadata)
+```
+
+### Example (Microsoft Foundry)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::FoundryClient.new
+
+beta_file_metadata = anthropic.beta.files.upload(file: StringIO.new("Example data"))
+
+puts(beta_file_metadata)
 ```
 
 ## List Files
@@ -410,6 +448,8 @@ List Files
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: optional String` (header parameter)
@@ -534,6 +574,42 @@ puts(page)
   ],
   "next_page": "next_page"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+page = anthropic.beta.files.list
+
+puts(page)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+page = anthropic.beta.files.list
+
+puts(page)
+```
+
+### Example (Microsoft Foundry)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::FoundryClient.new
+
+page = anthropic.beta.files.list
+
+puts(page)
 ```
 
 ## Download File
@@ -664,6 +740,8 @@ Download File
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: optional String` (header parameter)
@@ -710,6 +788,42 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
+
+response = anthropic.beta.files.download("file_id")
+
+puts(response)
+```
+
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+response = anthropic.beta.files.download("file_id")
+
+puts(response)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+response = anthropic.beta.files.download("file_id")
+
+puts(response)
+```
+
+### Example (Microsoft Foundry)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::FoundryClient.new
 
 response = anthropic.beta.files.download("file_id")
 
@@ -844,6 +958,8 @@ Get File Metadata
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: optional String` (header parameter)
@@ -963,6 +1079,42 @@ puts(beta_file_metadata)
     "type": "session"
   }
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_file_metadata = anthropic.beta.files.retrieve_metadata("file_id")
+
+puts(beta_file_metadata)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_file_metadata = anthropic.beta.files.retrieve_metadata("file_id")
+
+puts(beta_file_metadata)
+```
+
+### Example (Microsoft Foundry)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::FoundryClient.new
+
+beta_file_metadata = anthropic.beta.files.retrieve_metadata("file_id")
+
+puts(beta_file_metadata)
 ```
 
 ## Delete File
@@ -1093,6 +1245,8 @@ Delete File
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: optional String` (header parameter)
@@ -1154,6 +1308,42 @@ puts(beta_deleted_file)
   "id": "file_011CNha8iCJcU1wXNR6q4V8w",
   "type": "file_deleted"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_deleted_file = anthropic.beta.files.delete("file_id")
+
+puts(beta_deleted_file)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_deleted_file = anthropic.beta.files.delete("file_id")
+
+puts(beta_deleted_file)
+```
+
+### Example (Microsoft Foundry)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::FoundryClient.new
+
+beta_deleted_file = anthropic.beta.files.delete("file_id")
+
+puts(beta_deleted_file)
 ```
 
 ## Domain types

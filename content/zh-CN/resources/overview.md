@@ -5,6 +5,10 @@ description: 包含 Claude 模型详细文档的模型卡。
 ---
 
 <CardGroup cols={3}>
+  <Card title="Claude Opus 5.6 和 Sonnet 5.6 系统卡" icon="file" href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card">
+    Claude Opus 5.6 和 Claude Sonnet 5.6 的详细文档。
+  </Card>
+
   <Card title="Claude Fable 5.2 和 Mythos 5.2 系统卡" icon="file" href="https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card">
     Claude Fable 5.2 和 Claude Mythos 5.2 的详细文档。
   </Card>

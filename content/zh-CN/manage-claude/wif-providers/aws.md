@@ -129,7 +129,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello from AWS"}]
     }'
@@ -149,7 +149,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
   # 若规则对所有工作区或多个工作区启用，请将 ANTHROPIC_PROFILE 设置为
   # 一个设置了 workspace_id 的联合配置文件。
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello from AWS"}'
   ```
@@ -183,7 +183,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
   )
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello from AWS"}],
   )
@@ -221,7 +221,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
   });
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello from AWS" }]
   });
@@ -251,7 +251,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
 
   var message = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello from AWS" }],
   });
@@ -310,7 +310,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
   )
 
   message, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello from AWS")),
@@ -374,7 +374,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
           .build();
 
       var message = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessage("Hello from AWS")
           .build());
@@ -418,7 +418,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
   ));
 
   $message = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello from AWS']],
   );
@@ -448,7 +448,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
   )
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{role: "user", content: "Hello from AWS"}]
   )
@@ -494,7 +494,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
 
       let question = MessageParam::user("Hello from AWS");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();
@@ -582,7 +582,7 @@ JSON
             sources:
               - serviceAccountToken:
                   audience: https://api.anthropic.com
-                  expirationSeconds: 3600
+                  expirationSeconds: 600
                   path: token
       containers:
         - name: app
@@ -617,8 +617,9 @@ JSON
         "namespace": "inference",
         "serviceaccount": { "name": "inference-worker", "uid": "..." }
       },
-      "exp": 1775527120,
-      "iat": 1775523520
+      "exp": 1775524120,
+      "iat": 1775523520,
+      "jti": "..."
     }
     ```
 
@@ -655,7 +656,7 @@ JSON
   "target": { "type": "service_account", "service_account_id": "svac_..." },
   "workspace_id": "wrkspc_...",
   "oauth_scope": "workspace:developer",
-  "token_lifetime_seconds": 600
+  "token_lifetime_seconds": 3600
 }
 ```
 
@@ -688,7 +689,7 @@ JSON
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello from EKS"}]
     }'
@@ -700,7 +701,7 @@ JSON
   # 对于已为所有工作区或多个工作区启用的规则，请将 ANTHROPIC_PROFILE 设置为
   # 一个设置了 workspace_id 的联合配置文件。
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello from EKS"}'
   ```
@@ -724,7 +725,7 @@ JSON
   )
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello from EKS"}],
   )
@@ -749,7 +750,7 @@ JSON
   });
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello from EKS" }]
   });
@@ -768,7 +769,7 @@ JSON
 
   var message = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello from EKS" }],
   });
@@ -802,7 +803,7 @@ JSON
   )
 
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello from EKS")),
@@ -823,7 +824,7 @@ JSON
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   var message = client.messages().create(MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessage("Hello from EKS")
       .build());
@@ -839,7 +840,7 @@ JSON
   $client = new Client();
 
   $message = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello from EKS']],
   );
@@ -855,7 +856,7 @@ JSON
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{role: "user", content: "Hello from EKS"}]
   )
@@ -877,7 +878,7 @@ JSON
 
       let question = MessageParam::user("Hello from EKS");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();

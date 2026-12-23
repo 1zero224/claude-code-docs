@@ -108,4 +108,4 @@ HashiCorp 的[管理敏感数据](https://developer.hashicorp.com/terraform/lang
 TF_LOG_PROVIDER=DEBUG terraform apply 2> provider.log
 ```
 
-日志会对 API 密钥、令牌以及 schema 标记为敏感的每个字段进行脱敏处理。
+在记录的 API 请求和响应中，provider 会对其自身的凭据以及 schema 标记为敏感的每个字段进行脱敏处理。密钥（secret）仍可能出现在其他位置，例如另一个字段或错误消息中，因此在分享日志之前请先检查日志。

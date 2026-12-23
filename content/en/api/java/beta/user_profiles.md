@@ -133,6 +133,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `Optional<String> workspaceId` (header parameter)
@@ -536,6 +538,54 @@ public final class Main {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.userprofiles.BetaUserProfile;
+import com.anthropic.models.beta.userprofiles.UserProfileCreateParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        BetaUserProfile betaUserProfile = client.beta().userProfiles().create();
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.userprofiles.BetaUserProfile;
+import com.anthropic.models.beta.userprofiles.UserProfileCreateParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        BetaUserProfile betaUserProfile = client.beta().userProfiles().create();
+    }
+}
+```
+
 ## List User Profiles
 
 `UserProfileListPage beta().userProfiles().list(params = UserProfileListParams.none(), requestOptions = RequestOptions.none())`
@@ -709,6 +759,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
     - `MCP_CLIENT_2026_11_21("mcp-client-2026-11-21")`
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -1062,6 +1114,54 @@ public final class Main {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.userprofiles.UserProfileListPage;
+import com.anthropic.models.beta.userprofiles.UserProfileListParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        UserProfileListPage page = client.beta().userProfiles().list();
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.userprofiles.UserProfileListPage;
+import com.anthropic.models.beta.userprofiles.UserProfileListParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        UserProfileListPage page = client.beta().userProfiles().list();
+    }
+}
+```
+
 ## Get User Profile
 
 `BetaUserProfile beta().userProfiles().retrieve(params = UserProfileRetrieveParams.none(), requestOptions = RequestOptions.none())`
@@ -1191,6 +1291,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
     - `MCP_CLIENT_2026_11_21("mcp-client-2026-11-21")`
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -1549,6 +1651,54 @@ public final class Main {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.userprofiles.BetaUserProfile;
+import com.anthropic.models.beta.userprofiles.UserProfileRetrieveParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        BetaUserProfile betaUserProfile = client.beta().userProfiles().retrieve("uprof_011CZkZCu8hGbp5mYRQgUmz9");
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.userprofiles.BetaUserProfile;
+import com.anthropic.models.beta.userprofiles.UserProfileRetrieveParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        BetaUserProfile betaUserProfile = client.beta().userProfiles().retrieve("uprof_011CZkZCu8hGbp5mYRQgUmz9");
+    }
+}
+```
+
 ## Update User Profile
 
 `BetaUserProfile beta().userProfiles().update(params = UserProfileUpdateParams.none(), requestOptions = RequestOptions.none())`
@@ -1678,6 +1828,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
     - `MCP_CLIENT_2026_11_21("mcp-client-2026-11-21")`
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -2082,6 +2234,54 @@ public final class Main {
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.userprofiles.BetaUserProfile;
+import com.anthropic.models.beta.userprofiles.UserProfileUpdateParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        BetaUserProfile betaUserProfile = client.beta().userProfiles().update("uprof_011CZkZCu8hGbp5mYRQgUmz9");
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.userprofiles.BetaUserProfile;
+import com.anthropic.models.beta.userprofiles.UserProfileUpdateParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        BetaUserProfile betaUserProfile = client.beta().userProfiles().update("uprof_011CZkZCu8hGbp5mYRQgUmz9");
+    }
+}
+```
+
 ## Delete User Profile
 
 `BetaDeletedUserProfile beta().userProfiles().delete(params = UserProfileDeleteParams.none(), requestOptions = RequestOptions.none())`
@@ -2212,6 +2412,8 @@ Stop sending the profile's ID first. See the [User profiles guide](https://platf
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `Optional<String> workspaceId` (header parameter)
@@ -2266,6 +2468,54 @@ public final class Main {
   "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
   "type": "user_profile_deleted",
   "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9"
+}
+```
+
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.userprofiles.BetaDeletedUserProfile;
+import com.anthropic.models.beta.userprofiles.UserProfileDeleteParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        BetaDeletedUserProfile betaDeletedUserProfile = client.beta().userProfiles().delete("uprof_011CZkZCu8hGbp5mYRQgUmz9");
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.userprofiles.BetaDeletedUserProfile;
+import com.anthropic.models.beta.userprofiles.UserProfileDeleteParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        BetaDeletedUserProfile betaDeletedUserProfile = client.beta().userProfiles().delete("uprof_011CZkZCu8hGbp5mYRQgUmz9");
+    }
 }
 ```
 
@@ -2399,6 +2649,8 @@ On the Claude API, create an action URL instead. See [Send an end customer a lin
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `Optional<String> workspaceId` (header parameter)
@@ -2455,6 +2707,54 @@ public final class Main {
   "expires_at": "2026-03-15T10:15:00Z",
   "type": "enrollment_url",
   "url": "https://platform.claude.com/user-profiles/enrollment/M3J0bGJxZ2ppMnptbnB1"
+}
+```
+
+### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.userprofiles.BetaUserProfileEnrollmentUrl;
+import com.anthropic.models.beta.userprofiles.UserProfileCreateEnrollmentUrlParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        BetaUserProfileEnrollmentUrl betaUserProfileEnrollmentUrl = client.beta().userProfiles().createEnrollmentUrl("uprof_011CZkZCu8hGbp5mYRQgUmz9");
+    }
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.userprofiles.BetaUserProfileEnrollmentUrl;
+import com.anthropic.models.beta.userprofiles.UserProfileCreateEnrollmentUrlParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        BetaUserProfileEnrollmentUrl betaUserProfileEnrollmentUrl = client.beta().userProfiles().createEnrollmentUrl("uprof_011CZkZCu8hGbp5mYRQgUmz9");
+    }
 }
 ```
 
@@ -3526,6 +3826,8 @@ See [Send an end customer a link to the Verification Portal](https://platform.cl
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `Optional<String> workspaceId` (header parameter)
@@ -3591,6 +3893,35 @@ public final class Main {
   "expires_at": "2026-03-15T10:15:00Z",
   "type": "user_profile_action_url",
   "url": "https://platform.claude.com/user-profiles/enrollment/M3J0bGJxZ2ppMnptbnB1"
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.userprofiles.actionurls.ActionUrlCreateParams;
+import com.anthropic.models.beta.userprofiles.actionurls.BetaUserProfileActionUrl;
+import com.anthropic.models.beta.userprofiles.actionurls.BetaUserProfileEnrollEndUserAction;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        ActionUrlCreateParams params = ActionUrlCreateParams.builder()
+            .userProfileId("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+            .action(BetaUserProfileEnrollEndUserAction.builder().build())
+            .build();
+        BetaUserProfileActionUrl betaUserProfileActionUrl = client.beta().userProfiles().actionUrls().create(params);
+    }
 }
 ```
 
@@ -3736,6 +4067,8 @@ List the versions of the eligibility list that `policy` names, newest first. To 
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `Optional<String> workspaceId` (header parameter)
@@ -3831,6 +4164,60 @@ public final class Main {
     }
   ],
   "next_page": "next_page"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.userprofiles.eligibilitylists.EligibilityListListPage;
+import com.anthropic.models.beta.userprofiles.eligibilitylists.EligibilityListListParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        EligibilityListListParams params = EligibilityListListParams.builder()
+            .policy("policy")
+            .build();
+        EligibilityListListPage page = client.beta().userProfiles().eligibilityLists().list(params);
+    }
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.userprofiles.eligibilitylists.EligibilityListListPage;
+import com.anthropic.models.beta.userprofiles.eligibilitylists.EligibilityListListParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        EligibilityListListParams params = EligibilityListListParams.builder()
+            .policy("policy")
+            .build();
+        EligibilityListListPage page = client.beta().userProfiles().eligibilityLists().list(params);
+    }
 }
 ```
 
@@ -3962,6 +4349,8 @@ Read one version of an eligibility list. Only platforms that Anthropic has appro
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `Optional<String> workspaceId` (header parameter)
@@ -4053,6 +4442,54 @@ public final class Main {
   },
   "policy": "efs_edc_20261119",
   "type": "eligibility_list"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityList;
+import com.anthropic.models.beta.userprofiles.eligibilitylists.EligibilityListRetrieveParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        BetaEligibilityList betaEligibilityList = client.beta().userProfiles().eligibilityLists().retrieve("elst_011CZkZEw1jJdr7oATSiWoB2");
+    }
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityList;
+import com.anthropic.models.beta.userprofiles.eligibilitylists.EligibilityListRetrieveParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        BetaEligibilityList betaEligibilityList = client.beta().userProfiles().eligibilityLists().retrieve("elst_011CZkZEw1jJdr7oATSiWoB2");
+    }
 }
 ```
 
@@ -4184,6 +4621,8 @@ Download the file of one version of an eligibility list. Compare the copy's leng
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `Optional<String> workspaceId` (header parameter)
@@ -4223,6 +4662,54 @@ public final class Main {
 
     public static void main(String[] args) {
         AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+        HttpResponse response = client.beta().userProfiles().eligibilityLists().download("elst_011CZkZEw1jJdr7oATSiWoB2");
+    }
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.core.http.HttpResponse;
+import com.anthropic.models.beta.userprofiles.eligibilitylists.EligibilityListDownloadParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        HttpResponse response = client.beta().userProfiles().eligibilityLists().download("elst_011CZkZEw1jJdr7oATSiWoB2");
+    }
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.core.http.HttpResponse;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.userprofiles.eligibilitylists.EligibilityListDownloadParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
 
         HttpResponse response = client.beta().userProfiles().eligibilityLists().download("elst_011CZkZEw1jJdr7oATSiWoB2");
     }
@@ -4358,6 +4845,8 @@ Get the profile's encryption keys and storage buckets for Claude on Google Cloud
     - `MCP_CLIENT_2026_11_21("mcp-client-2026-11-21")`
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -4930,6 +5419,8 @@ Turn a control on or off, or change the key or bucket set for a region. Controls
     - `MCP_CLIENT_2026_11_21("mcp-client-2026-11-21")`
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 

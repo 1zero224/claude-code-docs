@@ -19,11 +19,19 @@ Create Agent
 
   Model identifier. Accepts the [model string](https://platform.claude.com/docs/en/about-claude/models/overview?sdk_languages=cli#latest-models-comparison), e.g. `claude-opus-5-5`, or a `model_config` object for additional configuration control
 
-  - `union_member_0: "claude-fable-5-2" or "claude-haiku-5-5" or "claude-sonnet-5-5" or 13 more`
+  - `union_member_0: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 15 more`
 
     The model that will power your agent.
 
     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+    - `"claude-opus-5-6"`
+
+      Powerful intelligence for coding, knowledge work, and long-running agents
+
+    - `"claude-sonnet-5-6"`
+
+      Efficient model for coding and agents
 
     - `"claude-fable-5-2"`
 
@@ -93,11 +101,19 @@ Create Agent
 
     An object that defines additional configuration control over model use
 
-    - `id: "claude-fable-5-2" or "claude-haiku-5-5" or "claude-sonnet-5-5" or 13 more or string`
+    - `id: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 15 more or string`
 
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `"claude-fable-5-2"`
 
@@ -1151,7 +1167,11 @@ Create Agent
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `--workspace-id: optional string` (header parameter)
 
@@ -1217,11 +1237,19 @@ Create Agent
 
     Model identifier and configuration.
 
-    - `id: "claude-fable-5-2" or "claude-haiku-5-5" or "claude-sonnet-5-5" or 13 more or string`
+    - `id: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 15 more or string`
 
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `"claude-fable-5-2"`
 
@@ -2027,4 +2055,22 @@ ant beta:agents create \
   "updated_at": "2026-03-15T10:00:00Z",
   "version": 1
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:agents create \
+  --model '{id: claude-opus-5-5}' \
+  --name 'My First Agent'
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:agents create \
+  --model '{id: claude-opus-5-5}' \
+  --name 'My First Agent'
 ```

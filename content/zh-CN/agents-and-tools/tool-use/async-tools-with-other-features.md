@@ -24,7 +24,7 @@ description: 检查某个 Messages API 功能是否适用于异步工具，以�
 | [在令牌阈值处进行压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold) | 支持。`compact_20260112` 编辑不是 `compaction` 参数。请参阅[要保留哪些消息](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#compaction-at-a-token-threshold)。 |
 | [消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads) | 有限支持：请参阅[消息线程上的异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#async-tools-on-a-message-thread)。 |
 | [对话中途的工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes) | 支持：请参阅[对您添加或撤回的工具适用哪些规则](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#mid-conversation-tool-changes)。 |
-| [服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback) | 有限支持：请参阅[回退模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#fallback-models)。 |
+| [服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback) | 有限支持：请参阅[回退模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#fallback-models)。 |
 | [服务器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools)、[MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)和[编程式工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/programmatic-tool-calling) | 有限支持。它们的调用[不能是异步的](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#which-calls-can-be-async)。关于在它们旁边发送什么，请参阅[请求中包含服务器工具时](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#with-server-tools-in-the-request)。 |
 | [Advisor 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool) | 支持。如果请求包含等待工具、运行中结果或后续结果，顾问的 `model` 必须[支持异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools#availability-feature-support)。否则，请求会返回 400 错误。 |
 | [推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks) | 仅适用于 Claude Enterprise 组织：请参阅[当前限制](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks#current-limitations)。关于 AI 安全服务器会接收什么，请参阅[记录包含的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#what-the-transcript-contains)。 |
@@ -95,7 +95,7 @@ Message thread（消息线程）的生命周期很短（请参阅[线程的持�
 
 * 您在 `fallbacks` 中列出的每个模型都必须[支持异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools#availability-feature-support)，否则请求将返回 400 错误。
 * 使用 `fallbacks: "default"` 时，API 会跳过不支持异步工具的回退模型。如果这样一来该拒绝类别没有可用的回退模型，则拒绝保持不变。
-* 您[在客户端回退到](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)的模型也必须支持异步工具。
+* 您[在客户端回退到](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/client-side-fallback)的模型也必须支持异步工具。
 
 ## 请求中包含服务器工具时
 

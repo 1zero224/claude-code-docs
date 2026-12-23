@@ -133,7 +133,11 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
 
     - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `THINKING_DISPLAY_TITLES_2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `RESUMPTION_2026_10_08("resumption-2026-10-08")`
 
   - `Optional<String> workspaceId` (header parameter)
 
@@ -280,5 +284,61 @@ public final class Main {
   "stop_requested_at": "stop_requested_at",
   "stopped_at": "stopped_at",
   "type": "work"
+}
+```
+
+## Example (Claude Platform on AWS)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.aws.backends.AwsBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.environments.work.BetaSelfHostedWork;
+import com.anthropic.models.beta.environments.work.WorkRetrieveParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(AwsBackend.fromEnv())
+            .build();
+
+        WorkRetrieveParams params = WorkRetrieveParams.builder()
+            .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")
+            .workId("work_id")
+            .build();
+        BetaSelfHostedWork betaSelfHostedWork = client.beta().environments().work().retrieve(params);
+    }
+}
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.googlecloud.backends.GoogleCloudBackend;
+import com.anthropic.models.beta.environments.work.BetaSelfHostedWork;
+import com.anthropic.models.beta.environments.work.WorkRetrieveParams;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(GoogleCloudBackend.fromEnv())
+            .build();
+
+        WorkRetrieveParams params = WorkRetrieveParams.builder()
+            .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")
+            .workId("work_id")
+            .build();
+        BetaSelfHostedWork betaSelfHostedWork = client.beta().environments().work().retrieve(params);
+    }
 }
 ```

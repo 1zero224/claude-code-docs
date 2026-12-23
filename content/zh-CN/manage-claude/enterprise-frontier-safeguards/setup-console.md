@@ -121,7 +121,7 @@ HIPAA 就绪需要与 Anthropic 签订 BAA。签订 BAA 后，EFS 目前在 Clau
 
     * **Claude Platform 或 Claude Models on Google Cloud (Anthropic managed)：** 它每次针对一个工作区开启，即在您为该工作区开启 EFS、附加客户管理密钥或关闭 Anthropic Human Review 时开启。
     * **Claude Platform on AWS：** 它每次针对一个工作区开启，即在您为该工作区开启 EFS 或为其附加客户管理密钥时开启。
-    * **以上任一平台，如果您向客户提供 EFS：** [不同的访问透明度规则](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)仅适用于承载您客户流量的组织，并且仅在 Anthropic 设置好该组织之后适用。
+    * **以上任一平台，如果您向客户提供 EFS：** [不同的访问透明度规则](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)仅适用于承载您客户流量的组织。
 
     要了解您的哪些组织和工作区开启了访问透明度，请询问您的 Anthropic 客户团队。
   </Accordion>

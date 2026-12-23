@@ -62,6 +62,7 @@ The following table lists install and login error messages and symptoms, with a 
 | `running scripts is disabled on this system` or `PSSecurityException` | [Allow the npm shims to run](#running-scripts-is-disabled-on-this-system) |
 | `Error: claude native binary not installed` | [Complete the npm install](#native-binary-not-found-after-npm-install) |
 | `npm skipped the install script` | [Fix an npm 12 install](#fix-an-npm-12-install) |
+| `Native package "<name>" not found in full` during an npm install or update | Free up space if the disk is full, then run the install again |
 | `npm error code ENOTEMPTY` during update or reinstall | [Remove the leftover package directory](#npm-enotempty-during-update-or-reinstall) |
 | `'claude' is not recognized` right after an update on Windows | [Restore `claude.exe` from its backup](#claude-exe-missing-after-an-update-on-windows) |
 | On Windows, the install command prints script text and nothing installs | [Run the complete install command](#wrong-install-command-on-windows) |
@@ -1258,7 +1259,7 @@ If Claude Code prompts you to log in again after a session, your OAuth token may
 
 Run `/login` to re-authenticate. If this happens frequently, check that your system clock is accurate, as token validation depends on correct timestamps.
 
-If you keep seeing `Login expired · Please run /login`, check what else uses your saved login:
+If you keep seeing `Login expired`, check what else uses your saved login:
 
 * **Copied login**: if you copied your saved login, such as the [`.credentials.json` file](https://code.claude.com/docs/en/authentication#credential-management), to another machine, run `/login` on each machine and don't copy it again.
 * **Another program**: if you run a program other than Claude Code that can use your saved login, such as a tool that shows your usage, quit it and run `/login`. If the logouts stop, keep that program from starting again.

@@ -1085,6 +1085,14 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+  - `"claude-opus-5-6"`
+
+    Powerful intelligence for coding, knowledge work, and long-running agents
+
+  - `"claude-sonnet-5-6"`
+
+    Efficient model for coding and agents
+
   - `"claude-fable-5-2"`
 
     Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3157,6 +3165,78 @@ message_tokens_count = client.messages.count_tokens(
         }
     ],
     model="anthropic.claude-opus-5-5",
+)
+print(message_tokens_count.input_tokens)
+```
+
+## Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+message_tokens_count = client.messages.count_tokens(
+    messages=[
+        {
+            "content": "Hello, world",
+            "role": "user",
+        }
+    ],
+    model="claude-opus-5-5",
+)
+print(message_tokens_count.input_tokens)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+message_tokens_count = client.messages.count_tokens(
+    messages=[
+        {
+            "content": "Hello, world",
+            "role": "user",
+        }
+    ],
+    model="claude-opus-5-5",
+)
+print(message_tokens_count.input_tokens)
+```
+
+## Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+message_tokens_count = client.messages.count_tokens(
+    messages=[
+        {
+            "content": "Hello, world",
+            "role": "user",
+        }
+    ],
+    model="claude-opus-5-5",
+)
+print(message_tokens_count.input_tokens)
+```
+
+## Example (Google Cloud, Google managed)
+
+```python
+from anthropic import AnthropicVertex
+
+client = AnthropicVertex(region="global")
+message_tokens_count = client.messages.count_tokens(
+    messages=[
+        {
+            "content": "Hello, world",
+            "role": "user",
+        }
+    ],
+    model="claude-opus-5-5",
 )
 print(message_tokens_count.input_tokens)
 ```

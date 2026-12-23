@@ -133,8 +133,9 @@ Claude Code 和 Claude Agent SDK 遵循相同的解析顺序，因此在此处�
 | `workspace:inference` | 规则所在工作区中的推理端点：[Messages](https://platform.claude.com/docs/zh-CN/api/messages)（包括流式传输和令牌计数）、[Models](https://platform.claude.com/docs/zh-CN/api/models/list) 以及 [OpenAI 兼容的聊天端点](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk)。适用于只需调用 Claude、从不需要管理 Files、Skills 或其他资源的工作负载。 |
 | `workspace:manage_tunnels` | [MCP 隧道 API](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/reference#tunnels-api)：创建、列出和获取隧道，注册和归档 CA 证书，显示和轮换隧道令牌，以及归档隧道。当您从 Console 的创建隧道模态窗口创建规则时，该窗口会锁定此范围。 |
 | `org:admin` | 对 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 的完全访问权限（组织成员、邀请、工作区、API 密钥等）。OAuth `org:admin` 令牌只能创建或修改范围为 `workspace:developer` 或 `workspace:inference` 的规则。它不能更新支撑任何其他范围规则的颁发者。请参阅[权限和约束](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#permissions-and-constraints)。 |
+| `flagged_messages:read` | Safety Cases API 中[读取被标记消息的端点](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)，可读取组织中任意工作区的被标记消息。 |
 
-对令牌范围之外的端点发出的请求会返回 HTTP 403。不提供更细粒度的范围（按资源，或按读与写区分）。
+对令牌范围之外的端点发出的请求会返回 HTTP 403。
 
 ### 权限边界
 
@@ -144,6 +145,12 @@ Claude Code 和 Claude Agent SDK 遵循相同的解析顺序，因此在此处�
 | ----- | ----- | ----- |
 | `workspace:developer` | `admin` | 仅限规则所在工作区中的 Claude API 访问。范围将令牌限制在角色之下。 |
 | `org:admin` | `admin` | 完全的 Admin API 访问权限（组织成员、邀请、工作区、API 密钥等），但需减去针对 OAuth 调用方的例外情况。请参阅[权限和约束](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#permissions-and-constraints)。 |
+
+具有 `flagged_messages:read` 范围的规则有以下要求：
+
+* 其服务账户需要具有 `admin` 组织角色。
+* 必须由组织管理员在 Claude Console 中创建该规则。
+* 只有组织管理员才能编辑该规则或更改其颁发者的签名密钥。
 
 ## 验证规则
 

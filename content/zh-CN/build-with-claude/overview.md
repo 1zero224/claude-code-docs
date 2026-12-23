@@ -42,7 +42,7 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview) | 通过仅出站连接将 Claude 连接到您私有网络内的 MCP 服务器，无需开放任何入站端口。 |
 | [对话中途的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages) | 在对话中途添加的系统指令，不会更改顶层系统提示或其之前的缓存前缀。 |
 | ↳ [对话中途的工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes) | 在对话中途提供或撤回工具，而无需更改 tools 数组，从而使缓存前缀保持有效。 |
-| ↳ [轮次范围的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages) | 一种对话中途的系统消息，仅在下一条用户消息之前生效，之后仍保留在历史中，但不呈现任何内容，也不消耗输入令牌。 |
+| ↳ [轮次作用域的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages) | 一种对话中途的系统消息，仅在下一条用户消息之前生效，之后仍保留在历史中，但不呈现任何内容，也不消耗输入令牌。 |
 | [多语言支持](https://platform.claude.com/docs/zh-CN/build-with-claude/multilingual-support) | Claude 可使用多种语言工作，相对于英语表现出色。 |
 | [OpenTelemetry](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry) | 使用来自 Anthropic SDK 和 Claude API 的 OpenTelemetry span 追踪您的 Messages API 请求、工具使用和 Managed Agents 会话。 |
 | ↳ [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api) | Claude API 针对其运行的每个模型请求和工具使用，发送到您的可观测性平台的 OpenTelemetry span。 |
@@ -60,16 +60,17 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | [搜索结果](https://platform.claude.com/docs/zh-CN/build-with-claude/search-results) | 包含您自己的搜索结果（附带来源和标题）的内容块，使 Claude 能够像引用网页搜索结果一样引用它们。 |
 | [服务层级](https://platform.claude.com/docs/zh-CN/api/service-tiers) | 让请求使用您组织的 Priority Tier 容量。 |
 | [会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets) | 对单个会话设置的以美元计的硬性支出上限，按公开标价计算。 |
-| [流式拒绝](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals) | 当流式分类器因可能的政策违规而中止流式响应时，该响应以 `stop_reason` `"refusal"` 结束。 |
-| [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs) | 使 Claude 的响应遵循您提供的 JSON schema，从而让输出有效且可解析。 |
+| [流式传输拒绝](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals) | 当流式分类器因可能的政策违规而中止流式响应时，该响应以 `stop_reason` `"refusal"` 结束。 |
+| [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs) | 使 Claude 的响应遵循您提供的 JSON schema。 |
 | [任务预算](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets) | 告知 Claude 完整智能体循环可用的令牌数，使其能够规划工作并在预算用完之前完成。 |
 | [思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking) | Claude 在写出答案之前，先在思考块中逐步解决问题。 |
 | ↳ [自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive) | 一种思考模式，由 Claude 针对每个请求决定是否思考以及思考多少。 |
 | ↳ [扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking) | 一种手动思考模式，您在每个请求上设置固定的思考令牌预算（`budget_tokens`）。 |
-| ↳ [Interleaved thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/interleaved) | Claude thinks between tool calls, about each result, before it acts. |
+| ↳ [交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/interleaved) | Claude 在工具调用之间针对每个结果进行思考，然后再采取行动。 |
 | ↳ [保留思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking) | 仅当当前模型能够读取先前轮次中的思考块，且它们之前的内容（系统提示、工具、先前的消息）均未更改时，Claude 才会使用这些思考块。 |
-| ↳ [Progress updates](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates) | Short notes that Claude writes between tool calls, returned as text while the reasoning stays hidden. |
-| ↳ [Turning off thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off) | Answer with no up-front thinking, on the models that allow it. |
+| ↳ [进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates) | Claude 在工具调用之间编写的简短说明，以文本形式返回，而推理过程保持隐藏。 |
+| ↳ [思考标题](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/titles) | 在 Claude 思考时流式传输的简短状态行，说明 Claude 正在处理的内容。 |
+| ↳ [关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off) | 在允许的模型上，不预先思考直接回答。 |
 | [阈值压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold) | 自动压缩：当对话达到令牌阈值时，API 在请求内对较早的上下文进行摘要。 |
 | [令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting) | 在将消息发送给 Claude 之前计算其中的令牌数。 |
 | [工具运行器](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner) | 一个 SDK 辅助工具，为您运行工具使用循环：在 Claude 调用您的工具时运行它们，并将结果发回。 |
@@ -98,7 +99,7 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | [记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool) | 让 Claude 在记忆文件目录中跨对话存储和读取信息。 |
 | ↳ [记忆工具辅助工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool#implement-the-memory-handler) | 处理记忆工具接口和工具使用循环的 SDK 辅助工具，您的代码只需提供存储。 |
 | [消息流式传输](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming) | 在生成 Messages API 响应的同时，以服务器发送事件的形式增量接收该响应。 |
-| ↳ [细粒度工具流式传输](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/fine-grained-tool-streaming) | 在 Claude 编写工具输入时将其流式传输到您的客户端，服务器不会先缓冲并检查 JSON。 |
+| ↳ [细粒度工具流式传输](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/fine-grained-tool-streaming) | 在 Claude 编写工具输入时将其流式传输到您的客户端，服务器不会先缓冲并检查 JSON。在晚于 Claude 5.5 的模型上，严格工具的输入可能以更大的片段或一次性全部送达。 |
 | [消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads) | 每个请求仅发送新消息，使长时间运行的智能体更快获得首个令牌，在长对话中尤为明显。 |
 | [按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand) | 在您的应用请求时，用 Claude 编写的摘要替换对话中较早的消息。 |
 | ↳ [后台压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-background) | 在对话基于完整历史继续进行的同时运行按需压缩请求，并在摘要返回后将其替换进来。 |
@@ -106,7 +107,8 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | ↳ [保留尾部压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-keep-recent-turns) | 一种按需压缩，对较早的轮次进行摘要，并在摘要之后逐字保留最后几轮。 |
 | ↳ [工具运行器压缩辅助方法](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#compact-in-a-loop) | SDK 工具运行器上的一个方法，在当前轮次及其工具调用完成后为您发送压缩请求。 |
 | [OpenAI SDK 兼容性](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk) | 一个兼容层，让您可以使用 OpenAI SDK 调用 Claude API，用于测试和比较模型。 |
-| [严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use) | 使 Claude 的工具输入始终符合该工具的 JSON Schema。 |
+| [Resumable Messages](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption) | 使用恢复令牌，从长响应停止的位置继续生成。 |
+| [严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use) | 使 Claude 的工具输入遵循该工具的 JSON Schema。 |
 | [文本编辑器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/text-editor-tool) | 让 Claude 使用 Anthropic 定义的工具查看、创建和编辑文本文件。 |
 | [类型化结构化输出辅助工具](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#usage) | SDK 辅助工具，根据您代码中的类型构建 JSON schema，并将 Claude 的响应解析为该类型。 |
 

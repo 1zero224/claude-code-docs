@@ -48,7 +48,7 @@ curl --fail-with-body -sS -G \
       "updated_at": "2026-04-10T09:10:11Z",
       "deleted_at": null,
       "href": "https://claude.ai/chat/abcdef01-2345-6789-abcd-ef0123456789",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "organization_uuid": "91012d09-e48b-438e-a489-1bebfd8fa6f9",
       "project_id": null,
       "user": {
@@ -103,7 +103,7 @@ curl --fail-with-body -sS \
   "updated_at": "2026-04-10T09:10:11Z",
   "deleted_at": null,
   "href": "https://claude.ai/chat/abcdef01-2345-6789-abcd-ef0123456789",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "organization_uuid": "91012d09-e48b-438e-a489-1bebfd8fa6f9",
   "project_id": null,
   "user": {
@@ -177,7 +177,7 @@ curl --fail-with-body -sS \
 }
 ```
 
-在给定消息上，`files`、`generated_files` 和 `artifacts` 各自都可能为 `null`。`files` 是用户附加到消息的文件和文本附件（例如 PDF、图像、电子表格、文档和粘贴的文本），以 claude.ai 存储它们的形式呈现。在助手消息上，`files` 还可能包含 Claude 从云端会话中提供给用户的文件。`generated_files` 是助手在对话过程中通过工具使用创建的二进制文件（例如 PDF、电子表格或幻灯片）。`artifacts` 是助手在其响应中生成或更新的带版本的文档（例如代码或 markdown）；一个 artifact 可以在同一聊天的多个助手轮次中被修订，每次修订都会以同一 artifact `id` 下的新 `version_id` 出现。将每个条目的 `id`（对于 artifacts 则为 `version_id`）传给[检索文件和 artifacts](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-files-and-artifacts) 中对应的内容端点即可下载。`generated_files` 中的 `id` 以 `claude_gen_file_` 或 `claude_file_` 开头。请根据前缀选择端点，而不是根据条目来自哪个数组。
+在给定消息上，`files`、`generated_files` 和 `artifacts` 各自都可能为 `null`。`files` 是用户附加到消息的文件和文本附件（例如 PDF、图像、电子表格、文档和粘贴的文本），以 claude.ai 存储它们的形式呈现。在助手消息上，`files` 还可能包含 Claude 从云端会话中提供给用户的文件。`generated_files` 是助手在对话过程中通过工具使用创建的二进制文件（例如 PDF、电子表格或幻灯片）。`artifacts` 是助手在其响应中生成或更新的带版本的文档（例如代码或 Markdown）；一个 artifact 可以在同一聊天的多个助手轮次中被修订，每次修订都会以同一 artifact `id` 下的新 `version_id` 出现。将每个条目的 `id`（对于 artifacts 则为 `version_id`）传给[检索文件和 artifacts](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-files-and-artifacts) 中对应的内容端点即可下载。`generated_files` 中的 `id` 以 `claude_gen_file_` 或 `claude_file_` 开头。请根据前缀选择端点，而不是根据条目来自哪个数组。
 
 Claude 在聊天中创建的 artifact 也可能是代码 artifact（ID 前缀为 `cart_`）。代码 artifacts 不在 `artifacts` 中。[列出代码 artifacts](https://platform.claude.com/docs/zh-CN/api/compliance/apps/code/artifacts/list) 会返回它们，但不会标明每个代码 artifact 来自哪个聊天。
 
@@ -266,7 +266,11 @@ Compliance API 中的以下位置可以返回文件在上传时所带有的敏�
 
 标签以 beta 形式面向 Claude Enterprise 组织提供，无需开启任何选项。部分组织（例如使用支持 HIPAA 的 Enterprise 计划或启用零数据保留的组织）无法获得这些标签。
 
-某些仅以文本形式到达 Claude 的内容在这些位置没有标签。例如连接器文本，以及 claude.ai 上项目中的 Word 和 PowerPoint 文件或关闭了代码执行的聊天中的此类文件。
+某些仅以文本形式到达 Claude 的内容在这些位置没有标签。示例包括：
+
+* 来自 [Claude 连接器](https://claude.com/docs/connectors/getting-started)的文本
+* claude.ai 上项目中的 Word 和 PowerPoint 文件
+* 关闭了[代码执行](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude)的聊天中的 Word 和 PowerPoint 文件
 
 每个位置都可能包含以下字段：
 
@@ -298,11 +302,13 @@ Compliance API 中的以下位置可以返回文件在上传时所带有的敏�
 
 将不在此表中的 `type` 视为 `not_checked`。
 
-在文件元数据和聊天消息中，对于项目文件，该字段始终不存在或为 `null`。没有该字段的文件仍可能带有标签，活动源可能会显示该标签。
+在文件元数据和聊天消息中，对于项目文件，`purview_sensitivity_labels` 始终不存在或为 `null`。没有该字段的文件仍可能带有标签，活动源可能会显示该标签。
 
-`label_id`（标签的 GUID）始终存在。其他字段可能为 null 或缺失。任何可以编辑该文件的人都可以更改或删除这些值。
+`labels` 中的每个条目都有 `label_id`，即标签的 GUID。其他字段可能为 `null` 或不存在。任何可以编辑该文件的人都可以在上传之前更改或删除这些值。有关字段说明，请参阅[获取文件元数据](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/retrieve)。
 
-Compliance API 不返回标签名称。要将 GUID 映射到名称，请[在 Microsoft Purview 中列出您的标签](https://learn.microsoft.com/purview/create-sensitivity-labels)。
+`labels` 中的条目可以包含 `label_name`，即存储在文件中的标签名称。文件元数据和聊天消息可以返回它，但活动源不会返回。2026 年 12 月 9 日之前上传的文件没有 `label_name`，部分较新的文件也不存储该名称。
+
+`label_name` 可能与该标签在 Microsoft Purview 中的显示名称不同。要将每个 `label_id` 映射到其显示名称，请[在 Microsoft Purview 中列出您的标签](https://learn.microsoft.com/purview/create-sensitivity-labels)。
 
 要按标签允许或拒绝上传，请参阅[推理钩子中的标签检查](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#check-labels-only)。
 

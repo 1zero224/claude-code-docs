@@ -143,7 +143,11 @@ Retrieve a Memory
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -247,4 +251,46 @@ Console.WriteLine(betaManagedAgentsMemory);
   "updated_at": "2019-12-27T18:11:19.117Z",
   "content": "content"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.MemoryStores.Memories;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+MemoryRetrieveParams parameters = new()
+{
+    MemoryStoreID = "memory_store_id",
+    MemoryID = "memory_id",
+};
+
+var betaManagedAgentsMemory = await client.Beta.MemoryStores.Memories.Retrieve(parameters);
+
+Console.WriteLine(betaManagedAgentsMemory);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.MemoryStores.Memories;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+MemoryRetrieveParams parameters = new()
+{
+    MemoryStoreID = "memory_store_id",
+    MemoryID = "memory_id",
+};
+
+var betaManagedAgentsMemory = await client.Beta.MemoryStores.Memories.Retrieve(parameters);
+
+Console.WriteLine(betaManagedAgentsMemory);
 ```

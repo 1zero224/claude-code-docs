@@ -2996,11 +2996,19 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                     - `type: "advisor_20260301"`
 
-                    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                       The model that will complete your prompt.
 
                       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                      - `"claude-opus-5-6"`
+
+                        Powerful intelligence for coding, knowledge work, and long-running agents
+
+                      - `"claude-sonnet-5-6"`
+
+                        Efficient model for coding and agents
 
                       - `"claude-fable-5-2"`
 
@@ -3398,7 +3406,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           Identifies one hop of a fallback transition.
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+          - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
             The model that will complete your prompt.
 
@@ -3731,7 +3739,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   - `union_member_0: array of BetaFallbackParam`
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
@@ -3847,7 +3855,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
             - `"drop_block"`
 
-        - `display: optional "summarized" or "omitted" or "updates"`
+        - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
           Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -3856,6 +3864,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
           - `"omitted"`
 
           - `"updates"`
+
+          - `"titles"`
 
       - `beta_thinking_config_disabled: object`
 
@@ -3873,7 +3883,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-        - `display: optional "summarized" or "omitted" or "updates"`
+        - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
           Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -3882,6 +3892,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
           - `"omitted"`
 
           - `"updates"`
+
+          - `"titles"`
 
   - `Default: "default"`
 
@@ -4340,6 +4352,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -7001,11 +7015,19 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                   - `type: "advisor_20260301"`
 
-                  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                     The model that will complete your prompt.
 
                     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                    - `"claude-opus-5-6"`
+
+                      Powerful intelligence for coding, knowledge work, and long-running agents
+
+                    - `"claude-sonnet-5-6"`
+
+                      Efficient model for coding and agents
 
                     - `"claude-fable-5-2"`
 
@@ -7336,7 +7358,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -7521,7 +7543,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         - `type: "unavailable"`
 
-  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
     The model that will complete your prompt.
 
@@ -7626,21 +7648,22 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       The server's suggested retry target for this refusal. Populated when a fallback attempt could not be made (the fallback model's rate limit was exhausted, or it was overloaded); names the fallback model the caller can retry directly. Null otherwise.
 
-  - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 5 more`
+  - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 6 more`
 
-    The reason that we stopped.
+    The reason the response stopped.
 
-    This may be one the following values:
+    Possible values:
 
-    * `"end_turn"`: the model reached a natural stopping point
-    * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-    * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-    * `"tool_use"`: the model invoked one or more tools
-    * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-    * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-    * `"model_context_window_exceeded"`: we exceeded the model's context window
+    * `"end_turn"`: The model reached a natural stopping point.
+    * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+    * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+    * `"tool_use"`: The model called one or more tools.
+    * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+    * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+    * `"model_context_window_exceeded"`: The model reached its context window limit.
+    * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-    In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+    This value is null only in the `message_start` event of a streaming response.
 
     - `"end_turn"`
 
@@ -7657,6 +7680,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
     - `"refusal"`
 
     - `"model_context_window_exceeded"`
+
+    - `"schema_enforcement_failed"`
 
   - `stop_sequence: string`
 
@@ -7827,7 +7852,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           minimum: 0
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -7905,7 +7930,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           minimum: 0
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -7954,7 +7979,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           minimum: 0
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -8149,7 +8174,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         This is `null` when the `stop_reason` has no additional detail to report.
 
-      - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 5 more`
+      - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 6 more`
 
       - `stop_sequence: string`
 
@@ -8664,7 +8689,7 @@ ant beta:messages create \
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0,
         "input_tokens": 0,
-        "model": "claude-fable-5-2",
+        "model": "claude-opus-5-6",
         "output_tokens": 0,
         "type": "message"
       }
@@ -8685,6 +8710,40 @@ ant beta:messages create \
 ```
 
 ### Example (Amazon Bedrock)
+
+There's no CLI example for this platform. This method's HTTP page has a cURL one.
+
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages create \
+  --max-tokens 1024 \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages create \
+  --max-tokens 1024 \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+### Example (Microsoft Foundry)
+
+```bash
+# Uses ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages create \
+  --max-tokens 1024 \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+### Example (Google Cloud, Google managed)
 
 There's no CLI example for this platform. This method's HTTP page has a cURL one.
 
@@ -11667,11 +11726,19 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
                     - `type: "advisor_20260301"`
 
-                    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                       The model that will complete your prompt.
 
                       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                      - `"claude-opus-5-6"`
+
+                        Powerful intelligence for coding, knowledge work, and long-running agents
+
+                      - `"claude-sonnet-5-6"`
+
+                        Efficient model for coding and agents
 
                       - `"claude-fable-5-2"`
 
@@ -12069,7 +12136,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
           Identifies one hop of a fallback transition.
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+          - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
             The model that will complete your prompt.
 
@@ -12435,7 +12502,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
         - `"drop_block"`
 
-    - `display: optional "summarized" or "omitted" or "updates"`
+    - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
       Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -12444,6 +12511,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
       - `"omitted"`
 
       - `"updates"`
+
+      - `"titles"`
 
   - `beta_thinking_config_disabled: object`
 
@@ -12461,7 +12530,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
       Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-    - `display: optional "summarized" or "omitted" or "updates"`
+    - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
       Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -12470,6 +12539,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
       - `"omitted"`
 
       - `"updates"`
+
+      - `"titles"`
 
 - `--tool-choice: optional BetaToolChoice`
 
@@ -12797,6 +12868,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--user-profile-id: optional string` (header parameter)
@@ -12946,6 +13019,37 @@ ant beta:messages count-tokens \
 
 There's no CLI example for this platform. This method's HTTP page has a cURL one.
 
+### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages count-tokens \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages count-tokens \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+### Example (Microsoft Foundry)
+
+```bash
+# Uses ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages count-tokens \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+### Example (Google Cloud, Google managed)
+
+There's no CLI example for this platform. This method's HTTP page has a cURL one.
+
 ## Domain types
 
 ### Beta Advisor Message Iteration Usage
@@ -12992,11 +13096,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
     minimum: 0
 
-  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
     The model that will complete your prompt.
 
     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+    - `"claude-opus-5-6"`
+
+      Powerful intelligence for coding, knowledge work, and long-running agents
+
+    - `"claude-sonnet-5-6"`
+
+      Efficient model for coding and agents
 
     - `"claude-fable-5-2"`
 
@@ -13134,11 +13246,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
   - `type: "advisor_20260301"`
 
-  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
     The model that will complete your prompt.
 
     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+    - `"claude-opus-5-6"`
+
+      Powerful intelligence for coding, knowledge work, and long-running agents
+
+    - `"claude-sonnet-5-6"`
+
+      Efficient model for coding and agents
 
     - `"claude-fable-5-2"`
 
@@ -16368,11 +16488,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
                   - `type: "advisor_20260301"`
 
-                  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                     The model that will complete your prompt.
 
                     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                    - `"claude-opus-5-6"`
+
+                      Powerful intelligence for coding, knowledge work, and long-running agents
+
+                    - `"claude-sonnet-5-6"`
+
+                      Efficient model for coding and agents
 
                     - `"claude-fable-5-2"`
 
@@ -16770,7 +16898,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         Identifies one hop of a fallback transition.
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -25741,11 +25869,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
               - `type: "advisor_20260301"`
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+              - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                 The model that will complete your prompt.
 
                 See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                - `"claude-opus-5-6"`
+
+                  Powerful intelligence for coding, knowledge work, and long-running agents
+
+                - `"claude-sonnet-5-6"`
+
+                  Efficient model for coding and agents
 
                 - `"claude-fable-5-2"`
 
@@ -27908,11 +28044,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
               - `type: "advisor_20260301"`
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+              - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                 The model that will complete your prompt.
 
                 See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                - `"claude-opus-5-6"`
+
+                  Powerful intelligence for coding, knowledge work, and long-running agents
+
+                - `"claude-sonnet-5-6"`
+
+                  Efficient model for coding and agents
 
                 - `"claude-fable-5-2"`
 
@@ -33422,11 +33566,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
                 - `type: "advisor_20260301"`
 
-                - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                   The model that will complete your prompt.
 
                   See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                  - `"claude-opus-5-6"`
+
+                    Powerful intelligence for coding, knowledge work, and long-running agents
+
+                  - `"claude-sonnet-5-6"`
+
+                    Efficient model for coding and agents
 
                   - `"claude-fable-5-2"`
 
@@ -33757,7 +33909,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
@@ -36734,11 +36886,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
                 - `type: "advisor_20260301"`
 
-                - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                   The model that will complete your prompt.
 
                   See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                  - `"claude-opus-5-6"`
+
+                    Powerful intelligence for coding, knowledge work, and long-running agents
+
+                  - `"claude-sonnet-5-6"`
+
+                    Efficient model for coding and agents
 
                   - `"claude-fable-5-2"`
 
@@ -37136,7 +37296,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       Identifies one hop of a fallback transition.
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
@@ -37930,11 +38090,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
     The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `"claude-fable-5-2"`
 
@@ -38080,11 +38248,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
     Identifies one hop of a fallback transition.
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `"claude-fable-5-2"`
 
@@ -38331,11 +38507,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
   Identifies one hop of a fallback transition.
 
-  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
     The model that will complete your prompt.
 
     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+    - `"claude-opus-5-6"`
+
+      Powerful intelligence for coding, knowledge work, and long-running agents
+
+    - `"claude-sonnet-5-6"`
+
+      Efficient model for coding and agents
 
     - `"claude-fable-5-2"`
 
@@ -38419,11 +38603,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
   Identifies one hop of a fallback transition.
 
-  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
     The model that will complete your prompt.
 
     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+    - `"claude-opus-5-6"`
+
+      Powerful intelligence for coding, knowledge work, and long-running agents
+
+    - `"claude-sonnet-5-6"`
+
+      Efficient model for coding and agents
 
     - `"claude-fable-5-2"`
 
@@ -38552,11 +38744,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
     minimum: 0
 
-  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
     The model that will complete your prompt.
 
     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+    - `"claude-opus-5-6"`
+
+      Powerful intelligence for coding, knowledge work, and long-running agents
+
+    - `"claude-sonnet-5-6"`
+
+      Efficient model for coding and agents
 
     - `"claude-fable-5-2"`
 
@@ -38651,11 +38851,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
   attempt only and are validated as if the request were made to `model`.
   Any other key is rejected at parse time.
 
-  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
     The model that will complete your prompt.
 
     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+    - `"claude-opus-5-6"`
+
+      Powerful intelligence for coding, knowledge work, and long-running agents
+
+    - `"claude-sonnet-5-6"`
+
+      Efficient model for coding and agents
 
     - `"claude-fable-5-2"`
 
@@ -38843,7 +39051,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           - `"drop_block"`
 
-      - `display: optional "summarized" or "omitted" or "updates"`
+      - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
         Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -38852,6 +39060,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
         - `"omitted"`
 
         - `"updates"`
+
+        - `"titles"`
 
     - `beta_thinking_config_disabled: object`
 
@@ -38869,7 +39079,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-      - `display: optional "summarized" or "omitted" or "updates"`
+      - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
         Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -38878,6 +39088,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
         - `"omitted"`
 
         - `"updates"`
+
+        - `"titles"`
 
 ### Beta Fallback Refusal Trigger
 
@@ -38923,11 +39135,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
   - `union_member_0: array of BetaFallbackParam`
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `"claude-fable-5-2"`
 
@@ -39115,7 +39335,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
             - `"drop_block"`
 
-        - `display: optional "summarized" or "omitted" or "updates"`
+        - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
           Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -39124,6 +39344,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
           - `"omitted"`
 
           - `"updates"`
+
+          - `"titles"`
 
       - `beta_thinking_config_disabled: object`
 
@@ -39141,7 +39363,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-        - `display: optional "summarized" or "omitted" or "updates"`
+        - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
           Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -39150,6 +39372,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
           - `"omitted"`
 
           - `"updates"`
+
+          - `"titles"`
 
   - `Default: "default"`
 
@@ -39414,11 +39638,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       minimum: 0
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `"claude-fable-5-2"`
 
@@ -39568,7 +39800,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       minimum: 0
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
@@ -39617,7 +39849,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       minimum: 0
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
@@ -43376,11 +43608,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
                   - `type: "advisor_20260301"`
 
-                  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                     The model that will complete your prompt.
 
                     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                    - `"claude-opus-5-6"`
+
+                      Powerful intelligence for coding, knowledge work, and long-running agents
+
+                    - `"claude-sonnet-5-6"`
+
+                      Efficient model for coding and agents
 
                     - `"claude-fable-5-2"`
 
@@ -43711,7 +43951,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -43896,7 +44136,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         - `type: "unavailable"`
 
-  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
     The model that will complete your prompt.
 
@@ -44001,21 +44241,22 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       The server's suggested retry target for this refusal. Populated when a fallback attempt could not be made (the fallback model's rate limit was exhausted, or it was overloaded); names the fallback model the caller can retry directly. Null otherwise.
 
-  - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 5 more`
+  - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 6 more`
 
-    The reason that we stopped.
+    The reason the response stopped.
 
-    This may be one the following values:
+    Possible values:
 
-    * `"end_turn"`: the model reached a natural stopping point
-    * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-    * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-    * `"tool_use"`: the model invoked one or more tools
-    * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-    * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-    * `"model_context_window_exceeded"`: we exceeded the model's context window
+    * `"end_turn"`: The model reached a natural stopping point.
+    * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+    * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+    * `"tool_use"`: The model called one or more tools.
+    * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+    * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+    * `"model_context_window_exceeded"`: The model reached its context window limit.
+    * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-    In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+    This value is null only in the `message_start` event of a streaming response.
 
     - `"end_turn"`
 
@@ -44032,6 +44273,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
     - `"refusal"`
 
     - `"model_context_window_exceeded"`
+
+    - `"schema_enforcement_failed"`
 
   - `stop_sequence: string`
 
@@ -44202,7 +44445,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           minimum: 0
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -44280,7 +44523,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           minimum: 0
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -44329,7 +44572,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           minimum: 0
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -44641,11 +44884,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         minimum: 0
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `"claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `"claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `"claude-fable-5-2"`
 
@@ -44795,7 +45046,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         minimum: 0
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
@@ -44844,7 +45095,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         minimum: 0
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
@@ -44941,11 +45192,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
     minimum: 0
 
-  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
     The model that will complete your prompt.
 
     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+    - `"claude-opus-5-6"`
+
+      Powerful intelligence for coding, knowledge work, and long-running agents
+
+    - `"claude-sonnet-5-6"`
+
+      Efficient model for coding and agents
 
     - `"claude-fable-5-2"`
 
@@ -47947,11 +48206,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
                     - `type: "advisor_20260301"`
 
-                    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                       The model that will complete your prompt.
 
                       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                      - `"claude-opus-5-6"`
+
+                        Powerful intelligence for coding, knowledge work, and long-running agents
+
+                      - `"claude-sonnet-5-6"`
+
+                        Efficient model for coding and agents
 
                       - `"claude-fable-5-2"`
 
@@ -48349,7 +48616,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           Identifies one hop of a fallback transition.
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+          - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
             The model that will complete your prompt.
 
@@ -51474,11 +51741,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
                   - `type: "advisor_20260301"`
 
-                  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                     The model that will complete your prompt.
 
                     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                    - `"claude-opus-5-6"`
+
+                      Powerful intelligence for coding, knowledge work, and long-running agents
+
+                    - `"claude-sonnet-5-6"`
+
+                      Efficient model for coding and agents
 
                     - `"claude-fable-5-2"`
 
@@ -51809,7 +52084,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -52067,7 +52342,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         The server's suggested retry target for this refusal. Populated when a fallback attempt could not be made (the fallback model's rate limit was exhausted, or it was overloaded); names the fallback model the caller can retry directly. Null otherwise.
 
-    - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 5 more`
+    - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 6 more`
 
       - `"end_turn"`
 
@@ -52084,6 +52359,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
       - `"refusal"`
 
       - `"model_context_window_exceeded"`
+
+      - `"schema_enforcement_failed"`
 
     - `stop_sequence: string`
 
@@ -52242,11 +52519,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           minimum: 0
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `"claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `"claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
 
           - `"claude-fable-5-2"`
 
@@ -52396,7 +52681,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           minimum: 0
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -52445,7 +52730,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           minimum: 0
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -55242,11 +55527,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
                     - `type: "advisor_20260301"`
 
-                    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                       The model that will complete your prompt.
 
                       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                      - `"claude-opus-5-6"`
+
+                        Powerful intelligence for coding, knowledge work, and long-running agents
+
+                      - `"claude-sonnet-5-6"`
+
+                        Efficient model for coding and agents
 
                       - `"claude-fable-5-2"`
 
@@ -55577,7 +55870,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+          - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
             The model that will complete your prompt.
 
@@ -55762,7 +56055,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           - `type: "unavailable"`
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
@@ -55867,21 +56160,22 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         The server's suggested retry target for this refusal. Populated when a fallback attempt could not be made (the fallback model's rate limit was exhausted, or it was overloaded); names the fallback model the caller can retry directly. Null otherwise.
 
-    - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 5 more`
+    - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 6 more`
 
-      The reason that we stopped.
+      The reason the response stopped.
 
-      This may be one the following values:
+      Possible values:
 
-      * `"end_turn"`: the model reached a natural stopping point
-      * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-      * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-      * `"tool_use"`: the model invoked one or more tools
-      * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-      * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-      * `"model_context_window_exceeded"`: we exceeded the model's context window
+      * `"end_turn"`: The model reached a natural stopping point.
+      * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+      * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+      * `"tool_use"`: The model called one or more tools.
+      * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+      * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+      * `"model_context_window_exceeded"`: The model reached its context window limit.
+      * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-      In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+      This value is null only in the `message_start` event of a streaming response.
 
       - `"end_turn"`
 
@@ -55898,6 +56192,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
       - `"refusal"`
 
       - `"model_context_window_exceeded"`
+
+      - `"schema_enforcement_failed"`
 
     - `stop_sequence: string`
 
@@ -56068,7 +56364,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
             minimum: 0
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+          - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
             The model that will complete your prompt.
 
@@ -56146,7 +56442,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
             minimum: 0
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+          - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
             The model that will complete your prompt.
 
@@ -56195,7 +56491,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
             minimum: 0
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+          - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
             The model that will complete your prompt.
 
@@ -59020,11 +59316,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
                       - `type: "advisor_20260301"`
 
-                      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                         The model that will complete your prompt.
 
                         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                        - `"claude-opus-5-6"`
+
+                          Powerful intelligence for coding, knowledge work, and long-running agents
+
+                        - `"claude-sonnet-5-6"`
+
+                          Efficient model for coding and agents
 
                         - `"claude-fable-5-2"`
 
@@ -59355,7 +59659,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
             The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+            - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
               The model that will complete your prompt.
 
@@ -59540,7 +59844,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
             - `type: "unavailable"`
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
@@ -59645,21 +59949,22 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           The server's suggested retry target for this refusal. Populated when a fallback attempt could not be made (the fallback model's rate limit was exhausted, or it was overloaded); names the fallback model the caller can retry directly. Null otherwise.
 
-      - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 5 more`
+      - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 6 more`
 
-        The reason that we stopped.
+        The reason the response stopped.
 
-        This may be one the following values:
+        Possible values:
 
-        * `"end_turn"`: the model reached a natural stopping point
-        * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-        * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-        * `"tool_use"`: the model invoked one or more tools
-        * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-        * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-        * `"model_context_window_exceeded"`: we exceeded the model's context window
+        * `"end_turn"`: The model reached a natural stopping point.
+        * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+        * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+        * `"tool_use"`: The model called one or more tools.
+        * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+        * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+        * `"model_context_window_exceeded"`: The model reached its context window limit.
+        * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-        In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+        This value is null only in the `message_start` event of a streaming response.
 
         - `"end_turn"`
 
@@ -59676,6 +59981,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
         - `"refusal"`
 
         - `"model_context_window_exceeded"`
+
+        - `"schema_enforcement_failed"`
 
       - `stop_sequence: string`
 
@@ -59846,7 +60153,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
               minimum: 0
 
-            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+            - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
               The model that will complete your prompt.
 
@@ -59924,7 +60231,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
               minimum: 0
 
-            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+            - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
               The model that will complete your prompt.
 
@@ -59973,7 +60280,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
               minimum: 0
 
-            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+            - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
               The model that will complete your prompt.
 
@@ -60160,7 +60467,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         This is `null` when the `stop_reason` has no additional detail to report.
 
-      - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 5 more`
+      - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 6 more`
 
       - `stop_sequence: string`
 
@@ -62845,11 +63152,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           - `type: "advisor_20260301"`
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+          - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
             The model that will complete your prompt.
 
             See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+            - `"claude-opus-5-6"`
+
+              Powerful intelligence for coding, knowledge work, and long-running agents
+
+            - `"claude-sonnet-5-6"`
+
+              Efficient model for coding and agents
 
             - `"claude-fable-5-2"`
 
@@ -65075,11 +65390,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
           - `type: "advisor_20260301"`
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+          - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
             The model that will complete your prompt.
 
             See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+            - `"claude-opus-5-6"`
+
+              Powerful intelligence for coding, knowledge work, and long-running agents
+
+            - `"claude-sonnet-5-6"`
+
+              Efficient model for coding and agents
 
             - `"claude-fable-5-2"`
 
@@ -67220,11 +67543,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
     - `type: "advisor_20260301"`
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `"claude-fable-5-2"`
 
@@ -67882,7 +68213,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
 ### Beta Stop Reason
 
-- `beta_stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 5 more`
+- `beta_stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 6 more`
 
   - `"end_turn"`
 
@@ -67899,6 +68230,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
   - `"refusal"`
 
   - `"model_context_window_exceeded"`
+
+  - `"schema_enforcement_failed"`
 
 ### Beta Summarize Compaction
 
@@ -69915,11 +70248,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
               - `type: "advisor_20260301"`
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+              - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                 The model that will complete your prompt.
 
                 See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                - `"claude-opus-5-6"`
+
+                  Powerful intelligence for coding, knowledge work, and long-running agents
+
+                - `"claude-sonnet-5-6"`
+
+                  Efficient model for coding and agents
 
                 - `"claude-fable-5-2"`
 
@@ -71160,7 +71501,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       - `"drop_block"`
 
-  - `display: optional "summarized" or "omitted" or "updates"`
+  - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
     Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -71169,6 +71510,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
     - `"omitted"`
 
     - `"updates"`
+
+    - `"titles"`
 
 ### Beta Thinking Config Between Tools
 
@@ -71210,7 +71553,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       - `"drop_block"`
 
-  - `display: optional "summarized" or "omitted" or "updates"`
+  - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
     Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -71219,6 +71562,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
     - `"omitted"`
 
     - `"updates"`
+
+    - `"titles"`
 
 ### Beta Thinking Config Param
 
@@ -71256,7 +71601,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         - `"drop_block"`
 
-    - `display: optional "summarized" or "omitted" or "updates"`
+    - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
       Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -71265,6 +71610,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
       - `"omitted"`
 
       - `"updates"`
+
+      - `"titles"`
 
   - `beta_thinking_config_disabled: object`
 
@@ -71282,7 +71629,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-    - `display: optional "summarized" or "omitted" or "updates"`
+    - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
       Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -71291,6 +71638,8 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
       - `"omitted"`
 
       - `"updates"`
+
+      - `"titles"`
 
 ### Beta Thinking Delta
 
@@ -73420,11 +73769,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       - `type: "advisor_20260301"`
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `"claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `"claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `"claude-fable-5-2"`
 
@@ -75475,11 +75832,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
       - `type: "advisor_20260301"`
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `"claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `"claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `"claude-fable-5-2"`
 
@@ -78910,11 +79275,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
     - `type: "advisor_20260301"`
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
 
       - `"claude-fable-5-2"`
 
@@ -81067,11 +81440,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         minimum: 0
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `"claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `"claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
 
         - `"claude-fable-5-2"`
 
@@ -81221,7 +81602,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         minimum: 0
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
@@ -81270,7 +81651,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         minimum: 0
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+      - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
         The model that will complete your prompt.
 
@@ -84289,11 +84670,19 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
                   - `type: "advisor_20260301"`
 
-                  - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                  - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                     The model that will complete your prompt.
 
                     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                    - `"claude-opus-5-6"`
+
+                      Powerful intelligence for coding, knowledge work, and long-running agents
+
+                    - `"claude-sonnet-5-6"`
+
+                      Efficient model for coding and agents
 
                     - `"claude-fable-5-2"`
 
@@ -84691,7 +85080,7 @@ There's no CLI example for this platform. This method's HTTP page has a cURL one
 
         Identifies one hop of a fallback transition.
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -90058,11 +90447,19 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                         - `type: "advisor_20260301"`
 
-                        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                           The model that will complete your prompt.
 
                           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                          - `"claude-opus-5-6"`
+
+                            Powerful intelligence for coding, knowledge work, and long-running agents
+
+                          - `"claude-sonnet-5-6"`
+
+                            Efficient model for coding and agents
 
                           - `"claude-fable-5-2"`
 
@@ -90460,7 +90857,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               Identifies one hop of a fallback transition.
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+              - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                 The model that will complete your prompt.
 
@@ -90542,7 +90939,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             - `"max"`
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
       The model that will complete your prompt.
 
@@ -90793,7 +91190,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
       - `union_member_0: array of BetaFallbackParam`
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -90909,7 +91306,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `"drop_block"`
 
-            - `display: optional "summarized" or "omitted" or "updates"`
+            - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
               Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -90918,6 +91315,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
               - `"omitted"`
 
               - `"updates"`
+
+              - `"titles"`
 
           - `beta_thinking_config_disabled: object`
 
@@ -90935,7 +91334,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-            - `display: optional "summarized" or "omitted" or "updates"`
+            - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
               Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -90944,6 +91343,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
               - `"omitted"`
 
               - `"updates"`
+
+              - `"titles"`
 
       - `Default: "default"`
 
@@ -91411,6 +91812,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--user-profile-id: optional string` (header parameter)
@@ -91581,6 +91984,22 @@ ant beta:messages:batches create \
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches create \
+  --request '{custom_id: my-custom-id-1, params: {max_tokens: 1024, messages: [{content: [{text: x, type: text}], role: user}], model: claude-opus-5-5}}'
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches create \
+  --request '{custom_id: my-custom-id-1, params: {max_tokens: 1024, messages: [{content: [{text: x, type: text}], role: user}], model: claude-opus-5-5}}'
+```
+
 ### Retrieve a Message Batch
 
 `$ ant beta:messages:batches retrieve`
@@ -91708,6 +92127,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -91859,6 +92280,22 @@ ant beta:messages:batches retrieve \
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches retrieve \
+  --message-batch-id message_batch_id
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches retrieve \
+  --message-batch-id message_batch_id
+```
+
 ### List Message Batches
 
 `$ ant beta:messages:batches list`
@@ -91998,6 +92435,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -92169,6 +92608,20 @@ ant beta:messages:batches list
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches list
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches list
+```
+
 ### Cancel a Message Batch
 
 `$ ant beta:messages:batches cancel`
@@ -92298,6 +92751,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -92449,6 +92904,22 @@ ant beta:messages:batches cancel \
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches cancel \
+  --message-batch-id message_batch_id
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches cancel \
+  --message-batch-id message_batch_id
+```
+
 ### Delete a Message Batch
 
 `$ ant beta:messages:batches delete`
@@ -92579,6 +93050,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `--workspace-id: optional string` (header parameter)
@@ -92636,6 +93109,22 @@ ant beta:messages:batches delete \
   "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches delete \
+  --message-batch-id message_batch_id
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches delete \
+  --message-batch-id message_batch_id
 ```
 
 ### Retrieve Message Batch results
@@ -92767,6 +93256,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -95444,11 +95935,19 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                         - `type: "advisor_20260301"`
 
-                        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                           The model that will complete your prompt.
 
                           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                          - `"claude-opus-5-6"`
+
+                            Powerful intelligence for coding, knowledge work, and long-running agents
+
+                          - `"claude-sonnet-5-6"`
+
+                            Efficient model for coding and agents
 
                           - `"claude-fable-5-2"`
 
@@ -95779,7 +96278,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+              - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                 The model that will complete your prompt.
 
@@ -95964,7 +96463,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               - `type: "unavailable"`
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+        - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
           The model that will complete your prompt.
 
@@ -96069,21 +96568,22 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             The server's suggested retry target for this refusal. Populated when a fallback attempt could not be made (the fallback model's rate limit was exhausted, or it was overloaded); names the fallback model the caller can retry directly. Null otherwise.
 
-        - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 5 more`
+        - `stop_reason: "end_turn" or "max_tokens" or "stop_sequence" or 6 more`
 
-          The reason that we stopped.
+          The reason the response stopped.
 
-          This may be one the following values:
+          Possible values:
 
-          * `"end_turn"`: the model reached a natural stopping point
-          * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-          * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-          * `"tool_use"`: the model invoked one or more tools
-          * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-          * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-          * `"model_context_window_exceeded"`: we exceeded the model's context window
+          * `"end_turn"`: The model reached a natural stopping point.
+          * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+          * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+          * `"tool_use"`: The model called one or more tools.
+          * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+          * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+          * `"model_context_window_exceeded"`: The model reached its context window limit.
+          * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-          In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+          This value is null only in the `message_start` event of a streaming response.
 
           - `"end_turn"`
 
@@ -96100,6 +96600,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
           - `"refusal"`
 
           - `"model_context_window_exceeded"`
+
+          - `"schema_enforcement_failed"`
 
         - `stop_sequence: string`
 
@@ -96270,7 +96772,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 minimum: 0
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+              - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                 The model that will complete your prompt.
 
@@ -96348,7 +96850,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 minimum: 0
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+              - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                 The model that will complete your prompt.
 
@@ -96397,7 +96899,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 minimum: 0
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+              - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                 The model that will complete your prompt.
 
@@ -96693,6 +97195,22 @@ Each code below is the value of `error.details.error_code` in the response body.
 #### Example
 
 ```bash
+ant beta:messages:batches results \
+  --message-batch-id message_batch_id
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages:batches results \
+  --message-batch-id message_batch_id
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
 ant beta:messages:batches results \
   --message-batch-id message_batch_id
 ```

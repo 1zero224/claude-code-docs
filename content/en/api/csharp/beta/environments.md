@@ -243,6 +243,8 @@ Create a new environment with the specified configuration.
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -449,6 +451,40 @@ Console.WriteLine(betaEnvironment);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EnvironmentCreateParams parameters = new() { Name = "python-data-analysis" };
+
+var betaEnvironment = await client.Beta.Environments.Create(parameters);
+
+Console.WriteLine(betaEnvironment);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EnvironmentCreateParams parameters = new() { Name = "python-data-analysis" };
+
+var betaEnvironment = await client.Beta.Environments.Create(parameters);
+
+Console.WriteLine(betaEnvironment);
+```
+
 ## List Environments
 
 `EnvironmentListPage Beta.Environments.List(parameters, cancellationToken = default)`
@@ -586,6 +622,8 @@ List environments with pagination support.
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -796,6 +834,44 @@ await foreach (var item in page.Paginate())
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EnvironmentListParams parameters = new();
+
+var page = await client.Beta.Environments.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EnvironmentListParams parameters = new();
+
+var page = await client.Beta.Environments.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
 ## Get Environment
 
 `BetaEnvironment Beta.Environments.Retrieve(parameters, cancellationToken = default)`
@@ -921,6 +997,8 @@ Retrieve a specific environment by ID.
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -1122,6 +1200,40 @@ Console.WriteLine(betaEnvironment);
   "updated_at": "2026-03-15T10:00:00Z",
   "scope": "organization"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EnvironmentRetrieveParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaEnvironment = await client.Beta.Environments.Retrieve(parameters);
+
+Console.WriteLine(betaEnvironment);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EnvironmentRetrieveParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaEnvironment = await client.Beta.Environments.Retrieve(parameters);
+
+Console.WriteLine(betaEnvironment);
 ```
 
 ## Update Environment
@@ -1364,6 +1476,8 @@ Update an existing environment's configuration.
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -1578,6 +1692,40 @@ Console.WriteLine(betaEnvironment);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EnvironmentUpdateParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaEnvironment = await client.Beta.Environments.Update(parameters);
+
+Console.WriteLine(betaEnvironment);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EnvironmentUpdateParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaEnvironment = await client.Beta.Environments.Update(parameters);
+
+Console.WriteLine(betaEnvironment);
+```
+
 ## Delete Environment
 
 `BetaEnvironmentDeleteResponse Beta.Environments.Delete(parameters, cancellationToken = default)`
@@ -1704,6 +1852,8 @@ Delete an environment by ID. Returns a confirmation of the deletion.
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -1765,6 +1915,40 @@ Console.WriteLine(betaEnvironmentDeleteResponse);
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
   "type": "environment_deleted"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EnvironmentDeleteParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaEnvironmentDeleteResponse = await client.Beta.Environments.Delete(parameters);
+
+Console.WriteLine(betaEnvironmentDeleteResponse);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EnvironmentDeleteParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaEnvironmentDeleteResponse = await client.Beta.Environments.Delete(parameters);
+
+Console.WriteLine(betaEnvironmentDeleteResponse);
 ```
 
 ## Archive Environment
@@ -1892,6 +2076,8 @@ Archive an environment by ID. Archived environments cannot be used to create new
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -2093,6 +2279,40 @@ Console.WriteLine(betaEnvironment);
   "updated_at": "2026-03-15T10:00:00Z",
   "scope": "organization"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EnvironmentArchiveParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaEnvironment = await client.Beta.Environments.Archive(parameters);
+
+Console.WriteLine(betaEnvironment);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EnvironmentArchiveParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaEnvironment = await client.Beta.Environments.Archive(parameters);
+
+Console.WriteLine(betaEnvironment);
 ```
 
 ## Domain types
@@ -2804,6 +3024,8 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -2946,6 +3168,48 @@ Console.WriteLine(betaSelfHostedWork);
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+WorkRetrieveParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+};
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Retrieve(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+WorkRetrieveParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+};
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Retrieve(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
+```
+
 ### Poll for Work
 
 `BetaSelfHostedWork? Beta.Environments.Work.Poll(parameters, cancellationToken = default)`
@@ -3086,6 +3350,8 @@ Long poll for work items in the queue.
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string anthropicWorkerID` (header parameter)
@@ -3208,6 +3474,40 @@ Console.WriteLine(betaSelfHostedWork);
   "stopped_at": "stopped_at",
   "type": "work"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+WorkPollParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Poll(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+WorkPollParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Poll(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
 ```
 
 ### Acknowledge Work
@@ -3340,6 +3640,8 @@ Acknowledge receipt of a work item, transitioning it from 'queued' to 'starting'
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
 #### Returns
@@ -3462,6 +3764,48 @@ Console.WriteLine(betaSelfHostedWork);
   "stopped_at": "stopped_at",
   "type": "work"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+WorkAckParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+};
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Ack(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+WorkAckParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+};
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Ack(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
 ```
 
 ### Record Heartbeat
@@ -3602,6 +3946,8 @@ Record a heartbeat for a work item to maintain the lease.
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
 #### Returns
@@ -3675,6 +4021,48 @@ Console.WriteLine(betaSelfHostedWorkHeartbeatResponse);
   "ttl_seconds": 0,
   "type": "work_heartbeat"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+WorkHeartbeatParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+};
+
+var betaSelfHostedWorkHeartbeatResponse = await client.Beta.Environments.Work.Heartbeat(parameters);
+
+Console.WriteLine(betaSelfHostedWorkHeartbeatResponse);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+WorkHeartbeatParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+};
+
+var betaSelfHostedWorkHeartbeatResponse = await client.Beta.Environments.Work.Heartbeat(parameters);
+
+Console.WriteLine(betaSelfHostedWorkHeartbeatResponse);
 ```
 
 ### Stop Work
@@ -3808,6 +4196,8 @@ Stop a work item, initiating graceful or forced shutdown.
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -3951,6 +4341,48 @@ Console.WriteLine(betaSelfHostedWork);
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+WorkStopParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+};
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Stop(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+WorkStopParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+};
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Stop(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
+```
+
 ### List Work Items
 
 `WorkListPage Beta.Environments.Work.List(parameters, cancellationToken = default)`
@@ -4089,6 +4521,8 @@ This endpoint accepts the environment key as a bearer token. It rejects a Claude
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
 #### Returns
@@ -4213,6 +4647,44 @@ await foreach (var item in page.Paginate())
     }
   ],
   "next_page": "next_page"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+WorkListParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var page = await client.Beta.Environments.Work.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+WorkListParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var page = await client.Beta.Environments.Work.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
 }
 ```
 
@@ -4349,6 +4821,8 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -4498,6 +4972,52 @@ Console.WriteLine(betaSelfHostedWork);
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using System.Collections.Generic;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+WorkUpdateParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+    Metadata = new Dictionary<string, string?>() { { "foo", "string" } },
+};
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Update(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using System.Collections.Generic;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+WorkUpdateParams parameters = new()
+{
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+    WorkID = "work_id",
+    Metadata = new Dictionary<string, string?>() { { "foo", "string" } },
+};
+
+var betaSelfHostedWork = await client.Beta.Environments.Work.Update(parameters);
+
+Console.WriteLine(betaSelfHostedWork);
+```
+
 ### Get Queue Statistics
 
 `BetaSelfHostedWorkQueueStats Beta.Environments.Work.Stats(parameters, cancellationToken = default)`
@@ -4624,6 +5144,8 @@ Get statistics about the work queue for an environment.
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -4693,4 +5215,38 @@ Console.WriteLine(betaSelfHostedWorkQueueStats);
   "type": "work_queue_stats",
   "workers_polling": 0
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+WorkStatsParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaSelfHostedWorkQueueStats = await client.Beta.Environments.Work.Stats(parameters);
+
+Console.WriteLine(betaSelfHostedWorkQueueStats);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Environments.Work;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+WorkStatsParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
+
+var betaSelfHostedWorkQueueStats = await client.Beta.Environments.Work.Stats(parameters);
+
+Console.WriteLine(betaSelfHostedWorkQueueStats);
 ```

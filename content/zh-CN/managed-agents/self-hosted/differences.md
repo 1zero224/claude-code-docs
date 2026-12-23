@@ -57,6 +57,10 @@ Web 工具和快速模式等功能还[取决于您的推理提供商](https://pl
 * **列表请求在负载较高时可能超时：** 您的服务器会将请求保持最多 60 秒，然后返回 `529` 错误。请在 `retry-after-ms` 标头中指定的时间之后重试。要降低负载，请请求更小的分页，或减少同时发送的请求数量。
 * **转发的会话元数据无法更改：** 如果您的服务器转发元数据键以获取[短期网关令牌](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#short-lived-gateway-tokens)，请在创建会话时设置这些键。添加、更改或删除其中任一键的更新会返回 `400` 错误。
 
+### 会话预算
+
+[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)使用您服务器的价格，默认为截至您所用版本发布时 Anthropic 的标价。要计算运行时间，或对您自己的模型 ID 使用预算，请[设置您自己的价格](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#prices)。
+
 ### 消息和工具结果
 
 图像、文档和较长的工具结果有以下限制：

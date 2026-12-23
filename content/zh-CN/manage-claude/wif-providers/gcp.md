@@ -158,7 +158,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello from Cloud Run"}]
     }'
@@ -176,7 +176,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
   # 对于为所有工作区或多个工作区启用的规则，请将 ANTHROPIC_PROFILE
   # 设置为已设置 workspace_id 的联合配置文件。
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello from Cloud Run"}'
   ```
@@ -207,7 +207,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
   )
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello from Cloud Run"}],
   )
@@ -241,7 +241,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
   });
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello from Cloud Run" }]
   });
@@ -268,7 +268,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
 
   var message = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello from Cloud Run" }],
   });
@@ -322,7 +322,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
   )
 
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello from Cloud Run")),
@@ -383,7 +383,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
           .build();
 
       var message = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessage("Hello from Cloud Run")
           .build());
@@ -425,7 +425,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
   $client = new Client(credentials: $credentials);
 
   $message = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello from Cloud Run']],
   );
@@ -449,7 +449,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
   client = Anthropic::Client.new(credentials: credentials)
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{role: "user", content: "Hello from Cloud Run"}]
   )
@@ -489,7 +489,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
 
       let question = MessageParam::user("Hello from Cloud Run");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();

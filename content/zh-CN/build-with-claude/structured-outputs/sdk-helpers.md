@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -81,7 +83,7 @@ static class BookList {
 
 void main() {
     StructuredMessageCreateParams<BookList> createParams = MessageCreateParams.builder()
-        .model(Model.CLAUDE_OPUS_5_5)
+        .model(Model.CLAUDE_OPUS_5_6)
         .maxTokens(2048)
         .outputConfig(BookList.class, JsonSchemaLocalValidation.NO)
         .addUserMessage("List some famous late twentieth century novels.")
@@ -302,7 +304,7 @@ class Output < Anthropic::BaseModel
 end
 
 message = client.messages.create(
-  model: Anthropic::Model::CLAUDE_OPUS_5_5,
+  model: Anthropic::Model::CLAUDE_OPUS_5_6,
   max_tokens: 1024,
   messages: [{ role: "user", content: "give me some famous numbers" }],
   output_config: { format: Output }
@@ -316,7 +318,7 @@ message.parsed_output
 
 <CardGroup cols={2}>
   <Card title="结构化输出 schema 规则" icon="check" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules">
-    支持的 JSON Schema 功能、属性顺序、复杂度限制和缓存。
+    支持的 JSON Schema 功能、属性顺序、复杂度限制和 schema 编译。
   </Card>
 
   <Card title="为结构化输出使用原始 JSON schema" icon="code-brackets" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/raw-json-schema">

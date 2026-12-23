@@ -28,7 +28,7 @@ description: 将 Claude API 集成从 API 版本 2023-06-01 升级到 2026-10-21
           -H "anthropic-version: 2026-10-21" \
           -H "content-type: application/json" \
           -d '{
-            "model": "claude-opus-5-5",
+            "model": "claude-opus-5-6",
             "max_tokens": 1024,
             "messages": [{"role": "user", "content": "Hello, Claude"}]
           }'

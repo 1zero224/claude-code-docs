@@ -257,7 +257,11 @@ This endpoint is part of the legacy Usage and Cost API. For new integrations, us
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 ## Returns
 
@@ -437,4 +441,13 @@ curl -G https://api.anthropic.com/v1/organizations/usage_report/messages \
   "has_more": true,
   "next_page": "page_MjAyNS0wNS0xNFQwMDowMDowMFo="
 }
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```bash
+curl -G https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/claudeOrganization/invoke/v1/organizations/usage_report/messages \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -d 'starting_at=2024-10-30T23:58:27.427722Z'
 ```

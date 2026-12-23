@@ -15,7 +15,7 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "tools": [{"type": "web_search_20260209", "name": "web_search"}],
       "messages": [{"role": "user", "content": "What is the latest on the Mars rover?"}]
@@ -24,7 +24,7 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 4096 \
     --tool '{type: web_search_20260209, name: web_search}' \
     --message '{role: user, content: "What is the latest on the Mars rover?"}'
@@ -33,7 +33,7 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
   ```python Python
   client = anthropic.Anthropic()
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       tools=[{"type": "web_search_20260209", "name": "web_search"}],
       messages=[{"role": "user", "content": "What is the latest on the Mars rover?"}],
@@ -44,7 +44,7 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
   ```typescript TypeScript
   const client = new Anthropic();
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     tools: [{ type: "web_search_20260209", name: "web_search" }],
     messages: [{ role: "user", content: "What is the latest on the Mars rover?" }]
@@ -57,7 +57,7 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Tools = [new ToolUnion(new WebSearchTool20260209())],
       Messages = [new UserMessageParam { Content = "What is the latest on the Mars rover?" }]
@@ -71,7 +71,7 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Tools: []anthropic.ToolUnionParam{
   		{OfWebSearchTool20260209: &anthropic.WebSearchTool20260209Param{}},
@@ -93,7 +93,7 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addTool(WebSearchTool20260209.builder().build())
           .addUserMessage("What is the latest on the Mars rover?")
@@ -108,7 +108,7 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
   $client = new Client();
 
   $message = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 4096,
       tools: [
           ['type' => 'web_search_20260209', 'name' => 'web_search'],
@@ -125,7 +125,7 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     tools: [{ type: "web_search_20260209", name: "web_search" }],
     messages: [{ role: "user", content: "What is the latest on the Mars rover?" }]
@@ -138,7 +138,7 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
 
   let question = MessageParam::user("What is the latest on the Mars rover?");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(4096)
       .messages([question])
       .add_tool(WebSearchTool20260209::new())
@@ -188,7 +188,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
 
   # Claude 会返回一个 tool_use 块，其中包含工具名称及其参数。
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=tools,
       # 每轮最多请求一次工具调用。
@@ -210,7 +210,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
       },
   ]
   followup = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=tools,
       tool_choice={"type": "auto", "disable_parallel_tool_use": True},
@@ -244,7 +244,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
 
   // Claude 会返回一个 tool_use 块，其中包含工具名称及其参数。
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools,
     // 每轮最多请求一次工具调用。
@@ -264,7 +264,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
     }
   );
   const followup = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools,
     tool_choice: { type: "auto", disable_parallel_tool_use: true },
@@ -308,7 +308,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
   // Claude 会返回一个 tool_use 块，其中包含工具名称及其参数。
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = tools,
       ToolChoice = toolChoice,
@@ -337,7 +337,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
   ];
   var followup = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = tools,
       ToolChoice = toolChoice,
@@ -388,7 +388,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
 
   // Claude 会返回一个 tool_use 块，其中包含工具名称及其参数。
   response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:      anthropic.ModelClaudeOpus5_5,
+  	Model:      anthropic.ModelClaudeOpus5_6,
   	MaxTokens:  1024,
   	Tools:      tools,
   	ToolChoice: toolChoice,
@@ -417,7 +417,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
   	anthropic.NewUserMessage(anthropic.NewToolResultBlock(toolUse.ID, weather, false)),
   )
   followup, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:      anthropic.ModelClaudeOpus5_5,
+  	Model:      anthropic.ModelClaudeOpus5_6,
   	MaxTokens:  1024,
   	Tools:      tools,
   	ToolChoice: toolChoice,
@@ -472,7 +472,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
 
       // Claude 会返回一个 tool_use 块，其中包含工具名称及其参数。
       Message response = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(weatherTool)
           .toolChoice(toolChoice)
@@ -487,7 +487,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
       // 运行该工具，然后通过 tool_result 块将结果发回。
       String weather = "15 degrees Celsius, partly cloudy";
       Message followup = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(weatherTool)
           .toolChoice(toolChoice)
@@ -535,7 +535,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
 
   // Claude 会返回一个 tool_use 块，其中包含工具名称及其参数。
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       tools: $tools,
       toolChoice: $toolChoice,
@@ -553,7 +553,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
   // 运行该工具，然后通过 tool_result 块将结果发回。
   $weather = '15 degrees Celsius, partly cloudy';
   $followup = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       tools: $tools,
       toolChoice: $toolChoice,
@@ -601,7 +601,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
 
   # Claude 会返回一个 tool_use 块，其中包含工具名称及其参数。
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: tools,
     # 每轮最多请求一次工具调用。
@@ -623,7 +623,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
     }
   ]
   followup = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: tools,
     tool_choice: {type: "auto", disable_parallel_tool_use: true},
@@ -651,7 +651,7 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
           .description("Get the current weather for a given location.");
       let question = MessageParam::user("What's the weather in San Francisco?");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .add_tool(tool)
@@ -701,9 +701,9 @@ The current weather in San Francisco is 15 degrees Celsius with partly cloudy sk
 如果要强制要求工具调用而不是依赖提示，请设置 [`tool_choice`](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)。
 
 <Tip>
-  **通过严格工具使用保证 schema 一致性**
+  **通过严格工具使用遵循您的 schema**
 
-  在您的自定义工具定义中添加 `strict: true`，以确保 Claude 的工具调用始终与您的 schema 完全匹配。请参阅[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
+  在您的自定义工具定义中添加 `strict: true`，以使 Claude 的工具调用遵循您的 schema。请参阅[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
 </Tip>
 
 每个服务器工具的页面都更详细地描述了其自身的触发边界。
@@ -823,6 +823,7 @@ Anthropic 发布架构并基于它训练 Claude。您的应用程序仍需运行
 
 | Model | Tool use system prompt tokens: auto, none | Tool use system prompt tokens: any, tool |
 | :---- | :---- | :---- |
+| Claude Opus 5.6 | 285 tokens |  |
 | Claude Opus 5.5 | 286 tokens |  |
 | Claude Opus 5 | 286 tokens | 406 tokens |
 | Claude Opus 4.8 | 290 tokens | 410 tokens |
@@ -831,6 +832,7 @@ Anthropic 发布架构并基于它训练 Claude。您的应用程序仍需运行
 | Claude Opus 4.5 | 496 tokens | 588 tokens |
 | Claude Opus 4.1 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | 313 tokens | 315 tokens |
 | Claude Opus 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | 313 tokens | 315 tokens |
+| Claude Sonnet 5.6 | 285 tokens |  |
 | Claude Sonnet 5.5 | 286 tokens |  |
 | Claude Sonnet 5 | 354 tokens | 474 tokens |
 | Claude Sonnet 4.6 | 497 tokens | 589 tokens |

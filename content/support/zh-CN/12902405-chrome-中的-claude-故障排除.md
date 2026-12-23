@@ -4,7 +4,7 @@
 
 ## 可用性
 
-Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterprise）、Chrome 侧边栏、Claude Cowork 和 Claude Code 中使用。侧边栏作为 Claude Cowork 会话运行。在 Enterprise 计划上，这需要所有者启用 Chrome 中的 Claude 和云中的 Cowork；在此之前，侧边栏使用经典体验。
+Claude in Chrome 可在付费计划（Pro、Max、Ultra、Team 和 Enterprise）、Chrome 侧边栏、Claude Cowork 和 Claude Code 中使用。侧边栏作为 Claude Cowork 会话运行。在 Enterprise 计划中，这需要所有者启用 Claude in Chrome 和云中的 Cowork；在此之前，侧边栏使用经典体验。
 
 ## 侧边栏的外观与以前不同
 
@@ -14,7 +14,7 @@ Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterpris
 
 ## 我看不到 Cowork 侧边栏
 
-如果您使用的是 Enterprise 计划，Cowork 侧边栏需要您的管理员为您的组织启用云中的 Cowork 和 Chrome 中的 Claude。请联系您的管理员，或参阅 **[Chrome 中的 Claude 管理员控制](https://support.claude.com/en/articles/13065128)**。
+如果您使用的是 Enterprise 计划，Cowork 侧边栏需要您的管理员为您的组织启用云中的 Cowork 和 Claude in Chrome。请联系您的管理员，或参阅 **[Claude in Chrome 管理员控制](https://support.claude.com/en/articles/13065128)**。
 
 ## Claude 无法看到网页
 
@@ -52,7 +52,7 @@ Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterpris
 
 - 检查您是否已为该网站授予权限（请参阅 **[Chrome 中的 Claude 权限指南](https://support.claude.com/en/articles/12902446-claude-for-chrome-permissions-guide)**）。
 
-- 该网站可能在 Claude 的默认阻止类别中（金融服务、银行、投资平台、加密货币交易所、成人内容、盗版内容）。
+- 该网站可能属于 Claude 的默认阻止类别，例如成人内容或盗版内容。
 
 - 如果您使用的是 Team 或 Enterprise 计划，您的管理员可能已限制对此网站的访问。请联系您的管理员了解更多信息。
 
@@ -60,7 +60,7 @@ Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterpris
 
 - 首先，如果 Chrome 扩展程序无法连接到 Claude Code 或 Claude Desktop，请尝试重启或更新它。
 
-- 如果 Claude in Chrome 切换在您的桌面应用 Connector 设置中未激活，请重启或更新 Claude Desktop。
+- 如果桌面应用程序 Connector 设置中的 Claude in Chrome 切换开关未激活，请重启或更新 Claude Desktop。
 
 - 如果扩展程序无法连接到 Claude Code，请重启或更新它。
 
@@ -80,9 +80,9 @@ Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterpris
 
 - **点赞/点踩** Claude 在侧边栏中的回复。
 
-- **报告可疑的提示注入**（如果 Claude 行为异常）。
+- **报告可疑的提示词注入**（如果 Claude 行为异常）。
 
-  - **发送电子邮件至 <usersafety@anthropic.com>** 以报告任何安全问题或异常行为。
+  - **发送电子邮件至 <usersafety@anthropic.com>** 报告任何安全问题。
 
 - **[联系支持](https://support.claude.com/en/articles/9015913-how-to-get-support)**以解决技术问题或账户问题。
 

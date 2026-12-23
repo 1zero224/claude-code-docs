@@ -265,7 +265,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
     -H "anthropic-user-profile-id: $PROFILE_ID" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "Hello, Claude"}
@@ -275,7 +275,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}' \
     --user-profile-id "$PROFILE_ID"
@@ -285,7 +285,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   client = anthropic.Anthropic()
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
       user_profile_id=profile_id,
@@ -298,7 +298,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   const client = new Anthropic();
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }],
     user_profile_id: profileId
@@ -312,7 +312,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }],
       UserProfileID = profileId
@@ -326,7 +326,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   client := anthropic.NewClient()
 
   message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -348,7 +348,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessage("Hello, Claude")
           .userProfileId(profileId)
@@ -365,7 +365,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   $message = $client->messages->create(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       userProfileID: $profileId,
   );
 
@@ -376,7 +376,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }],
     user_profile_id: profile_id
@@ -390,7 +390,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 
   let question = MessageParam::user("Hello, Claude");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .user_profile_id(&profile_id)
@@ -409,6 +409,7 @@ API 对 ID 的处理方式如下：
 
 * **没有 ID：** 该请求不会归属到任何终端客户。
 * **格式错误或无法识别的 ID：** Claude API 会以 `400` 拒绝该请求。请参阅[如果请求返回 `400`](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)。
+* **在对话中途切换到 `passthrough` ID 或从其切换出去：** 对话可能会丢失其较早的思考块。请参阅[如果 ID 在对话期间发生变化](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-the-id-changes-during-a-conversation)。
 
 要将某个用户配置文件的请求计费到该客户自己的 Claude 组织，请参阅 [Linked billing](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing)。
 
@@ -431,6 +432,8 @@ API 对 ID 的处理方式如下：
 * **抽查单个请求：** 在 Claude API 上，在 Claude Console 的 [**Logs（日志）**](https://platform.claude.com/messages/logs)页面中打开一个请求。如果该请求携带了用户配置文件 ID，则会将该 ID 显示为 **User profile（用户配置文件）**。该页面列出最近 30 天的 Messages API 请求，但不包括批处理、Claude Code、Claude Agent SDK 或 Claude Managed Agents 请求。
 * **寻求确认：** 向您的客户团队询问您的终端客户请求中有多大比例携带了用户配置文件 ID。
 
+如果您希望提供零数据保留，请继续阅读[向您的终端客户提供零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention)。
+
 ## 规则和特殊情况
 
 ### 凭据需要哪种角色
@@ -444,6 +447,16 @@ API 对 ID 的处理方式如下：
 要[删除该用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#delete-a-profile)，您必须先归档该工作区，而归档操作无法撤销。请参阅[如果用户配置文件附加到工作区](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-the-user-profile-is-attached-to-a-workspace)。
 
 您可以通过在[创建工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/create)或[更新工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/update)中设置 `user_profile_id` 来附加用户配置文件。
+
+### 如果 ID 在对话期间发生变化
+
+请在一个对话的每个请求中发送相同的 `passthrough` 用户配置文件 ID。在该 ID 与任何其他 ID（或不带 ID）之间切换会产生以下影响：
+
+* **思考块：** API 可能会丢弃较早的思考块，就像它处理[来自其他账户的思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)一样。Claude 随后会在没有这些推理的情况下作答。
+* **令牌计数：** 计数可能会遗漏这些思考块，因此在计数令牌时也请发送该 ID。
+* **消息线程：** 如果您使用[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)，继续该线程的请求会返回 `404` 错误。SDK 线程辅助工具随后会[在新线程中重放该对话](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#recover)。
+
+当您首次开始发送某个终端客户的 `passthrough` ID 时，其正在进行的对话中预计会出现这些影响。无论如何都请发送该 ID。
 
 ### 如果请求返回 `400`
 

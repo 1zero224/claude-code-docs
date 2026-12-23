@@ -8,7 +8,7 @@ Our best practices moved from the prompt to your setup. Here’s how to set up l
 
 ---
 
-Our best practices for Claude Code have shifted a lot this year. They used to be about [the prompt](https://claude.com/resources/articles/best-practices-for-prompt-engineering); you wanted to make sure that you were prompting the model in the right way, and giving it enough context to work with.
+Our best practices for [Claude Code](https://claude.com/product/claude-code) have shifted a lot this year. They used to be about [the prompt](https://claude.com/resources/articles/best-practices-for-prompt-engineering); you wanted to make sure that you were prompting the model in the right way, and giving it enough context to work with.
 
 Now they're a lot more about [your setup](https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more). Models have gotten really good at understanding our intent and running for hours at a time, so now you want to make sure that your long-running sessions run in a secure way and that you end up with high-quality code that passes your own verification.
 
@@ -68,7 +68,7 @@ Your CLAUDE.md file should really only include the things that Claude cannot see
 
 **What to change**
 
-1. You can start by running `/doctor prompt-audit` and going through the edits it proposes. It's worth doing this again whenever you move to a new model, since that's when your instructions get outdated.
+1. You can start by running `/doctor prompt-audit` and going through the edits it proposes. It's worth doing this again whenever you move to a new model, since that's [when your instructions get outdated](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/).
 2. For the rules you do keep, it helps to tell Claude *why*. Something like "use the auth helper in API routes, because it refreshes expired tokens" also tells it where it doesn't need that helper.
 3. A never or always in your CLAUDE.md **is still up to the model**. So if it really can't be broken, it should be a deny rule, a hook or a CI check. We'll get to all three, but you can already let Claude sort them:
 
@@ -644,7 +644,7 @@ Make sure you keep that last line. You can just ignore a nit, but Claude will go
 
 ### Decide what you review
 
-How much we still review ourselves depends on the risk. On our team it looks like this for trusted authors:
+How much we still review ourselves [depends on the risk](https://claude.dev/blog/our-prs-doubled-every-45-days/). On our team it looks like this for trusted authors:
 
 | Change                             | People who review it                                          |
 | ---------------------------------- | ------------------------------------------------------------- |

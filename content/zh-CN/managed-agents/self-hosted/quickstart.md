@@ -118,7 +118,7 @@ description: 使用 Docker Compose 在一台机器上启动自托管 Claude Mana
           ```markdown
           ---
           name: Quickstart agent
-          model: claude-opus-5-5
+          model: claude-opus-5-6
           tools:
             - type: agent_toolset_20260401
           ---
@@ -211,7 +211,20 @@ description: 使用 Docker Compose 在一台机器上启动自托管 Claude Mana
 docker compose down --remove-orphans
 ```
 
-该命令会删除容器并保留数据库。如需同时删除数据库，以及其中的所有智能体、会话和会话历史，请运行 `docker compose down --remove-orphans -v`。
+该命令会删除容器。它会保留数据库以及[存放会话文件的卷](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/sandbox-files#how-long-files-last)。
+
+### 删除数据
+
+<Warning>
+  如果您设置了自己的 Compose 项目名称，请将其导出为 `COMPOSE_PROJECT_NAME`。在以下第二条命令中，还需将 `project=` 之后的 `cma-server` 替换为该名称。否则，这些命令可能会删除另一个栈的数据。
+</Warning>
+
+如需永久清除您的智能体、会话及其文件，请先删除数据库，然后删除会话卷：
+
+```bash
+docker compose down --remove-orphans -v
+docker volume rm $(docker volume ls -q --filter label=cma-server.project=cma-server)
+```
 
 ## 故障排除
 
@@ -226,7 +239,7 @@ docker compose down --remove-orphans
 * **就绪检查返回 `not_ready`：** 在返回内容中，找到状态为 `failed` 的检查：
 
   * **`upstream`：** Claude API 拒绝了您的 Claude API 密钥。请更正 `.env` 中的 `ANTHROPIC_API_KEY`，然后在第一个终端中再次运行 `docker compose up -d`。如果您的 shell 也设置了 `ANTHROPIC_API_KEY`，Compose 会使用 shell 中的值，因此请先运行 `unset ANTHROPIC_API_KEY`。
-  * **`database`：** 要么是数据库拒绝了服务器的登录（例如因为密码错误），要么是与数据库的已打开连接中断。如需确定是哪种情况，请再次运行 `docker compose logs -f cma-server`。
+  * **`database`：** 要么是数据库拒绝了服务器的登录（例如因为密码错误），要么是与数据库的已打开连接中断。如需确定是哪种情况，请再次运行 `docker compose logs -f cma-server`。 如果日志中两者都未显示，请检查服务器能否访问数据库。
 
 * **智能体有回复，但其工具调用始终未完成：** 没有 worker 在轮询该环境。使用 `docker compose logs sandbox` 检查 worker 的日志。无法访问 Docker 守护进程套接字的 worker 会退出，并显示一条指明 `CMA_DOCKER_SOCKET` 的消息。在 `.env` 中将该变量设置为您的守护进程套接字路径，然后在第一个终端中再次运行 `docker compose up -d`。
 

@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -52,7 +54,7 @@ featureMetadata:
       -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
       -H "anthropic-version: 2026-10-21" \
       -d '{
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "messages": [
           {
@@ -82,7 +84,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -127,7 +129,7 @@ featureMetadata:
 
   feedback_text = "Great product, but the delivery was slow."
   response = client.messages.parse(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       output_format=Classification,
       messages=[{"role": "user", "content": f"Classify this feedback: {feedback_text}"}],
@@ -151,7 +153,7 @@ featureMetadata:
 
   const feedbackText = "Great product, but the delivery was slow.";
   const response = await client.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     output_config: { format: zodOutputFormat(ClassificationSchema) },
     messages: [{ role: "user", content: `Classify this feedback: ${feedbackText}` }]
@@ -167,7 +169,7 @@ featureMetadata:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = $"Classify this feedback: {feedbackText}" }],
       OutputConfig = new OutputConfig
@@ -213,7 +215,7 @@ featureMetadata:
   }
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	OutputConfig: anthropic.OutputConfigParam{
   		Format: anthropic.JSONOutputFormatParam{
@@ -260,7 +262,7 @@ featureMetadata:
       String feedbackText = "Great product, fast shipping!";
 
       StructuredMessageCreateParams<Classification> params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .outputConfig(Classification.class)
           .addUserMessage("Classify this feedback: " + feedbackText)
@@ -297,7 +299,7 @@ featureMetadata:
       messages: [
           ['role' => 'user', 'content' => "Classify this feedback: {$feedbackText}"]
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       outputConfig: ['format' => Classification::class],
   );
 
@@ -320,7 +322,7 @@ featureMetadata:
   feedback_text = "Great product, fast shipping!"
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     output_config: { format: Classification },
     messages: [
@@ -347,7 +349,7 @@ featureMetadata:
       let feedback_text = "Great product, but the delivery was slow.";
       let question = MessageParam::user(format!("Classify this feedback: {feedback_text}"));
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();
@@ -362,10 +364,10 @@ featureMetadata:
 
 <CardGroup cols={2}>
   <Card title="结构化输出 schema 规则" icon="check" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules">
-    支持的 JSON Schema 功能、属性顺序、复杂度限制和缓存。
+    支持的 JSON Schema 功能、属性顺序、复杂度限制和 schema 编译。
   </Card>
 
   <Card title="结构化输出故障排除" icon="wrench" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting">
-    修复 schema 错误以及与您的 schema 不匹配的输出。
+    修复被截断的 JSON、schema 错误以及意外的值。
   </Card>
 </CardGroup>

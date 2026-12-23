@@ -3008,6 +3008,14 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                        - `"claude-opus-5-6"`
+
+                          Powerful intelligence for coding, knowledge work, and long-running agents
+
+                        - `"claude-sonnet-5-6"`
+
+                          Efficient model for coding and agents
+
                         - `"claude-fable-5-2"`
 
                           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3859,7 +3867,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
             - `"drop_block"`
 
-        - `display: Optional[Literal["summarized", "omitted", "updates"]]`
+        - `display: Optional[Literal["summarized", "omitted", "updates", "titles"]]`
 
           Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=python#controlling-thinking-display).
 
@@ -3868,6 +3876,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
           - `"omitted"`
 
           - `"updates"`
+
+          - `"titles"`
 
       - `class BetaThinkingConfigDisabledParam`
 
@@ -3885,7 +3895,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-        - `display: Optional[Literal["summarized", "omitted", "updates"]]`
+        - `display: Optional[Literal["summarized", "omitted", "updates", "titles"]]`
 
           Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=python#controlling-thinking-display).
 
@@ -3894,6 +3904,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
           - `"omitted"`
 
           - `"updates"`
+
+          - `"titles"`
 
   - `"default"`
 
@@ -3936,6 +3948,32 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 - `output_config: Optional[BetaOutputConfigParam]`
 
   Configuration options for the model's output, such as the output format.
+
+- `resumption: Optional[BetaResumptionParam]`
+
+  With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`, and `stop_details.resumption` says whether a token continues the turn. After a refusal, the token is for another model. `{"type": "disabled"}`, the default, returns no token.
+
+  - `class BetaResumptionEnabledParam`
+
+    Pause the turn at a limit.
+
+    - `type: Literal["enabled"]`
+
+    - `token: Optional[str]`
+
+      The token in `stop_details.resumption` of the response that this request continues.
+
+  - `class BetaResumptionDisabledParam`
+
+    End the response at a limit.
+
+    - `type: Literal["disabled"]`
+
+- `server_timeout_minutes: Optional[int]`
+
+  How many minutes the server works on the request: an integer from 15 to 60. The default is 60. The value is an upper bound and is not precise. A request that is still running at the timeout ends in a `timeout_error`. With `resumption` enabled, it ends with `stop_reason: "server_timeout"` instead, unless it has no new output or the server cannot stop it cleanly. A client that enables `resumption` can set its own timeout to the same value.
+
+  minimum: 15, maximum: 60
 
 - `service_tier: Optional[Literal["auto", "standard_only"]]`
 
@@ -4357,7 +4395,11 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `user_profile_id: Optional[str]` (header parameter)
 
@@ -7129,6 +7171,14 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                     See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                    - `"claude-opus-5-6"`
+
+                      Powerful intelligence for coding, knowledge work, and long-running agents
+
+                    - `"claude-sonnet-5-6"`
+
+                      Efficient model for coding and agents
+
                     - `"claude-fable-5-2"`
 
                       Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -7683,116 +7733,130 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
     default: assistant
 
-  - `stop_details: Optional[BetaRefusalStopDetails]`
+  - `stop_details: Optional[BetaStopDetails]`
 
     Structured information about why model output stopped.
 
     This is `null` when the `stop_reason` has no additional detail to report.
 
-    - `type: Literal["refusal"]`
+    - `class BetaRefusalStopDetails`
 
-      default: refusal
+      Structured information about a refusal.
 
-    - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
+    - `class BetaPauseStopDetails`
 
-      The policy category that triggered the refusal.
+      The server paused the turn. The caller continues it by sending the request again with the response's content at the end of `messages` in an `assistant` message. That request also sends the token, or disables `resumption`.
 
-      `null` when the refusal doesn't map to a named category.
+      - `type: Literal["pause_turn"]`
 
-      - `"cyber"`
+        default: pause_turn
 
-        The request could enable cyber harm, such as malware or exploit development. Benign cybersecurity work can also trigger this category.
+      - `resumption: BetaStopDetailsResumption`
 
-      - `"bio"`
+        Whether this stop has a token.
 
-        The request could enable biological harm, such as dangerous lab methods. Beneficial life sciences work can also trigger this category.
+        - `class BetaResumptionAvailable`
 
-      - `"frontier_llm"`
+          This stop has a token.
 
-        The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
+          - `type: Literal["available"]`
 
-      - `"reasoning_extraction"`
+            default: available
 
-        The request asks the model to reproduce its internal reasoning in the response text. To get reasoning in a structured form instead, use [adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking?sdk_languages=python).
+          - `token: str`
 
-      - `"general_harms"`
+            Opaque token that continues the turn. Send the request again with the response's content at the end of `messages` in an `assistant` message, and `resumption` set to `{"type": "enabled", "token": "..."}`, using this value as the token.
 
-        The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+            Store the token and send it back unchanged, within 24 hours. It can be far larger than the rest of the response, and its size and encoding can change.
 
-      - `"cryptanalysis"`
+        - `class BetaResumptionUnavailable`
 
-        The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
+          This stop has no token.
 
-    - `explanation: Optional[str]`
+          - `type: Literal["unavailable"]`
 
-      Human-readable explanation of the refusal.
+            default: unavailable
 
-      This text is not guaranteed to be stable. `null` when no explanation is available for the category.
+    - `class BetaMaxTokensStopDetails`
 
-    - `fallback_credit_token: Optional[str]`
+      The response reached `max_tokens`.
 
-      Opaque code that refunds the cache-miss cost when retrying this refused
-      request on the fallback model. Pass it as `fallback_credit_token` on the
-      retry request. Expires 5 minutes after the refusal.
+      - `type: Literal["max_tokens"]`
 
-      The retry is sent either with the same request body (`system`, `messages`,
-      `tools`, and other render-shaping fields), or with the same body plus one
-      appended `assistant` message whose content is the partial text (with any
-      trailing whitespace stripped from the final text block) and paired
-      server-tool blocks from this refusal — which also authorizes that
-      appended turn as an assistant-prefill continuation on models that otherwise
-      disallow prefill. A token minted mid-server-tool-loop whose partial content
-      was continuable may only be redeemed the second way — if a same-body retry
-      is rejected with a 400 saying the token must be redeemed by continuing the
-      partial response, retry the second way instead. Either way: same workspace,
-      same platform; a mismatch is a 400. Resending a token for an already-warm
-      prefix is permitted but yields no additional credit.
+        default: max_tokens
 
-      `null` when the refused model isn't eligible for a fallback credit.
+      - `resumption: BetaStopDetailsResumption`
 
-    - `fallback_has_prefill_claim: Optional[bool]`
+        Whether this stop has a token.
 
-      Whether the accompanying `fallback_credit_token` may be redeemed with the
-      appended-assistant retry form. Only set when `fallback_credit_token` is
-      present.
+    - `class BetaServerTimeoutStopDetails`
 
-      `true`: retry by resending the same request body plus one appended
-      `assistant` message whose content is this response's `content` with any
-      trailing whitespace stripped from the final text block and unpaired
-      `tool_use` blocks omitted (the same appended-turn shape described on
-      `fallback_credit_token`), with the token attached. `false`: retry by
-      resending the original request body unchanged, with the token attached —
-      the appended-assistant form is not available for this refusal (no
-      continuable partial content, or the request uses `output_format` or a
-      `tool_choice` that forces tool use). One exception: when the request used
-      `output_format` or a forced `tool_choice` and the refusal arrived after
-      server tools (including MCP connector tools) had already executed, the
-      token may not be redeemable by either retry form; if the exact-body retry
-      is then rejected with a 400 saying the token must be redeemed by
-      continuing the partial response, discard the token and retry without it.
+      The response reached the server timeout.
 
-      Advisory: if an appended-assistant retry is rejected with a 400 despite
-      `true`, fall back to resending the original request body with the token.
+      - `type: Literal["server_timeout"]`
 
-    - `recommended_model: Optional[str]`
+        default: server_timeout
 
-      The server's suggested retry target for this refusal. Populated when a fallback attempt could not be made (the fallback model's rate limit was exhausted, or it was overloaded); names the fallback model the caller can retry directly. Null otherwise.
+      - `resumption: BetaStopDetailsResumption`
+
+        Whether this stop has a token.
+
+    - `class BetaEndTurnStopDetails`
+
+      The model reached a natural stopping point.
+
+      - `type: Literal["end_turn"]`
+
+        default: end_turn
+
+    - `class BetaToolUseStopDetails`
+
+      The model called one or more tools.
+
+      - `type: Literal["tool_use"]`
+
+        default: tool_use
+
+    - `class BetaStopSequenceStopDetails`
+
+      The model wrote a stop sequence.
+
+      - `type: Literal["stop_sequence"]`
+
+        default: stop_sequence
+
+    - `class BetaCompactionStopDetails`
+
+      The server compacted the conversation.
+
+      - `type: Literal["compaction"]`
+
+        default: compaction
+
+    - `class BetaModelContextWindowExceededStopDetails`
+
+      The turn filled the model's context window.
+
+      - `type: Literal["model_context_window_exceeded"]`
+
+        default: model_context_window_exceeded
 
   - `stop_reason: Optional[BetaStopReason]`
 
-    The reason that we stopped.
+    The reason the response stopped.
 
-    This may be one the following values:
+    Possible values:
 
-    * `"end_turn"`: the model reached a natural stopping point
-    * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-    * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-    * `"tool_use"`: the model invoked one or more tools
-    * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-    * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-    * `"model_context_window_exceeded"`: we exceeded the model's context window
+    * `"end_turn"`: The model reached a natural stopping point.
+    * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+    * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+    * `"tool_use"`: The model called one or more tools.
+    * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+    * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+    * `"model_context_window_exceeded"`: The model reached its context window limit.
+    * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-    In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+    This value is null only in the `message_start` event of a streaming response.
 
     - `"end_turn"`
 
@@ -7804,11 +7868,15 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
     - `"pause_turn"`
 
+    - `"server_timeout"`
+
     - `"compaction"`
 
     - `"refusal"`
 
     - `"model_context_window_exceeded"`
+
+    - `"schema_enforcement_failed"`
 
   - `stop_sequence: Optional[str]`
 
@@ -8191,6 +8259,102 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       - `"fast"`
 
+  - `incomplete_content: Optional[List[BetaIncompleteContentBlock]]`
+
+    The block that was left out of `content` because the response stopped before the block finished. `[]` when no block was left out or the block is not shown, and in `message_start`: a streaming client builds the list from the block that closes with `incomplete: true`. Do not send an item back in a request.
+
+    - `class BetaIncompleteTextBlock`
+
+      - `type: Literal["incomplete_text"]`
+
+        default: incomplete_text
+
+      - `citations: Optional[List[BetaTextCitation]]`
+
+        - `class BetaCitationCharLocation`
+
+        - `class BetaCitationPageLocation`
+
+        - `class BetaCitationContentBlockLocation`
+
+        - `class BetaCitationsWebSearchResultLocation`
+
+        - `class BetaCitationSearchResultLocation`
+
+      - `text: str`
+
+    - `class BetaIncompleteThinkingBlock`
+
+      - `type: Literal["incomplete_thinking"]`
+
+        default: incomplete_thinking
+
+      - `thinking: str`
+
+    - `class BetaIncompleteToolUseBlock`
+
+      - `type: Literal["incomplete_tool_use"]`
+
+        default: incomplete_tool_use
+
+      - `name: str`
+
+      - `partial_json: str`
+
+        The input so far. It can be empty, and it can be invalid JSON.
+
+      - `tool_use_id: str`
+
+      - `toolset_name: Optional[str]`
+
+      - `caller: Optional[BetaToolUseCaller]`
+
+        Which party invoked the tool call: the model directly, or a server tool on its behalf.
+
+        - `class BetaDirectCaller`
+
+          Tool invocation directly from the model.
+
+        - `class BetaServerToolCaller`
+
+          Tool invocation generated by a server-side tool.
+
+        - `class BetaServerToolCaller20260120`
+
+    - `class BetaIncompleteServerToolUseBlock`
+
+      - `type: Literal["incomplete_server_tool_use"]`
+
+        default: incomplete_server_tool_use
+
+      - `name: str`
+
+      - `partial_json: str`
+
+        The input so far. It can be empty, and it can be invalid JSON.
+
+      - `tool_use_id: str`
+
+      - `caller: Optional[BetaToolUseCaller]`
+
+        Which party invoked the tool call: the model directly, or a server tool on its behalf.
+
+    - `class BetaIncompleteMCPToolUseBlock`
+
+      - `type: Literal["incomplete_mcp_tool_use"]`
+
+        default: incomplete_mcp_tool_use
+
+      - `name: str`
+
+      - `partial_json: str`
+
+        The input so far. It can be empty, and it can be invalid JSON.
+
+      - `server_name: str`
+
+      - `tool_use_id: str`
+
   - `input_transformations: Optional[List[BetaInputTransformation]]`
 
     Changes the API made to the request's input before showing it to the model,
@@ -8315,7 +8479,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         This will be non-null if a container tool (e.g. code execution) was used.
 
-      - `stop_details: Optional[BetaRefusalStopDetails]`
+      - `stop_details: Optional[BetaStopDetails]`
 
         Structured information about why model output stopped.
 
@@ -8577,6 +8741,10 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
     - `index: int`
 
+    - `replayed: Optional[bool]`
+
+      `true` when the response that returned the token already showed this output.
+
   - `class BetaRawContentBlockStopEvent`
 
     - `type: Literal["content_block_stop"]`
@@ -8584,6 +8752,10 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
       default: content_block_stop
 
     - `index: int`
+
+    - `incomplete: Optional[bool]`
+
+      `true` when the block is left out of `content`, because the response stopped or a fallback model took over before the block was complete. A `fallback` block that follows has the same `index`. Do not run an incomplete `tool_use` block, or parse the input of an incomplete `tool_use`, `server_tool_use` or `mcp_tool_use` block. `false` when the block is in `content`.
 
 ## Errors
 
@@ -8869,7 +9041,7 @@ print(beta_message.id)
         "cache_creation_input_tokens": 0,
         "cache_read_input_tokens": 0,
         "input_tokens": 0,
-        "model": "claude-fable-5-2",
+        "model": "claude-opus-5-6",
         "output_tokens": 0,
         "type": "message"
       }
@@ -8904,6 +9076,82 @@ beta_message = client.beta.messages.create(
         }
     ],
     model="anthropic.claude-opus-5-5",
+)
+print(beta_message.id)
+```
+
+## Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_message = client.beta.messages.create(
+    max_tokens=1024,
+    messages=[
+        {
+            "content": "Hello, world",
+            "role": "user",
+        }
+    ],
+    model="claude-opus-5-5",
+)
+print(beta_message.id)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_message = client.beta.messages.create(
+    max_tokens=1024,
+    messages=[
+        {
+            "content": "Hello, world",
+            "role": "user",
+        }
+    ],
+    model="claude-opus-5-5",
+)
+print(beta_message.id)
+```
+
+## Example (Microsoft Foundry)
+
+```python
+from anthropic import AnthropicFoundry
+
+client = AnthropicFoundry()
+beta_message = client.beta.messages.create(
+    max_tokens=1024,
+    messages=[
+        {
+            "content": "Hello, world",
+            "role": "user",
+        }
+    ],
+    model="claude-opus-5-5",
+)
+print(beta_message.id)
+```
+
+## Example (Google Cloud, Google managed)
+
+```python
+from anthropic import AnthropicVertex
+
+client = AnthropicVertex(region="global")
+beta_message = client.beta.messages.create(
+    max_tokens=1024,
+    messages=[
+        {
+            "content": "Hello, world",
+            "role": "user",
+        }
+    ],
+    model="claude-opus-5-5",
 )
 print(beta_message.id)
 ```

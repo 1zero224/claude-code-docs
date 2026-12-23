@@ -264,7 +264,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
       -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
       -H "anthropic-version: 2026-10-21" \
       -d '{
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 16000,
         "container": {
           "skills": [{"type": "anthropic", "skill_id": "pptx", "version": "latest"}]
@@ -287,7 +287,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
       -H "x-api-key: $ANTHROPIC_API_KEY" \
       -H "anthropic-version: 2026-10-21" \
       -d '{
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 16000,
         "container": {
           "skills": [{"type": "anthropic", "skill_id": "pptx", "version": "latest"}]
@@ -303,7 +303,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   ```bash CLI
   # 使用 PowerPoint Skill 创建消息
   response=$(ant messages create --format json <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   container:
     skills:
@@ -323,7 +323,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   ```python Python
   # 使用 PowerPoint Skill 创建消息
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       container={
           "skills": [{"type": "anthropic", "skill_id": "pptx", "version": "latest"}]
@@ -343,7 +343,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   ```typescript TypeScript
   // 使用 PowerPoint Skill 创建消息
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     container: {
       skills: [{ type: "anthropic", skill_id: "pptx", version: "latest" }]
@@ -364,7 +364,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   // 使用 PowerPoint Skill 创建消息
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 16000,
       Container = new ContainerParams
       {
@@ -394,7 +394,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   ```go Go
   // 使用 PowerPoint Skill 创建消息
   response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -427,7 +427,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   // 使用 PowerPoint Skill 创建消息
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(16000)
           .container(
               ContainerParams.builder()
@@ -454,7 +454,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   ```php PHP
   // 使用 PowerPoint Skill 创建消息
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 16000,
       container: [
           'skills' => [['type' => 'anthropic', 'skillID' => 'pptx', 'version' => 'latest']],
@@ -474,7 +474,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   ```ruby Ruby
   # 使用 PowerPoint Skill 创建消息
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16_000,
     container: {
       skills: [{type: "anthropic", skill_id: "pptx", version: "latest"}]
@@ -497,7 +497,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
       ContainerParams::new().add_skill(SkillParams::anthropic("pptx").version("latest"));
   let question = MessageParam::user("Create a presentation about renewable energy with 5 slides");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(16000)
       .messages([question])
       .container(container)
@@ -833,7 +833,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "xlsx", "version": "latest"}]
@@ -853,7 +853,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "xlsx", "version": "latest"}]
@@ -867,7 +867,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   container:
     skills:
@@ -885,7 +885,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```python Python
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       container={
           "skills": [{"type": "anthropic", "skill_id": "xlsx", "version": "latest"}]
@@ -902,7 +902,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```typescript TypeScript
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     container: {
       skills: [{ type: "anthropic", skill_id: "xlsx", version: "latest" }]
@@ -921,7 +921,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   var response = await client.Messages.Create(
       new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 16000,
           Container = new ContainerParams
           {
@@ -949,7 +949,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```go Go
   response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -979,7 +979,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   ```java Java
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(CLAUDE_OPUS_5_5)
+          .model(CLAUDE_OPUS_5_6)
           .maxTokens(16000)
           .container(
               ContainerParams.builder()
@@ -1001,7 +1001,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```php PHP
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 16000,
       container: [
           'skills' => [
@@ -1020,7 +1020,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```ruby Ruby
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16_000,
     container: {
       skills: [{type: "anthropic", skill_id: "xlsx", version: "latest"}]
@@ -1041,7 +1041,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   let question =
       MessageParam::user("Create a quarterly sales tracking spreadsheet with sample data");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(16000)
       .messages([question])
       .container(container)
@@ -1062,7 +1062,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "docx", "version": "latest"}]
@@ -1082,7 +1082,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "docx", "version": "latest"}]
@@ -1096,7 +1096,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   container:
     skills:
@@ -1114,7 +1114,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```python Python
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       container={
           "skills": [{"type": "anthropic", "skill_id": "docx", "version": "latest"}]
@@ -1131,7 +1131,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```typescript TypeScript
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     container: {
       skills: [{ type: "anthropic", skill_id: "docx", version: "latest" }]
@@ -1150,7 +1150,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   var response = await client.Messages.Create(
       new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 16000,
           Container = new ContainerParams
           {
@@ -1178,7 +1178,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```go Go
   response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -1208,7 +1208,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   ```java Java
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(CLAUDE_OPUS_5_5)
+          .model(CLAUDE_OPUS_5_6)
           .maxTokens(16000)
           .container(
               ContainerParams.builder()
@@ -1230,7 +1230,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```php PHP
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 16000,
       container: [
           'skills' => [
@@ -1249,7 +1249,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```ruby Ruby
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16_000,
     container: {
       skills: [{type: "anthropic", skill_id: "docx", version: "latest"}]
@@ -1269,7 +1269,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
       ContainerParams::new().add_skill(SkillParams::anthropic("docx").version("latest"));
   let question = MessageParam::user("Write a 2-page report on the benefits of renewable energy");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(16000)
       .messages([question])
       .container(container)
@@ -1290,7 +1290,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "pdf", "version": "latest"}]
@@ -1310,7 +1310,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "pdf", "version": "latest"}]
@@ -1324,7 +1324,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   container:
     skills:
@@ -1342,7 +1342,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```python Python
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       container={
           "skills": [{"type": "anthropic", "skill_id": "pdf", "version": "latest"}]
@@ -1359,7 +1359,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```typescript TypeScript
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     container: {
       skills: [{ type: "anthropic", skill_id: "pdf", version: "latest" }]
@@ -1378,7 +1378,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   var response = await client.Messages.Create(
       new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 16000,
           Container = new ContainerParams
           {
@@ -1400,7 +1400,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```go Go
   response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -1430,7 +1430,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   ```java Java
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(CLAUDE_OPUS_5_5)
+          .model(CLAUDE_OPUS_5_6)
           .maxTokens(16000)
           .container(
               ContainerParams.builder()
@@ -1452,7 +1452,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```php PHP
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 16000,
       container: [
           'skills' => [
@@ -1471,7 +1471,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 
   ```ruby Ruby
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16_000,
     container: {
       skills: [{type: "anthropic", skill_id: "pdf", version: "latest"}]
@@ -1491,7 +1491,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
       ContainerParams::new().add_skill(SkillParams::anthropic("pdf").version("latest"));
   let question = MessageParam::user("Generate a PDF invoice template");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(16000)
       .messages([question])
       .container(container)

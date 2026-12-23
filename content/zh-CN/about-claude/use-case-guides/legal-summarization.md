@@ -168,9 +168,9 @@ description: 本指南介绍如何利用 Claude 先进的自然语言处理能�
 
 ### 选择合适的 Claude 模型
 
-法律摘要必须准确，因此请从 Claude Opus 5.5 开始。如果您的文档规模或数量使成本成为问题，请尝试使用较小的模型，例如 Claude Haiku 5.5。
+法律摘要必须准确，因此请从 Claude Opus 5.6 开始。如果您的文档规模或数量使成本成为问题，请尝试使用较小的模型，例如 Claude Haiku 5.5。
 
-下表估算了对 1,000 份转租协议（每份 300,000 个字符）进行摘要的成本。
+下表估算了对 1,000 份转租协议（每份 300,000 个字符）进行摘要的成本。对于 Claude Opus 5.6，请以 Claude Opus 5.5 列作为参考。价格相同，但令牌数可能有所不同。
 
 | 估算项 | Claude Opus 5.5 | Claude Haiku 5.5 |
 | ----- | ----- | ----- |
@@ -495,7 +495,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
 
 
   def summarize_document(
-      text, details_to_extract, model="claude-opus-5-5", max_tokens=16000
+      text, details_to_extract, model="claude-opus-5-6", max_tokens=16000
   ):
       # 格式化待提取的详细信息，以放入提示的上下文中
       details_to_extract_str = "\n".join(details_to_extract)
@@ -541,7 +541,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
   async function summarizeDocument(
     text: string,
     detailsToExtract: string[],
-    model: Anthropic.Model = "claude-opus-5-5",
+    model: Anthropic.Model = "claude-opus-5-6",
     maxTokens = 16000
   ): Promise<string> {
     // 格式化要提取的详细信息，以放入提示的上下文中
@@ -591,7 +591,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
   async Task<string> SummarizeDocument(
       string text,
       IReadOnlyList<string> detailsToExtract,
-      Model model = Model.ClaudeOpus5_5,
+      Model model = Model.ClaudeOpus5_6,
       long maxTokens = 16000
   )
   {
@@ -691,7 +691,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
 
   // printSubleaseSummary 总结转租协议并打印摘要。
   func printSubleaseSummary() {
-  	subleaseSummary := summarizeDocument(documentText, detailsToExtract, anthropic.ModelClaudeOpus5_5, 16000)
+  	subleaseSummary := summarizeDocument(documentText, detailsToExtract, anthropic.ModelClaudeOpus5_6, 16000)
   	fmt.Println(subleaseSummary)
   }
   ```
@@ -740,7 +740,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
 
   void printSubleaseSummary() {
       String subleaseSummary = summarizeDocument(
-          documentText, detailsToExtract, Model.CLAUDE_OPUS_5_5, 16000);
+          documentText, detailsToExtract, Model.CLAUDE_OPUS_5_6, 16000);
       IO.println(subleaseSummary);
   }
   ```
@@ -752,7 +752,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
   $summarizeDocument = function (
       string $text,
       array $detailsToExtract,
-      Model $model = Model::CLAUDE_OPUS_5_5,
+      Model $model = Model::CLAUDE_OPUS_5_6,
       int $maxTokens = 16000,
   ) use ($client): string {
       // 格式化要提取的详细信息，以放入提示的上下文中
@@ -798,7 +798,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
   # 初始化 Anthropic 客户端
   CLIENT = Anthropic::Client.new
 
-  def summarize_document(text, details_to_extract, model: Anthropic::Model::CLAUDE_OPUS_5_5, max_tokens: 16_000)
+  def summarize_document(text, details_to_extract, model: Anthropic::Model::CLAUDE_OPUS_5_6, max_tokens: 16_000)
     # 格式化要提取的详细信息，以便放入提示的上下文中
     details_to_extract_str = details_to_extract.join("\n")
 
@@ -867,7 +867,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
                     accurate and detailed summaries of sublease agreements.";
       let question = MessageParam::user(prompt);
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(16_000)
           .messages([question])
           .system(system)
@@ -955,7 +955,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
 
 
   def summarize_long_document(
-      text, details_to_extract, model="claude-opus-5-5", max_tokens=16000
+      text, details_to_extract, model="claude-opus-5-6", max_tokens=16000
   ):
       # 格式化待提取的详细信息，以放入提示的上下文中
       details_to_extract_str = "\n".join(details_to_extract)
@@ -1016,7 +1016,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
   async function summarizeLongDocument(
     text: string,
     detailsToExtract: string[],
-    model: Anthropic.Model = "claude-opus-5-5",
+    model: Anthropic.Model = "claude-opus-5-6",
     maxTokens = 16000
   ): Promise<string> {
     // 格式化要提取的详细信息，以放入提示的上下文中
@@ -1075,7 +1075,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
   async Task<string> SummarizeLongDocument(
       string text,
       IReadOnlyList<string> detailsToExtract,
-      Model model = Model.ClaudeOpus5_5,
+      Model model = Model.ClaudeOpus5_6,
       long maxTokens = 16000
   )
   {
@@ -1200,7 +1200,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
 
   // printLongSummary 逐块总结转租协议并打印合并后的摘要。
   func printLongSummary() {
-  	longSummary := summarizeLongDocument(documentText, detailsToExtract, anthropic.ModelClaudeOpus5_5, 16000)
+  	longSummary := summarizeLongDocument(documentText, detailsToExtract, anthropic.ModelClaudeOpus5_6, 16000)
   	fmt.Println(longSummary)
   }
   ```
@@ -1260,7 +1260,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
 
   void printLongSummary() {
       String longSummary = summarizeLongDocument(
-          documentText, detailsToExtract, Model.CLAUDE_OPUS_5_5, 16000);
+          documentText, detailsToExtract, Model.CLAUDE_OPUS_5_6, 16000);
       IO.println(longSummary);
   }
   ```
@@ -1271,7 +1271,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
   $summarizeLongDocument = function (
       string $text,
       array $detailsToExtract,
-      Model $model = Model::CLAUDE_OPUS_5_5,
+      Model $model = Model::CLAUDE_OPUS_5_6,
       int $maxTokens = 16000,
   ) use ($client, $chunkText, $summarizeDocument): string {
       // 格式化要提取的详细信息，以放入提示的上下文中
@@ -1328,7 +1328,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
     text.chars.each_slice(chunk_size).map(&:join)
   end
 
-  def summarize_long_document(text, details_to_extract, model: Anthropic::Model::CLAUDE_OPUS_5_5, max_tokens: 16_000)
+  def summarize_long_document(text, details_to_extract, model: Anthropic::Model::CLAUDE_OPUS_5_6, max_tokens: 16_000)
     # 格式化要提取的详细信息，以便放入提示的上下文中
     details_to_extract_str = details_to_extract.join("\n")
 
@@ -1416,7 +1416,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
 
       let question = MessageParam::user(final_summary_prompt);
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(16_000)
           .messages([question])
           .system("You are a legal expert that summarizes notes on one document.")

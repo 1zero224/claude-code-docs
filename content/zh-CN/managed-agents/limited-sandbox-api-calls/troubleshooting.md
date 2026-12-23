@@ -26,7 +26,7 @@ featureMetadata:
 
 ## Messages API 请求无法兑换回退抵扣
 
-将调用移出沙箱。收到 400 回退抵扣错误后，您也可以不使用该抵扣进行重试。有关重试步骤，请参阅回退抵扣页面上的[当重试被拒绝时](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#when-a-retry-is-rejected)。Claude Code 和 Claude Agent SDK 会自动为您在不使用该抵扣的情况下重试。
+将调用移出沙箱。收到 400 回退抵扣错误后，您也可以不使用该抵扣进行重试。有关重试步骤，请参阅[从被拒绝的回退抵扣重试中恢复](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/examples/recovering-from-a-rejected-fallback-credit-retry)。Claude Code 和 Claude Agent SDK 会自动为您在不使用该抵扣的情况下重试。
 
 在[尽力模式](https://platform.claude.com/docs/zh-CN/api/beta/messages#beta_fallback_credit_token_param.mode)下，API 不会返回此 400 错误，并且不附加 assistant 消息的重试将按正常价格运行。
 

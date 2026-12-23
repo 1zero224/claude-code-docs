@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -527,7 +529,7 @@ featureMetadata:
       "agent": {
         "type": "agent_with_overrides",
         "id": "'"$AGENT_ID"'",
-        "model": {"id": "claude-sonnet-5-5"},
+        "model": {"id": "claude-sonnet-5-6"},
         "system": null
       },
       "environment_id": "'"$ENVIRONMENT_ID"'"
@@ -540,7 +542,7 @@ featureMetadata:
     type: agent_with_overrides
     id: $AGENT_ID
     model:
-      id: claude-sonnet-5-5
+      id: claude-sonnet-5-6
     system: null
   environment_id: $ENVIRONMENT_ID
   YAML
@@ -551,7 +553,7 @@ featureMetadata:
       agent={
           "type": "agent_with_overrides",
           "id": agent.id,
-          "model": {"id": "claude-sonnet-5-5"},
+          "model": {"id": "claude-sonnet-5-6"},
           "system": None,  # clear the agent's system prompt for this session
       },
       environment_id=environment.id,
@@ -566,7 +568,7 @@ featureMetadata:
     agent: {
       type: "agent_with_overrides",
       id: agent.id,
-      model: { id: "claude-sonnet-5-5" },
+      model: { id: "claude-sonnet-5-6" },
       system: null // clear the agent's system prompt for this session
     },
     environment_id: environment.id
@@ -584,7 +586,7 @@ featureMetadata:
           ID = agent.ID,
           Model = new BetaManagedAgentsModelConfigParams
           {
-              ID = BetaManagedAgentsModel.ClaudeSonnet5_5,
+              ID = BetaManagedAgentsModel.ClaudeSonnet5_6,
           },
           System = null, // clear the agent's system prompt for this session
       },
@@ -601,7 +603,7 @@ featureMetadata:
   		OfBetaManagedAgentsAgentWithOverrides: &anthropic.BetaManagedAgentsAgentWithOverridesParams{
   			ID: agent.ID,
   			Model: anthropic.BetaManagedAgentsModelConfigParams{
-  				ID: anthropic.BetaManagedAgentsModelClaudeSonnet5_5,
+  				ID: anthropic.BetaManagedAgentsModelClaudeSonnet5_6,
   			},
   			// 为此会话清除 agent 的系统提示。
   			System: param.Null[string](),
@@ -622,7 +624,7 @@ featureMetadata:
       .agent(BetaManagedAgentsAgentWithOverridesParams.builder()
           .id(agent.id())
           .model(BetaManagedAgentsModelConfigParams.builder()
-              .id(BetaManagedAgentsModel.CLAUDE_SONNET_5_5)
+              .id(BetaManagedAgentsModel.CLAUDE_SONNET_5_6)
               .build())
           .system((String) null) // clear the agent's system prompt for this session
           .build())
@@ -636,7 +638,7 @@ featureMetadata:
   ```php PHP
   $overrides = BetaManagedAgentsAgentWithOverridesParams::with(
       id: $agent->id,
-      model: ['id' => BetaManagedAgentsModel::CLAUDE_SONNET_5_5],
+      model: ['id' => BetaManagedAgentsModel::CLAUDE_SONNET_5_6],
   );
   // 清除此会话的系统提示。此处必须使用数组访问：
   // create() 会从原始数组中移除 null，而 ::with() 将 null 参数视为省略。
@@ -658,7 +660,7 @@ featureMetadata:
     agent: Anthropic::Beta::BetaManagedAgentsAgentWithOverridesParams.new(
       type: :agent_with_overrides,
       id: agent.id,
-      model: {id: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_SONNET_5_5},
+      model: {id: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_SONNET_5_6},
       system_: nil
     ),
     environment_id: environment.id
@@ -670,7 +672,7 @@ featureMetadata:
 
   ```rust Rust
   let model =
-      BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeSonnet5_5);
+      BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeSonnet5_6);
   let overrides = BetaManagedAgentsAgentWithOverridesParams::new(&agent.id)
       .model(model)
       .system(Nullable::Null); // clear the agent's system prompt for this session
@@ -704,7 +706,7 @@ featureMetadata:
       "agent": {
         "type": "agent_with_overrides",
         "id": "'"$AGENT_ID"'",
-        "model": {"id": "claude-opus-5-5", "inference_geo": "us"}
+        "model": {"id": "claude-opus-5-6", "inference_geo": "us"}
       },
       "environment_id": "'"$ENVIRONMENT_ID"'"
     }'
@@ -717,7 +719,7 @@ featureMetadata:
     type: agent_with_overrides
     id: $AGENT_ID
     model:
-      id: claude-opus-5-5
+      id: claude-opus-5-6
       inference_geo: us
   environment_id: $ENVIRONMENT_ID
   YAML
@@ -729,7 +731,7 @@ featureMetadata:
           "type": "agent_with_overrides",
           "id": agent.id,
           # 完整替换智能体的 `model`：重新声明 `id`，添加 `inference_geo` 以固定。
-          "model": {"id": "claude-opus-5-5", "inference_geo": "us"},
+          "model": {"id": "claude-opus-5-6", "inference_geo": "us"},
       },
       environment_id=environment.id,
   )
@@ -742,7 +744,7 @@ featureMetadata:
       type: "agent_with_overrides",
       id: agent.id,
       // 完整替换智能体的 `model`：重新声明 `id`，添加 `inference_geo` 以固定。
-      model: { id: "claude-opus-5-5", inference_geo: "us" }
+      model: { id: "claude-opus-5-6", inference_geo: "us" }
     },
     environment_id: environment.id
   });
@@ -758,7 +760,7 @@ featureMetadata:
           // 完整替换智能体的 `model`：重新声明 `id`，添加 `inference_geo` 以固定。
           Model = new BetaManagedAgentsModelConfigParams
           {
-              ID = BetaManagedAgentsModel.ClaudeOpus5_5,
+              ID = BetaManagedAgentsModel.ClaudeOpus5_6,
               InferenceGeo = "us",
           },
       },
@@ -774,7 +776,7 @@ featureMetadata:
   			ID: agent.ID,
   			// 完整替换智能体的 `model`：重新声明 `id`，添加 `inference_geo` 以固定。
   			Model: anthropic.BetaManagedAgentsModelConfigParams{
-  				ID:           anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  				ID:           anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   				InferenceGeo: anthropic.String("us"),
   			},
   		},
@@ -793,7 +795,7 @@ featureMetadata:
           .id(agent.id())
           // 完整替换智能体的 `model`：重新声明 `id`，并添加 `inference_geo` 以固定。
           .model(BetaManagedAgentsModelConfigParams.builder()
-              .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+              .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
               .inferenceGeo("us")
               .build())
           .build())
@@ -808,7 +810,7 @@ featureMetadata:
           id: $agent->id,
           // 完整替换智能体的 `model`：重新声明 `id`，并添加 `inference_geo` 以固定。
           model: BetaManagedAgentsModelConfigParams::with(
-              id: 'claude-opus-5-5',
+              id: 'claude-opus-5-6',
               inferenceGeo: 'us',
           ),
       ),
@@ -823,7 +825,7 @@ featureMetadata:
       type: :agent_with_overrides,
       id: agent.id,
       # 完整替换智能体的 `model`：重新声明 `id`，并添加 `inference_geo` 以固定。
-      model: {id: "claude-opus-5-5", inference_geo: "us"}
+      model: {id: "claude-opus-5-6", inference_geo: "us"}
     },
     environment_id: environment.id
   )
@@ -832,7 +834,7 @@ featureMetadata:
 
   ```rust Rust
   // 完整替换 agent 的 `model`：需重新指定 `id`，并添加 `inference_geo` 以固定推理地域。
-  let model = BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeOpus5_5)
+  let model = BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeOpus5_6)
       .inference_geo("us");
   let params = SessionCreateParams::builder()
       .agent(BetaManagedAgentsAgentWithOverridesParams::new(&agent.id).model(model))

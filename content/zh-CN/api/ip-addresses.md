@@ -17,6 +17,8 @@ description: Anthropic 服务对出站和入站连接均使用固定 IP 地址�
 
 Anthropic 从这些固定 IP 地址向您的系统发送请求（例如，向您的 MCP 服务器发起工具调用）。对于您的网络而言，这些请求属于传入流量。仅当您的防火墙或 IP 允许列表限制来自 Anthropic 服务（例如 MCP 连接器）的连接时，才需要允许这些地址。否则，您无需进行任何更改。
 
+如需允许从您的网络连接到 Claude API、Claude Console 或 claude.ai，请改为参阅[入站 IP 地址](https://platform.claude.com/docs/zh-CN/api/ip-addresses#inbound-ip-addresses)。
+
 所有 Anthropic 客户共享这些出站地址。来自这些地址的请求仅表明它经由 Anthropic 发出，而不能表明是哪个客户发送的，因此请勿将它们用作您唯一的访问控制手段。
 
 在 Claude Platform on AWS 上，[OpenTelemetry 追踪数据投递](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-and-health)来自其他地址，这些地址可能会发生变化。
@@ -27,6 +29,8 @@ Anthropic 从这些固定 IP 地址向您的系统发送请求（例如，向您
 160.79.104.0/21
 153.61.208.0/20
 ```
+
+请勿通过 TLS 指纹（例如 JA3 或 JA4）来识别这些请求。Anthropic 一方的软件更新可能随时改变该指纹。
 
 ### 各类流量使用的范围
 

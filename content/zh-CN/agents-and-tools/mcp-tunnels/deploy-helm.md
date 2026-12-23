@@ -19,9 +19,9 @@ Anthropic Helm chart 将[隧道栈](https://platform.claude.com/docs/zh-CN/agent
 * **chart 向 Tunnels API 进行身份验证的方式。**
 
   * **[程序化访问](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#credential-provisioning)（推荐）。**[设置组件](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)通过 Workload Identity Federation（工作负载身份联合）进行身份验证，获取隧道令牌，生成 CA，将其注册到 Anthropic，并将所有内容存储在 Secret 中。您需要一个作用域为 `workspace:manage_tunnels` 的联合规则。
-  * **[手动](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#credential-provisioning)。** 跳过编程访问。您需要[从 Console 获取隧道令牌](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#get-the-connection-details)，自行生成 CA 和服务器证书，[在 Console 中注册 CA](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#add-a-ca-certificate)，并将凭据作为 Secret 提供给集群。
+  * **[手动](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#credential-provisioning)。** 跳过程序化访问。您需要[从 Console 获取隧道令牌](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#get-the-connection-details)，自行生成 CA 和服务器证书，[在 Console 中注册 CA](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#add-a-ca-certificate)，并将凭据作为 Secret 提供给集群。
 
-* **一个 Kubernetes 集群**，您可以使用 `helm` 和 `kubectl` 向其部署。**不使用编程访问**选项卡还会用到 `openssl`（1.1.1 或更高版本）。
+* **一个 Kubernetes 集群**，您可以使用 `helm` 和 `kubectl` 向其部署。**不使用程序化访问**选项卡还会用到 `openssl`（1.1.1 或更高版本）。
 
 * 从集群到 `api.anthropic.com`（443 TCP）和[隧道边缘](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)（7844 TCP 和 UDP）的**出站网络连接**。请参阅完整的[网络要求](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#network-requirements)。
 
@@ -94,7 +94,7 @@ EOF
 ## 安装
 
 <Tabs>
-  <Tab title="使用编程访问">
+  <Tab title="使用程序化访问">
     设置组件通过您的联合规则交换集群的投射 ServiceAccount 令牌，获取隧道令牌，生成 CA 和服务器证书，并将 CA 注册到 Anthropic。每日运行的 CronJob 会根据需要续订服务器证书，因此您无需手动处理任何密钥。
 
     <Steps>
@@ -201,7 +201,7 @@ EOF
     </Steps>
   </Tab>
 
-  <Tab title="不使用编程访问">
+  <Tab title="不使用程序化访问">
     在此模式下（`setup.enabled: false`），chart 不进行任何 API 调用；设置组件不会运行，也没有 cert-renew CronJob。如果您不想设置工作负载身份联合，请使用此方式。
 
     <Steps>
@@ -328,7 +328,7 @@ EOF
 
 ## 验证部署
 
-从 Anthropic 一侧进行端到端验证：在 Managed Agent 会话或 Messages API 请求中使用 `https://<route>.<your-tunnel-domain>/<path>`，其中 `<route>` 是 `gateway.config.routes` 中的一个键，`<path>` 是上游 MCP 服务器提供服务的路径。使用[示例 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm#optional-use-a-sample-mcp-server)时，该地址为 `https://echo.<your-tunnel-domain>/mcp`。有关请求格式，请参阅[使用隧道化的 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#use-the-tunneled-mcp-servers)。
+从 Anthropic 一侧进行端到端验证：在 Managed Agent 会话或 Messages API 请求中使用 `https://<route>.<your-tunnel-domain>/<path>`，其中 `<route>` 是 `gateway.config.routes` 中的一个键，`<path>` 是上游 MCP 服务器提供服务的路径。使用[示例 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm#optional-use-a-sample-mcp-server)时，该地址为 `https://echo.<your-tunnel-domain>/mcp`。有关请求格式，请参阅[使用通过隧道连接的 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#use-the-tunneled-mcp-servers)。
 
 如果验证失败，请检查 pod 日志（`kubectl -n mcp-tunnel logs deploy/mcp-tunnel -c mcp-proxy` 和 `-c cloudflared`）并查阅[故障排除](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/troubleshooting)。
 
@@ -372,7 +372,7 @@ helm upgrade mcp-tunnel \
 
 ### 轮换隧道令牌
 
-使用编程访问时，在 `values.yaml` 中递增 `tunnel.tokenVersion`，并使用 `--set setup.force=true` 进行升级。设置组件仅在强制时才会在升级期间重新运行：
+使用程序化访问时，在 `values.yaml` 中递增 `tunnel.tokenVersion`，并使用 `--set setup.force=true` 进行升级。设置组件仅在强制时才会在升级期间重新运行：
 
 ```bash
 helm upgrade mcp-tunnel \
@@ -385,7 +385,7 @@ helm upgrade mcp-tunnel \
 
 设置组件使用工作负载身份联合进行身份验证；没有需要撤销的 API 令牌。
 
-不使用编程访问时，在 Console 的隧道详情页面上点击**轮换令牌**，然后更新 `mcp-tunnel-token` Secret：
+不使用程序化访问时，在 Console 的隧道详情页面上点击**轮换令牌**，然后更新 `mcp-tunnel-token` Secret：
 
 ```bash
 kubectl -n mcp-tunnel create secret generic mcp-tunnel-token \
@@ -394,16 +394,16 @@ kubectl -n mcp-tunnel rollout restart deploy/mcp-tunnel
 ```
 
 <Warning>
-  点击**轮换令牌**会立即使当前令牌失效。在 Secret 更新且滚动发布完成之前，任何使用旧令牌重启的 pod（驱逐、节点排空、OOM）都无法重新连接。请在轮换后及时更新 Secret；如果有更严格的可用性要求，请使用编程访问，以便 chart 以原子方式处理轮换。
+  点击**轮换令牌**会立即使当前令牌失效。在 Secret 更新且滚动发布完成之前，任何使用旧令牌重启的 pod（驱逐、节点排空、OOM）都无法重新连接。请在轮换后及时更新 Secret；如果有更严格的可用性要求，请使用程序化访问，以便 chart 以原子方式处理轮换。
 </Warning>
 
 ### 证书续订
 
 chart 提供了自动化功能，但您仍需负责监控证书到期情况并确认续订完成。
 
-使用编程访问时，证书续订是自动的。chart 会部署一个 CronJob（以 Helm `fullname` 命名，后缀为 `-cert-renew`），每天运行 `setup renew-cert`（在 `serverCert.cronSchedule`，默认为 UTC `0 0 * * *`）。除非证书距到期时间在 `serverCert.renewBefore`（默认 30 天）以内，否则该作业不执行任何操作。续订在本地进行：该作业使用已存储在 Secret 中的 CA 签署新证书，不进行任何 API 调用，只需要 chart 授予的 Kubernetes RBAC。代理会从 Secret 挂载中热重载证书，因此无需重启 Deployment。
+使用程序化访问时，证书续订是自动的。chart 会部署一个 CronJob（以 Helm `fullname` 命名，后缀为 `-cert-renew`），每天运行 `setup renew-cert`（在 `serverCert.cronSchedule`，默认为 UTC `0 0 * * *`）。除非证书距到期时间在 `serverCert.renewBefore`（默认 30 天）以内，否则该作业不执行任何操作。续订在本地进行：该作业使用已存储在 Secret 中的 CA 签署新证书，不进行任何 API 调用，只需要 chart 授予的 Kubernetes RBAC。代理会从 Secret 挂载中热重载证书，因此无需重启 Deployment。
 
-不使用编程访问时，没有 CronJob。在安装后保留的 `mcp-tunnel/` 目录中，使用现有 CA 签署新的服务器证书（不要重新生成 CA）：
+不使用程序化访问时，没有 CronJob。在安装后保留的 `mcp-tunnel/` 目录中，使用现有 CA 签署新的服务器证书（不要重新生成 CA）：
 
 ```bash
 export TUNNEL_DOMAIN=YOUR_TUNNEL_DOMAIN_HERE
@@ -423,7 +423,7 @@ kubectl -n mcp-tunnel create secret generic mcp-tunnel-cert \
 ## 后续步骤
 
 <CardGroup cols={2}>
-  <Card title="使用隧道化的 MCP 服务器" icon="link" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#use-the-tunneled-mcp-servers">
+  <Card title="使用通过隧道连接的 MCP 服务器" icon="link" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#use-the-tunneled-mcp-servers">
     将上游 MCP 服务器附加到 Managed Agent 或 Messages API。
   </Card>
 

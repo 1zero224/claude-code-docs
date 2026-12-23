@@ -1085,6 +1085,14 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+  - `:"claude-opus-5-6"`
+
+    Powerful intelligence for coding, knowledge work, and long-running agents
+
+  - `:"claude-sonnet-5-6"`
+
+    Efficient model for coding and agents
+
   - `:"claude-fable-5-2"`
 
     Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3145,6 +3153,66 @@ anthropic = Anthropic::BedrockMantleClient.new
 message_tokens_count = anthropic.messages.count_tokens(
   messages: [{content: "Hello, world", role: :user}],
   model: :"anthropic.claude-opus-5-5"
+)
+
+puts(message_tokens_count)
+```
+
+## Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+message_tokens_count = anthropic.messages.count_tokens(
+  messages: [{content: "Hello, world", role: :user}],
+  model: Anthropic::Model::CLAUDE_OPUS_5_5
+)
+
+puts(message_tokens_count)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+message_tokens_count = anthropic.messages.count_tokens(
+  messages: [{content: "Hello, world", role: :user}],
+  model: Anthropic::Model::CLAUDE_OPUS_5_5
+)
+
+puts(message_tokens_count)
+```
+
+## Example (Microsoft Foundry)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::FoundryClient.new
+
+message_tokens_count = anthropic.messages.count_tokens(
+  messages: [{content: "Hello, world", role: :user}],
+  model: Anthropic::Model::CLAUDE_OPUS_5_5
+)
+
+puts(message_tokens_count)
+```
+
+## Example (Google Cloud, Google managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::VertexClient.new(region: "global")
+
+message_tokens_count = anthropic.messages.count_tokens(
+  messages: [{content: "Hello, world", role: :user}],
+  model: Anthropic::Model::CLAUDE_OPUS_5_5
 )
 
 puts(message_tokens_count)

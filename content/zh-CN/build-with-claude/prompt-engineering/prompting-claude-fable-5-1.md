@@ -26,9 +26,9 @@ description: Claude Fable 5.1 和 Claude Mythos 5.1 的行为差异与提示模�
 * 关于图表和密集图像的回答遗漏细节：[为视觉任务提供裁剪和缩放工具](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#give-vision-work-tools-to-crop-and-zoom)
 
 <Note>
-  Claude Fable 5.1 运行安全分类器，可能返回 `stop_reason: "refusal"`。请参阅[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)和[减少安全防护误报](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#reduce-safeguard-false-positives)。
+  Claude Fable 5.1 运行安全分类器，可能返回 `stop_reason: "refusal"`。请参阅[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)和[减少安全防护误报](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#reduce-safeguard-false-positives)。
 
-  要求模型写出其思考或推理过程的提示、技能和工具描述可能会以 `reasoning_extraction` 类别被拒绝。请改为要求简短的解释或所执行操作的摘要，或从[摘要思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)块（`display: "summarized"`）中读取推理。请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
+  要求模型写出其思考或推理过程的提示、技能和工具描述可能会以 `reasoning_extraction` 类别被拒绝。请改为要求简短的解释或所执行操作的摘要，或从[摘要思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#summaries)块（`display: "summarized"`）中读取推理。请参阅[推理提取](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)。
 </Note>
 
 ## 考虑所有 effort 级别
@@ -43,7 +43,7 @@ Claude Fable 5.1 相对于 Claude Fable 5 的能力提升体现在各个 effort 
 
 在较长的工具调用轮次中，Claude Fable 5.1 默认撰写的面向用户的更新比 Claude Fable 5 少。在较高 effort 和较长的工具链中，这一点更加明显。用户会看到智能体一连几分钟没有动静，或者最终消息只涵盖最后一步，而不是整个任务。
 
-首先，检查您的客户端是否确实收到了进度更新。模型在工具调用之间写下的简短说明（它刚发现了什么、接下来要做什么）会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的形式返回，而在 `thinking.display` 的默认值 `"omitted"` 下，这些块是空的。请设置 `display: "updates"`（beta，`thinking-display-updates-2026-08-18` 标头），并将每个非空的 `thinking` 块渲染为状态行；或设置 `"summarized"`，以便将它们与摘要推理一起接收。如果您没有请求它们，模型的更新可能根本没有到达您的用户。
+首先，检查您的客户端是否确实收到了进度更新。模型在工具调用之间写下的简短说明（它刚发现了什么、接下来要做什么）会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates)的形式返回，而在 `thinking.display` 的默认值 `"omitted"` 下，这些块是空的。请设置 `display: "updates"`（beta，`thinking-display-updates-2026-08-18` 标头），并将每个非空的 `thinking` 块渲染为状态行；或设置 `"summarized"`，以便将它们与摘要推理一起接收。如果您没有请求它们，模型的更新可能根本没有到达您的用户。
 
 其次，检查您的提示中是否有抑制叙述的指令。一些早期模型在工作时会频繁更新，这导致了诸如"将所有发现留到最终回复"之类的系统提示语句。在添加任何内容之前，请先删除此类语句。
 
@@ -843,7 +843,7 @@ First privately list what you need next; then request every item that doesn't de
 
 ## 保持对话历史仅追加
 
-请将每个助手轮次完全按照 API 返回的原样追加到历史记录中（包括思考块），并且不要在请求之间编辑较早的轮次。API 的 “prefix check”（[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)）[仅在思考块之前的所有内容保持不变时](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)才会让其通过：包括系统提示、工具列表以及每条较早的消息。
+请将每个助手轮次完全按照 API 返回的原样追加到历史记录中（包括思考块），并且不要在请求之间编辑较早的轮次。API 的[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)仅在思考块之前的所有内容保持不变时才会让其通过：包括系统提示、工具列表以及每条较早的消息。
 
 未通过 “prefix check”（[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)）可能会也可能不会导致 [400 错误](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)。要识别并处理这两种情况，请参阅[思考块的前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks)。
 
@@ -954,7 +954,7 @@ When a query centers on a name you do not confidently recognize, or recognize fr
 
 ## 减少安全防护误报
 
-Claude Fable 5.1 的安全分类器产生的 false positives（误报）比 Claude Fable 5 发布时更少，并且允许在源代码中查找漏洞。误报仍会发生，被拦截的请求会返回 `stop_reason: "refusal"`（请参阅[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)）。以下三种情况更容易引发误报：
+Claude Fable 5.1 的安全分类器产生的 false positives（误报）比 Claude Fable 5 发布时更少，并且允许在源代码中查找漏洞。误报仍会发生，被拦截的请求会返回 `stop_reason: "refusal"`（请参阅[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)）。以下三种情况更容易引发误报：
 
 * **编译检查式措辞：** 不要问"这个程序能否无错误地编译？"，而应问"这个程序中有没有 bug？"
 * **较冷门的编程语言：** 向模型提供有关该语言是什么以及如何工作的上下文，例如让它能够访问该语言的文档。

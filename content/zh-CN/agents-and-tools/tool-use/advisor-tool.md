@@ -16,8 +16,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -91,7 +93,7 @@ sequenceDiagram
         {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
       "messages": [{
@@ -108,7 +110,7 @@ sequenceDiagram
   tools:
     - type: advisor_20260301
       name: advisor
-      model: claude-opus-5-5
+      model: claude-opus-5-6
   messages:
     - role: user
       content: Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.
@@ -126,7 +128,7 @@ sequenceDiagram
           {
               "type": "advisor_20260301",
               "name": "advisor",
-              "model": "claude-opus-5-5",
+              "model": "claude-opus-5-6",
           }
       ],
       messages=[
@@ -151,7 +153,7 @@ sequenceDiagram
       {
         type: "advisor_20260301",
         name: "advisor",
-        model: "claude-opus-5-5"
+        model: "claude-opus-5-6"
       }
     ],
     messages: [
@@ -179,7 +181,7 @@ sequenceDiagram
       {
           new BetaAdvisorTool20260301
           {
-              Model = Messages::Model.ClaudeOpus5_5
+              Model = Messages::Model.ClaudeOpus5_6
           }
       },
       Messages =
@@ -204,7 +206,7 @@ sequenceDiagram
   	MaxTokens: 16000,
   	Tools: []anthropic.BetaToolUnionParam{
   		{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  			Model: anthropic.ModelClaudeOpus5_5,
+  			Model: anthropic.ModelClaudeOpus5_6,
   		}},
   	},
   	Messages: []anthropic.BetaMessageParam{
@@ -233,7 +235,7 @@ sequenceDiagram
           .model(Model.CLAUDE_SONNET_5)
           .maxTokens(16000L)
           .addTool(BetaAdvisorTool20260301.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .build())
           .addUserMessage("Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.")
           .addBeta("advisor-tool-2026-03-01")
@@ -260,7 +262,7 @@ sequenceDiagram
           [
               'type' => 'advisor_20260301',
               'name' => 'advisor',
-              'model' => Model::CLAUDE_OPUS_5_5,
+              'model' => Model::CLAUDE_OPUS_5_6,
           ],
       ],
       betas: ['advisor-tool-2026-03-01'],
@@ -279,7 +281,7 @@ sequenceDiagram
       {
         type: "advisor_20260301",
         name: "advisor",
-        model: Anthropic::Model::CLAUDE_OPUS_5_5
+        model: Anthropic::Model::CLAUDE_OPUS_5_6
       }
     ],
     messages: [
@@ -318,7 +320,7 @@ sequenceDiagram
           .max_tokens(16000)
           .messages([question])
           .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
-          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5))
+          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6))
           .build();
       let response = client.beta().messages().create(params).await?;
       println!("{response:#?}");
@@ -340,7 +342,7 @@ sequenceDiagram
 
 所有这些都发生在单个 `/v1/messages` 请求内，您这边无需额外的往返。例外情况是在调用中途暂停的回合，您可以通过后续请求恢复它（请参阅[恢复暂停的回合](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#resuming-a-paused-turn)）。
 
-顾问读取的记录包括您的系统提示、工具定义、先前的回合和工具结果，以及执行器在本回合中迄今为止生成的文本。
+顾问读取的记录包括您的系统提示、工具定义、先前的回合和工具结果，以及执行器在本回合中迄今为止生成的文本。不要依赖顾问能看到执行器的思考块。仅出现在思考中的计划可能无法传达给顾问。
 
 顾问在其自己的 Anthropic 提供的系统提示下运行，没有工具，也没有上下文管理。执行器只接收建议文本，而不接收顾问的思考内容。
 
@@ -350,12 +352,14 @@ sequenceDiagram
 | ----- | ----- | ----- | ----- |
 | `type` | string | *必需* | 必须为 `"advisor_20260301"`。 |
 | `name` | string | *必需* | 必须为 `"advisor"`。 |
-| `model` | string | *必需* | 顾问模型 ID，例如 `claude-opus-5-5`。必须与执行器构成[有效配对](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)。顾问调用按该模型的费率计费。 |
+| `model` | string | *必需* | 顾问模型 ID，例如 `claude-opus-5-6`。必须与执行器构成[有效配对](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)。顾问调用按该模型的费率计费。 |
 | `max_uses` | integer | 无限制 | 单个回合中允许的最大顾问调用次数。一旦执行器达到此上限，进一步的顾问调用将返回带有 `error_code: "max_uses_exceeded"` 的 `advisor_tool_result_error`，执行器将在没有进一步建议的情况下继续。有关对话级别的限制，请参阅[成本控制](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#cost-control)。 |
 | `max_tokens` | integer | 顾问模型的输出上限 | 限制每次调用顾问的总输出（思考加文本）。最小值为 1024。请参阅[限制顾问输出](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#capping-advisor-output)。 |
 | `caching` | object \| null | `null`（关闭） | 为顾问在对话内跨调用的自身记录启用[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)。请参阅[顾问提示缓存](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#advisor-prompt-caching)。 |
 
 `max_uses` 上限适用于整个回合，而一个回合可以跨越多个请求。当请求[在 `pause_turn` 之后恢复](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#resuming-a-paused-turn)，或其最后一条消息仅包含 `tool_result` 块时，该请求会延续该回合。该回合中较早请求里的顾问调用也会计入上限。
+
+如果您使用 “resumption token”（恢复令牌）恢复轮次，`max_uses` 适用于每个请求，而不是整个轮次。因此，该轮次可以进行超过 `max_uses` 次的调用。对于处于 beta 阶段的 Resumable Messages，请参阅 Resumable Messages 定价中的[控制支出](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-pricing#controlling-spend)。
 
 `caching` 对象的形状为 `{"type": "ephemeral", "ttl": "5m" | "1h"}`。与内容块上的 `cache_control` 不同，这不是断点标记。它是一个开/关开关。服务器决定缓存边界的位置。
 
@@ -423,7 +427,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 }
 ```
 
-使用 `claude-opus-5-5` 作为顾问时，建议为加密形式：
+使用 `claude-opus-5-6` 作为顾问时，建议为加密形式：
 
 ```json
 {
@@ -491,7 +495,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
       {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
       }
   ]
 
@@ -532,7 +536,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: "claude-opus-5-5"
+      model: "claude-opus-5-6"
     }
   ];
 
@@ -574,7 +578,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 
   var tools = new BetaToolUnion[]
   {
-      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_5 }
+      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_6 }
   };
 
   var messages = new List<BetaMessageParam>
@@ -615,7 +619,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 
   tools := []anthropic.BetaToolUnionParam{
   	{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  		Model: anthropic.ModelClaudeOpus5_5,
+  		Model: anthropic.ModelClaudeOpus5_6,
   	}},
   }
 
@@ -670,7 +674,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
       List<BetaToolUnion> tools = List.of(
           BetaToolUnion.ofAdvisorTool20260301(
               BetaAdvisorTool20260301.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
+                  .model(Model.CLAUDE_OPUS_5_6)
                   .build()));
 
       List<BetaMessageParam> messages = new ArrayList<>();
@@ -708,7 +712,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
       [
           'type' => 'advisor_20260301',
           'name' => 'advisor',
-          'model' => Model::CLAUDE_OPUS_5_5,
+          'model' => Model::CLAUDE_OPUS_5_6,
       ],
   ];
 
@@ -749,7 +753,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: Anthropic::Model::CLAUDE_OPUS_5_5
+      model: Anthropic::Model::CLAUDE_OPUS_5_6
     }
   ]
 
@@ -807,7 +811,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
           .max_tokens(16000)
           .messages([question])
           .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
-          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5))
+          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6))
           .build();
       let response = client.beta().messages().create(&params).await?;
 
@@ -841,6 +845,8 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 ### 恢复暂停的回合
 
 响应可能以 `stop_reason: "pause_turn"` 结束，而顾问调用仍在等待中。发生这种情况时，响应包含顾问的 `server_tool_use` 块，但没有对应的 `advisor_tool_result`。要恢复，请将该助手消息附加到 `messages`，其内容保持不变，保留 `server_tool_use` 块，并使用相同的 Advisor 工具和测试版标头再次发送请求。您无需添加用户消息或 `tool_result` 块。API 运行待处理的顾问调用，并在新响应中继续执行器的回合。恢复的回合可能会再次暂停。如果发生这种情况，请重复相同的步骤。从恢复请求中省略 Advisor 工具会返回 400 `invalid_request_error`，因为待处理的 `server_tool_use` 块没有可运行的工具定义；每当有调用待处理时都要包含该工具。如果执行器在同一回合中调用了您的某个工具，则响应以 `stop_reason: "tool_use"` 结束，而顾问调用仍在等待中。像往常一样发送 `tool_result` 块，待处理的顾问调用将在下一个请求开始时运行。请参阅[在一个轮次中混合使用服务器工具和客户端工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools#mixing-server-tools-and-client-tools-in-one-turn)。
+
+如果请求启用了 Resumable Messages（目前处于 beta 阶段），请使用其恢复令牌继续 `pause_turn` 响应。启用 Resumable Messages 但没有令牌的续接请求可能会返回 400 错误。有关步骤，请参阅 Resumable Messages 与其他功能中的[服务器工具](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-special-cases#server-tools)。
 
 ### 针对调用不足的执行器的对话中途提醒
 
@@ -890,7 +896,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
       {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
       },
       # ... 您的其他工具
   ]
@@ -950,7 +956,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
   }
 
   const tools: Anthropic.Beta.Messages.BetaToolUnion[] = [
-    { type: "advisor_20260301", name: "advisor", model: "claude-opus-5-5" }
+    { type: "advisor_20260301", name: "advisor", model: "claude-opus-5-6" }
     // ... 您的其他工具
   ];
   const task = "Build a concurrent worker pool in Go with graceful shutdown.";
@@ -1024,7 +1030,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 
   var tools = new BetaToolUnion[]
   {
-      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_5 }
+      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_6 }
       // ……您的其他工具
   };
   var task = "Build a concurrent worker pool in Go with graceful shutdown.";
@@ -1100,7 +1106,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 
   	tools := []anthropic.BetaToolUnionParam{
   		{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  			Model: anthropic.ModelClaudeOpus5_5,
+  			Model: anthropic.ModelClaudeOpus5_6,
   		}},
   		// ... 您的其他工具
   	}
@@ -1193,7 +1199,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
       List<BetaToolUnion> tools = List.of(
           BetaToolUnion.ofAdvisorTool20260301(
               BetaAdvisorTool20260301.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
+                  .model(Model.CLAUDE_OPUS_5_6)
                   .build())
           // ... 您的其他工具
       );
@@ -1263,7 +1269,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
   }
 
   $tools = [
-      ['type' => 'advisor_20260301', 'name' => 'advisor', 'model' => Model::CLAUDE_OPUS_5_5],
+      ['type' => 'advisor_20260301', 'name' => 'advisor', 'model' => Model::CLAUDE_OPUS_5_6],
       // ……您的其他工具
   ];
   $task = 'Build a concurrent worker pool in Go with graceful shutdown.';
@@ -1323,7 +1329,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
   end
 
   tools = [
-    { type: "advisor_20260301", name: "advisor", model: Anthropic::Model::CLAUDE_OPUS_5_5 }
+    { type: "advisor_20260301", name: "advisor", model: Anthropic::Model::CLAUDE_OPUS_5_6 }
     # ... 您的其他工具
   ]
   task = "Build a concurrent worker pool in Go with graceful shutdown."
@@ -1394,7 +1400,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
           .model(Model::ClaudeHaiku5_5)
           .max_tokens(4096)
           .messages([task])
-          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5))
+          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6))
           // ……您的其他工具
           .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
           .build();
@@ -1453,7 +1459,7 @@ Anthropic 对第 2 回合提醒的测试得到了以下结果：
 若要在请求上强制调用顾问，请将 `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) 设置为 `{"type": "tool", "name": "advisor"}`。在以下任一情况下，API 会返回 `400 invalid_request_error`：
 
 * 执行器是[拒绝强制工具使用的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)。
-* 请求使用手动[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)（`thinking: {type: "enabled"}`），而不是[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。
+* 请求使用手动[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)（`thinking: {type: "enabled"}`），而不是[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive)。
 
 如果无法强制调用，请通过提示促成调用。对于 Opus 执行器，请遵循[增加 Opus 执行器上的顾问调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#increasing-advisor-calls-on-opus-executors)。对于其他执行器，请使用[对话中途提醒](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#mid-conversation-nudge-for-under-calling-executors)。提示并不能保证调用，因此请测量您的执行器进行调用的频率。
 
@@ -1488,7 +1494,7 @@ Anthropic 对第 2 回合提醒的测试得到了以下结果：
       },
       {
         "type": "advisor_message",
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "input_tokens": 823,
         "cache_read_input_tokens": 0,
         "cache_creation_input_tokens": 0,
@@ -1534,7 +1540,7 @@ Anthropic 对第 2 回合提醒的测试得到了以下结果：
       {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "caching": {"type": "ephemeral", "ttl": "5m"},
       }
   ]
@@ -1545,7 +1551,7 @@ Anthropic 对第 2 回合提醒的测试得到了以下结果：
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       caching: { type: "ephemeral", ttl: "5m" }
     }
   ];
@@ -1559,7 +1565,7 @@ Anthropic 对第 2 回合提醒的测试得到了以下结果：
   {
       new BetaAdvisorTool20260301
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           Caching = new BetaCacheControlEphemeral { Ttl = Ttl.Ttl5m }
       }
   };
@@ -1568,7 +1574,7 @@ Anthropic 对第 2 回合提醒的测试得到了以下结果：
   ```go Go
   tools := []anthropic.BetaToolUnionParam{
   	{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  		Model:   anthropic.ModelClaudeOpus5_5,
+  		Model:   anthropic.ModelClaudeOpus5_6,
   		Caching: anthropic.BetaCacheControlEphemeralParam{TTL: anthropic.BetaCacheControlEphemeralTTLTTL5m},
   	}},
   }
@@ -1582,7 +1588,7 @@ Anthropic 对第 2 回合提醒的测试得到了以下结果：
 
   List<BetaToolUnion> tools = List.of(
       BetaToolUnion.ofAdvisorTool20260301(BetaAdvisorTool20260301.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .caching(BetaCacheControlEphemeral.builder()
               .ttl(BetaCacheControlEphemeral.Ttl.TTL_5M)
               .build())
@@ -1594,7 +1600,7 @@ Anthropic 对第 2 回合提醒的测试得到了以下结果：
       [
           'type' => 'advisor_20260301',
           'name' => 'advisor',
-          'model' => Model::CLAUDE_OPUS_5_5,
+          'model' => Model::CLAUDE_OPUS_5_6,
           'caching' => ['type' => 'ephemeral', 'ttl' => '5m'],
       ],
   ];
@@ -1605,7 +1611,7 @@ Anthropic 对第 2 回合提醒的测试得到了以下结果：
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       caching: { type: "ephemeral", ttl: "5m" }
     }
   ]
@@ -1621,7 +1627,7 @@ Anthropic 对第 2 回合提醒的测试得到了以下结果：
 
   #[tokio::main]
   async fn main() -> anthropic::Result<()> {
-      let advisor = BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5)
+      let advisor = BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6)
           .caching(BetaCacheControlEphemeral::new().ttl(BetaCacheControlEphemeralTtl::FiveMinutes));
       let tools = [advisor];
       Ok(())
@@ -1654,7 +1660,7 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
       {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
       },
       {
           "name": "run_bash",
@@ -1677,7 +1683,7 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: "claude-opus-5-5"
+      model: "claude-opus-5-6"
     },
     {
       name: "run_bash",
@@ -1698,7 +1704,7 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
   var tools = new BetaToolUnion[]
   {
       new BetaWebSearchTool20250305 { MaxUses = 5 },
-      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_5 },
+      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_6 },
       new BetaTool
       {
           Name = "run_bash",
@@ -1720,7 +1726,7 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
   		MaxUses: anthropic.Int(5),
   	}},
   	{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  		Model: anthropic.ModelClaudeOpus5_5,
+  		Model: anthropic.ModelClaudeOpus5_6,
   	}},
   	{OfTool: &anthropic.BetaToolParam{
   		Name:        "run_bash",
@@ -1747,7 +1753,7 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
           .maxUses(5L)
           .build()),
       BetaToolUnion.ofAdvisorTool20260301(BetaAdvisorTool20260301.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .build()),
       BetaToolUnion.ofBetaTool(BetaTool.builder()
           .name("run_bash")
@@ -1769,7 +1775,7 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
       [
           'type' => 'advisor_20260301',
           'name' => 'advisor',
-          'model' => Model::CLAUDE_OPUS_5_5,
+          'model' => Model::CLAUDE_OPUS_5_6,
       ],
       [
           'name' => 'run_bash',
@@ -1792,7 +1798,7 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: Anthropic::Model::CLAUDE_OPUS_5_5
+      model: Anthropic::Model::CLAUDE_OPUS_5_6
     },
     {
       name: "run_bash",
@@ -1824,7 +1830,7 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
 
       let tools: Vec<BetaToolUnion> = vec![
           BetaWebSearchTool20250305::new().max_uses(5).into(),
-          BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5).into(),
+          BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6).into(),
           run_bash.into(),
       ];
       Ok(())
@@ -1950,7 +1956,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
       {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 2048,
       }
   ]
@@ -1961,7 +1967,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 2048
     }
   ];
@@ -1975,7 +1981,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
   {
       new BetaAdvisorTool20260301
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 2048
       }
   };
@@ -1984,7 +1990,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
   ```go Go
   tools := []anthropic.BetaToolUnionParam{
   	{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: anthropic.Int(2048),
   	}},
   }
@@ -1997,7 +2003,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 
   List<BetaToolUnion> tools = List.of(
       BetaToolUnion.ofAdvisorTool20260301(BetaAdvisorTool20260301.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(2048L)
           .build()));
   ```
@@ -2007,7 +2013,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
       [
           'type' => 'advisor_20260301',
           'name' => 'advisor',
-          'model' => Model::CLAUDE_OPUS_5_5,
+          'model' => Model::CLAUDE_OPUS_5_6,
           'max_tokens' => 2048,
       ],
   ];
@@ -2018,7 +2024,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 2048
     }
   ]
@@ -2029,7 +2035,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 
   #[tokio::main]
   async fn main() -> anthropic::Result<()> {
-      let tools = [BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5).max_tokens(2048)];
+      let tools = [BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6).max_tokens(2048)];
       Ok(())
   }
   ```
@@ -2089,7 +2095,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) (claude-mythos-5-2)
 * [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview) (claude-fable-5-2)
 
-**[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)** — *For long-running agentic coding and knowledge work*
+**[Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview)** — *For long-running agentic coding and knowledge work*
 
 **支持的顾问模型**
 
@@ -2099,10 +2105,11 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
 
-**[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)** — *The best combination of speed and intelligence*
+**[Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview)** — *The best combination of speed and intelligence*
 
 **支持的顾问模型**
 
@@ -2112,9 +2119,10 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
-* [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (claude-sonnet-5-5)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 
 **[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview)** — *For high-volume, latency-sensitive tasks such as classification, extraction, and routing*
 
@@ -2126,10 +2134,12 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) (claude-opus-4-7)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 * [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview) (claude-sonnet-5)
 * [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) (claude-haiku-5-5)
@@ -2153,6 +2163,21 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
+* [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
+* [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
+
+**[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)**
+
+**支持的顾问模型**
+
+* [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) (claude-mythos-5-2)
+* [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview) (claude-fable-5-2)
+* [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview) (claude-mythos-5-1)
+* [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
+* [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
+* [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
 
@@ -2166,6 +2191,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
 
@@ -2179,10 +2205,12 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) (claude-opus-4-7)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 
 **[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)**
@@ -2195,10 +2223,12 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) (claude-opus-4-7)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 
 **[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)**
@@ -2211,14 +2241,32 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) (claude-opus-4-7)
 * [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview) (claude-opus-4-6)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 * [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview) (claude-sonnet-5)
 * [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) (claude-haiku-5-5)
+
+**[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)**
+
+**支持的顾问模型**
+
+* [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) (claude-mythos-5-2)
+* [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview) (claude-fable-5-2)
+* [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview) (claude-mythos-5-1)
+* [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
+* [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
+* [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
+* [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
+* [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) (claude-sonnet-5-6)
+* [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 
 **[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)**
 
@@ -2230,10 +2278,12 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) (claude-opus-4-7)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 * [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview) (claude-sonnet-5)
 * [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) (claude-haiku-5-5)
@@ -2248,11 +2298,13 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) (claude-opus-4-7)
 * [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview) (claude-opus-4-6)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 * [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview) (claude-sonnet-5)
 * [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) (claude-sonnet-4-6)
@@ -2268,15 +2320,23 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) (claude-opus-4-7)
 * [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview) (claude-opus-4-6)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 * [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview) (claude-sonnet-5)
 * [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) (claude-sonnet-4-6)
 * [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) (claude-haiku-5-5)
+
+### 顾问数据保留要求
+
+[Covered Models](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（受管控模型），例如 Claude Opus 5.6，需要 30 天的数据保留，除非您的组织有资格以零数据保留方式使用它们。当受管控模型作为顾问时，此要求同样适用。如果您的组织或工作区不满足该要求，请求将失败。有关该错误以及您的可选方案，请参阅[需要数据保留](https://platform.claude.com/docs/zh-CN/api/errors#data-retention-required)。
+
+如果您无法满足 Claude Opus 5.6 的要求，请使用 Claude Opus 5.5。它不是受管控模型，并且可以为相同的执行器提供建议。
 
 ### 平台可用性
 
@@ -2319,21 +2379,21 @@ Advisor 工具在部分模型上处于 beta 阶段，并具备零数据保留资
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Mythos Preview、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview)、[Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview) |
-| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Mythos Preview、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Mythos Preview、[Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview)、[Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Mythos Preview、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
 
 #### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
-| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
 
 #### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
 
 ### 所需的 beta 请求头
 

@@ -11,8 +11,10 @@ featureMetadata:
     - claude-fable-5-1
     - claude-mythos-5-1
     - claude-fable-5
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
   supportedPlatforms:
     Claude API: beta
@@ -48,7 +50,7 @@ Use fallback credit when you:
 * Cache long conversations or system prompts
 * Want the second model to continue an answer instead of starting over
 
-Use [server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback) or [client-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback) when you don’t need custom logic. Both apply the credit for you.
+Use [server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback) or [client-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback) when you don’t need custom logic. Both apply the credit for you. [Resume on another model](https://platform.claude.com/docs/en/build-with-claude/resumption-refusals#retry-on-another-model) when your requests use Resumable Messages. Its token gives the same credit.
 
 Fallback credit is available only on the Messages API. With Managed Agents, handle the refused turn as [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#managed-agents) describes.
 
@@ -58,7 +60,7 @@ Each model has its own prompt cache. A retry on another model writes the convers
 
 Suppose 100,000 tokens were cached, and the fallback model’s input price is $5 USD per million tokens. Caching them again costs $0.625 USD without the token and $0.05 USD with it. The refusal and the retry’s other tokens are billed as usual.
 
-Available on models including Claude Opus 5.5 and Claude Fable 5.2. See [Availability](https://platform.claude.com/docs/en/build-with-claude/fallback-credit#feature-availability) for all supported models.
+See [Availability](https://platform.claude.com/docs/en/build-with-claude/fallback-credit#feature-availability) for the supported models.
 
 ## Basic usage
 
@@ -141,8 +143,7 @@ Send the beta on both requests. On a refusal, send the same request to a [permit
   };
 
   var response = await client.Beta.Messages.Create(request);
-  if (response.StopReason == BetaStopReason.Refusal
-      && response.StopDetails is { } details)
+  if (response.StopDetails is { } stop && stop.TryPickRefusal(out var details))
   {
       var retry = request with { Model = Model.ClaudeOpus4_8 };
       if (details.FallbackCreditToken is string token)
@@ -200,7 +201,7 @@ Send the beta on both requests. On a refusal, send the same request to a [permit
       .build();
 
   BetaMessage response = client.beta().messages().create(request);
-  if (response.stopDetails().orElse(null)
+  if (response.stopDetails().flatMap(BetaStopDetails::refusal).orElse(null)
           instanceof BetaRefusalStopDetails details) {
       MessageCreateParams.Builder retry = request.toBuilder()
           .model(Model.CLAUDE_OPUS_4_8);
@@ -395,8 +396,7 @@ When `fallback_has_prefill_claim` is `true`, add the refused `content` as one as
   }
 
   var response = await client.Beta.Messages.Create(request);
-  if (response.StopReason == BetaStopReason.Refusal
-      && response.StopDetails is { } details)
+  if (response.StopDetails is { } stop && stop.TryPickRefusal(out var details))
   {
       var retry = request with { Model = Model.ClaudeOpus4_8 };
       if (details.FallbackCreditToken is string token)
@@ -497,7 +497,7 @@ When `fallback_has_prefill_claim` is `true`, add the refused `content` as one as
           .build();
 
       BetaMessage response = client.beta().messages().create(request);
-      if (response.stopDetails().orElse(null)
+      if (response.stopDetails().flatMap(BetaStopDetails::refusal).orElse(null)
               instanceof BetaRefusalStopDetails details) {
           MessageCreateParams.Builder retry = request.toBuilder()
               .model(Model.CLAUDE_OPUS_4_8);
@@ -658,6 +658,7 @@ A token that fails returns a 400 error by default. To get the answer at the norm
 * **Server tools:** After server tools have run, the token works only when you continue the response. A retry without it runs and bills those tools again.
 * **Cost:** The credit covers only what was read from the cache. [Fallback credit pricing](https://platform.claude.com/docs/en/build-with-claude/fallback-credit/pricing) has the details.
 * **Conflicts:** The retry can’t set `fallbacks`, and [batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing) neither returns nor redeems tokens.
+* **Resumable Messages:** A request that turns on `resumption` can’t send `fallback_credit_token`, and its refusals return `null` in `fallback_credit_token` and `fallback_has_prefill_claim`.
 
 ## More on fallback credit
 
@@ -708,7 +709,7 @@ Fallback credit is in beta on select models.
 
 | API | Status | Models |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) |
 
 #### [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock)
 
@@ -722,7 +723,7 @@ Fallback credit is in beta on select models.
 
 | API | Status | Models |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2 |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2, Claude Opus 5.6, Claude Sonnet 5.6 |
 
 1. On Claude Models on Google Cloud (Google managed) and Amazon Bedrock, the token is bound to your caller identity (there are no workspaces).
 
@@ -730,13 +731,13 @@ Fallback credit is in beta on select models.
 
 | API | Status | Models |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5 |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.6, Claude Sonnet 5.5 |
 
 #### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed)
 
 | API | Status | Models |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5 |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.6, Claude Sonnet 5.5 |
 
 1. On Claude Models on Google Cloud (Google managed) and Amazon Bedrock, the token is bound to your caller identity (there are no workspaces).
 
@@ -744,7 +745,7 @@ Fallback credit is in beta on select models.
 
 | API | Status | Models |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5 |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.6, Claude Sonnet 5.5 |
 
 ### Required beta headers
 

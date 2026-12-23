@@ -135,8 +135,8 @@ Bearer 令牌有两种类型：
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.25.0")
-        implementation("com.anthropic:anthropic-java-bedrock:3.25.0")
+        implementation("com.anthropic:anthropic-java:3.27.0")
+        implementation("com.anthropic:anthropic-java-bedrock:3.27.0")
         ```
       </Tab>
 
@@ -145,12 +145,12 @@ Bearer 令牌有两种类型：
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-bedrock</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         ```
       </Tab>
@@ -440,6 +440,7 @@ Amazon Bedrock 中的 Claude 的模型 ID 带有 `anthropic.` 提供商前缀。
 * [工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)，包括 [Bash 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/bash-tool)、[浏览器使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool)、[计算机使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)、[记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool)和[文本编辑器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/text-editor-tool)
 * [引用](https://platform.claude.com/docs/zh-CN/build-with-claude/citations)
 * [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)
+* [Resumable Messages](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption)（beta 版）
 
 ### Claude Managed Agents
 
@@ -455,7 +456,7 @@ Claude Managed Agents 可在 Amazon Bedrock 上使用，并有自己的客户端
 * 服务器端工具（代码执行、网络搜索、网页获取、advisor）
 * 智能体基础设施（[Agent Skills](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/overview)、[MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)、程序化工具调用）
 * API 端点（Message Batches、Models、Admin、Compliance、用量和成本）
-* 服务器端回退（[`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)；请改用[客户端回退模式](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)）
+* 服务器端回退（[`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)；请改用[客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/client-side-fallback)模式）
 
 此列表不涵盖 Claude Managed Agents，它有自己的端点。有关其中不可用的功能，请参阅 [Amazon Bedrock 上的 Claude Managed Agents 有哪些不同](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#what-differs-from-the-other-guides)。
 

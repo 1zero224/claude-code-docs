@@ -16,8 +16,9 @@ description: 用户配置文件让 Anthropic 能够区分您各位客户的流�
 
 1. [为每个终端客户创建用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)，并在您为其发出的每个请求中发送该用户配置文件的 ID。
 2. [检查您的终端客户请求是否携带用户配置文件 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#check-your-traffic)。
+3. 如果您在[某些模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)上的[promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)中向终端客户提供"zero data retention"（零数据保留），即 ZDR，请接受涵盖其流量的条款。然后，检查哪些终端客户符合条件，并将您的流量拆分到不同的工作区中。您可以在完成其他步骤之前就开始此步骤。请参阅[向您的终端客户提供零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention)。
 
-如果您通过云平台使用 Claude，请从[在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)开始。
+如果您通过云平台使用 Claude，请从[在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)开始。如果您计划提供 ZDR，请先向您的客户团队询问是否可以提供。
 
 ## 选择您的路径
 
@@ -25,6 +26,7 @@ description: 用户配置文件让 Anthropic 能够区分您各位客户的流�
 * [创建用户配置文件并归属请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)：如果您负责编写创建用户配置文件并在每个请求中发送用户配置文件 ID 的代码。
 * [检查哪些终端客户符合条件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility)：如果您向终端客户提供零数据保留（ZDR），并且需要检查其中哪些客户符合条件。
 * [让终端客户申请零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/end-customer-applications)：如果 Anthropic 告知您，您的终端客户需向 Anthropic 申请 ZDR，因此您无需自行检查他们。
+* [向您的终端客户提供零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention)：如果您向终端客户提供 ZDR，并且必须接受涵盖其流量的条款。
 * [在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)：如果您通过云平台使用 Claude。
 * [管理用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles)：如果某个终端客户的详细信息发生了变化，或者 Anthropic 限制或封禁了您的某个用户配置文件。
 * [向终端客户发送 Verification Portal 链接](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal)：如果终端客户希望通过您的平台使用 Anthropic 计划（例如 Cyber Verification Program）。

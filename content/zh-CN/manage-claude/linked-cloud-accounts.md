@@ -17,7 +17,7 @@ description: 将 AWS 账户、Google Cloud 项目或 Azure 订阅关联到您的
 在两种情况下需要以其他方式关联：
 
 * 如果您自己的客户通过您在 Microsoft Foundry 中的 Claude 上构建的产品使用 Claude，请不要自行关联 Azure 订阅。您的 Anthropic 客户团队会改为关联您的 Foundry 组织。有关需要向他们发送的内容，请参阅在云平台上使用用户配置文件中的[如果您使用 Microsoft Foundry](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#microsoft-foundry)。
-* 要在 Amazon Bedrock 上获取 Enterprise Frontier Safeguards（EFS）或零数据保留（ZDR），请从 AWS 开始关联。对于 EFS，请按照 [Amazon Bedrock 上的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock) 操作。对于 ZDR，请向您的客户团队询问如何开始。
+* 要在 Amazon Bedrock 上获取 Enterprise Frontier Safeguards（EFS）或零数据保留（ZDR），请从 AWS 开始关联。对于 EFS，请按照 [Amazon Bedrock 上的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock) 操作。对于面向您终端客户的 ZDR，请按照[为您的终端客户设置 ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention?cloud=aws_bedrock#set-up-zdr) 操作。对于您公司自身使用的 ZDR，请向您的客户团队询问如何开始。
 
 ## 已关联云账户的工作原理
 

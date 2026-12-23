@@ -307,7 +307,7 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 * **时间桶是可选的：** 将 `time_bucket_width` 设置为 `1m`、`1h` 或 `1d`，即可按 UTC 时间桶拆分每种组合；此时每行的 `starting_at` 和 `ending_at` 即为其时间桶的边界。没有用量或成本的时间桶不会产生任何行。
 * **默认按排名排序：** `order_by` 指标在整个时间范围内对行进行排名，默认从大到小。`order=asc` 可反转顺序。要构建时间序列，请设置 `time_bucket_width` 和 `order_by=time`。此时行将按时间桶依次返回，默认最新的时间桶在前。`order=asc` 会将最早的放在前面。每个时间桶内数值最大的行在前。近期的时间桶也可能因为其数据尚未到达而没有任何行（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)）。
 * **筛选器无论是否分组均可使用：** 大多数可用于分组的维度都有对应的列表筛选器。拼写错误的模型名称不匹配任何内容，也不会返回错误。
-* **筛选器可组合使用：** 每个筛选器最多接受 100 个值。在查询字符串中，请使用方括号表示法，例如 `models[]=claude-opus-5-5`，并为每个值重复该筛选器。API 以 OR 组合同一筛选器的多个值，以 AND 组合不同筛选器。
+* **筛选器可组合使用：** 每个筛选器最多接受 100 个值。在查询字符串中，请使用方括号表示法，例如 `models[]=claude-opus-5-6`，并为每个值重复该筛选器。API 以 OR 组合同一筛选器的多个值，以 AND 组合不同筛选器。
 
 `model` 和 `actor` 等维度适用于所有组织。有些维度（例如 `api_key_id`）仅适用于 Claude Console 组织，另一些（例如 `slack_channel_id`）仅适用于 Claude Enterprise 组织。不适用于您组织的维度在每一行中都为 `null`，其筛选器不匹配任何内容。以下维度则会改为返回错误：
 

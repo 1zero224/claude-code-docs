@@ -133,7 +133,11 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
+
+  - `:"resumption-2026-10-08"`
 
 - `workspace_id: optional String` (header parameter)
 
@@ -271,4 +275,34 @@ puts(beta_self_hosted_work)
   "stopped_at": "stopped_at",
   "type": "work"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_self_hosted_work = anthropic.beta.environments.work.retrieve(
+  "work_id",
+  environment_id: "env_011CZkZ9X2dpNyB7HsEFoRfW"
+)
+
+puts(beta_self_hosted_work)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_self_hosted_work = anthropic.beta.environments.work.retrieve(
+  "work_id",
+  environment_id: "env_011CZkZ9X2dpNyB7HsEFoRfW"
+)
+
+puts(beta_self_hosted_work)
 ```

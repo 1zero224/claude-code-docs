@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -48,7 +50,7 @@ featureMetadata:
 | 字段 | 描述 |
 | ----- | ----- |
 | `name` (csharp, go: `Name`) | 必填。智能体的可读名称。 |
-| `model` (csharp, go: `Model`) | 必填。为智能体提供支持的 Claude 模型（请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)）。接受模型 ID 字符串（例如 `"claude-opus-5-5"`）或对象（例如 `{"id": "claude-opus-5-5", "speed": "standard", "effort": "high", "inference_geo": "global"}`）。 |
+| `model` (csharp, go: `Model`) | 必填。为智能体提供支持的 Claude 模型（请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)）。接受模型 ID 字符串（例如 `"claude-opus-5-6"`）或对象（例如 `{"id": "claude-opus-5-6", "speed": "standard", "effort": "high", "inference_geo": "global"}`）。 |
 | `system` (csharp, go: `System`; ruby: `system_`) | 定义智能体行为和角色设定的[系统提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role)。系统提示不同于[用户消息](https://platform.claude.com/docs/zh-CN/managed-agents/reference#event-types)，后者应描述要完成的工作。 |
 | `tools` (csharp, go: `Tools`) | 智能体可用的工具。包括[预构建的智能体工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools)、[MCP 工具](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector)和[自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools#custom-tools)。 |
 | `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) | 提供标准化第三方能力的 [MCP 服务器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector)。 |
@@ -74,7 +76,7 @@ featureMetadata:
     -H "content-type: application/json" \
     -d '{
       "name": "Coding Assistant",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "system": "You are a helpful coding agent.",
       "tools": [{"type": "agent_toolset_20260401"}]
     }'
@@ -89,7 +91,7 @@ featureMetadata:
       ```markdown
       ---
       name: Coding Assistant
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       tools:
         - type: agent_toolset_20260401
       ---
@@ -104,7 +106,7 @@ featureMetadata:
   ```python Python
   agent = client.beta.agents.create(
       name="Coding Assistant",
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       system="You are a helpful coding agent.",
       tools=[
           {"type": "agent_toolset_20260401"},
@@ -115,7 +117,7 @@ featureMetadata:
   ```typescript TypeScript
   const agent = await client.beta.agents.create({
     name: "Coding Assistant",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     system: "You are a helpful coding agent.",
     tools: [{ type: "agent_toolset_20260401" }]
   });
@@ -125,7 +127,7 @@ featureMetadata:
   var agent = await client.Beta.Agents.Create(new()
   {
       Name = "Coding Assistant",
-      Model = BetaManagedAgentsModel.ClaudeOpus5_5,
+      Model = BetaManagedAgentsModel.ClaudeOpus5_6,
       System = "You are a helpful coding agent.",
       Tools = [new BetaManagedAgentsAgentToolset20260401Params()],
   });
@@ -135,7 +137,7 @@ featureMetadata:
   agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
   	Name: "Coding Assistant",
   	Model: anthropic.BetaManagedAgentsModelConfigParams{
-  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   	},
   	System: anthropic.String("You are a helpful coding agent."),
   	Tools: []anthropic.BetaAgentNewParamsToolUnion{{
@@ -151,7 +153,7 @@ featureMetadata:
   var agent = client.beta().agents().create(
       AgentCreateParams.builder()
           .name("Coding Assistant")
-          .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+          .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
           .system("You are a helpful coding agent.")
           .addTool(BetaManagedAgentsAgentToolset20260401Params.builder().build())
           .build()
@@ -161,7 +163,7 @@ featureMetadata:
   ```php PHP
   $agent = $client->beta->agents->create(
       name: 'Coding Assistant',
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       system: 'You are a helpful coding agent.',
       tools: [
           BetaManagedAgentsAgentToolset20260401Params::with(),
@@ -172,7 +174,7 @@ featureMetadata:
   ```ruby Ruby
   agent = client.beta.agents.create(
     name: "Coding Assistant",
-    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
     system_: "You are a helpful coding agent.",
     tools: [{type: "agent_toolset_20260401"}]
   )
@@ -181,7 +183,7 @@ featureMetadata:
   ```rust Rust
   let params = AgentCreateParams::builder()
       .name("Coding Assistant")
-      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .model(BetaManagedAgentsModel::ClaudeOpus5_6)
       .system("You are a helpful coding agent.")
       .add_tool(BetaManagedAgentsAgentToolParams::agent_toolset_20260401())
       .build();
@@ -191,7 +193,7 @@ featureMetadata:
   ```hcl Terraform
   resource "anthropic_beta_agent" "coding_assistant" {
     name   = "Coding Assistant"
-    model  = { id = "claude-opus-5-5" }
+    model  = { id = "claude-opus-5-6" }
     system = "You are a helpful coding agent."
     tools = [
       { agent_toolset_20260401 = {} },
@@ -208,7 +210,7 @@ featureMetadata:
   "type": "agent",
   "name": "Coding Assistant",
   "model": {
-    "id": "claude-opus-5-5",
+    "id": "claude-opus-5-6",
     "effort": { "type": "medium" },
     "speed": "standard"
   },
@@ -237,7 +239,7 @@ featureMetadata:
 
 ### 设置 effort 和速度
 
-要设置 [effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)，请将 `model` (csharp, go: `Model`) 作为对象传递，例如 `{"id": "claude-opus-5-5", "effort": "high"}`。`effort` (csharp, go: `Effort`) 字段接受级别字符串（`low`、`medium`、`high`、`xhigh` 或 `max`）或诸如 `{"type": "high"}` 的对象。
+要设置 [effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)，请将 `model` (csharp, go: `Model`) 作为对象传递，例如 `{"id": "claude-opus-5-6", "effort": "high"}`。`effort` (csharp, go: `Effort`) 字段接受级别字符串（`low`、`medium`、`high`、`xhigh` 或 `max`）或诸如 `{"type": "high"}` 的对象。
 
 要使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，请在 Claude Managed Agents 上选择一个[支持快速模式的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。然后，在模型对象中设置 `speed` (csharp, go: `Speed`)，例如 `{"id": "claude-opus-5-5", "speed": "fast"}`。
 
@@ -256,7 +258,7 @@ featureMetadata:
     -H "content-type: application/json" \
     -d '{
       "name": "Geo-pinned assistant",
-      "model": {"id": "claude-opus-5-5", "inference_geo": "us"},
+      "model": {"id": "claude-opus-5-6", "inference_geo": "us"},
       "system": "You are a helpful assistant."
     }'
   ```
@@ -271,7 +273,7 @@ featureMetadata:
       ---
       name: Geo-pinned assistant
       model:
-        id: claude-opus-5-5
+        id: claude-opus-5-6
         inference_geo: us
       ---
 
@@ -284,7 +286,7 @@ featureMetadata:
   agent = client.beta.agents.create(
       name="Geo-pinned assistant",
       model={
-          "id": "claude-opus-5-5",
+          "id": "claude-opus-5-6",
           "inference_geo": "us",
       },
       system="You are a helpful assistant.",
@@ -296,7 +298,7 @@ featureMetadata:
   ```typescript TypeScript
   const agent = await client.beta.agents.create({
     name: "Geo-pinned assistant",
-    model: { id: "claude-opus-5-5", inference_geo: "us" },
+    model: { id: "claude-opus-5-6", inference_geo: "us" },
     system: "You are a helpful assistant."
   });
 
@@ -309,7 +311,7 @@ featureMetadata:
       Name = "Geo-pinned assistant",
       Model = new BetaManagedAgentsModelConfigParams
       {
-          ID = BetaManagedAgentsModel.ClaudeOpus5_5,
+          ID = BetaManagedAgentsModel.ClaudeOpus5_6,
           InferenceGeo = "us",
       },
       System = "You are a helpful assistant.",
@@ -322,7 +324,7 @@ featureMetadata:
   agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
   	Name: "Geo-pinned assistant",
   	Model: anthropic.BetaManagedAgentsModelConfigParams{
-  		ID:           anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  		ID:           anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   		InferenceGeo: anthropic.String("us"),
   	},
   	System: anthropic.String("You are a helpful assistant."),
@@ -340,7 +342,7 @@ featureMetadata:
           .name("Geo-pinned assistant")
           .model(
               BetaManagedAgentsModelConfigParams.builder()
-                  .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                  .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
                   .inferenceGeo("us")
                   .build()
           )
@@ -355,7 +357,7 @@ featureMetadata:
   $agent = $client->beta->agents->create(
       name: 'Geo-pinned assistant',
       model: BetaManagedAgentsModelConfigParams::with(
-          id: 'claude-opus-5-5',
+          id: 'claude-opus-5-6',
           inferenceGeo: 'us',
       ),
       system: 'You are a helpful assistant.',
@@ -367,7 +369,7 @@ featureMetadata:
   ```ruby Ruby
   agent = client.beta.agents.create(
     name: "Geo-pinned assistant",
-    model: {id: "claude-opus-5-5", inference_geo: "us"},
+    model: {id: "claude-opus-5-6", inference_geo: "us"},
     system_: "You are a helpful assistant."
   )
 
@@ -375,7 +377,7 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let model = BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeOpus5_5)
+  let model = BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeOpus5_6)
       .inference_geo("us");
   let params = AgentCreateParams::builder()
       .name("Geo-pinned assistant")
@@ -393,7 +395,7 @@ featureMetadata:
   resource "anthropic_beta_agent" "geo_pinned_assistant" {
     name = "Geo-pinned assistant"
     model = {
-      id            = "claude-opus-5-5"
+      id            = "claude-opus-5-6"
       inference_geo = "us"
     }
     system = "You are a helpful assistant."
@@ -441,7 +443,7 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
       ```markdown
       ---
       name: Coding Assistant
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       tools:
         - type: agent_toolset_20260401
       ---
@@ -538,7 +540,7 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
   ```hcl Terraform
   resource "anthropic_beta_agent" "coding_assistant" {
     name   = "Coding Assistant"
-    model  = { id = "claude-opus-5-5" }
+    model  = { id = "claude-opus-5-6" }
     system = "You are a helpful coding agent. Always write tests."
     tools = [
       { agent_toolset_20260401 = {} },
@@ -689,7 +691,7 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
       ```markdown
       ---
       name: Code Reviewer
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       tools:
         - type: agent_toolset_20260401
       metadata:

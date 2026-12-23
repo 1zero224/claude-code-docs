@@ -27,11 +27,11 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
 
   ## 探索 Claude 模型
 
-  如果您不确定该使用哪个模型，对于大多数工作负载，建议从 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) 开始。对于要求较高的推理任务和长周期的 “agentic”（智能体）工作，或者当您在较高 effort 级别下对 Claude Opus 5.5 进行的 “evals”（评估）仍未达到要求时，请使用 [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)。所有当前模型均支持文本和图像输入、文本输出、多语言能力、“vision”（视觉）以及 “tool use”（工具使用）。
+  如果您不确定该使用哪个模型，对于大多数工作负载，建议从 [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) 开始。对于要求较高的推理任务和长周期的 “agentic”（智能体）工作，或者当您在较高 effort 级别下对 Claude Opus 5.6 进行的 “evals”（评估）仍未达到要求时，请使用 [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)。所有当前模型均支持文本和图像输入、文本输出、多语言能力以及 “tool use”（工具使用）。如果您的组织使用零数据保留，请在选择 Claude Opus 5.6 或 Claude Fable 5.2 之前查看[数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
 
   * [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview) (`claude-fable-5-2`) — Most capable — *For demanding reasoning and long-horizon agentic work* — $8 / input MTok, $40 / output MTok
-  * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (`claude-opus-5-5`) — Complex projects — *For long-running agentic coding and knowledge work* — $4 / input MTok, $20 / output MTok
-  * [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (`claude-sonnet-5-5`) — Everyday tasks — *The best combination of speed and intelligence* — $2 / input MTok, $10 / output MTok
+  * [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview) (`claude-opus-5-6`) — Complex projects — *For long-running agentic coding and knowledge work* — $4 / input MTok, $20 / output MTok
+  * [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview) (`claude-sonnet-5-6`) — Everyday tasks — *The best combination of speed and intelligence* — $2 / input MTok, $10 / output MTok
   * [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) (`claude-haiku-5-5`) — Fastest — *适用于大批量、对延迟敏感的任务* — From $0.10 / input MTok, From $0.50 / output MTok
 
   [比较模型](https://platform.claude.com/docs/zh-CN/models/overview)
@@ -68,7 +68,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
 
   client = anthropic.Anthropic()
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -89,7 +89,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
 
   const client = new Anthropic();
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }]
   });
@@ -112,7 +112,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
   var client = new AnthropicClient();
   var message = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }]
   });
@@ -143,7 +143,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
   	client := anthropic.NewClient()
   	hello := anthropic.NewTextBlock("Hello, Claude")
   	params := anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Messages:  []anthropic.MessageParam{anthropic.NewUserMessage(hello)},
   	}
@@ -161,7 +161,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
   * [Maven Central](https://central.sonatype.com/artifact/com.anthropic/anthropic-java)
 
   ```kotlin
-  implementation("com.anthropic:anthropic-java:3.25.0")
+  implementation("com.anthropic:anthropic-java:3.27.0")
   ```
 
   ```java Java
@@ -172,7 +172,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
   static void main() {
       var client = AnthropicOkHttpClient.fromEnv();
       var message = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessage("Hello, Claude")
           .build());
@@ -199,7 +199,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
 
   $client = new Client();
   $message = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
   );
@@ -220,7 +220,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
 
   client = Anthropic::Client.new
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }]
   )
@@ -247,7 +247,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
   async fn main() -> anthropic::Result<()> {
       let client = Client::from_env()?;
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([MessageParam::user("Hello, Claude")])
           .build();
@@ -268,7 +268,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -283,7 +283,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello, Claude"}]
     }'
@@ -299,7 +299,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
     </HomeFeature>
 
     <HomeFeature title="结构化输出" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs" art="structured-outputs">
-      使 Claude 的响应遵循您提供的 JSON schema，从而让输出有效且可解析。
+      使 Claude 的响应遵循您提供的 JSON schema。
     </HomeFeature>
 
     <HomeFeature title="Effort" href="https://platform.claude.com/docs/zh-CN/build-with-claude/effort" art="effort">
@@ -342,11 +342,11 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
 
   ## 最新动态
 
-  * December 18, 2026: [来自 MCP 工具的图像](https://platform.claude.com/docs/zh-CN/release-notes/overview#mcp-tool-images-beta) — 我们已为 MCP 连接器推出了来自 MCP 工具的图像功能（beta 版）。
-  * December 18, 2026: [TLS 证书正在更改为 P-384 密钥](https://platform.claude.com/docs/zh-CN/release-notes/overview#p-384-tls-certificates) — Claude API、Claude Console 和 claude.ai 的 TLS 证书正在更改为 P-384 密钥。
-  * December 18, 2026: [通过 Git 同步的插件更新可能会等待其内容扫描完成](https://platform.claude.com/docs/zh-CN/release-notes/overview#plugins-api-synced-updates-wait-for-scan) — 对组织拥有的插件进行的 Git 同步更新现在可能会等待其内容扫描完成，同时成员继续使用他们当前已有的版本。
-  * December 17, 2026: [面向您客户的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/release-notes/overview#enterprise-frontier-safeguards-for-your-customers) — 经批准的公司现在可以向自己符合条件的客户提供 Enterprise Frontier Safeguards（EFS）。
-  * December 16, 2026: [OpenTelemetry 导出结束 beta 阶段](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-out-of-beta) — OpenTelemetry 导出已结束 beta 阶段，遥测目标 API 不再需要 telemetry-destinations-2026-08-11 beta 标头。
+  * December 22, 2026: [New null values in Claude Enterprise cost and usage reports](https://platform.claude.com/docs/zh-CN/release-notes/overview#analytics-api-rows-without-model-or-product) — Claude Enterprise cost and usage reports can now have null in model, product, and context\_window.
+  * December 22, 2026: [Claude Tag Bundle 凭据和域名](https://platform.claude.com/docs/zh-CN/release-notes/overview#claude-tag-bundle-credentials-and-domains) — Claude Tag API 现在可以管理 Claude Tag Bundle 的服务凭据以及允许或阻止的域名。
+  * December 22, 2026: [Resumable Messages](https://platform.claude.com/docs/zh-CN/release-notes/overview#resumption) — 我们已通过 resumption-2026-10-08 beta 标头推出 Resumable Messages 的 beta 版本。
+  * December 21, 2026: [Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/release-notes/overview#claude-opus-5-6) — 我们推出了 Claude Opus 5.6（claude-opus-5-6），专为长时间运行的智能体编码和知识工作而打造。
+  * December 21, 2026: [Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/release-notes/overview#claude-sonnet-5-6) — 我们推出了 Claude Sonnet 5.6（claude-sonnet-5-6），专为范围明确的编码、智能体和企业工作负载而打造。
 
   [发布说明](https://platform.claude.com/docs/zh-CN/release-notes/overview)
 

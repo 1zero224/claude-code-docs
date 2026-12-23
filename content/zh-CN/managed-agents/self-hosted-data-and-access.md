@@ -96,6 +96,8 @@ ID 不包含任何名称或内容，但确实编码了您的服务器创建它�
 
 会话及其历史记录会一直保留在您的数据库中，直到您将其删除。服务器不会因会话的存在时长而删除会话，无论该会话是否已归档。通过 API 删除会话会从您的数据库中移除该会话及其历史记录，但服务器会保留该会话的 ID。会话正在运行时，服务器可以拒绝删除操作。删除操作不会影响其他位置的副本，例如数据库备份、导出的日志和追踪，或智能体写入[记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/memory)的内容。在 Kubernetes 上，删除操作后该会话的 `/workspace` 卷可能仍会保留，如[释放会话的卷](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#free-a-sessions-volume)中所述。
 
+在 Docker Compose 上，每个会话的 `/workspace` 文件会保留在 Docker 主机上的卷中，直到[栈移除该卷](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/sandbox-files#how-long-files-last)。已停止的栈不会移除任何卷。主机 `docker` 组中的每个人都可以读取这些文件，包括私有代码仓库的克隆。
+
 ### 模型调用适用的条款
 
 对于服务器发送给模型的内容以及模型返回的内容，适用的条款和保留设置取决于您的推理提供商：

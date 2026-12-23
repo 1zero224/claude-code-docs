@@ -103,7 +103,7 @@ We also think review and verification rounds should build on each other. We poin
 
 ### Changes can't modify their own checks
 
-If a change can modify the check that judges it, the check is broken. Code Review reads the REVIEW\.md file from the base or default branch, [never from the pull request's changes](https://code.claude.com/docs/en/code-review-customize). The Claude Code team ensures the rules that gate changes are on a branch that the change can't modify.
+If a change can modify the check that judges it, the check is broken. Code Review reads the REVIEW\.md file from the base or default branch, [never from the pull request's changes](https://code.claude.com/docs/en/code-review-customize). The Claude Code team ensures [the rules that gate changes](https://claude.dev/blog/rethinking-claude-code-best-practices/#protect-your-checks) are on a branch that the change can't modify.
 
 The Claude Code team also reserves reviews for commits. If someone's pushing while the review is happening, then the review result is no longer useful. A passing review on an out-of-date commit means nothing.
 

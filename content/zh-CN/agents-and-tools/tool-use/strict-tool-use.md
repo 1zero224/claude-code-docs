@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -36,9 +38,9 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
-在工具定义上设置 `strict: true`，可以保证 Claude 的工具输入与您的 JSON Schema 匹配。本页介绍严格模式对智能体为何重要、如何启用它以及常见用例。有关受支持的 JSON Schema 子集，请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)。有关非严格 schema 的指导，请参阅[定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools)。
+在工具定义上设置 `strict: true`，可以让 Claude 的工具输入遵循您的 JSON Schema。本页介绍严格模式对智能体为何重要、如何启用它以及常见用例。有关受支持的 JSON Schema 子集，请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)。有关非严格 schema 的指导，请参阅[定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools)。
 
-严格工具使用会验证工具参数，确保 Claude 使用类型正确的参数调用您的函数。在以下情况下使用严格工具使用：
+严格工具使用会验证工具参数，使您的函数获得类型正确的参数。在以下情况下使用严格工具使用：
 
 * 验证工具参数
 * 构建智能体工作流
@@ -49,13 +51,11 @@ featureMetadata:
 
 构建可靠的智能体系统需要保证 schema 一致性。如果没有严格模式，Claude 可能会返回不兼容的类型（`"2"` 而不是 `2`）或遗漏必填字段，从而破坏您的函数并导致运行时错误。
 
-严格工具使用保证类型安全的参数：
+当停止原因为 `tool_use` 时，严格工具使用保证类型安全的参数。
 
-* 每次都获得类型正确的函数参数
-* 无需验证和重试工具调用
-* 可在规模化场景下稳定运行的生产就绪智能体
+例如，假设一个预订系统需要 `passengers: int`。如果没有严格模式，Claude 可能会提供 `passengers: "two"` 或 `passengers: "2"`。使用 `strict: true` 后，响应包含 `passengers: 2`。
 
-例如，假设一个预订系统需要 `passengers: int`。如果没有严格模式，Claude 可能会提供 `passengers: "two"` 或 `passengers: "2"`。使用 `strict: true` 后，响应始终包含 `passengers: 2`。
+另请参阅[当调用不匹配时](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use#when-a-call-does-not-match)和[结构化输出注意事项](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#important-considerations)。如果您使用 Claude 5.5 或更早的模型，请参阅 [Claude 5.5 及更早模型上的结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/earlier-models)。
 
 ## 快速开始
 
@@ -66,7 +66,7 @@ featureMetadata:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "What is the weather in San Francisco?"}
@@ -96,7 +96,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -123,7 +123,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "What's the weather like in San Francisco?"}],
       tools=[
@@ -159,7 +159,7 @@ featureMetadata:
   });
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -202,7 +202,7 @@ featureMetadata:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "What's the weather like in San Francisco?" }],
       Tools = [
@@ -233,7 +233,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("What's the weather like in San Francisco?")),
@@ -290,7 +290,7 @@ featureMetadata:
       .build();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .addUserMessage("What's the weather like in San Francisco?")
       .addTool(
@@ -315,7 +315,7 @@ featureMetadata:
       messages: [
           ['role' => 'user', 'content' => "What's the weather like in San Francisco?"]
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       tools: [
           [
               'name' => 'get_weather',
@@ -347,7 +347,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       { role: "user", content: "What's the weather like in San Francisco?" }
@@ -411,7 +411,7 @@ featureMetadata:
 
       let question = MessageParam::user("What's the weather like in San Francisco?");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .add_tool(get_weather)
@@ -435,7 +435,7 @@ featureMetadata:
 }
 ```
 
-**保证：**
+**保证（当停止原因为 `tool_use` 时）：**
 
 * 工具 `input` 严格遵循 `input_schema`
 * 工具 `name` 始终有效（来自所提供的工具或服务器工具）
@@ -452,11 +452,33 @@ featureMetadata:
   </Step>
 
   <Step title="处理工具调用">
-    当Claude 使用该工具时，`tool_use` 块中的 `input` 字段严格遵循您的 `input_schema`，并且 `name` 始终有效。
+    当停止原因为 `tool_use` 时，`tool_use` 块中的 `input` 字段严格遵循您的 `input_schema`，并且 `name` 始终有效。
   </Step>
 </Steps>
 
 [计算机使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)和[浏览器使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool)工具集条目（`computer_toolset_20260801` 和 `browser_toolset_20260801`）不接受 `strict: true`；在任一条目上设置该属性的请求都会被拒绝。
+
+### 当调用不匹配时
+
+严格工具调用可能与其 schema 不匹配，或者可能指定了不在请求中的客户端工具。在晚于 Claude 5.5 的模型上，响应中的工具调用可能因此少于您的预期，且不会出现错误。在极少数情况下，响应会以 `schema_enforcement_failed` 停止。请丢弃此类响应，并且不要运行其中的调用。要了解更多信息，请参阅[结构化输出故障排除](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed)。
+
+此类调用可能会改变请求的其余部分：
+
+* 响应未返回的思考内容可能会计入您的输出令牌限制，并且响应可能不再包含任何思考块。
+* [在令牌阈值处进行压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)和[工具结果清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)可能要到您的下一个请求才会再次运行。
+* 在受[推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks)管控的请求中，响应可能以 `schema_enforcement_failed` 停止，而不是运行服务器工具或 MCP 工具。
+
+严格服务器工具仅在调用匹配时运行。代码执行是例外。
+
+### 流式传输严格工具调用
+
+严格工具的输入可能在调用结束时一次性到达，也可能逐个参数到达。例如，在使用 [JSON 输出格式](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)的请求以及受推理钩子管控的请求中，整个调用会在最后到达。请为这两种情况做好准备。`tool_use` 块会在其第一个输入就绪时开始。
+
+一个调用可能在您已收到其部分内容后未完成就结束。此时，该块保持打开状态：它不会收到 `content_block_stop` 事件，其输入被截断，且其后不会再有任何块。流会以 `stop_reason: "schema_enforcement_failed"`、`max_tokens` 等提前停止或 `error` 事件结束。请勿在下一个请求中将这个打开的块发送回去。
+
+<Warning>
+  仅当流以 `message_stop` 结束且停止原因为 `tool_use` 时，才运行响应中的工具调用。在任何其他停止原因或 `error` 事件之后，最后一个调用可能不完整，即使是已关闭的块也无法安全运行。
+</Warning>
 
 ## 常见用例
 
@@ -471,7 +493,7 @@ featureMetadata:
         -H "x-api-key: $ANTHROPIC_API_KEY" \
         -H "anthropic-version: 2026-10-21" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "messages": [
             {"role": "user", "content": "Search for flights to Tokyo departing June 1, 2026"}
@@ -495,7 +517,7 @@ featureMetadata:
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       messages:
         - role: user
@@ -522,7 +544,7 @@ featureMetadata:
       ```python Python
       client = Anthropic()
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[
               {
@@ -573,7 +595,7 @@ featureMetadata:
       };
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [{ role: "user", content: "Search for flights to Tokyo departing June 1, 2026" }],
         tools: [searchFlightsTool]
@@ -591,7 +613,7 @@ featureMetadata:
 
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = [new UserMessageParam { Content = "Search for flights to Tokyo departing June 1, 2026" }],
           Tools = [
@@ -622,7 +644,7 @@ featureMetadata:
       client := anthropic.NewClient()
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	Messages: []anthropic.MessageParam{
       		anthropic.NewUserMessage(anthropic.NewTextBlock("Search for flights to Tokyo departing June 1, 2026")),
@@ -679,7 +701,7 @@ featureMetadata:
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessage("Search for flights to Tokyo departing June 1, 2026")
           .addTool(
@@ -703,7 +725,7 @@ featureMetadata:
           messages: [
               ['role' => 'user', 'content' => 'Search for flights to Tokyo departing June 1, 2026']
           ],
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           tools: [
               [
                   'name' => 'search_flights',
@@ -732,7 +754,7 @@ featureMetadata:
       client = Anthropic::Client.new
 
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         messages: [
           { role: "user", content: "Search for flights to Tokyo departing June 1, 2026" }
@@ -785,7 +807,7 @@ featureMetadata:
 
           let question = MessageParam::user("Search for flights to Tokyo departing June 1, 2026");
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages([question])
               .add_tool(search_flights)
@@ -808,7 +830,7 @@ featureMetadata:
         -H "x-api-key: $ANTHROPIC_API_KEY" \
         -H "anthropic-version: 2026-10-21" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "messages": [
             {"role": "user", "content": "Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026"}
@@ -849,7 +871,7 @@ featureMetadata:
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       messages:
         - role: user
@@ -884,7 +906,7 @@ featureMetadata:
       ```python Python
       client = Anthropic()
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[
               {
@@ -964,7 +986,7 @@ featureMetadata:
       ];
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [
           {
@@ -988,7 +1010,7 @@ featureMetadata:
 
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = [new UserMessageParam { Content = "Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026" }],
           Tools = [
@@ -1036,7 +1058,7 @@ featureMetadata:
       client := anthropic.NewClient()
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	Messages: []anthropic.MessageParam{
       		anthropic.NewUserMessage(anthropic.NewTextBlock("Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026")),
@@ -1112,7 +1134,7 @@ featureMetadata:
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessage("Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026")
           .addTool(
@@ -1143,7 +1165,7 @@ featureMetadata:
           messages: [
               ['role' => 'user', 'content' => 'Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026']
           ],
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           tools: [
               [
                   'name' => 'search_flights',
@@ -1184,7 +1206,7 @@ featureMetadata:
       client = Anthropic::Client.new
 
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         messages: [
           { role: "user", content: "Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026" }
@@ -1263,7 +1285,7 @@ featureMetadata:
               "Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026",
           );
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages([question])
               .tools([search_flights, search_hotels])

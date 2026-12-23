@@ -18,14 +18,14 @@ agent:
 >
 > 顾问工具已弃用，需要 Anthropic API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 或 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md)。在 Claude Platform on AWS 或 Claude Models on Google Cloud (Anthropic managed) 上，需要 Claude Code v2.1.300 或更高版本。它在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上不可用。行为、定价和可用性可能会改变。
 
-顾问工具让 Claude 在任务期间的关键时刻咨询第二个通常更强大的模型，例如在提交方法之前、陷入重复错误时或在声明任务完成之前。顾问接收完整的对话，包括每个工具调用和结果，并返回 Claude 在继续之前应用的指导。
+顾问工具让 Claude 在任务期间的关键时刻咨询第二个通常更强大的模型，例如在确定采用某种方案之前、陷入重复错误时或在声明任务完成之前。顾问接收完整的对话，包括每个工具调用和结果，并返回 Claude 在继续之前应用的指导。
 
 > [!WARNING]
 >
 > Claude Code 中的顾问已弃用，并将在以下日期关闭：
 >
 > * **Claude 订阅和 Anthropic Console 账户**：2027 年 1 月 5 日 UTC；对于通过 AWS Marketplace 计费的 Enterprise 组织，为 2027 年 1 月 20 日 UTC
-> * **Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed)**：2027 年 1 月 20 日 UTC，需使用 Claude Code v2.1.353 或更高版本。若要在更早的版本上停止使用顾问，请[自行关闭它](#turn-the-advisor-off)。
+> * **Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed)**：2027 年 1 月 20 日 UTC（适用于 Claude Code v2.1.353 或更高版本）。若要在更早的版本上停止使用顾问，请[自行关闭它](#turn-the-advisor-off)。
 >
 > Claude Code 已经过优化，无需 Advisor 即可运行，因此我们建议改为使用 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model) 选择单个强大的模型。若要在顾问关闭后继续使用它，请将 [`CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量设置为 `1`，然后重启 Claude Code。该变量需要 Claude Code v2.1.353 或更高版本。
 
@@ -110,9 +110,10 @@ Claude Code 按照担任顾问角色的能力对模型进行排名，顾问的�
 | Sonnet 4.6 | Fable、Opus、Sonnet、Haiku 5.5 |
 | Opus 4.6 | Fable、Opus、Sonnet 5 或更高版本、Haiku 5.5 |
 | Sonnet 5 或 Haiku 5.5 | Fable、Opus 4.7 或更高版本、Sonnet 5 或更高版本、Haiku 5.5 |
-| Opus 4.7 或 Opus 4.8 | Fable、Opus 4.7 或更高版本、Sonnet 5.5 |
-| Sonnet 5.5 | Fable、Opus 5 或更高版本、Sonnet 5.5 |
-| Opus 5 或 Opus 5.5 | Fable、Opus 5 或更高版本 |
+| Opus 4.7 或 Opus 4.8 | Fable、Opus 4.7 或更高版本、Sonnet 5.5 或更高版本 |
+| Sonnet 5.5 | Fable、Opus 5 或更高版本、Sonnet 5.5 或更高版本 |
+| Sonnet 5.6 | Fable、Opus 5 或更高版本、Sonnet 5.6 |
+| Opus 5 或更高版本 | Fable、Opus 5 或更高版本 |
 | Fable 5 | Fable 5.2、Fable 5.1 或 Fable 5 |
 | Fable 5.1 | Fable 5.2 或 Fable 5.1 |
 | Fable 5.2 | Fable 5.2 |
@@ -152,7 +153,7 @@ Claude Code 在发送请求之前验证配对，API 也会再次验证：
 
 ## Claude 何时咨询顾问
 
-Claude 决定何时调用顾问。它倾向于在提交方法之前、错误不断重复时以及在声明任务完成之前咨询，但时间是由模型驱动的，而不是基于规则的。
+Claude 决定何时调用顾问。它倾向于在确定采用某种方案之前、错误不断重复时以及在声明任务完成之前咨询，但时机是由模型驱动的，而不是基于规则的。
 
 您可以在提示中要求咨询，就像您会请求任何工具一样，例如 `consult the advisor before you continue`。没有设置来限制或强制顾问调用；如果您希望 Claude 在任务期间更频繁或更少地咨询顾问，请在您的说明中说明。
 

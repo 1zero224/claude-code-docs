@@ -60,7 +60,7 @@ ant --version
 要更新通过 curl 安装的版本，请再次运行安装命令。要从 [GitHub 发布页面](https://github.com/anthropics/anthropic-cli/releases)安装特定版本，请在命令中添加版本号：
 
 ```bash
-curl -fsSL https://platform.claude.com/install/ant.sh | sh -s 2.22.0
+curl -fsSL https://platform.claude.com/install/ant.sh | sh -s 2.24.0
 ```
 
 ## 身份验证
@@ -79,14 +79,14 @@ ant auth login
 
 ```bash
 ant messages create \
-  --model claude-opus-5-5 \
+  --model claude-opus-5-6 \
   --max-tokens 1024 \
   --message '{role: user, content: "Hello, Claude"}'
 ```
 
 ```json Output
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "id": "msg_01YMmR5XodC5nTqMxLZMKaq6",
   "type": "message",
   "role": "assistant",

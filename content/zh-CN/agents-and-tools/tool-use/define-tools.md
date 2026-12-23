@@ -12,8 +12,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -119,7 +121,7 @@ Here are the functions available in JSONSchema format:
 
 * **设计工具响应以仅返回高信号信息。** 返回语义化、稳定的标识符（例如 slug 或 UUID），而不是不透明的内部引用，并且仅包含 Claude 推理下一步所需的字段。臃肿的响应会浪费上下文，并使 Claude 更难提取重要内容。
 
-* **要求提供解释，而不是推理。** 如果某个参数询问 Claude 为何进行此调用，请要求提供简短的解释或支持性证据。要求提供模型思考或逐步推理的参数可能会导致 `reasoning_extraction` 拒绝。请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
+* **要求提供解释，而不是推理。** 如果某个参数询问 Claude 为何进行此调用，请要求提供简短的解释或支持性证据。要求提供模型思考或逐步推理的参数可能会导致 `reasoning_extraction` 拒绝。请参阅[推理提取](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)。
 
 <AccordionGroup>
   <Accordion title="良好工具描述示例">
@@ -181,7 +183,7 @@ Here are the functions available in JSONSchema format:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -217,7 +219,7 @@ Here are the functions available in JSONSchema format:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   tools:
     - name: get_weather
@@ -249,7 +251,7 @@ Here are the functions available in JSONSchema format:
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[
           {
@@ -289,7 +291,7 @@ Here are the functions available in JSONSchema format:
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -337,7 +339,7 @@ Here are the functions available in JSONSchema format:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = [
           new ToolUnion(new Tool()
@@ -383,7 +385,7 @@ Here are the functions available in JSONSchema format:
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTool: &anthropic.ToolParam{
@@ -437,7 +439,7 @@ Here are the functions available in JSONSchema format:
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(Tool.builder()
               .name("get_weather")
@@ -486,7 +488,7 @@ Here are the functions available in JSONSchema format:
       messages: [
           ['role' => 'user', 'content' => "What's the weather like in San Francisco?"]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [
           [
               'name' => 'get_weather',
@@ -528,7 +530,7 @@ Here are the functions available in JSONSchema format:
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [
       {
@@ -602,7 +604,7 @@ Here are the functions available in JSONSchema format:
 
       let question = MessageParam::user("What's the weather like in San Francisco?");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .add_tool(tool)
@@ -632,8 +634,8 @@ Here are the functions available in JSONSchema format:
 
 * Claude Fable 5.2 和 Claude Fable 5.1
 * [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) 和 [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)
-* Claude Opus 5.5
-* Claude Sonnet 5.5
+* Claude Opus 5.6 和 Claude Opus 5.5
+* Claude Sonnet 5.6 和 Claude Sonnet 5.5
 
 其他模型接受强制工具使用。它可与[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)配合使用，但与手动[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)（`thinking: {type: "enabled"}`）一起使用时会返回错误。
 

@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -40,7 +42,7 @@ featureMetadata:
 
 ## 在请求中传递 schema
 
-在每个对象上将 `additionalProperties` 设置为 `false`，并移除所有[不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#unsupported-features)，这些功能会返回 400 错误。然后，在 `output_config.format` 中传递 schema：
+在每个对象上将 `additionalProperties` 设置为 `false`，并移除所有[不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#unsupported-features)，这些功能会返回 400 错误。还需移除[不属于 JSON Schema 的关键字](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#schema-keywords)，例如 OpenAPI 的 `nullable`。然后，在 `output_config.format` 中传递 schema：
 
 <Tabs>
   <Tab title="cURL">
@@ -52,7 +54,7 @@ featureMetadata:
       -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
       -H "anthropic-version: 2026-10-21" \
       -d '{
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "messages": [
           {
@@ -94,7 +96,7 @@ featureMetadata:
   <Tab title="CLI">
     ```bash
     ant messages create <<'YAML'
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     max_tokens: 1024
     messages:
       - role: user
@@ -134,7 +136,7 @@ featureMetadata:
     client = anthropic.Anthropic()
 
     response = client.messages.create(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=1024,
         messages=[
             {
@@ -184,7 +186,7 @@ featureMetadata:
     const client = new Anthropic();
 
     const response = await client.messages.parse({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [
         {
@@ -241,7 +243,7 @@ featureMetadata:
 
     var response = await client.Messages.Create(new MessageCreateParams
     {
-        Model = Model.ClaudeOpus5_5,
+        Model = Model.ClaudeOpus5_6,
         MaxTokens = 1024,
         Messages = [
             new UserMessageParam
@@ -300,7 +302,7 @@ featureMetadata:
     	client := anthropic.NewClient()
 
     	message, _ := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-    		Model:     anthropic.ModelClaudeOpus5_5,
+    		Model:     anthropic.ModelClaudeOpus5_6,
     		MaxTokens: 1024,
     		Messages: []anthropic.MessageParam{
     			anthropic.NewUserMessage(anthropic.NewTextBlock(
@@ -379,7 +381,7 @@ featureMetadata:
             .build();
 
         MessageCreateParams createParams = MessageCreateParams.builder()
-            .model(Model.CLAUDE_OPUS_5_5)
+            .model(Model.CLAUDE_OPUS_5_6)
             .maxTokens(1024)
             .outputConfig(outputConfig)
             .addUserMessage("Extract the key information from this email: "
@@ -424,7 +426,7 @@ featureMetadata:
                     . 'and wants to schedule a demo for next Tuesday at 2pm.',
             ],
         ],
-        model: 'claude-opus-5-5',
+        model: 'claude-opus-5-6',
         outputConfig: OutputConfig::with(format: JSONOutputFormat::with(schema: [
             'type' => 'object',
             'properties' => [
@@ -467,7 +469,7 @@ featureMetadata:
     client = Anthropic::Client.new
 
     response = client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       messages: [
         {
@@ -536,7 +538,7 @@ featureMetadata:
             and wants to schedule a demo for next Tuesday at 2pm.";
         let question = MessageParam::user(prompt);
         let params = MessageCreateParams::builder()
-            .model(Model::ClaudeOpus5_5)
+            .model(Model::ClaudeOpus5_6)
             .max_tokens(1024)
             .messages([question])
             .output_config(OutputConfig::new().format(format))
@@ -568,7 +570,7 @@ featureMetadata:
 
 <CardGroup cols={2}>
   <Card title="结构化输出 schema 规则" icon="check" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules">
-    支持的 JSON Schema 功能、属性顺序、复杂度限制和缓存。
+    支持的 JSON Schema 功能、属性顺序、复杂度限制和 schema 编译。
   </Card>
 
   <Card title="结构化输出 SDK 辅助工具" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/sdk-helpers">

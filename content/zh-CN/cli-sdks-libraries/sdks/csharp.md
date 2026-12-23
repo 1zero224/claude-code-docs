@@ -39,7 +39,7 @@ MessageCreateParams parameters = new()
 {
     MaxTokens = 1024,
     Messages = [new UserMessageParam { Content = "Hello, Claude" }],
-    Model = Model.ClaudeOpus5_5,
+    Model = Model.ClaudeOpus5_6,
 };
 
 var message = await client.Messages.Create(parameters);
@@ -131,7 +131,7 @@ MessageCreateParams parameters = new()
 {
     MaxTokens = 1024,
     Messages = [new UserMessageParam { Content = "Hello, Claude" }],
-    Model = Model.ClaudeOpus5_5,
+    Model = Model.ClaudeOpus5_6,
 };
 
 await foreach (var message in client.Messages.CreateStreaming(parameters))
@@ -292,7 +292,7 @@ using ModelContextProtocol.Client;
 // 使用 ANTHROPIC_API_KEY、ANTHROPIC_AUTH_TOKEN 和 ANTHROPIC_BASE_URL 环境变量进行配置
 AnthropicClient client = new();
 
-IChatClient chatClient = client.AsIChatClient("claude-opus-5-5")
+IChatClient chatClient = client.AsIChatClient("claude-opus-5-6")
     .AsBuilder()
     .UseFunctionInvocation()
     .Build();

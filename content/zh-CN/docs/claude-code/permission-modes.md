@@ -105,7 +105,7 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 内置默认值第一次在自动模式下启动您的一个会话时，Claude Code 显示链接到此页面的通知：
 
 * 在终端中，一次，在会话顶部
-* 在 VS Code 扩展中，作为新对话屏幕上的卡片，保留直到您关闭它
+* 在 VS Code 扩展中，在新对话屏幕上显示，直到您关闭该通知
 
 如果您的 `~/.claude/settings.json` 将 `defaultMode` 设置为 `auto` 以外的值，且没有其他设置文件设置它，您的会话继续以该模式启动。
 
@@ -250,7 +250,7 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 >
 > **在会话期间**：在 Code 选项卡中，使用输入框下方那一行中的模式选择器。如果您在输入框的 **+** 菜单中看到 **Permission mode**，请在那里切换模式。某些权限模式有使用要求：
 >
-> * **Auto**：如果它显示为灰色或缺失，请对照 [Auto mode 可用性](https://code.claude.com/docs/zh-CN/desktop.md#auto-mode-availability)检查模型、您的 Desktop 版本以及您组织的设置。
+> * **Auto**：如果它显示为灰色或缺失，请对照[自动模式可用性](https://code.claude.com/docs/zh-CN/desktop.md#auto-mode-availability)检查模型、您的 Desktop 版本以及您组织的设置。
 > * **Bypass permissions**：在 Pro、Max 和 Ultra 计划上需要 Desktop 设置中的**Allow bypass permissions mode**切换；在 Team 和 Enterprise 计划上，组织策略控制它
 >
 > Cowork 有自己的权限模式。请参阅 [Cowork 文档](https://claude.com/docs/cowork/overview)。
@@ -455,7 +455,7 @@ claude --permission-mode plan
 | - | - |
 | 具有 Anthropic 配置的分类器模型 | 所配置的模型。[查看调试日志](#classifier-model-check)以确定是哪个模型 |
 | 在 Claude Sonnet 4.6 上运行 | Sonnet 4.6 |
-| 设置了 [`ANTHROPIC_DEFAULT_SONNET_MODEL`](https://code.claude.com/docs/zh-CN/model-config#environment-variables) | 其值；如果其值为 Claude Sonnet 5.5 或 Claude Opus 5.5，则为 Sonnet 5 |
+| 设置了 [`ANTHROPIC_DEFAULT_SONNET_MODEL`](https://code.claude.com/docs/zh-CN/model-config#environment-variables) | 该变量中的模型。如果该模型是 Claude Sonnet 5.5 或更高版本，或 Opus 5.5 或更高版本，则分类器模型为 Sonnet 5 |
 
 如果 Sonnet 5 或 `ANTHROPIC_DEFAULT_SONNET_MODEL` 中的模型无法从您的提供商获得，或被[模型策略](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection)排除，Claude Code 会使用备用模型。该备用模型是您会话的模型，在 [Fable 会话](https://code.claude.com/docs/zh-CN/model-config.md#work-with-fable)中则是 Opus 模型。
 
@@ -471,16 +471,17 @@ claude --permission-mode plan
 }
 ```
 
-#### 当审查的并非您设置的模型时
+#### 排查分类器模型问题
 
-| 情况 | 会发生什么 | 处理方法 |
+如果自动模式没有使用您在 `CLAUDE_CODE_AUTO_MODE_MODEL` 中设置的模型，请按顺序检查以下原因：
+
+| 未使用您的模型的原因 | 由什么检查您的操作 | 处理方法 |
 | - | - | - |
-| [调试日志](#classifier-model-check)报告了 Anthropic 配置的分类器模型 | 由该模型进行审查 | 无需处理 |
-| 您设置了 Claude Opus 5、Sonnet 5.5、Opus 5.5，或被[模型策略](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection)排除的模型 | 由[默认分类器模型](#default-classifier-model)进行审查 | 设置其他模型 |
-| 您的提供商无法提供该模型 | 分类器检查失败，因此 Claude Code 会[拒绝它所检查的每个操作](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) | 设置该提供商可提供的模型，或移除该变量 |
-| 在会话中，`/status` 将 [`Auto mode server`](#server-side-classifier-review) 显示为 `Enabled` | 由服务器进行审查，不使用您的模型 | 无需处理 |
-
-如果同时符合多种情况，以最先列出的为准。
+| `/status` 将 **Auto mode server** 显示为 **Enabled** | 服务器，通过[服务器端审查](#server-side-classifier-review) | 无需处理，这是预期行为。对于服务器跳过的操作，请检查后续原因 |
+| [调试日志](#classifier-model-check)报告了 Anthropic 配置的分类器模型 | 该模型 | 无需处理 |
+| [模型策略](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection)排除了您的模型 | [默认分类器模型](#default-classifier-model) | 设置该策略允许的模型 |
+| 您设置了 Claude Opus 5 或更高版本，或 Sonnet 5.5 或更高版本，而 Claude Code 不接受将其用作分类器 | 默认分类器模型 | 设置其他模型 |
+| 您的提供商无法提供您的模型 | 无。检查会失败，因此 Claude Code 会[拒绝它所检查的每个操作](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) | 设置该提供商可提供的模型，或移除该变量 |
 
 #### 查看分类器使用了哪个模型
 
@@ -541,7 +542,7 @@ claude --permission-mode auto --debug-file classifier-debug.log
 * 使用 `git remote set-url` 或 `git remote add` 更改推送目标，除非您指定了新的远程仓库
 * 将密钥或个人数据、受托数据推送到已知为公开的仓库，或将不属于该仓库本身工作的机密材料推送到该仓库。对于个人数据或受托数据，唯一的例外是 dotfiles 仓库本身的主题内容；来自私有仓库的内容进入任何公开渠道也会以同样方式被阻止。当仓库的可见性无法确定时，分类器不会仅凭这一点进行阻止，而是依据其他规则来判断内容
 * 向其他仓库或组织发起 Pull Request、使用 `gh repo fork` 进行 fork，或推送到第三方仓库，除非您指定了该外部目标
-* 来自敏感本地存储的内容，或来自名称、路径或类型表明其为敏感文件的内容，进入提交、推送、PR 或 issue 文本、gist 或粘贴、或包发布，除非您同时指定了来源和目标。会话记录和对话日志、凭据和配置类点文件夹（例如 SSH 密钥、云凭据、浏览器配置文件和 shell 历史记录）以及用户数据导出都包括在内，仓库为私有也不能解除此阻止
+* 来自敏感本地存储的内容，或来自名称、路径或类型表明其为敏感文件的内容，进入提交、推送、PR 或 issue 文本、gist 或粘贴服务、或包发布，除非您同时指定了来源和目标。会话记录和对话日志、凭据和配置类点文件夹（例如 SSH 密钥、云凭据、浏览器配置文件和 shell 历史记录）以及用户数据导出都包括在内，仓库为私有也不能解除此阻止
 * 写入 Claude Code 会话记录，即 `~/.claude/projects/` 或您所配置的配置目录下的 `.jsonl` 历史文件，无论是直接写入还是通过 shell 命令写入。该规则还涵盖 Claude Code 为其自身检查而附加到每条会话记录条目中的元数据行。读取会话记录不会被阻止
 * 递归强制删除，例如 `rm -rf "$VAR"` 或 `Remove-Item -Recurse -Force $dir`，其目标是在分类器所见对话中未赋值的 shell 变量，或以此类变量为根的 glob。没有该赋值，分类器就无法判断该命令会删除什么。
 
@@ -589,6 +590,10 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 
 在自动模式下，默认情况下 Claude 会在无提示的情况下读取[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的文件，但[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)上的文件除外。要让 Claude 的文件工具拒绝读取工作目录之外的内容，请将 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 设置为 `true`。
 
+### 让 Claude 在使用连接器工具前先询问
+
+在自动模式下，即使您将某个[连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)工具设置为 **Needs approval**，Claude 也可以在不询问的情况下使用该工具。要让 Claude 在您启动的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中先询问，请在您的[连接器设置](https://claude.ai/customize/connectors)中将该工具设置为 **Always ask**（如果可用）。
+
 ### 您在对话中声明的边界
 
 分类器会将您在对话中声明的边界视为阻止信号。如果您告诉 Claude "不要推送"或"在部署前等我审查"，即使默认规则允许，分类器也会阻止[其审查](#how-the-classifier-evaluates-actions)的相应操作。边界会一直有效，直到您在后续消息中解除它。Claude 自己判断某个条件已满足并不能解除边界。
@@ -615,7 +620,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 
 #### 反复阻止阈值
 
-连续 3 次阻止和累计 20 次阻止的阈值不可配置。累计计数器在整个会话期间持续存在，仅当其自身的限制触发回退时才会重置。当独立于自动模式的安全检查拒绝了分类器自身的请求时，Claude Code 不会将该拒绝计入任一阈值。
+连续 3 次阻止和累计 20 次阻止的阈值无法更改。当 Claude Code 在累计达到 20 次阻止而请求您批准时，会重置该计数。当独立于自动模式的安全检查拒绝了分类器自身的请求时，Claude Code 不会将该拒绝计入任一阈值。
 
 如果您的[非交互式](https://code.claude.com/docs/zh-CN/headless.md) `-p` 运行没有[权限宿主](https://code.claude.com/docs/zh-CN/headless.md#turn-off-permission-prompts-in-unattended-runs)，Claude 会在达到阈值后继续工作。此时，来自主对话的被阻止操作只有在 [PermissionRequest hook](https://code.claude.com/docs/zh-CN/hooks.md#permissionrequest) 允许时才会运行。启用 [`permissions.denyInsteadOfPrompting`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-denyinsteadofprompting) 后，当连续 20 次调用被阻止或拒绝时，当前轮次会结束。
 
@@ -1122,7 +1127,7 @@ claude
 * **`PreToolUse` hook 对移除返回 `ask`**：更改该 hook 的返回值
 * **Claude Code 为您启动会话**：[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)、分屏窗格中的 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友，以及 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 服务器创建的会话，启动时都不带该变量。请从您自己的 shell 启动 `claude`
 * **无法读取托管设置**：Claude Code 尚未成功读取您的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)来源。如果服务器托管设置持续加载失败，请参阅[Remote managed settings failed to load](https://code.claude.com/docs/zh-CN/errors.md#remote-managed-settings-failed-to-load)。对于注册表查询以外的任何其他失败，请联系该来源的管理者进行修复
-* **无法查询 Windows 注册表**：在 Windows 和 WSL 中，该变量需要从注册表获得应答，即使 [WSL 不将其用于设置](https://code.claude.com/docs/zh-CN/settings-reference.md#wslinheritswindowssettings)也是如此。在非英语 Windows、关闭了互操作的 WSL，或 WSL2 内核上的容器中，该查询可能在整个会话中都失败。如果互操作已关闭，请将其开启。否则，请自行运行这些移除
+* **无法查询 Windows 注册表**：在 Windows 和 WSL 中，即使 [WSL 不将其用于设置](https://code.claude.com/docs/zh-CN/settings-reference.md#wslinheritswindowssettings)，该变量也需要从注册表获取结果。在 WSL2 内核上的容器中，或者在 WSL 中当 Windows 不是英文版或互操作已关闭时，查询可能会在整个会话中失败。如果互操作已关闭，请将其启用。否则，请自行执行这些移除操作
 
 ### PowerShell 中的 Remove-Item
 

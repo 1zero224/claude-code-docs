@@ -34,8 +34,10 @@ description: 在会话中移入和移出文件，了解文件的保留时长，�
     | ----- | ----- |
     | 已归档 | 约 1 小时内 |
     | 已删除 | 约 2 小时内 |
-    | 空闲 | 最后一轮之后 7 天 |
+    | 空闲且没有等待中的工具调用 | 最后一轮之后 7 天 |
     | 因故障而结束，即使您将其归档 | 最后一轮之后 7 天 |
+
+    正在[等待您的客户端或 worker](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/call-the-api#send-a-message-and-read-the-reply) 响应工具调用的会话，在等待期间会一直保留其卷。
 
     在没有卷的情况下继续的会话会获得其仓库的新克隆，但不会获得其他任何文件。
 
@@ -49,6 +51,16 @@ description: 在会话中移入和移出文件，了解文件的保留时长，�
     卷会一直保留，直到其会话结束或超过您设置的空闲限制。要删除卷或设置该限制，请按照[释放会话的卷](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#free-a-sessions-volume)操作。
   </Tab>
 </Tabs>
+
+删除会话会丢失其沙箱尚未保存的任何[对记忆存储的更改](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory#how-the-worker-handles-memory)。[先归档会话](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/troubleshooting#archive-before-deleting)可以让沙箱有时间保存这些更改。
+
+## Docker Compose 上的磁盘空间
+
+会话卷与数据库共享磁盘且没有大小限制，因此它们可能会占满磁盘并导致数据库停止。请监控该磁盘，并[在空间不足时释放空间](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/troubleshooting#low-disk-space)。`docker system df -v` 命令会显示每个卷的大小。
+
+<Warning>
+  切勿在 Docker 主机上运行 `docker volume prune --all`。它会删除仍在使用且正处于两个轮次之间的会话的文件。
+</Warning>
 
 ## 1 小时限制
 

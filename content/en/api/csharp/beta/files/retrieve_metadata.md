@@ -131,7 +131,11 @@ Get File Metadata
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -251,4 +255,58 @@ Console.WriteLine(betaFileMetadata);
     "type": "session"
   }
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Files;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+FileRetrieveMetadataParams parameters = new() { FileID = "file_id" };
+
+var betaFileMetadata = await client.Beta.Files.RetrieveMetadata(parameters);
+
+Console.WriteLine(betaFileMetadata);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Files;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+FileRetrieveMetadataParams parameters = new() { FileID = "file_id" };
+
+var betaFileMetadata = await client.Beta.Files.RetrieveMetadata(parameters);
+
+Console.WriteLine(betaFileMetadata);
+```
+
+## Example (Microsoft Foundry)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Files;
+
+using Anthropic.Foundry;
+
+var client = new AnthropicFoundryClient(
+    DefaultAnthropicFoundryCredentials.FromEnv()
+        ?? throw new InvalidOperationException("Set ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY.")
+);
+
+FileRetrieveMetadataParams parameters = new() { FileID = "file_id" };
+
+var betaFileMetadata = await client.Beta.Files.RetrieveMetadata(parameters);
+
+Console.WriteLine(betaFileMetadata);
 ```

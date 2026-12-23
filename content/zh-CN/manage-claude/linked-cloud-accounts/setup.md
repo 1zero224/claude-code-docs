@@ -9,7 +9,7 @@ description: 在 Verification Portal 中指定 AWS 账户、Google Cloud 项目�
 在以下两种情况下，请勿按照这些步骤进行关联：
 
 * 如果您自己的客户通过您在 Microsoft Foundry 中的 Claude 上构建的产品使用 Claude，请不要自行关联 Azure 订阅。您的 Anthropic 客户团队会改为关联您的 Foundry 组织。有关需要向他们发送的内容，请参阅在云平台上使用用户配置文件中的[如果您使用 Microsoft Foundry](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#microsoft-foundry)。
-* 要在 Amazon Bedrock 上获取 Enterprise Frontier Safeguards（EFS）或零数据保留（ZDR），请从 AWS 开始关联。对于 EFS，请按照 [Amazon Bedrock 上的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock) 操作。对于 ZDR，请向您的客户团队询问如何开始。
+* 要在 Amazon Bedrock 上获取 Enterprise Frontier Safeguards（EFS）或零数据保留（ZDR），请从 AWS 开始关联。对于 EFS，请按照 [Amazon Bedrock 上的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock) 操作。对于面向您终端客户的 ZDR，请按照[为您的终端客户设置 ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention?cloud=aws_bedrock#set-up-zdr) 操作。对于您公司自身使用的 ZDR，请向您的客户团队询问如何开始。
 
 ## 开始之前
 
@@ -37,7 +37,7 @@ description: 在 Verification Portal 中指定 AWS 账户、Google Cloud 项目�
   请检查您登录的是哪个组织，因为您无法自行将账户移动到另一个组织。
 </Warning>
 
-登录 [Verification Portal](https://portal.anthropic.com)。如果您通过 AWS 或 Google Cloud 登录 Claude Console，请改为在 Console 的[计划](https://platform.claude.com/settings/programs)页面上点击 **打开验证门户**。如果您的公司没有 Anthropic 组织，请在门户中创建一个免费账户，并选择 **公司或组织**。
+登录 [Verification Portal](https://portal.anthropic.com)。如果您通过 AWS 或 Google Cloud 登录 Claude Console，请改为在 Console 的[授权或计划](https://platform.claude.com/settings/grants)页面上点击 **打开验证门户**。如果您的公司没有 Anthropic 组织，请在门户中创建一个免费账户，并选择 **公司或组织**。
 
 当前组织的名称位于门户侧边栏的底部，您可以点击它来选择另一个组织。从哪个组织进行关联取决于您关联的原因：
 

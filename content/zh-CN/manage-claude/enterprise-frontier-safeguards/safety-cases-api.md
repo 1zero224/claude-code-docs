@@ -12,8 +12,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -48,7 +50,7 @@ featureMetadata:
 
 只有在该 API 对您的组织可用期间创建的密钥才能获得此访问权限。之前创建的密钥永远不会获得此访问权限。
 
-要测试该密钥，请使用它[列出您的 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#poll)：
+要测试该密钥，请将 `ANTHROPIC_ADMIN_KEY` 设置为该密钥，然后[列出您的 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#poll)：
 
 | 响应 | 含义及操作 |
 | ----- | ----- |
@@ -59,15 +61,16 @@ featureMetadata:
 
 请删除您不需要的所有 Console Admin API 密钥。
 
-该密钥只能访问其所属组织的 Safety Case 和消息，即使在父组织下也是如此。它是一个完整的 Console Admin API 密钥，并会自动获得以下三个权限范围：
+该密钥只能访问其所属组织的 Safety Case，即使在父组织下也是如此。它还可以执行 [Console Admin API 密钥可以执行的所有其他操作](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#what-a-console-admin-api-key-works-with)，例如管理成员。它会自动获得以下权限范围：
 
 | 权限范围 | 允许的操作 |
 | ----- | ----- |
 | `read:compliance_review_cases` | 列出和读取 Safety Case 和 Safety Notice，其中从不包含消息的提示或响应。 |
-| `read:compliance_review_items` | 读取被标记消息的提示、响应和发送者。 |
 | `write:compliance_review_cases` | 响应 Safety Case。 |
 
-其他密钥也可以读取这些数据：
+要[读取被标记的消息](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)，请获取访问令牌。
+
+其他一些密钥可以读取 Safety Case、Safety Notice 或被标记的消息：
 
 * **Safety Case 和 Safety Notice：** 在该 API 可用的情况下，具有 [`read:org_audit`](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-admin-api-key-scopes#across-several-apis) 的密钥只能读取其自身组织的 Safety Case 和 Safety Notice。仅当该组织有父组织时，它们才能这样做。
 * **被标记的消息：** 在某些组织中，具有 `read:org_audit` 的密钥还可以读取被标记的消息，具有 `read:compliance_user_data` 的密钥也可以。其中一些密钥可以访问其父组织下每个组织的被标记消息。
@@ -80,7 +83,7 @@ featureMetadata:
 2. **允许 IAM 操作。** 调用方 IAM 主体需要 [Safety Case 的 IAM 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#safety-cases)以及每个调用方都需要的[两个 AWS STS 操作](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#iam-policies)。Safety Case 操作涵盖每个工作区，因此请限制获得这些操作的人员。
 3. **选择基础 URL。** 使用任意区域的[基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)，因为每个基础 URL 都会返回所有区域的 Safety Case。
 4. **使用您的 [AWS 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#authentication)进行身份验证。** 您不需要 `anthropic-workspace-id` 标头。
-5. **调整示例。** 本页的示例将 Console Admin API 密钥发送到 `https://api.anthropic.com`。请在每个示例中使用您自己的凭据和基础 URL，就像[在 Claude Platform on AWS 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)中的示例那样。
+5. **调整示例。** 本页的示例将 Claude API 凭据发送到 `https://api.anthropic.com`。请在每个示例中使用您自己的凭据和基础 URL，就像[在 Claude Platform on AWS 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)中的示例那样。
 
 要测试您的访问权限，请[列出您的 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#poll)。200 响应表示您可以列出它们，即使列表为空。
 
@@ -92,7 +95,7 @@ featureMetadata:
 2. **授予 IAM 权限。** 调用方需要 [Safety Case 的权限](https://platform.claude.com/docs/zh-CN/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions#compliance)，`roles/claude.admin` 包含这些权限。这些权限涵盖每个工作区，因此请限制获得这些权限的人员。
 3. **使用[不含工作区的基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。** 将 API 的路径附加到其后，例如 `/v1/compliance/review/cases`。
 4. **使用您的 [Google Cloud 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)进行身份验证。**
-5. **调整示例。** 本页的示例将 Console Admin API 密钥发送到 `https://api.anthropic.com`。请在每个示例中使用您自己的凭据和基础 URL，就像[在 Claude Models on Google Cloud (Anthropic managed) 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)中的示例那样。
+5. **调整示例。** 本页的示例将 Claude API 凭据发送到 `https://api.anthropic.com`。请在每个示例中使用您自己的凭据和基础 URL，就像[在 Claude Models on Google Cloud (Anthropic managed) 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)中的示例那样。
 
 要测试您的访问权限，请[列出您的 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#poll)。200 响应表示您可以列出它们，即使列表为空。
 
@@ -397,23 +400,39 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
 
 消息会过期，因此请在 Safety Case 送达后立即读取并保存每条消息。读取会在 `content_expires_at` 中返回消息的过期时间。该时间最多为消息自身的 `created_at` 之后的 28 天，并且处于开启状态的 Safety Case 不会延长该时间。消息可能在该时间之前就无法读取。
 
+<Where cloud="claude" label="Claude Platform">
+
+要读取消息，请获取具有 `flagged_messages:read` 权限范围的访问令牌。您需要在 Claude Console 组织中拥有[管理员角色](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#organization-roles-and-permissions)。通过以下方式之一获取令牌：
+
+* **在您自己的计算机上进行 CLI 登录：** 登录会使 `flagged-messages` 成为您计算机上每个客户端的[活动配置文件](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication#interactive-login)。其令牌只能读取被标记的消息，因此使用它的其他请求会失败。要登录，请运行 `ant auth login --profile flagged-messages --scope flagged_messages:read`。
+* **为工作负载使用 “Workload Identity Federation”（工作负载身份联合）：** 在 Claude Console 中，使用该权限范围[创建联合规则](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#set-up-federation)。将该规则匹配到一个确切的工作负载身份。该规则的服务账户也需要管理员角色。
+
+该令牌涵盖其组织中的每个工作区，即使您是为一个工作区获取的它。
+
+CLI 和 SDK 会从您的登录或联合设置中获取令牌。请取消设置 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 以及任何其他[会覆盖该令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#credential-precedence)的变量。
+
+</Where>
+
 要读取消息，请发送其 `item_id`：
 
 <CodeGroup>
-  ```bash cURL
-  curl --fail-with-body -sS \
-    "https://api.anthropic.com/v1/compliance/review/items/msg_01XFDUDYJgAACzvnptvVoYEL" \
-    -H "x-api-key: $ANTHROPIC_ADMIN_KEY" \
-    -H "anthropic-version: 2026-10-21"
-  ```
+  <CodeGroupItem>
+    在 Claude API 上，此请求发送来自 [CLI 登录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)的令牌。工作负载则改为在 `Bearer` 之后发送其[联合令牌](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)。在云平台上，请发送该平台的凭据。
+
+    ```bash cURL
+    curl --fail-with-body -sS \
+      "https://api.anthropic.com/v1/compliance/review/items/msg_01XFDUDYJgAACzvnptvVoYEL" \
+      -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
+      -H "anthropic-version: 2026-10-21"
+    ```
+  </CodeGroupItem>
 
   ```bash CLI
-  ANTHROPIC_API_KEY="$ANTHROPIC_ADMIN_KEY" ant beta:compliance:review:items retrieve \
-    --item-id msg_01XFDUDYJgAACzvnptvVoYEL
+  ant beta:compliance:review:items retrieve --item-id msg_01XFDUDYJgAACzvnptvVoYEL
   ```
 
   ```python Python
-  client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_ADMIN_KEY"])
+  client = anthropic.Anthropic()
 
   item = client.beta.compliance.review.items.retrieve("msg_01XFDUDYJgAACzvnptvVoYEL")
 
@@ -421,7 +440,7 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
   ```
 
   ```typescript TypeScript
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_ADMIN_KEY });
+  const client = new Anthropic();
 
   const item = await client.beta.compliance.review.items.retrieve(
     "msg_01XFDUDYJgAACzvnptvVoYEL"
@@ -431,7 +450,7 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
   ```
 
   ```csharp C#
-  AnthropicClient client = new() { ApiKey = Environment.GetEnvironmentVariable("ANTHROPIC_ADMIN_KEY") };
+  AnthropicClient client = new();
 
   var item = await client.Beta.Compliance.Review.Items.Retrieve("msg_01XFDUDYJgAACzvnptvVoYEL");
 
@@ -439,7 +458,7 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
   ```
 
   ```go Go
-  client := anthropic.NewClient(option.WithAPIKey(os.Getenv("ANTHROPIC_ADMIN_KEY")))
+  client := anthropic.NewClient()
 
   item, err := client.Beta.Compliance.Review.Items.Get(
   	context.Background(),
@@ -454,9 +473,7 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
   ```
 
   ```java Java
-  AnthropicClient client = AnthropicOkHttpClient.builder()
-      .apiKey(System.getenv("ANTHROPIC_ADMIN_KEY"))
-      .build();
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   var item = client.beta().compliance().review().items().retrieve("msg_01XFDUDYJgAACzvnptvVoYEL");
 
@@ -464,7 +481,7 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
   ```
 
   ```php PHP
-  $client = new Client(apiKey: getenv('ANTHROPIC_ADMIN_KEY') ?: null);
+  $client = new Client();
 
   $item = $client->beta->compliance->review->items->retrieve('msg_01XFDUDYJgAACzvnptvVoYEL');
 
@@ -472,7 +489,7 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
   ```
 
   ```ruby Ruby
-  client = Anthropic::Client.new(api_key: ENV.fetch("ANTHROPIC_ADMIN_KEY"))
+  client = Anthropic::Client.new
 
   item = client.beta.compliance.review.items.retrieve("msg_01XFDUDYJgAACzvnptvVoYEL")
 
@@ -482,8 +499,7 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
   ```rust Rust
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      let admin_key = std::env::var("ANTHROPIC_ADMIN_KEY")?;
-      let client = ClientBuilder::from_env().api_key(admin_key).build()?;
+      let client = Client::from_env()?;
 
       let items = client.beta().compliance().review().items();
       let item = items.retrieve("msg_01XFDUDYJgAACzvnptvVoYEL").await?;
@@ -514,11 +530,11 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
   "details": {
     "type": "message",
     "message_id": "msg_01XFDUDYJgAACzvnptvVoYEL",
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "content": {
       "type": "create_message",
       "request": {
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "messages": [{ "role": "user", "content": "Hello, Claude" }]
       },
@@ -542,6 +558,12 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
 * 可能将图像或文档替换为调整大小后的图像或占位符
 
 Anthropic 可能会新增其他 `actor`、`read_reason` 和 `content_unavailable_reason` 类型，因此请接受您不认识的类型。如果读取返回错误或没有内容，请参阅 [Safety Cases API 故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api-troubleshooting)。
+
+<Where cloud="claude" label="Claude Platform">
+
+使用完 CLI 登录后，请运行 `ant auth logout --profile flagged-messages` 并[切换回您之前的 CLI 配置文件](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication#switch-between-workspaces)。如果您没有其他配置文件，请改为运行 `ant auth logout --all`。
+
+</Where>
 
 ### 识别发送者
 
@@ -589,10 +611,12 @@ Anthropic 在 `actor` 中为每条消息最多记录一个发送者。如果 Ant
 
 <Where cloud="claude" label="Claude Platform">
 
-您能否读取使用用户配置文件发送的消息取决于密钥：
+访问令牌只能读取您的某个 Safety Case 所列出的消息。
 
-* **Console Admin API 密钥**无法读取此类消息。该请求会返回 404 错误。如果该工作区有 Case 存储桶，Anthropic 会将该消息的[对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#transcript)写入该工作区的 Case 存储桶。
-* **其他密钥**在某些组织中可以读取此类消息（请参阅[获取访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)）。
+您能否读取使用[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)发送的消息取决于凭据：
+
+* **访问令牌**无法读取此类消息。该请求会返回 404 错误。如果该工作区有 Case 存储桶，Anthropic 会将该消息的[对话记录文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#transcript)写入该工作区的 [Case 存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)。
+* **某些 Enterprise Admin API 密钥**在某些组织中可以读取此类消息（请参阅[获取访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)）。
 
 使用可以读取此类消息的密钥时，您在 `anthropic-user-profile-id` 标头中发送的内容取决于消息：
 
@@ -606,7 +630,7 @@ Anthropic 在 `actor` 中为每条消息最多记录一个发送者。如果 Ant
 以下限制适用于每次读取：
 
 * **列出的消息：** 仅当您的某个 Safety Case 列出了某条消息时，您才能读取该消息。
-* **用户配置文件：** 您无法读取使用用户配置文件发送的消息。如果该工作区有 Case 存储桶，请使用该存储桶中该消息的[对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#transcript)。
+* **用户配置文件：** 您无法读取使用用户配置文件发送的消息。如果该工作区有 Case 存储桶，请使用该存储桶中该消息的[对话记录文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#transcript)。
 * **速率限制：** 您的组织每分钟可以发送 40 次消息读取。超出该限制的读取会返回 429 错误。
 
 请在每次消息读取中省略 `anthropic-user-profile-id` 标头，因为发送该标头的读取会失败。

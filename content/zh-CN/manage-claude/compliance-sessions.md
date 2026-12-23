@@ -259,7 +259,7 @@ curl --fail-with-body -sS \
       "type": "compliance_local_session_message",
       "id": "clsm_01J4KpLmNoPqRsTuVwXyZaBd",
       "role": "assistant",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "created_at": "2026-07-09T14:02:11Z",
       "provenance": null,
       "content": [
@@ -304,7 +304,7 @@ curl --fail-with-body -sS \
       "type": "compliance_local_session_message",
       "id": "clsm_01J4KpLmNoPqRsTuVwXyZaBf",
       "role": "assistant",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "created_at": "2026-07-09T14:02:38Z",
       "provenance": null,
       "content": [
@@ -654,7 +654,14 @@ Claude Duet 会话可能会在其 `updated_at` 不变的情况下新增消息，
 
 通过 Compliance API 删除此类项目也会删除其远程会话。请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。
 
-Claude Tag 会话对话记录也没有默认保留期。当[从 Claude Tag 中移除频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#remove-a-channel)、在 Slack 中删除频道、断开 Slack 工作区或 Enterprise Grid 的连接，以及从工作区卸载 Slack 应用时，这些对话记录会被删除。从 Enterprise Grid 中移除组织范围的安装不会删除它们。在移除频道或断开工作区连接之前，请导出您必须保留的任何 Claude Tag 对话记录。
+Claude Tag 会话对话记录也没有默认保留期。在以下情况下，这些对话记录会被删除：
+
+* 从 Claude Tag 中移除频道，但[移除频道后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api/remove-a-channel#after-removal)除外。
+* 在 Slack 中删除频道。
+* 断开 Slack 工作区或 Enterprise Grid 的连接。
+* 从工作区卸载 Slack 应用。
+
+从 Enterprise Grid 中移除组织范围的安装不会删除它们。在移除频道或断开工作区连接之前，请导出您必须保留的任何 Claude Tag 对话记录。
 
 会话一旦被删除，远程会话端点将不再返回该会话，且其对话记录无法通过 Compliance API 恢复。要了解会话保留与 Anthropic 其他保留安排的关系，请参阅 [API 与数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
 

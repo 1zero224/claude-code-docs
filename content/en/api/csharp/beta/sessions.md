@@ -83,6 +83,14 @@ Create Session
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
+
           - `ClaudeFable5_2("claude-fable-5-2")`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -156,6 +164,14 @@ Create Session
             The model that will power your agent.
 
             See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+            - `ClaudeOpus5_6("claude-opus-5-6")`
+
+              Powerful intelligence for coding, knowledge work, and long-running agents
+
+            - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+              Efficient model for coding and agents
 
             - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -1325,6 +1341,8 @@ Create Session
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -1390,6 +1408,14 @@ Create Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
 
         - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -2654,6 +2680,48 @@ Console.WriteLine(betaManagedAgentsSession);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+SessionCreateParams parameters = new()
+{
+    Agent = "agent_011CZkYpogX7uDKUyvBTophP",
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+};
+
+var betaManagedAgentsSession = await client.Beta.Sessions.Create(parameters);
+
+Console.WriteLine(betaManagedAgentsSession);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+SessionCreateParams parameters = new()
+{
+    Agent = "agent_011CZkYpogX7uDKUyvBTophP",
+    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW",
+};
+
+var betaManagedAgentsSession = await client.Beta.Sessions.Create(parameters);
+
+Console.WriteLine(betaManagedAgentsSession);
+```
+
 ## List Sessions
 
 `SessionListPage Beta.Sessions.List(parameters, cancellationToken = default)`
@@ -2862,6 +2930,8 @@ List Sessions
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -2927,6 +2997,14 @@ List Sessions
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
 
         - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -4195,6 +4273,44 @@ await foreach (var item in page.Paginate())
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+SessionListParams parameters = new();
+
+var page = await client.Beta.Sessions.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+SessionListParams parameters = new();
+
+var page = await client.Beta.Sessions.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
 ## Get Session
 
 `BetaManagedAgentsSession Beta.Sessions.Retrieve(parameters, cancellationToken = default)`
@@ -4321,6 +4437,8 @@ Get Session
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -4386,6 +4504,14 @@ Get Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
 
         - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -5646,6 +5772,40 @@ Console.WriteLine(betaManagedAgentsSession);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+SessionRetrieveParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var betaManagedAgentsSession = await client.Beta.Sessions.Retrieve(parameters);
+
+Console.WriteLine(betaManagedAgentsSession);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+SessionRetrieveParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var betaManagedAgentsSession = await client.Beta.Sessions.Retrieve(parameters);
+
+Console.WriteLine(betaManagedAgentsSession);
+```
+
 ## Update Session
 
 `BetaManagedAgentsSession Beta.Sessions.Update(parameters, cancellationToken = default)`
@@ -5794,6 +5954,8 @@ Update Session
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -5859,6 +6021,14 @@ Update Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
 
         - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -7119,6 +7289,40 @@ Console.WriteLine(betaManagedAgentsSession);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+SessionUpdateParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var betaManagedAgentsSession = await client.Beta.Sessions.Update(parameters);
+
+Console.WriteLine(betaManagedAgentsSession);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+SessionUpdateParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var betaManagedAgentsSession = await client.Beta.Sessions.Update(parameters);
+
+Console.WriteLine(betaManagedAgentsSession);
+```
+
 ## Delete Session
 
 `BetaManagedAgentsDeletedSession Beta.Sessions.Delete(parameters, cancellationToken = default)`
@@ -7245,6 +7449,8 @@ Delete Session
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -7283,6 +7489,40 @@ Console.WriteLine(betaManagedAgentsDeletedSession);
   "id": "sesn_011CZkZAtmR3yMPDzynEDxu7",
   "type": "session_deleted"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+SessionDeleteParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var betaManagedAgentsDeletedSession = await client.Beta.Sessions.Delete(parameters);
+
+Console.WriteLine(betaManagedAgentsDeletedSession);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+SessionDeleteParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var betaManagedAgentsDeletedSession = await client.Beta.Sessions.Delete(parameters);
+
+Console.WriteLine(betaManagedAgentsDeletedSession);
 ```
 
 ## Archive Session
@@ -7411,6 +7651,8 @@ Archive Session
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -7476,6 +7718,14 @@ Archive Session
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
 
         - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -8736,6 +8986,40 @@ Console.WriteLine(betaManagedAgentsSession);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+SessionArchiveParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var betaManagedAgentsSession = await client.Beta.Sessions.Archive(parameters);
+
+Console.WriteLine(betaManagedAgentsSession);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+SessionArchiveParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var betaManagedAgentsSession = await client.Beta.Sessions.Archive(parameters);
+
+Console.WriteLine(betaManagedAgentsSession);
+```
+
 ## Domain types
 
 ### Beta Managed Agents Advisor Params
@@ -8834,6 +9118,14 @@ Console.WriteLine(betaManagedAgentsSession);
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+      - `ClaudeOpus5_6("claude-opus-5-6")`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+        Efficient model for coding and agents
+
       - `ClaudeFable5_2("claude-fable-5-2")`
 
         Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -8907,6 +9199,14 @@ Console.WriteLine(betaManagedAgentsSession);
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
 
         - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -10332,6 +10632,14 @@ Console.WriteLine(betaManagedAgentsSession);
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
+
         - `ClaudeFable5_2("claude-fable-5-2")`
 
           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -11497,6 +11805,14 @@ Console.WriteLine(betaManagedAgentsSession);
       The model that will power your agent.
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+      - `ClaudeOpus5_6("claude-opus-5-6")`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+        Efficient model for coding and agents
 
       - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -13008,6 +13324,14 @@ Console.WriteLine(betaManagedAgentsSession);
 
             See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+            - `ClaudeOpus5_6("claude-opus-5-6")`
+
+              Powerful intelligence for coding, knowledge work, and long-running agents
+
+            - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+              Efficient model for coding and agents
+
             - `ClaudeFable5_2("claude-fable-5-2")`
 
               Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -13810,6 +14134,14 @@ Console.WriteLine(betaManagedAgentsSession);
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
+
           - `ClaudeFable5_2("claude-fable-5-2")`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -14486,6 +14818,14 @@ Console.WriteLine(betaManagedAgentsSession);
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
+
           - `ClaudeFable5_2("claude-fable-5-2")`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -15154,6 +15494,14 @@ Console.WriteLine(betaManagedAgentsSession);
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
+
         - `ClaudeFable5_2("claude-fable-5-2")`
 
           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -15819,6 +16167,14 @@ Console.WriteLine(betaManagedAgentsSession);
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
 
           - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -16487,6 +16843,14 @@ Console.WriteLine(betaManagedAgentsSession);
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
 
         - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -17179,6 +17543,14 @@ Console.WriteLine(betaManagedAgentsSession);
             The model that will power your agent.
 
             See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+            - `ClaudeOpus5_6("claude-opus-5-6")`
+
+              Powerful intelligence for coding, knowledge work, and long-running agents
+
+            - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+              Efficient model for coding and agents
 
             - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -17911,6 +18283,14 @@ Console.WriteLine(betaManagedAgentsSession);
         The model that will power your agent.
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+        - `ClaudeOpus5_6("claude-opus-5-6")`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+          Efficient model for coding and agents
 
         - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -19485,6 +19865,8 @@ List Events
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -21470,6 +21852,14 @@ List Events
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
+
           - `ClaudeFable5_2("claude-fable-5-2")`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -22723,6 +23113,44 @@ await foreach (var item in page.Paginate())
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Events;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EventListParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var page = await client.Beta.Sessions.Events.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Events;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EventListParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var page = await client.Beta.Sessions.Events.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
 ### Send Events
 
 `BetaManagedAgentsSendSessionEvents Beta.Sessions.Events.Send(parameters, cancellationToken = default)`
@@ -23210,6 +23638,8 @@ Send Events
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -23707,6 +24137,58 @@ Console.WriteLine(betaManagedAgentsSendSessionEvents);
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Events;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EventSendParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    Events =
+    [
+        new BetaManagedAgentsUserMessageEventParams(
+            [new BetaManagedAgentsTextBlock("Where is my order #1234?")]
+        ),
+    ],
+};
+
+var betaManagedAgentsSendSessionEvents = await client.Beta.Sessions.Events.Send(parameters);
+
+Console.WriteLine(betaManagedAgentsSendSessionEvents);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Events;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EventSendParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    Events =
+    [
+        new BetaManagedAgentsUserMessageEventParams(
+            [new BetaManagedAgentsTextBlock("Where is my order #1234?")]
+        ),
+    ],
+};
+
+var betaManagedAgentsSendSessionEvents = await client.Beta.Sessions.Events.Send(parameters);
+
+Console.WriteLine(betaManagedAgentsSendSessionEvents);
+```
+
 ### Stream Events
 
 `IAsyncEnumerable<BetaManagedAgentsStreamSessionEvents> Beta.Sessions.Events.StreamStreaming(parameters, cancellationToken = default)`
@@ -23840,6 +24322,8 @@ Stream Events
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -25825,6 +26309,14 @@ Stream Events
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
+
           - `ClaudeFable5_2("claude-fable-5-2")`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -27115,6 +27607,50 @@ await foreach (
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Events;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EventStreamParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+await foreach (
+    var betaManagedAgentsStreamSessionEvents in client.Beta.Sessions.Events.StreamStreaming(
+        parameters
+    )
+)
+{
+    Console.WriteLine(betaManagedAgentsStreamSessionEvents);
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Events;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EventStreamParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+await foreach (
+    var betaManagedAgentsStreamSessionEvents in client.Beta.Sessions.Events.StreamStreaming(
+        parameters
+    )
+)
+{
+    Console.WriteLine(betaManagedAgentsStreamSessionEvents);
+}
+```
+
 ## Sessions › Resources
 
 ### Add Session Resource
@@ -27257,6 +27793,8 @@ Add Session Resource
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -27319,6 +27857,52 @@ Console.WriteLine(betaManagedAgentsFileResource);
   "type": "file",
   "updated_at": "2026-03-15T10:00:00Z"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using System.Text.Json;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+ResourceAddParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    FileID = "file_011CNha8iCJcU1wXNR6q4V8w",
+    Type = JsonSerializer.SerializeToElement("file"),
+};
+
+var betaManagedAgentsFileResource = await client.Beta.Sessions.Resources.Add(parameters);
+
+Console.WriteLine(betaManagedAgentsFileResource);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using System.Text.Json;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ResourceAddParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    FileID = "file_011CNha8iCJcU1wXNR6q4V8w",
+    Type = JsonSerializer.SerializeToElement("file"),
+};
+
+var betaManagedAgentsFileResource = await client.Beta.Sessions.Resources.Add(parameters);
+
+Console.WriteLine(betaManagedAgentsFileResource);
 ```
 
 ### List Session Resources
@@ -27456,6 +28040,8 @@ List Session Resources
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -27618,6 +28204,44 @@ await foreach (var item in page.Paginate())
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+ResourceListParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var page = await client.Beta.Sessions.Resources.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ResourceListParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var page = await client.Beta.Sessions.Resources.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
 ### Get Session Resource
 
 `ResourceRetrieveResponse Beta.Sessions.Resources.Retrieve(parameters, cancellationToken = default)`
@@ -27745,6 +28369,8 @@ Get Session Resource
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -27898,6 +28524,48 @@ Console.WriteLine(resource);
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+ResourceRetrieveParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ResourceID = "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+};
+
+var resource = await client.Beta.Sessions.Resources.Retrieve(parameters);
+
+Console.WriteLine(resource);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ResourceRetrieveParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ResourceID = "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+};
+
+var resource = await client.Beta.Sessions.Resources.Retrieve(parameters);
+
+Console.WriteLine(resource);
+```
+
 ### Update Session Resource
 
 `ResourceUpdateResponse Beta.Sessions.Resources.Update(parameters, cancellationToken = default)`
@@ -28031,6 +28699,8 @@ Update Session Resource
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -28185,6 +28855,50 @@ Console.WriteLine(resource);
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+ResourceUpdateParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ResourceID = "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+    AuthorizationToken = "ghp_exampletoken",
+};
+
+var resource = await client.Beta.Sessions.Resources.Update(parameters);
+
+Console.WriteLine(resource);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ResourceUpdateParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ResourceID = "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+    AuthorizationToken = "ghp_exampletoken",
+};
+
+var resource = await client.Beta.Sessions.Resources.Update(parameters);
+
+Console.WriteLine(resource);
+```
+
 ### Delete Session Resource
 
 `BetaManagedAgentsDeleteSessionResource Beta.Sessions.Resources.Delete(parameters, cancellationToken = default)`
@@ -28313,6 +29027,8 @@ Delete Session Resource
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -28364,6 +29080,52 @@ Console.WriteLine(betaManagedAgentsDeleteSessionResource);
   "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "type": "session_resource_deleted"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+ResourceDeleteParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ResourceID = "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+};
+
+var betaManagedAgentsDeleteSessionResource = await client.Beta.Sessions.Resources.Delete(
+    parameters
+);
+
+Console.WriteLine(betaManagedAgentsDeleteSessionResource);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Resources;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ResourceDeleteParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ResourceID = "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+};
+
+var betaManagedAgentsDeleteSessionResource = await client.Beta.Sessions.Resources.Delete(
+    parameters
+);
+
+Console.WriteLine(betaManagedAgentsDeleteSessionResource);
 ```
 
 ## Sessions › Threads
@@ -28518,6 +29280,8 @@ List Session Threads
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -28589,6 +29353,14 @@ List Session Threads
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
 
           - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -29470,6 +30242,44 @@ await foreach (var item in page.Paginate())
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+ThreadListParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var page = await client.Beta.Sessions.Threads.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ThreadListParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var page = await client.Beta.Sessions.Threads.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
 ### Get Session Thread
 
 `BetaManagedAgentsSessionThread Beta.Sessions.Threads.Retrieve(parameters, cancellationToken = default)`
@@ -29598,6 +30408,8 @@ Get Session Thread
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -29669,6 +30481,14 @@ Get Session Thread
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
 
           - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -30547,6 +31367,48 @@ Console.WriteLine(betaManagedAgentsSessionThread);
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+ThreadRetrieveParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ThreadID = "sthr_011CZkZVWa6oJjw1rgXZpnBt",
+};
+
+var betaManagedAgentsSessionThread = await client.Beta.Sessions.Threads.Retrieve(parameters);
+
+Console.WriteLine(betaManagedAgentsSessionThread);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ThreadRetrieveParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ThreadID = "sthr_011CZkZVWa6oJjw1rgXZpnBt",
+};
+
+var betaManagedAgentsSessionThread = await client.Beta.Sessions.Threads.Retrieve(parameters);
+
+Console.WriteLine(betaManagedAgentsSessionThread);
+```
+
 ### Archive Session Thread
 
 `BetaManagedAgentsSessionThread Beta.Sessions.Threads.Archive(parameters, cancellationToken = default)`
@@ -30675,6 +31537,8 @@ Archive Session Thread
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -30746,6 +31610,14 @@ Archive Session Thread
           The model that will power your agent.
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
 
           - `ClaudeFable5_2("claude-fable-5-2")`
 
@@ -31624,6 +32496,48 @@ Console.WriteLine(betaManagedAgentsSessionThread);
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+ThreadArchiveParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ThreadID = "sthr_011CZkZVWa6oJjw1rgXZpnBt",
+};
+
+var betaManagedAgentsSessionThread = await client.Beta.Sessions.Threads.Archive(parameters);
+
+Console.WriteLine(betaManagedAgentsSessionThread);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ThreadArchiveParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ThreadID = "sthr_011CZkZVWa6oJjw1rgXZpnBt",
+};
+
+var betaManagedAgentsSessionThread = await client.Beta.Sessions.Threads.Archive(parameters);
+
+Console.WriteLine(betaManagedAgentsSessionThread);
+```
+
 ## Sessions › Threads › Events
 
 ### List Session Thread Events
@@ -31759,6 +32673,8 @@ List Session Thread Events
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -33744,6 +34660,14 @@ List Session Thread Events
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
+
           - `ClaudeFable5_2("claude-fable-5-2")`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -35001,6 +35925,52 @@ await foreach (var item in page.Paginate())
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads.Events;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EventListParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ThreadID = "sthr_011CZkZVWa6oJjw1rgXZpnBt",
+};
+
+var page = await client.Beta.Sessions.Threads.Events.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads.Events;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EventListParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ThreadID = "sthr_011CZkZVWa6oJjw1rgXZpnBt",
+};
+
+var page = await client.Beta.Sessions.Threads.Events.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
 ### Stream Session Thread Events
 
 `IAsyncEnumerable<BetaManagedAgentsStreamSessionThreadEvents> Beta.Sessions.Threads.Events.StreamStreaming(parameters, cancellationToken = default)`
@@ -35136,6 +36106,8 @@ Stream Session Thread Events
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -37121,6 +38093,14 @@ Stream Session Thread Events
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `ClaudeOpus5_6("claude-opus-5-6")`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `ClaudeSonnet5_6("claude-sonnet-5-6")`
+
+            Efficient model for coding and agents
+
           - `ClaudeFable5_2("claude-fable-5-2")`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -38412,5 +39392,57 @@ await foreach (
   ],
   "type": "user.message",
   "processed_at": "2026-03-15T10:00:00Z"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads.Events;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EventStreamParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ThreadID = "sthr_011CZkZVWa6oJjw1rgXZpnBt",
+};
+
+await foreach (
+    var betaManagedAgentsStreamSessionThreadEvents in client.Beta.Sessions.Threads.Events.StreamStreaming(
+        parameters
+    )
+)
+{
+    Console.WriteLine(betaManagedAgentsStreamSessionThreadEvents);
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions.Threads.Events;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EventStreamParams parameters = new()
+{
+    SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7",
+    ThreadID = "sthr_011CZkZVWa6oJjw1rgXZpnBt",
+};
+
+await foreach (
+    var betaManagedAgentsStreamSessionThreadEvents in client.Beta.Sessions.Threads.Events.StreamStreaming(
+        parameters
+    )
+)
+{
+    Console.WriteLine(betaManagedAgentsStreamSessionThreadEvents);
 }
 ```

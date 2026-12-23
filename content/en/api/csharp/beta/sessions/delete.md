@@ -131,7 +131,11 @@ Delete Session
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -169,4 +173,38 @@ Console.WriteLine(betaManagedAgentsDeletedSession);
   "id": "sesn_011CZkZAtmR3yMPDzynEDxu7",
   "type": "session_deleted"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+SessionDeleteParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var betaManagedAgentsDeletedSession = await client.Beta.Sessions.Delete(parameters);
+
+Console.WriteLine(betaManagedAgentsDeletedSession);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Sessions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+SessionDeleteParams parameters = new() { SessionID = "sesn_011CZkZAtmR3yMPDzynEDxu7" };
+
+var betaManagedAgentsDeletedSession = await client.Beta.Sessions.Delete(parameters);
+
+Console.WriteLine(betaManagedAgentsDeletedSession);
 ```

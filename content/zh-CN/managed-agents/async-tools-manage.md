@@ -36,7 +36,7 @@ API 在 `requires_action` 时接受 `user.message`。但它仍会[在少数情�
 
 ## 提前结束自定义工具调用
 
-为您的代码所回答的每个调用设置您自己的[时间限制](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-rules#how-scripts-run)。在您结束某个调用后，智能体可能会再次调用该工具，因此请确保重复调用是安全的。要在达到该限制时或应用户请求结束调用，请按照以下步骤操作：
+为您的代码所回答的[每个调用设置您自己的时间限制](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-rules#how-scripts-run)。在您结束某个调用后，智能体可能会再次调用该工具，因此请确保重复调用是安全的。要在达到该限制时或应用户请求结束调用，请按照以下步骤操作：
 
 1. 在您自己的代码中停止该工作。
 2. 发送一个 `is_error` (java, php: `isError`; csharp, go: `IsError`) 设置为 `true` 的 [`user.custom_tool_result` 事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#return-a-custom-tool-result)。在其文本中，说明您已停止该调用，以及您是否知道其结果。

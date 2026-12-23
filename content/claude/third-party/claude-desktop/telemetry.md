@@ -109,7 +109,7 @@ The same key stops the requests for Anthropic's list of plugins that Claude Code
 
 #### Claude Code usage telemetry
 
-Claude Code's usage telemetry is part of non-essential telemetry and goes to `api.anthropic.com`. While the category is on, [allow that host at the perimeter](https://claude.com/docs/third-party/claude-desktop/firewall.md#non-essential-telemetry-hosts). Claude Code sends this telemetry from outside the agent's sandbox, so the host needs no entry in `coworkEgressAllowedHosts`.
+Claude Code's usage telemetry is part of non-essential telemetry and goes to `api.anthropic.com`. While the category is on, [allow that host at the perimeter](https://claude.com/docs/third-party/claude-desktop/firewall.md#non-essential-telemetry-hosts). Claude Code sends this telemetry from outside the agent's sandbox, so the host needs no entry in `allowedEgressHosts`.
 
 Claude Code's usage telemetry includes these names:
 
@@ -139,10 +139,12 @@ The app checks Anthropic's update feed and downloads new builds. With `disableAu
 
 #### Updates through apt on Linux
 
-On Linux, installing the `claude-desktop` package adds Anthropic's apt repository. `apt upgrade` then installs new versions from `downloads.claude.ai`, and so do unattended upgrades on devices that have them turned on, whatever the value of `disableAutoUpdates`. To keep Linux devices on the versions you distribute:
+On Linux, installing the standard `claude-desktop` package adds Anthropic's apt repository. `apt upgrade` then installs new versions from `downloads.claude.ai`, and so do unattended upgrades on devices that have them turned on, whatever the value of `disableAutoUpdates`. To keep Linux devices on the versions you distribute:
 
 * **Before you install the package**: add the line `CLAUDE_DESKTOP_ADD_REPO=false` to `/etc/default/claude-desktop`, creating the file if it doesn't exist
 * **On a device that already has the package**: add the same line, and also delete `/etc/apt/sources.list.d/claude-desktop.list`
+
+The [offline package for Linux](https://claude.com/docs/third-party/claude-desktop/offline-installation.md#install-the-offline-package-on-linux) doesn't add the repository. If the device had the standard package before, [remove the repository](https://claude.com/docs/third-party/claude-desktop/offline-installation.md#from-the-standard-package-to-the-offline-package) that it added.
 
 ### Model catalog
 

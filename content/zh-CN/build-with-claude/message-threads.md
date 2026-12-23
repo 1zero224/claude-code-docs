@@ -16,8 +16,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -74,7 +76,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
 
   # 创建辅助对象。此调用不会发送请求。
   thread = client.beta.messages.thread(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system="You are a support agent for Acme. Keep replies short.",
@@ -98,7 +100,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
 
   // 创建辅助对象。此调用不会发送请求。
   const thread = client.beta.messages.thread({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: "You are a support agent for Acme. Keep replies short."
@@ -129,7 +131,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   var thread = client.Beta.Messages.Thread(
       new ThreadCreateParams
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = [],
           CacheControl = new(),
@@ -162,7 +164,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
 
   // 创建辅助对象。此调用不会发送请求。
   thread := client.Beta.Messages.NewThread(anthropic.BetaMessageThreadCreateParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.NewBetaCacheControlEphemeralParam(),
   	System: []anthropic.BetaTextBlockParam{
@@ -203,7 +205,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   // 创建辅助对象。此调用不会发送任何请求。
   var thread = client.beta().messages().thread(
       ThreadCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .cacheControl(BetaCacheControlEphemeral.builder().build())
           .system("You are a support agent for Acme. Keep replies short.")
@@ -227,7 +229,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   // 创建辅助对象。此调用不会发送任何请求。
   $thread = $client->beta->messages->thread(
       maxTokens: 1024,
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       cacheControl: new BetaCacheControlEphemeral(),
       system: 'You are a support agent for Acme. Keep replies short.',
   );
@@ -250,7 +252,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
 
   # 创建辅助对象。此调用不会发送任何请求。
   thread = client.beta.messages.thread(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: "You are a support agent for Acme. Keep replies short."
@@ -289,7 +291,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
     -H "anthropic-beta: message-threads-2026-08-12" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are a support agent for Acme. Keep replies short.",
@@ -305,7 +307,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
     -H "anthropic-beta: message-threads-2026-08-12" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "messages": [{"role": "user", "content": "How long does standard shipping usually take?"}],
@@ -316,7 +318,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   ```bash CLI
   # 第 1 轮：发送完整对话并创建一个 thread（线程）
   ant beta:messages create --beta message-threads-2026-08-12 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -331,7 +333,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   # 第 2 轮：仅发送新消息。将 message_id 设置为第 1 轮响应的 id。
   # 省略 system 和 tools：线程会保留它们。
   ant beta:messages create --beta message-threads-2026-08-12 <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -349,7 +351,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
 
   # 第 1 轮：发送完整对话并创建一个 thread（线程）
   first = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system="You are a support agent for Acme. Keep replies short.",
@@ -361,7 +363,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   # 第 2 轮：仅发送新消息以及第 1 轮响应的 id。
   # 省略 system 和 tools：线程会保留它们。
   second = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       messages=[
@@ -381,7 +383,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
 
   // 第 1 轮：发送完整对话并创建一个 thread（线程）
   const first = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: "You are a support agent for Acme. Keep replies short.",
@@ -393,7 +395,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   // 第 2 轮：仅发送新消息以及第 1 轮响应的 id。
   // 省略 system 和 tools：线程会保留它们。
   const second = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     messages: [{ role: "user", content: "How long does standard shipping usually take?" }],
@@ -415,7 +417,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   var first = await client.Beta.Messages.Create(
       new()
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           CacheControl = new(),
           System = "You are a support agent for Acme. Keep replies short.",
@@ -433,7 +435,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   var second = await client.Beta.Messages.Create(
       new()
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           CacheControl = new(),
           Messages =
@@ -461,7 +463,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   // 第 1 轮：发送完整对话并创建一个 thread（线程）
   threadCreate := anthropic.NewBetaThreadCreateParams()
   first, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.NewBetaCacheControlEphemeralParam(),
   	System: []anthropic.BetaTextBlockParam{
@@ -480,7 +482,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   // 第 2 轮：仅发送新消息以及第 1 轮响应的 id。
   // 省略 System 和 Tools：线程会保留它们。
   second, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.NewBetaCacheControlEphemeralParam(),
   	Messages: []anthropic.BetaMessageParam{
@@ -506,7 +508,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   // 第 1 轮：发送完整对话并创建一个 thread（线程）
   var first = client.beta().messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .cacheControl(BetaCacheControlEphemeral.builder().build())
           .system("You are a support agent for Acme. Keep replies short.")
@@ -520,7 +522,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   // 省略 system 和 tools：线程会保留它们。
   var second = client.beta().messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .cacheControl(BetaCacheControlEphemeral.builder().build())
           .addUserMessage("How long does standard shipping usually take?")
@@ -539,7 +541,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
 
   // 第 1 轮：发送完整对话并创建一个线程
   $first = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       cacheControl: new BetaCacheControlEphemeral(),
       system: 'You are a support agent for Acme. Keep replies short.',
@@ -553,7 +555,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   // 第 2 轮：仅发送新消息以及第 1 轮响应的 id。
   // 省略 system 和 tools：线程会保留它们。
   $second = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       cacheControl: new BetaCacheControlEphemeral(),
       messages: [
@@ -575,7 +577,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
 
   # 第 1 轮：发送完整对话并创建一个线程
   first = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: "You are a support agent for Acme. Keep replies short.",
@@ -587,7 +589,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   # 第 2 轮：仅发送新消息以及第 1 轮响应的 id。
   # 省略 system_ 和 tools：线程会保留它们。
   second = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     messages: [{role: "user", content: "How long does standard shipping usually take?"}],
@@ -606,7 +608,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   // 第 1 轮：发送完整对话并创建一个线程
   let greeting = BetaMessageParam::user("Hi! I have a question about an order.");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([greeting])
       .cache_control(BetaCacheControl::ephemeral())
@@ -620,7 +622,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   // 省略 system 和 tools：线程会保留它们。
   let question = BetaMessageParam::user("How long does standard shipping usually take?");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .cache_control(BetaCacheControl::ephemeral())
@@ -646,7 +648,7 @@ API 不会存储 MCP 服务器 URL、MCP 授权令牌或容器 `id`。请在每�
 
 SDK 线程辅助工具会为您在继续请求中省略 `system` 和 `tools`，并在每一轮再次发送固定字段。
 
-如果您使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)，请在线程的每个请求上都发送 `fallbacks` 字段，或者都不发送。请参阅[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)。
+如果您使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)，请在线程的每个请求上都发送 `fallbacks` 字段，或者都不发送。请参阅[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)。
 
 ### 只发送新消息
 
@@ -657,6 +659,8 @@ API 不会将您的消息与已有的消息进行比对。您再次发送的消�
 线程是仅追加的，每个响应 `id` 只能被继续一次。请始终从线程的最新响应 `id` 继续。若要编辑或分支较早的消息，请使用创建请求开始一个新线程。若要用摘要替换较早的轮次，请参阅[压缩对话](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#compaction)。
 
 如果响应以 [`stop_reason: "pause_turn"`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#pause-turn) 停止，请使用从该响应的 `id` 发起的继续请求和空的 `messages` 列表（`"messages": []`）来恢复它。如果该请求返回 404 错误，请在新的创建请求中重放完整对话，包括已暂停的响应。在轮次暂停期间不要发送新的 `user` 消息：API 会拒绝它。使用 SDK 线程辅助工具时，请不带消息调用 `send()` (go, csharp: `Send()`; ruby: `send_message()`)：辅助工具会发送此请求，并在出现 404 错误时进行重放。
+
+如果请求启用了 Resumable Messages（目前处于 beta 阶段），则在 `max_tokens`、`server_timeout` 或 `pause_turn` 停止后适用其他步骤。请按照 Resumable Messages 与其他功能中的[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-special-cases#message-threads)操作。
 
 ### 更改仅创建字段或固定字段
 
@@ -697,22 +701,23 @@ SDK 线程辅助工具在流中断后不会重试继续请求。请参阅[SDK �
 * 上一个响应仍在生成中。
 * 请求来自不同的组织或工作区。
 * 请求来自与创建线程的用户或服务账户不同的用户或服务账户。使用[工作区密钥（旧版）](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)创建的线程会绑定到该密钥，因此请在整个线程中使用同一个密钥。
+* 与创建请求相比，该请求添加、更改或省略了 `passthrough` 用户配置文件 ID。如果这是失误，请更正该 ID 并重试，因为重放[可能会丢失较早的思考块](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-the-id-changes-during-a-conversation)。
 * 新消息添加了存储的对话无法接受的内容。例如，在原本没有图像的对话中加入第一张图像可能会返回此错误。使用[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)时，带有 `status: "running"` 的 `tool_result` 块，或针对此类调用的后续 `tool_result` 块，也可能返回此错误。[消息线程上的异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#async-tools-on-a-message-thread)列出了这些情况。
 * 上一个响应包含 `compaction` 块，或者新消息中包含一个带有摘要的 `compaction` 块。请参阅[“在令牌阈值处进行压缩”中的消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)。
 
 若要恢复，请按照以下步骤操作：
 
 1. 如果您自己的对话副本中较早的消息带有 `cache_control` 断点，请将其移除（请参阅[线程上的提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#prompt-caching)）。
-2. 从您的副本中，在一个新的创建请求中发送完整对话，并附带 `system` 和 `tools`。
+2. 从您的副本中，在一个新的创建请求中发送完整对话，并附带 `system` 和 `tools`。省略以 `schema_enforcement_failed` 停止的响应。
 3. 从新响应的 `id` 继续。
 
-SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它会省略较早轮次的 `cache_control` 断点。
+SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它会省略较早轮次的 `cache_control` 断点。此请求可能包含以 `schema_enforcement_failed` 停止的响应，因此请先参阅[输出不匹配之后](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#after-output-that-does-not-match)。
 
 如果上一个响应由回退模型生成，请参阅[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)。
 
 使用异步工具时，新消息中可能包含带有 `status: "running"` 的 `tool_result` 块，或针对此类调用的后续块。如果是这样，请在第 2 步中将它们与对话一起发送，因为创建请求接受不带 `thread` 的请求所接受的每一种结果。即使在重放之后，后续请求中的此类块仍可能再次返回该错误。这并不总是意味着 API 无法存储该对话：[消息线程上的异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#async-tools-on-a-message-thread)列出了这些情况。
 
-其中一些原因取决于由谁发送请求。若要排除这些原因，请对一个线程的每个请求使用相同的工作区，以及相同的 API 密钥、用户或服务账户。在 Claude Platform on AWS 上，请使用创建该线程的 IAM 角色或 IAM 用户的凭证为该线程的每个请求签名。
+其中一些原因取决于由谁发送请求。若要排除这些原因，请对一个线程的每个请求使用相同的工作区，以及相同的 API 密钥、用户或服务账户。请在所有这些请求上发送相同的 `passthrough` 用户配置文件 ID，或者都不发送。在 Claude Platform on AWS 上，请使用创建该线程的 IAM 角色或 IAM 用户的凭证为该线程的每个请求签名。
 
 请求不存在的模型也会返回 404 错误，因此请在重放之前检查 `error.details.error_code`。
 
@@ -724,24 +729,32 @@ SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它�
 
 如果响应包含 `compaction` 块，则说明摘要被拒绝，且 API 未存储任何内容，因此本节不适用。请参阅[当线程未获得摘要时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-a-thread-gets-no-summary)。
 
+### 输出不匹配之后
+
+在极少数情况下，响应可能与您的 schema 不匹配。在晚于 Claude 5.5 的模型上，响应可能以 [`schema_enforcement_failed`](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed) 停止；如果流已经发送了严格工具调用的一部分，则可能以 `error` 事件结束。不要运行该响应的工具调用，也不要继续该线程，即使 API 已存储该响应。在使用严格工具或 JSON 输出格式时发生流中断后，也请同样处理。
+
+请使用一个省略该响应并以您的最后一条消息结尾的创建请求来启动新线程。SDK 线程辅助工具可能会保留该响应。如果其 params 以该 `assistant` 消息结尾，请在创建新线程之前将其从 `messages` 中移除。请参阅[其他辅助方法](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#sdk-helper-more)。
+
 ### 在线程中使用回退
 
-[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)可在 Claude API 上与线程一起使用。请在创建线程时做出决定：在线程的每个请求上都发送 `fallbacks`，或者都不发送。`fallbacks` 的值可以在请求之间更改。添加或移除 `fallbacks` 的继续请求会返回代码为 `thread_fingerprint_mismatch` 的 400 错误。
+[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)可在 Claude API 上与线程一起使用。请在创建线程时做出决定：在线程的每个请求上都发送 `fallbacks`，或者都不发送。`fallbacks` 的值可以在请求之间更改。添加或移除 `fallbacks` 的继续请求会返回代码为 `thread_fingerprint_mismatch` 的 400 错误。
 
 一个线程只保留一个模型，因此 API 不会存储由回退模型编写的轮次。您会照常收到响应，但无法从其 `id` 继续。在每个响应之后，请按照以下步骤操作：
 
-1. 如果 `stop_reason` 为 `"refusal"`，请按照[拒绝之后](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#after-a-refusal)操作。
+1. 如果 `stop_reason` 为 `"refusal"`，请按照[拒绝之后](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#after-a-refusal)操作。如果为 `"schema_enforcement_failed"`，请按照[输出不匹配之后](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#after-output-that-does-not-match)操作。
 
 2. 否则，在 `usage.iterations` 中查找 `fallback_message` 条目。在流式传输中，请从最后的 `message_delta` 事件中读取它。如果没有该条目，请照常继续该线程。
 
 3. 如果有，则说明该响应由回退模型生成。请在一个新的创建请求中发送完整对话，包括该响应和您的下一条消息。在该请求上保留 `server-side-fallback-2026-07-01` beta 标头。从以下两种请求中选择一种：
 
-   * **再次发送相同的请求。** 保持 `model`、`fallbacks` 和您的其他参数不变，就像 SDK 线程辅助工具所做的那样。如果由您请求的模型作答，API 会存储新线程。如果由回退模型作答，请在下一轮重复此步骤。在[粘性路由](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#sticky-routing)下，您可能需要在每一轮都发送完整的对话。
+   * **再次发送相同的请求。** 保持 `model`、`fallbacks` 和您的其他参数不变，就像 SDK 线程辅助工具所做的那样。如果由您请求的模型作答，API 会存储新线程。如果由回退模型作答，请在下一轮重复此步骤。在[粘性路由](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback/responses#sticky-routing)下，您可能需要在每一轮都发送完整的对话。
    * **在回退模型上启动新的线程。** 将 `model` 设置为该 `fallback_message` 条目中的 `model`，省略 `fallbacks`，并使用该模型接受的参数。API 会立即存储此线程，并且该线程会一直使用回退模型。回退尝试可能使用了与您发送的设置不同的设置运行，因此 API 可能会拒绝从您的第一个请求中复制的值。
 
 4. 使用该请求的响应返回第 1 步。当响应中没有 `fallback_message` 条目时，从其 `id` 继续新的线程。
 
-[粘性路由](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#sticky-routing)在请求发生回退（创建请求，或不带 `thread` 的请求）之后开始。在大约一小时内，它可能会将同一对话中后续包含 `fallbacks` 的创建请求直接发送到回退模型，而不尝试您请求的模型。API 不会存储这些轮次中的任何一轮，并且每个得到回答的轮次都会重新开始计算这一小时。继续请求永远不会启动此路由，也永远不会使用它。如果您的组织或工作区使用零数据保留或客户管理的加密密钥，则粘性路由不适用。
+[粘性路由](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback/responses#sticky-routing)在请求发生回退（创建请求，或不带 `thread` 的请求）之后开始。在大约一小时内，它可能会将同一对话中后续包含 `fallbacks` 的创建请求直接发送到回退模型，而不尝试您请求的模型。API 不会存储这些轮次中的任何一轮，并且每个得到回答的轮次都会重新开始计算这一小时。继续请求永远不会启动此路由，也永远不会使用它。如果您的组织或工作区使用零数据保留或客户管理的加密密钥，则粘性路由不适用。
+
+如果 API 无法为回退模型重建线程的对话，它会跳过该模型，且不会返回错误。例如，它可能会在 Claude Opus 5.6 线程上跳过 Claude Opus 5.5，或在 Claude Sonnet 5.6 线程上跳过 Claude Sonnet 5.5。如果您请求的模型拒绝作答，且没有剩余的回退模型，您会收到该拒绝。若要回退到被跳过的模型，请在不使用线程的情况下发送完整对话。
 
 ## 压缩对话
 
@@ -767,7 +780,7 @@ SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它�
 您需要自己处理的工作：
 
 * **回退。** 当 API 持续由回退模型作答时，辅助工具会在每一轮中通过一个新的创建请求发送完整对话，因为 API 不会存储这些轮次中的任何一个。在收到来自您所请求模型的响应后，辅助工具会恢复使用继续请求。若要改为将对话转移到回退模型，请从 params 启动一个新的线程，使用该 `model` 且不带 `fallbacks`，如[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)中所述。
-* **中断的流。** 如果流在响应中途结束，辅助工具会保留已完成的块以及已到达的任何文本，下一轮会在新的创建请求中发送完整对话。辅助工具不会自行重试：如果您想改为重新发送被中断的轮次，请不带任何消息调用 `send()` (go, csharp: `Send()`; ruby: `send_message()`)。如果保留的部分以工具调用结尾，请在下一条消息中回应它们。如果您在流显示 `stop_reason: "refusal"` 后停止读取，辅助工具会将该轮次视为拒绝。
+* **中断的流。** 如果流在响应中途结束，辅助工具会保留已完成的块以及已到达的任何文本，下一轮会在新的创建请求中发送完整对话。辅助工具不会自行重试：如果您想改为重新发送被中断的轮次，请不带任何消息调用 `send()` (go, csharp: `Send()`; ruby: `send_message()`)。如果保留的部分以工具调用结尾，请在下一条消息中回应它们。在使用严格工具或 JSON 输出格式时，请不要运行这些调用，而应按照[输出不匹配之后](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#after-output-that-does-not-match)操作。如果您在流显示 `stop_reason: "refusal"` 后停止读取，辅助工具会将该轮次视为拒绝。
 * **在达到令牌阈值时压缩。** 在收到 `stop_reason: "compaction"` 的响应后，辅助工具的下一轮会收到 404 错误。然后，它会在新的创建请求中重放完整对话（包括该块），或者停止使用 `thread`（请参阅**其他错误**）。重放中该块之前还有消息，因此 API 可能不会存储它。如果没有存储，辅助工具会在每一轮都进行重放或停止使用 `thread`。若要仅发送摘要，请从 params 启动一个新线程，并将 `messages` 设置为仅包含该块的 `assistant` 消息。请先检查该块的 `content` 不为 `null`。如果 `stop_reason` 为 `"refusal"`，辅助工具会撤回您在该次调用中提供的消息，因此请在下一个请求中包含它们。请参阅[“在令牌阈值处进行压缩”中的消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)。
 * **其他错误。** `thread_fingerprint_mismatch` 和 `thread_unsupported_request` 错误会传递到您的代码。若要在出现 `thread_unsupported_request` 错误后不使用 `thread` 继续，请在创建辅助工具时将 `unsupported_request_behavior` (typescript, java, php: `unsupportedRequestBehavior`; go, csharp: `UnsupportedRequestBehavior`) 设置为 `continue_unthreaded` (ruby: `:continue_unthreaded`; java: `CONTINUE_UNTHREADED`; csharp: `ContinueUnthreaded`; go: `BetaMessageThreadUnsupportedRequestBehaviorContinueUnthreaded`)。使用该设置时，如果重放后的第一个继续请求再次返回 `thread_not_found`，辅助工具也会停止使用 `thread`。API 可能无法存储该对话。如果没有该设置，辅助工具会在每一轮都进行重放。自行创建线程的工具运行器默认使用该设置。
 * **异步工具。** 辅助工具的重放会按您发送时的原样再次发送两种块：带有 `status: "running"` 的 `tool_result` 块，以及针对此类调用的后续块。对辅助工具的调用可能会在响应开始之前失败，例如因 API 错误而失败。此时辅助工具会丢弃您在该次调用中提供的消息，因此请再次发送它们。
@@ -884,7 +897,7 @@ API 可能会向此列表添加值。如果您收到无法识别的值，请在�
 
 ## 数据保留
 
-消息线程不符合 “zero data retention”（零数据保留），即 ZDR 的条件。使用此功能不会影响您对其他符合 ZDR 条件的功能的使用。API 将线程保存在内存中，使用服务器管理的密钥加密，从不将其写入持久存储，并在其最后一次使用后不超过 1 小时内将其删除。
+消息线程不符合 ZDR 的条件。使用此功能不会影响您对其他符合 ZDR 条件的功能的使用。API 将线程保存在内存中，使用服务器管理的密钥加密，从不将其写入持久存储，并在其最后一次使用后不超过 1 小时内将其删除。
 
 线程保存 API 发送给模型的对话、创建请求中的 `system` 和 `tools`，以及固定字段的指纹（用于检查之后的请求）。它通过引用保存文件，因此在使用线程期间，请确保对话使用的每个文件都保持可用。
 

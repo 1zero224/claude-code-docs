@@ -1,7 +1,7 @@
 {
   "version": 1,
   "note": "What the last full run could see outside sources.json. Written by the fetcher so a new source arrives as a diff a human reviews, not as a line in an Actions log nobody reads. Stable facts only: a change here is always news. `path_prefixes` records content formats by URL path, and `review` lists uncovered surfaces.",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "domains": {
     "anthropic.com": {
       "status": "frozen",
@@ -64,6 +64,11 @@
           "serves_markdown": false,
           "serves_html": true
         },
+        "/claude-opus-5-6-and-sonnet-5-6/": {
+          "url_count": 1,
+          "serves_markdown": false,
+          "serves_html": true
+        },
         "/claude-sonnet-5-5/": {
           "url_count": 1,
           "serves_markdown": false,
@@ -85,7 +90,7 @@
           "serves_html": true
         },
         "/constitution/": {
-          "url_count": 1,
+          "url_count": 2,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -145,7 +150,7 @@
           "serves_html": true
         },
         "/news/": {
-          "url_count": 290,
+          "url_count": 292,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -180,7 +185,7 @@
           "serves_html": true
         },
         "/research/": {
-          "url_count": 241,
+          "url_count": 245,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -243,7 +248,7 @@
           "serves_html": true
         },
         "/docs/": {
-          "url_count": 6905,
+          "url_count": 7844,
           "serves_markdown": true,
           "serves_html": true
         },
@@ -349,62 +354,62 @@
       "serves_markdown": true,
       "path_prefixes": {
         "/de/": {
-          "url_count": 432,
-          "serves_markdown": true,
-          "serves_html": true
-        },
-        "/en/": {
           "url_count": 433,
           "serves_markdown": true,
           "serves_html": true
         },
+        "/en/": {
+          "url_count": 435,
+          "serves_markdown": true,
+          "serves_html": true
+        },
         "/es/": {
-          "url_count": 432,
+          "url_count": 433,
           "serves_markdown": true,
           "serves_html": true
         },
         "/fr/": {
-          "url_count": 432,
+          "url_count": 433,
           "serves_markdown": true,
           "serves_html": true
         },
         "/id/": {
-          "url_count": 432,
+          "url_count": 433,
           "serves_markdown": true,
           "serves_html": true
         },
         "/it/": {
-          "url_count": 432,
+          "url_count": 433,
           "serves_markdown": true,
           "serves_html": true
         },
         "/ja/": {
-          "url_count": 432,
+          "url_count": 433,
           "serves_markdown": true,
           "serves_html": true
         },
         "/ko/": {
-          "url_count": 431,
+          "url_count": 432,
           "serves_markdown": true,
           "serves_html": true
         },
         "/pt/": {
-          "url_count": 432,
+          "url_count": 433,
           "serves_markdown": true,
           "serves_html": true
         },
         "/ru/": {
-          "url_count": 432,
+          "url_count": 433,
           "serves_markdown": true,
           "serves_html": true
         },
         "/zh-CN/": {
-          "url_count": 432,
+          "url_count": 433,
           "serves_markdown": true,
           "serves_html": true
         },
         "/zh-TW/": {
-          "url_count": 432,
+          "url_count": 433,
           "serves_markdown": true,
           "serves_html": true
         }
@@ -472,7 +477,7 @@
       "serves_markdown": true,
       "path_prefixes": {
         "/docs/": {
-          "url_count": 361,
+          "url_count": 363,
           "serves_markdown": true,
           "serves_html": true
         }
@@ -490,7 +495,7 @@
           "serves_html": true
         },
         "/blog/": {
-          "url_count": 24,
+          "url_count": 25,
           "serves_markdown": true,
           "serves_html": false
         },
@@ -533,7 +538,7 @@
           "serves_html": true
         },
         "/courses/": {
-          "url_count": 556,
+          "url_count": 581,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -543,12 +548,12 @@
           "serves_html": true
         },
         "/tutorials/": {
-          "url_count": 147,
+          "url_count": 132,
           "serves_markdown": false,
           "serves_html": true
         },
         "/use-cases/": {
-          "url_count": 156,
+          "url_count": 152,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -563,37 +568,37 @@
           "serves_html": true
         },
         "/de/": {
-          "url_count": 858,
+          "url_count": 832,
           "serves_markdown": false,
           "serves_html": true
         },
         "/es/": {
-          "url_count": 858,
+          "url_count": 832,
           "serves_markdown": false,
           "serves_html": true
         },
         "/fr/": {
-          "url_count": 858,
+          "url_count": 832,
           "serves_markdown": false,
           "serves_html": true
         },
         "/ja/": {
-          "url_count": 858,
+          "url_count": 832,
           "serves_markdown": false,
           "serves_html": true
         },
         "/ko/": {
-          "url_count": 858,
+          "url_count": 832,
           "serves_markdown": false,
           "serves_html": true
         },
         "/zh-CN/": {
-          "url_count": 858,
+          "url_count": 832,
           "serves_markdown": false,
           "serves_html": true
         },
         "/zh-TW/": {
-          "url_count": 858,
+          "url_count": 832,
           "serves_markdown": false,
           "serves_html": true
         }
@@ -670,6 +675,7 @@
       "anthropics/claudes-c-compiler",
       "anthropics/code-migration-kit-with-claude-code",
       "anthropics/commerce-agents",
+      "anthropics/crypto-notes",
       "anthropics/cryptography-research-demo",
       "anthropics/defending-code-reference-harness",
       "anthropics/devcontainer-features",

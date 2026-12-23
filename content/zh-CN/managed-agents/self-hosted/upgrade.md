@@ -23,7 +23,7 @@ description: 将 Kubernetes 或 Docker Compose 上的自托管 Claude Managed Ag
 在运行升级的机器上，您需要以下各项：
 
 * **新发布版本的归档：** 每个发布版本都以 `.tar.gz` 文件形式提供。
-* **`age`：** 备份命令使用 [`age` 加密工具](https://age-encryption.org)。
+* **`age`：** 备份命令使用 [`age` 加密工具](https://age-encryption.org)。请使用 1.4.0 或更高版本。
 * **`pg_dump`（如果您在 Kubernetes 上部署）：** 请使用与您的数据库服务器相同的主版本（16 或更高版本），否则恢复可能会失败。检查它能否连接到您的数据库。默认安装将密码保存在 `cma-server-db` Secret 中。
 
 ## 准备新发布版本
@@ -63,7 +63,7 @@ description: 将 Kubernetes 或 Docker Compose 上的自托管 Claude Managed Ag
        sh "$releases/<archive>/compose/keep-names.sh" && cp .env compose.config.yaml "$releases/<archive>/compose/"
        ```
 
-       `keep-names.sh` 脚本会在 `.env` 中记录您的数据库和卷名称，以便新堆栈找到您的数据。如果某条命令失败，请修复原因，并在编辑新文件之前重新运行所有命令。重新运行会覆盖这些文件。
+       `keep-names.sh` 脚本会在 `.env` 中记录您的数据库和卷名称，以便新堆栈找到您的数据。如果某条命令失败，请在编辑新文件之前[解决该错误](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/troubleshooting#prepare-fails)。
 
     5. 如果您使用智能体身份或用于迁移的单独数据库角色，请按照[自定义部署](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade/special-cases#customized-deployments)操作。
 
@@ -138,6 +138,8 @@ description: 将 Kubernetes 或 Docker Compose 上的自托管 Claude Managed Ag
 | 计划使用 `skills.store` 将技能保存在存储桶中 | 等到您确定会保留 0.20.0 之后再这样做。服务器使用该设置运行后，0.18.0 及更早版本无法在您的数据库上启动。 |
 | 使用证书颁发机构非自签名的出口网关的 Kubernetes | 如果 cert-manager 之类的工具会写入该证书，请将该证书从该工具中永久移除。在[停止正在运行的工作](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#run-the-upgrade)的第 3 步之后，[续订证书](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#renew-the-certificate)，这会创建一个自签名的颁发机构。否则，出口网关不会启动。 |
 | 具有限制内存的配额或策略的 Kubernetes | 为每台服务器预留 6 GiB，否则它不会启动。如果要改为保留旧的内存和会话大小限制，请将 `server.resources.limits.memory` 设为 `4Gi`。 |
+| [仍使用 `v1alpha1`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#choose-your-path) 的 Google Kubernetes Engine (GKE) 集群或沙箱 chart | [暂停集群升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#hold-upgrades)（集群升级可能会破坏沙箱），并针对您的 GKE 版本演练相关步骤。在 1.36.3-gke.1767000 或更高版本上，您将在[启动新发布版本](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#start-the-new-release)的第 3 步中运行这些步骤。在更早的版本上，请参阅[何时迁移到 `v1beta1`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#move-to-v1beta1)。 |
+| GKE 1.36.3-gke.1767000 或更高版本 | 使用 Helm 3 或 Helm 4.1.1 及更高版本。沙箱 chart 可能会拒绝 Helm 4.0.0 至 4.1.0。 |
 
 如果您运行的是 0.18.0 或任何更高版本，请跳至[停止正在运行的工作](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#run-the-upgrade)。
 
@@ -173,6 +175,7 @@ description: 将 Kubernetes 或 Docker Compose 上的自托管 Claude Managed Ag
 | 连接池程序或您自己编写的连接字符串 | [检查您的连接字符串](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade/special-cases#database-connections)中是否有会导致迁移或服务器停止的形式。 |
 | 拒绝压缩请求的模型网关、代理或推理提供商 | 在 `compaction.summary_triggers` 下列出每个模型 ID，并为其设置相当于其上下文窗口 60% 的令牌数。否则，长会话会失败。 |
 | 设置了 `egress.gateway.internalCIDRs` 的 Kubernetes | 删除 IPv6 条目，chart 会拒绝这些条目。检查出口网关在没有该列表的情况下能否访问 Kubernetes API、DNS 和您的服务器。 |
+| 使用出口网关的 Kubernetes | 如果您传入 `--reuse-values`，或者您的沙箱 values 文件设置了更低的限制，请将 `egress.gateway.resources.limits.memory` 设为 `1Gi`。内存更少时，出口网关可能会耗尽内存并切断您的沙箱的网络连接。 |
 | 在 `issuer_url`、vault 凭据或现有会话使用的 URL 中使用不含点的主机名（例如 `proxy`）的 Docker Compose | 该名称将无法解析。请保留它，因为令牌和凭据依赖于它。在 `docker-compose.yml` 中，在 `cma-server` 的 `extra_hosts` 下将其映射到对应地址。对任何 `cma-egress` 服务执行相同操作。 |
 | 对外部主机使用任何其他不含点名称的 Docker Compose | 使用完全限定名称。 |
 
@@ -195,14 +198,15 @@ description: 将 Kubernetes 或 Docker Compose 上的自托管 Claude Managed Ag
 | 如果您有 | 处理方法 |
 | ----- | ----- |
 | 事件达数百兆字节的会话（10,000 个轮次约占 140 MB） | 将 `limits.max_event_read_bytes` 调高到超过该大小，并增加服务器内存，否则会话可能会永久结束。 |
+| 使用 MCP 服务器的智能体 | 将 `mcp.max_result_bytes` 设为 `102400`，以保留对已存储结果的旧 100 KiB 限制。回滚后，更大的结果可能会永久结束其会话。当您确定会保留 0.20.0，并且服务器有足够内存处理最大 8 MiB 的结果时，再移除该设置。 |
+| 在 Claude Opus 4.8 上使用快速模式，或在 Amazon Bedrock、Microsoft Foundry 或 `bedrock-invoke` 模型网关上对任何模型使用快速模式的智能体 | 更新它们以满足[快速模式的要求](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider/feature-support#fast-mode)。否则，现有智能体会在没有任何错误的情况下以标准速度运行，并且您无法保存使用快速模式的智能体，也无法使用快速模式覆盖会话的模型。 |
 | 代理、带有路径规则的防火墙或模型网关 | 在升级或更改代理之前，按照[代理、防火墙和模型网关](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade/special-cases#proxies)操作。否则，请求可能会失败，会话可能会丢失文件。 |
 | 服务器的 `ANTHROPIC_BASE_URL`、AWS 端点或凭据配置文件的 `base_url` 中主机之后有 `@` | 将其写为 `%40`，否则您的服务器不会启动。 |
 | `issuer_url` 中主机之后有 `@` | 从您的身份提供商获取一个不含 `@` 的地址，否则您的服务器不会启动。 |
 | 通过模型网关或 Amazon Bedrock 使用 `claude-opus-4-6` 或 `claude-opus-4-7` | 如果 128,000 个输出令牌的请求在那里被拒绝或限流，请在 `models.settings` 下为这些模型设置 `max_tokens: 64000`。 |
-| Google Kubernetes Engine (GKE) | 使用维护排除项暂停集群升级，因为 GKE 1.36.3-gke.1767000 及更高版本可能会破坏沙箱。此次升级之后，请按照[新归档中的文档](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted#where-to-start)中的 GKE 步骤操作。 |
-| 设置了 `egress.mode: gateway` 的 Kubernetes | 不要在沙箱节点上启用节点级 DNS（例如 NodeLocal DNSCache）。能够访问它的沙箱不会启动。 |
+| 将 `egress.mode` 设为 `closed` 或 `gateway` 的 Kubernetes | [自行运行启动检查](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#test-an-address)，并关闭任何开放的路由。如果沙箱能够通过 IPv6 访问互联网，或能够访问节点级 DNS（例如 NodeLocal DNSCache），则不会启动。 |
 | 在节点上预加载了镜像的 Kubernetes | 在每个沙箱 values 文件中将 `image.pullPolicy` 设为 `IfNotPresent`，否则沙箱不会启动。 |
-| Docker Compose | 为每个会话的 `/workspace` 预留磁盘空间，它在空闲状态下最多会保留 7 天。要缩短该时间，请在 `.env` 中将 `CMA_SANDBOX_WORKSPACE_KEEP` 设为 `3d` 之类的值。 |
+| Docker Compose | 为每个会话的 `/workspace` 预留磁盘空间，它在空闲状态下通常会保留 7 天。要缩短该时间，请在 `.env` 中将 `CMA_SANDBOX_WORKSPACE_KEEP` 设为 `3d` 之类的值。 |
 
 如果您运行的是 0.16.0，请跳至[停止正在运行的工作](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#run-the-upgrade)。
 
@@ -350,7 +354,9 @@ age-keygen -y cma-backup.agekey > cma-backup.agepub
        helm upgrade cma-server kubernetes/server/chart --namespace cma-server -f cma-server-values.yaml --wait
        ```
 
-    3. 该命令成功后，升级沙箱 chart，这会重新启动 dispatcher。对于每个环境，请使用其 Helm release 名称、命名空间和沙箱 values 文件运行以下命令：
+    3. 该命令成功后，升级沙箱 chart，这会重新启动 dispatcher。
+
+       在沙箱使用 `v1alpha1` API 的 GKE 1.36.3-gke.1767000 或更高版本上，请按照[适用于您 GKE 版本的步骤](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#choose-your-path)操作。在任何其他集群上，请对每个环境使用其 Helm release 名称、命名空间和沙箱 values 文件运行以下命令：
 
        ```bash
        helm upgrade cma kubernetes/chart --namespace cma -f cma-values.yaml --wait

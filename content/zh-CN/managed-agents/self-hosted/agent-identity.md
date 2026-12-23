@@ -12,7 +12,7 @@ description: 让您自托管的 Claude Managed Agents 服务器签发一个短�
 
 * [智能体身份](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#agent-identity)：让 MCP 服务器或网关为每个智能体授予各自的访问权限。服务器签发一个标识该智能体的短期令牌。
 * [密钥管理器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#secret-manager)：服务器将 vault 凭据保存在 AWS Secrets Manager、Google Cloud Secret Manager、HashiCorp Vault 或 Azure Key Vault 中。
-* [环境变量凭据](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#environment-variable-credentials)：让智能体的命令调用某个服务，而沙箱只持有一个占位符。出站网关将真实值放入智能体的请求中。
+* [环境变量凭据](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#environment-variable-credentials)：让智能体的命令调用某个服务，而沙箱只持有一个占位符。出口网关将真实值放入智能体的请求中。
 
 ## 智能体身份
 
@@ -173,6 +173,12 @@ SDK 中没有 `auth` 和 `agent_token_header` 字段。在 SDK 代码中，请�
 
 该命令会为其发送的每个请求打印一行，并附上网关的响应。通过的运行随后会打印一行以 `check-gateway: PASS` 开头的内容，并以代码 `0` 退出。失败的运行会在以 `check-gateway:` 开头的一行中说明出错的原因，并以代码 `1` 退出。
 
+#### 测试 `Agent-Identity-Token` 标头
+
+每次运行测试一个标头，默认为 `Authorization`。若要改为测试 `Agent-Identity-Token`，请添加 `-agent-token-header`。
+
+该命令不发送 [vault 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)。如果某个接收方需要该凭据才能列举工具，该命令总会失败，因此请在会话中测试该接收方。该命令和会话都无法表明接收方会拒绝未附带令牌发送的 vault 凭据，因此请让其所有者确认这一点。
+
 ## 密钥管理器
 
 默认情况下，服务器将 [vault 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)的机密存储在其数据库中。添加 `secret_store` 部分后，服务器会将每个新 vault 凭据的机密写入您的密钥管理器，存放在您为其预留的名称前缀下。数据库只保留一个引用。
@@ -282,7 +288,7 @@ SDK 中没有 `auth` 和 `agent_token_header` 字段。在 SDK 代码中，请�
 
 ## 环境变量凭据
 
-借助[环境变量凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#add-a-credential)，智能体的命令可以调用某个服务，而沙箱只持有该密钥的占位符。“egress gateway”（出站网关）会将真实值放入发往该凭据所列主机的请求中。
+借助[环境变量凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#add-a-credential)，智能体的命令可以调用某个服务，而沙箱只持有该密钥的占位符。“egress gateway”（出口网关）会将真实值放入发往该凭据所列主机的请求中。
 
 该网关 `cma-egress` 是发布归档中的一个代理，位于您的沙箱和互联网之间。它默认处于关闭状态，您的服务器仅在启用网关时才接受这些凭据。
 
@@ -311,14 +317,36 @@ docker compose up --build -d
 
 ### 在 Kubernetes 上启用网关
 
-以下步骤以[在 Kubernetes 上部署](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes)中的部署为起点。它们使用该页面的 `REGISTRY`、`TAG` 和 `PLATFORM` 变量及其两个 values 文件。请在已安装版本的归档的顶层目录中，使用 OpenSSL 3.0 或更高版本运行这些命令。在 Azure Kubernetes Service (AKS) 上，沙箱 chart 不提供该网关。
+以下步骤以[在 Kubernetes 上部署](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes)中的部署为起点。它们使用该页面的 `REGISTRY`、`TAG` 和 `PLATFORM` 变量及其两个 values 文件。请在已安装版本的归档的顶层目录中，使用 OpenSSL 3.0 或更高版本运行这些命令。
+
+#### 准备集群
+
+在以下情况下，请先准备您的集群：
+
+* **您使用 Azure Kubernetes Service (AKS)：** 满足 [`gateway` 模式的 AKS 要求](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#other-clusters)。
+* **您使用节点级 DNS：** 在沙箱节点上将其关闭，因为能够访问它的沙箱将无法通过其[启动检查](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#startup-checks)。
+* **您自己的网络策略允许集群 DNS：** [将沙箱排除在这些策略之外](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#cluster-dns)。
+
+#### 检查服务器的端口
 
 这些步骤中服务器 chart 的升级还会在服务器的 pod 上添加一个网络策略。开始之前，请检查该策略涵盖的其中两个端口：
 
 * **端口 9464，即指标端口：** 该策略会关闭此端口。如果 Prometheus 抓取该端口，请在 `cma-server-values.yaml` 中将 `server.telemetry.prometheus.scraper.namespace` 设置为 Prometheus 所运行的命名空间。
 * **端口 8400，即 API 的端口：** 该策略允许所有来源。如果您自己的某个策略限制了谁可以访问端口 8400，该限制将失效。网络策略是叠加生效的，因此只要任意一个策略允许某个连接，该连接即可通过。
 
+若要保留您自己对端口 8400 的限制，请在[安装出口网关](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#install-the-gateway)第 4 步编辑 `cma-server-values.yaml` 时添加 `egressGateway.ownAPIPortPolicy: true`。然后，您的策略必须在该端口上允许以下来源：
+
+* 您的客户端或负载均衡器
+* `cma` 命名空间中的沙箱和 dispatcher
+* `cma-server` 命名空间中带有 `anthropic.com/role: environment` 标签的 pod
+
+使用该设置时，请在您自己的策略中允许您的 Prometheus 抓取器（如有）访问端口 9464，而不是设置 `scraper.namespace`。
+
+#### 安装出口网关
+
 如果您的部署由 Argo CD 等工具管理，请关闭其自动同步，否则它可能会撤销您的更改，并重新启动您停止的内容。请保持关闭状态，直到所有内容重新运行，并且该工具的源与您部署的内容一致。
+
+若要安装出口网关，请按照以下步骤操作：
 
 <Steps>
   <Step title="构建并推送网关的镜像">
@@ -329,10 +357,11 @@ docker compose up --build -d
 
   <Step title="创建证书颁发机构和网关密钥">
     ```bash
-    (umask 077 && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 825 \
+    (umask 077 && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -pkeyopt ec_param_enc:named_curve -nodes -days 825 \
       -subj "/CN=cma-server egress gateway" \
       -addext "basicConstraints=critical,CA:TRUE,pathlen:0" \
       -addext "keyUsage=critical,keyCertSign,cRLSign" \
+      -addext "subjectKeyIdentifier=hash" \
       -keyout egress-ca.key -out egress-ca.crt)
     kubectl -n cma create secret tls cma-egress-ca --cert=egress-ca.crt --key=egress-ca.key
     kubectl -n cma-server create configmap cma-egress-ca --from-file=ca.crt=egress-ca.crt
@@ -346,11 +375,15 @@ docker compose up --build -d
   </Step>
 
   <Step title="移除早期会话的沙箱">
-    如果该环境尚未运行过任何会话，请跳过此步骤。变更之前创建的沙箱在变更之后无法启动其 worker。以下命令还会删除每个沙箱的工作区：
+    <Warning>
+      此步骤会永久删除该环境中每个会话（包括已结束的会话）的 `/workspace` 文件。请先[复制您需要的文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/restore-a-backup#copy-files)。
+    </Warning>
+
+    如果该环境尚未运行过任何会话，请跳过此步骤。变更之前创建的沙箱在变更之后无法启动其 worker，因此请将它们全部删除：
 
     ```bash
     kubectl -n cma scale deployment cma-dispatcher --replicas=0
-    kubectl -n cma delete sandboxwarmpool cma-sandbox
+    kubectl -n cma delete sandboxwarmpools --all
     kubectl -n cma delete sandboxclaims --all
     ```
 
@@ -401,6 +434,10 @@ docker compose up --build -d
     ```
 
     保留该文件中其他的 `egress` 值。若要打印 API 端点的地址和端口，请运行 `kubectl get endpoints kubernetes -n default`。如果端口不是 443，还需设置 `egress.gateway.apiServerPort`。
+
+    如果 Amazon VPC CNI 强制执行网络策略，请将 `apiServerPort` 保持为 `443`。在这种情况下，还需将 `kubectl get service kubernetes -n default` 中的 `CLUSTER-IP` 以 `/32` 的形式添加到 `apiServerCIDRs`。
+
+    然后运行升级：
 
     ```bash
     helm upgrade cma kubernetes/chart --namespace cma -f cma-values.yaml --wait

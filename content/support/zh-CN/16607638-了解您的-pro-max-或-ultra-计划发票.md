@@ -36,11 +36,11 @@
 
 **税费。**税费根据您的账单地址计算，该地址来自您的付款方式的地址。详细了解 **[您的账单地址和税费计算](https://support.claude.com/en/articles/12997130)**。
 
-**已应用余额。**“已应用余额” 行表示您账户中已有的额度被用于支付发票的全部或部分费用。这不是新费用，也不是该发票上的折扣。
+**已应用余额。**“已应用余额” 行表示您账户中已有的额度被用于支付发票的全部或部分费用。这不是新费用，也不是该发票的折扣。
 
 **应付金额。**发票总额减去任何已应用余额。这是您的付款方式被收费的金额。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2629072970/c514f489b65072ccad08e803864f/e8c7a7de-905f-4a40-815f-c9c66edcdbf6?expires=1797859800&amp;signature=f7ab5265a692f3d7c18b1659ad35474cc6a6fc0df4b5fa787faec40fee9a2259&amp;req=diYlH8l5n4hYWfMW1HO4zdWraRY3610WPZYKVlMiWEUaY7dQzLPCp7VLyZTN%0Agsv99oQXmPa00tri8Nc%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2629072970/c514f489b65072ccad08e803864f/e8c7a7de-905f-4a40-815f-c9c66edcdbf6?expires=1798135200&amp;signature=c1fd07e4fb7c218ad855fed5018c375e5bdfa2164a4cf3088069345e93a7a6dc&amp;req=diYlH8l5n4hYWfMW3nq%2BgfC4Hr1DazTM4UwuWyZaPcMPbsSrfpIohAOyG8Ne%0AunUOvjI6NB4B4WLaQ5Mda%2BLaShM%3D%0A)
 
 ## 发票上的账单详情
 
@@ -56,11 +56,11 @@
 
 ### 为什么我的发票与我的计划价格不符？
 
-最常见的原因是在计费周期中途进行了计划变更（按比例分配金额收费），或者额度或已应用余额减少了应付金额。两者都在发票上显示为单独的行项目。
+最常见的原因是在计费周期中途进行了计划变更（按比例分配收费），或者额度或已应用余额减少了应付金额。两者都在发票上显示为单独的行项目。
 
 ### 为什么我在同一个月收到了两份收据？
 
-如果您使用使用额度，这些购买会与您的订阅分开计费。一份收据是您的计划，另一份是您添加的使用额度，无论是您自己添加还是自动充值添加。
+如果您使用使用额度，这些购买会与您的订阅分开计费。一份收据是您的计划，另一份是您添加的使用额度，无论是您自己添加还是自动充值添加的。
 
 ### 您能更正我已收到的发票上的详情吗？
 
@@ -72,4 +72,4 @@
 
 ### 我在哪里可以看到我的月度 API 额度？
 
-在 Claude 控制台中。所有额度都显示在您链接的控制台组织的 **[设置 > 账单](https://platform.claude.com/settings/billing)** 下，包括其金额和过期日期。使用费永远不会计入您的 Claude 计划。详细了解 **[Max、Ultra 和 Team 计划的月度 API 额度](https://support.claude.com/en/articles/17154008)**。
+在 Claude 控制台中。所有额度都显示在您关联的控制台组织的 **[账单页面](https://platform.claude.com/spending/billing)** 上，包括其金额和过期日期。使用费用永远不会计入您的 Claude 计划。详细了解 **[Max、Ultra 和 Team 计划的月度 API 额度](https://support.claude.com/en/articles/17154008)**。

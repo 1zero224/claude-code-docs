@@ -78,8 +78,8 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.25.0")
-        implementation("com.anthropic:anthropic-java-foundry:3.25.0")
+        implementation("com.anthropic:anthropic-java:3.27.0")
+        implementation("com.anthropic:anthropic-java-foundry:3.27.0")
         ```
       </Tab>
 
@@ -88,12 +88,12 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-foundry</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         ```
       </Tab>
@@ -145,11 +145,13 @@ Foundry 使用两级层次结构：**资源**包含您的安全和计费配置�
 
 创建资源后，部署 Claude 模型以使其可用于 API 调用。
 
+在部署 Claude Opus 5.6 之前，请查看其[数据保留要求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#models-that-require-data-retention)。该模型仅[托管在 Anthropic 上](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)。如果您需要 Azure 托管或 US Data Zone 部署，请选择[托管在 Azure 上的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#api-model-ids-and-deployments)。
+
 要在新版 Foundry 门户（**New Foundry** 开关处于开启状态）中部署模型，请按照以下步骤操作：
 
 1. 登录 Foundry 门户。在门户主页上，选择右上方导航中的 **Discover**，然后选择左侧窗格中的 **Models** 以打开模型目录。
 
-2. 搜索并选择一个 Claude 模型（例如 `claude-opus-5-5`）。无论模型支持多少种托管选项，每个模型在目录中只出现一次。
+2. 搜索并选择一个 Claude 模型（例如 `claude-opus-5-6`）。无论模型支持多少种托管选项，每个模型在目录中只出现一次。
 
 3. 在模型卡片上，选择 **Deploy**，然后选择 **Custom settings** 以打开部署设置窗格。如果您改为选择 **Default settings**，对于同时提供两种托管选项的模型，部署将自动配置为托管于 Azure。
 
@@ -203,7 +205,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
     -H "api-key: YOUR_AZURE_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "Hello!"}
@@ -217,7 +219,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
 
   ant messages create \
     --base-url https://example-resource.services.ai.azure.com/anthropic \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello!"}'
   ```
@@ -232,7 +234,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
   )
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello!"}],
   )
@@ -248,7 +250,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
   });
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello!" }]
   });
@@ -270,7 +272,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = "claude-opus-5-5",
+      Model = "claude-opus-5-6",
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello!" }],
   });
@@ -304,7 +306,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
   	}
 
   	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  		Model:     "claude-opus-5-5",
+  		Model:     "claude-opus-5-6",
   		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Hello!")),
@@ -330,7 +332,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model("claude-opus-5-5")
+          .model("claude-opus-5-6")
           .maxTokens(1024)
           .addUserMessage("Hello!")
           .build();
@@ -354,7 +356,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
       messages: [
           ['role' => 'user', 'content' => 'Hello!']
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
   echo array_find($message->content, fn ($block) => $block->type === 'text')->text;
   ```
@@ -368,7 +370,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
   )
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{role: "user", content: "Hello!"}]
   )
@@ -388,7 +390,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
       .build()?;
 
   let question = MessageParam::user("Hello!");
-  let params = MessageCreateParams::new("claude-opus-5-5", [question], 1024);
+  let params = MessageCreateParams::new("claude-opus-5-6", [question], 1024);
   let message = client.messages().create(params).await?;
   println!("{}", message.text());
   ```
@@ -416,7 +418,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
     -H "Authorization: Bearer $(az account get-access-token --resource https://ai.azure.com --query accessToken -o tsv)" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "Hello!"}
@@ -431,7 +433,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
     ANTHROPIC_AUTH_TOKEN="$(az account get-access-token --resource https://ai.azure.com --query accessToken -o tsv)" \
     ant messages create \
       --base-url https://{resource}.services.ai.azure.com/anthropic \
-      --model claude-opus-5-5 \
+      --model claude-opus-5-6 \
       --max-tokens 1024 \
       --message '{role: user, content: "Hello!"}'
   ```
@@ -453,7 +455,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
 
   # 发送请求
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello!"}],
   )
@@ -476,7 +478,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
 
   // 发送请求
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello!" }]
   });
@@ -497,7 +499,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = "claude-opus-5-5",
+      Model = "claude-opus-5-6",
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello!" }],
   });
@@ -544,7 +546,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
   	}
 
   	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  		Model:     "claude-opus-5-5",
+  		Model:     "claude-opus-5-6",
   		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Hello!")),
@@ -580,7 +582,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model("claude-opus-5-5")
+          .model("claude-opus-5-6")
           .maxTokens(1024)
           .addUserMessage("Hello!")
           .build();
@@ -609,7 +611,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
       messages: [
           ['role' => 'user', 'content' => 'Hello!']
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
   echo array_find($message->content, fn ($block) => $block->type === 'text')->text;
   ```
@@ -630,7 +632,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
   )
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{role: "user", content: "Hello!"}]
   )
@@ -663,7 +665,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
           .build()?;
 
       let question = MessageParam::user("Hello!");
-      let params = MessageCreateParams::new("claude-opus-5-5", [question], 1024);
+      let params = MessageCreateParams::new("claude-opus-5-6", [question], 1024);
       let message = client.messages().create(params).await?;
       println!("{}", message.text());
       Ok(())
@@ -694,7 +696,7 @@ Microsoft Foundry 中的 Claude 支持大多数 Claude 功能。[功能概述](h
 * Compliance API
 * Models API
 * Message Batches API
-* 服务器端回退（[`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)；请改用[客户端回退模式](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)）
+* 服务器端回退（[`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)；请改用[客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/client-side-fallback)模式）
 * [使用 Claude 登录](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude)（请改为在第一方 Claude API 上的组织中创建您的应用）
 * User profile（用户配置文件）端点（`/v1/user_profiles`；请改为[在 Claude API 上创建配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles#before-you-begin)）
 
@@ -714,12 +716,18 @@ Microsoft Foundry 中的 Claude 支持大多数 Claude 功能。[功能概述](h
 
 ## 旧版零数据保留和 HIPAA 就绪
 
-您可以在任一[托管选项](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)下申请两种数据处理安排：
+您可以申请两种数据处理安排：
 
 * **[旧版零数据保留（Legacy ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#legacy-zero-data-retention)：** 面向符合条件的客户提供，需提出申请并经 Anthropic 批准。
 * **[HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#hipaa-readiness)：** 如果您的组织处理受保护的健康信息（PHI），请使用此安排。如果您满足相关要求，Microsoft Foundry 中的 Claude 是符合条件的服务。
 
 有关要求以及应向谁咨询，请参阅 [Microsoft Foundry 中 Claude 的数据处理](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling)。
+
+### 需要数据保留的模型
+
+[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（包括 Claude Opus 5.6）需要 30 天的"data retention"（数据保留），除非您有资格在"zero data retention"（零数据保留）条件下使用它们。如果您需要零数据保留，请咨询您的客户团队，确认您是否符合条件。
+
+要从具有旧版 ZDR 的 Azure 订阅使用这些模型，请参阅 [Foundry 上的旧版零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#legacy-zero-data-retention)。
 
 ## API 响应
 
@@ -741,12 +749,14 @@ Microsoft Foundry 中的 Claude 支持大多数 Claude 功能。[功能概述](h
 | Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5-1` |  | ✓ |
 | Claude Fable 5 | `claude-fable-5` |  | ✓ |
 | Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5` |  | ✓ |
+| Claude Opus 5.6 | `claude-opus-5-6` |  | ✓ |
 | Claude Opus 5.5 | `claude-opus-5-5` | ✓ | ✓ |
 | Claude Opus 5 | `claude-opus-5` | ✓ | ✓ |
 | Claude Opus 4.8 | `claude-opus-4-8` | ✓ | ✓ |
 | Claude Opus 4.7 | `claude-opus-4-7` |  | ✓ |
 | Claude Opus 4.6 | `claude-opus-4-6` |  | ✓ |
 | Claude Opus 4.5 ([deprecated](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | `claude-opus-4-5` |  | ✓ |
+| Claude Sonnet 5.6 | `claude-sonnet-5-6` | ✓ | ✓ |
 | Claude Sonnet 5.5 | `claude-sonnet-5-5` | ✓ | ✓ |
 | Claude Sonnet 5 | `claude-sonnet-5` | ✓ | ✓ |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6` |  | ✓ |
@@ -825,7 +835,7 @@ Foundry 在响应中不包含 Anthropic 的标准速率限制标头（`anthropic
 
 **错误：** `Model not found` 或 `Deployment not found`
 
-* **解决方案：** 检查您是否已[部署该模型](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#creating-foundry-deployments)，以及 `model` (csharp, go: `Model`) 是否为您的部署名称。默认名称为模型 ID（例如 `claude-opus-5-5`）。
+* **解决方案：** 检查您是否已[部署该模型](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#creating-foundry-deployments)，以及 `model` (csharp, go: `Model`) 是否为您的部署名称。默认名称为模型 ID（例如 `claude-opus-5-6`）。
 * **解决方案：** 检查该模型或部署在您的 Azure 区域中是否可用。
 
 **错误：** `Invalid model parameter`

@@ -220,7 +220,7 @@ Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网�
 >
 > * 离开办公桌，使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 从您的手机或任何浏览器继续工作
 > * 在[网页](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)或 [Claude 移动应用](https://code.claude.com/docs/zh-CN/mobile.md)上启动长时间运行的任务，然后使用 `claude --teleport` 将其拉入您的终端。Teleport 需要 claude.ai 订阅。
-> * 运行 `/desktop` 在 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)中继续您当前的终端会话，您可以在其中以可视化方式审查 diff。该命令需要 claude.ai 订阅和[受支持的平台](https://code.claude.com/docs/zh-CN/desktop.md#coming-from-the-cli)。
+> * 运行 `/desktop` 在 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)中继续您当前的终端会话，您可以在其中以可视化方式审查 diff。该命令需要[受支持的平台和登录方式](https://code.claude.com/docs/zh-CN/desktop.md#coming-from-the-cli)。
 > * 在 Team 和 Enterprise 套餐中从团队聊天路由任务：在 [Slack](https://claude.com/docs/claude-tag/overview) 中提及 `@Claude` 并附上错误报告，即可获得 Pull Request
 
 ## 在任何地方使用 Claude Code
@@ -231,7 +231,7 @@ Claude Code 在多个平台上运行：终端、IDE 扩展、桌面应用和网�
 
 | 我想要... | 最佳选项 |
 | - | - |
-| 从我的手机或另一台设备继续本地会话 | [远程控制](https://code.claude.com/docs/zh-CN/remote-control.md) |
+| 从我的手机或另一台设备继续本地会话 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) |
 | 从 Telegram、Discord、iMessage 或我自己的 webhook 推送事件到会话中 | [频道](https://code.claude.com/docs/zh-CN/channels.md) |
 | 在本地启动任务，在移动设备上继续 | [`claude --cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud)，然后使用 [Claude 移动应用](https://code.claude.com/docs/zh-CN/mobile.md) |
 | 按定期计划运行 Claude | [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)或[桌面定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md) |

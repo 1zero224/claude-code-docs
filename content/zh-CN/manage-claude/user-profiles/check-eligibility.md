@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-el
 description: 根据书面标准或资格列表，了解哪些终端客户满足 Anthropic 的零数据保留资格标准。
 ---
 
-在您向客户（“终端客户”）提供零数据保留（ZDR）之前，请检查其中哪些客户符合条件。如果终端客户满足 Anthropic 的资格标准，则该客户符合条件。此检查适用于[某些模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。在此检查所涵盖的模型上，您必须对不符合条件的终端客户使用标准数据保留。
+在您向客户（“终端客户”）[提供零数据保留（ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention)之前，请检查其中哪些客户符合条件。如果终端客户与您有直接协议并满足 Anthropic 的资格标准，则该客户符合条件。此检查适用于[某些模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。在此检查所涵盖的模型上，您必须对不符合条件的终端客户使用标准数据保留。
 
 如果 Anthropic 告知您，您的终端客户需直接向 Anthropic 申请，请改为按照[让终端客户申请零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/end-customer-applications)进行操作。
 
@@ -17,17 +17,9 @@ description: 根据书面标准或资格列表，了解哪些终端客户满足 
 您需要以下内容：
 
 * **[Legacy ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)（如果您按工作区分隔流量）：** 如果您没有或不确定，请参阅[如果您没有 Legacy ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#without-legacy-zdr)。
-
-* **已接受的条款：** 只有在您的公司于 [Verification Portal](https://portal.anthropic.com/programs/platform-terms) 中接受 **Platform Zero Data Retention terms**（平台零数据保留条款）后，您才能获取该列表。如果您在那里看不到这些条款，请咨询您的客户团队。
-
-  * 如果您之前接受过 ZDR 条款，或者只有 [non-promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#if-your-end-users-cant-prompt-the-model)，请咨询您的客户团队是否需要这些条款。
-  * 在接受之前，请阅读[分隔符合条件的流量](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#separate-eligible-traffic)。
-  * 接受条款的人必须是您公司在该门户中关联的每个组织的管理员。此人无需在 Claude Models on Google Cloud (Anthropic managed) 或 Claude Platform on AWS 上的组织中担任角色。在这些平台上，请从 Claude Console 中的 [计划](https://platform.claude.com/settings/programs) 页面打开该门户。
-
+* **已接受的条款：** 只有在您的公司接受 **Platform Zero Data Retention terms**（平台零数据保留条款）后，您才能获取该列表。请参阅[接受条款](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#accept-the-terms)。
 * **终端客户列表：** 包括每家公司的法定名称和主域名。
-
 * **为您标记的每个终端客户提供一个用户配置文件：** 请参阅[创建用户配置文件并归属请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)。
-
 * **凭据：** 在您自己的机器上，使用 [CLI 登录](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication)。对于工作负载，使用具有 `workspace:developer` 范围的[工作负载身份联合令牌](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#set-up-federation)。该凭据需要[开发者角色或更高角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#which-role-a-credential-needs)。
 
 要让 Claude Code 为此检查编写代码，请运行 `claude update`。然后，在用于构建您的请求的代码仓库中运行此提示。当 Claude Code 通过云平台或 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 运行时，或者当 telemetry（遥测）处于关闭状态时，此操作不起作用。请勿将终端客户名称或列表粘贴到 Claude Code 中。
@@ -38,13 +30,31 @@ description: 根据书面标准或资格列表，了解哪些终端客户满足 
 /claude-api customer-zdr-eligibility
 ```
 
+### 接受条款
+
+过早接受 **Platform Zero Data Retention terms** 可能会让不符合条件的终端客户获得 ZDR。在接受之前，请阅读[分隔符合条件的流量](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#separate-eligible-traffic)。
+
+由创建您的用户配置文件的组织的管理员在 Verification Portal 的**项目**下接受条款。打开该门户的方式取决于该组织所在的位置：
+
+* **Claude API：** 登录 [Verification Portal](https://portal.anthropic.com/programs/platform-terms) 并选择该组织。如果您使用 Amazon Bedrock，请改为[从 AWS 开始](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention?cloud=aws_bedrock#set-up-zdr)。
+* **Claude Platform on AWS：** 以 **Admin** 角色[从 AWS 登录 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#signing-in)。然后，在[授权或计划](https://platform.claude.com/settings/grants)页面上，点击**打开验证门户**。
+* **Claude Models on Google Cloud (Anthropic managed)：** [从 Google Cloud 打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console)。然后，在[授权或计划](https://platform.claude.com/settings/grants)页面上，点击**打开验证门户**。
+
+如果您从多个组织提供 ZDR，请在接受条款之前在所有这些组织中分隔流量。在一个已关联的组织中接受条款也可能在其他组织中开启 ZDR。除非[您的组织已关联](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#linked-organizations)，否则请在每个组织中分别接受。
+
+在以下情况下，请先咨询您的客户团队再继续：
+
+* 您之前接受过 ZDR 条款，或者只有 [non-promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#if-your-end-users-cant-prompt-the-model)。您可能不需要这些条款。
+* 门户未显示这些条款。在 Claude Models on Google Cloud (Google managed) 上，您可能需要先为 **Customer use** [关联一个项目](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。请询问应关联哪个项目，并参阅[将 Google Cloud 项目排除在 ZDR 之外](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#keep-zdr-off-a-google-cloud-project)。
+* 门户提示将您的组织关联到另一个组织。您无法自行撤销关联。
+
 ## 对照标准进行检查
 
 如果 Anthropic 已以书面形式批准您的资格标准，请将其应用于每个终端客户。否则，请[获取列表](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-the-list)。
 
 记录标准、日期和结果。在[标记满足这些标准的终端客户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#mark-each-eligible-end-customer)时，请将类型设置为 `policy`。对于其他终端客户，也请[检查列表](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-the-list)。
 
-如果列表上的终端客户与您有直接协议，则其符合条件。除非其他终端客户满足 Anthropic 以书面形式批准的标准，否则请勿开始以 ZDR 方式为其提供服务。
+如果列表上的终端客户与您有直接协议，则其符合条件。与您有该协议且满足 Anthropic 以书面形式批准的标准的其他终端客户也符合条件。请勿开始以 ZDR 方式为任何其他人提供服务。
 
 ## 获取列表
 
@@ -374,7 +384,7 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 * **Claude API、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed)：** 为每组使用单独的工作区。
 * **Amazon Bedrock：** 为每组使用单独的 AWS 账户，并将每组的账户 ID 发送给您的 Anthropic 客户团队。
-* **Claude Models on Google Cloud (Google managed)：** 为每组使用单独的 Google Cloud 项目，并将每组的项目编号发送给您的 Anthropic 客户团队。
+* **Claude Models on Google Cloud (Google managed)：** 为每组使用单独的 Google Cloud 项目，并将每组的项目编号发送给您的 Anthropic 客户团队，同时说明每个项目服务于哪一组。
 * **Microsoft Foundry：** 为每组使用单独的 Azure 订阅，并将符合条件的终端客户放在[具有 Legacy ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#legacy-zero-data-retention) 的订阅中。将每组的订阅 ID 发送给您的 Anthropic 客户团队。
 
 请将您自己的使用量放在第三个工作区、账户、项目或订阅中。如果您计划采用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)，请改为对您自己的使用量使用[单独的组织](https://support.claude.com/en/articles/9796807-create-and-manage-workspaces-in-the-claude-console#h_816b6c2559)，这样您只需迁移一次流量。在创建该组织之前，请与您的客户团队一起规划其设置，因为新组织在启动时可能没有 Legacy ZDR。
@@ -387,7 +397,15 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 在任何云平台上，请在接受条款之前联系您的 Anthropic 客户团队，因为他们可能需要先设置访问权限。在他们确认该平台上的 ZDR 已开启之前，请勿依赖它，也不要将符合条件的流量迁移到该平台。
 
-在 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 上，ZDR 可以涵盖整个账户、项目或订阅。如果不符合条件的终端客户已在这些平台上使用这些模型，请在接受条款之前迁移其流量。在 Amazon Bedrock 上，您还必须在接受条款后在 AWS 中选择加入，您的 Anthropic 客户团队可以告诉您如何操作。在另外两个平台上，ZDR 可能在您接受条款后的任何时间开启。
+在 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 上，ZDR 可以涵盖整个账户、项目或订阅。它可能在您接受条款后的任何时间开启。如果不符合条件的终端客户已在这些平台上使用这些模型，请在接受条款之前迁移其流量；如果您已经接受，请立即迁移。对于 Anthropic 给出了更晚日期的模型，您可以改为最迟在该日期迁移该模型的流量。在 Amazon Bedrock 上，您可能还需要在接受条款后在 AWS 中选择加入（请参阅[为您的终端客户设置 ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention?cloud=aws_bedrock#set-up-zdr)）。
+
+### 将 Google Cloud 项目排除在 ZDR 之外
+
+在 Claude Models on Google Cloud (Google managed) 上，ZDR 可以涵盖与您公司关联的每个项目，包括您或 Anthropic 在您接受条款后关联的项目。ZDR 还可能涉及您的条款未涵盖的模型，而项目在 Google Cloud 中的数据保留设置可能无法阻止这一点。您无法在该平台上撤销 ZDR，您的客户团队也可能无法撤销。
+
+因此，对于不应获得 ZDR 的请求（例如不符合条件的终端客户使用您的条款所涵盖的模型时），请使用新项目。请对其进行设置，使其满足所用模型的 [30 天数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。请您的 Anthropic 客户团队将该项目排除在 ZDR 之外，并且在他们确认之前，请勿[在 Verification Portal 中关联该项目](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。
+
+在接受条款之前，您也可以改为请客户团队将这些请求所用的某个已关联项目排除在 ZDR 之外。这样，整个项目都必须满足相同的保留要求。请等待他们确认后再接受条款。
 
 ### 设置工作区
 
@@ -407,7 +425,7 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
     请组织管理员为服务于不符合条件的终端客户的工作区[开启 30 天保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace)。
 
-    要将 PHI 与[要求 30 天保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)的模型一起使用，请向您的客户团队咨询单独的 [HIPAA-ready 组织](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)。在他们确认该组织已就绪之前，请勿发送 PHI。
+    要将 PHI 与[要求 30 天保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)的模型一起使用，请向您的客户团队咨询单独的 [HIPAA 就绪组织](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)。在他们确认该组织已就绪之前，请勿发送 PHI。
   </Step>
 
   <Step title="设置工作负载">
@@ -662,6 +680,12 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 要确认您是否具有 Legacy ZDR，请在[数据保留](https://platform.claude.com/data-controls/retention)页面上检查新工作区的设置。如果没有 Legacy ZDR，您的工作区使用标准数据保留，仅接受条款不会改变这一点。在分隔流量之前，请向您的客户团队咨询如何获取 Legacy ZDR。
 
+### 如果您的组织已关联
+
+对于在门户中已关联的组织，请在其中一个位于 Claude API 上的组织中接受一次条款。这将涵盖所有未启用 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)且设置为 [**Customer use**](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#accept-the-terms-steps) 的已关联组织。对于云平台上的组织，请让您的客户团队检查该设置。
+
+接受条款的人必须是每个已关联组织的管理员，但 Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed) 或 Microsoft Foundry 上的组织除外。
+
 ### 如果您的终端用户无法引导模型或向模型发送提示
 
 终端用户是指您公司以外使用您的产品或服务的人员。如果他们无法引导模型或向模型发送提示，请对您产品中的[每项服务进行分类](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings#classify-an-offering)。如果您的客户团队确认您只有 non-promptable 服务，则这些服务不需要 Platform Zero Data Retention terms。此外，请向您的客户团队询问此检查对您如何适用、如何分隔流量以及您需要多少个用户配置文件。
@@ -672,7 +696,7 @@ Anthropic 可能会向列表中添加公司或从中移除公司，每次变更�
 
 Anthropic 也可能会停用某个版本。如果您发送已停用版本的 ID 来标记终端客户，请求会返回 `400` 错误。请将该终端客户与最新版本进行匹配，并使用该版本的 ID 对其进行标记。
 
-新版本或已停用版本不会改变您已做出的标记，因此您无需再次发送标记。如果终端客户在您首次以 ZDR 方式为其提供服务时符合条件，则会一直符合条件，即使其之后不再出现在列表上也是如此，除非 Anthropic 另行通知您。
+新版本或已停用版本不会改变您已做出的标记，因此您无需再次发送标记。如果终端客户在您首次以 ZDR 方式为其提供服务时符合条件，则会一直符合条件，即使其之后不再出现在列表上也是如此。除非 Anthropic 另行通知您，否则此规则始终适用。对于 Claude Opus 5.6，终端客户必须在您于 2027 年 2 月 1 日或之后首次以 ZDR 方式为其提供服务时符合条件。
 
 要结束终端客户的 ZDR，请停止以 ZDR 方式发送其请求。仅当该终端客户未同时[通过您享有 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-eligibility-rules#customers-with-zdr) 时，才[移除其标记](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#remove-a-mark)。
 

@@ -71,7 +71,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   # 将用户的请求连同工具定义一起发送。Claude 会根据
   # 请求和工具描述来决定是否调用该工具。
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=tools,
       tool_choice={"type": "auto", "disable_parallel_tool_use": True},
@@ -101,7 +101,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   # 其 tool_use_id 必须与之前 tool_use 块的 ID 匹配。
   # 同时包含 assistant 之前的响应，以便 Claude 获得完整历史。
   followup = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=tools,
       tool_choice={"type": "auto", "disable_parallel_tool_use": True},
@@ -173,7 +173,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   // 将用户请求与工具定义一起发送。Claude 会根据
   // 请求和工具描述来决定是否调用该工具。
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools,
     tool_choice: { type: "auto", disable_parallel_tool_use: true },
@@ -204,7 +204,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   // 其 tool_use_id 必须与之前 tool_use 块的 ID 匹配。
   // 同时包含助手之前的响应，以便 Claude 获得完整历史。
   const followup = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools,
     tool_choice: { type: "auto", disable_parallel_tool_use: true },
@@ -300,7 +300,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   // 请求和工具描述来决定是否调用该工具。
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = tools,
       ToolChoice = toolChoice,
@@ -343,7 +343,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
 
   var followup = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = tools,
       ToolChoice = toolChoice,
@@ -428,7 +428,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   	// 将用户请求与工具定义一起发送。Claude 会根据
   	// 请求和工具描述来决定是否调用该工具。
   	response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  		Model:      anthropic.ModelClaudeOpus5_5,
+  		Model:      anthropic.ModelClaudeOpus5_6,
   		MaxTokens:  1024,
   		Tools:      tools,
   		ToolChoice: toolChoice,
@@ -467,7 +467,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   	}
 
   	followup, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  		Model:      anthropic.ModelClaudeOpus5_5,
+  		Model:      anthropic.ModelClaudeOpus5_6,
   		MaxTokens:  1024,
   		Tools:      tools,
   		ToolChoice: toolChoice,
@@ -554,7 +554,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
       // 将用户请求与工具定义一起发送。Claude 会根据
       // 请求和工具描述来决定是否调用该工具。
       Message response = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(calendarTool)
           .toolChoice(toolChoice)
@@ -582,7 +582,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
       // 其 tool_use_id 必须与之前 tool_use 块中的 ID 匹配。
       // 同时包含助手之前的响应，以便 Claude 获得完整历史记录。
       Message followup = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(calendarTool)
           .toolChoice(toolChoice)
@@ -660,7 +660,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   // 将用户请求与工具定义一起发送。Claude 会根据
   // 请求和工具描述来决定是否调用该工具。
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       tools: $tools,
       toolChoice: $toolChoice,
@@ -691,7 +691,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   // 其 tool_use_id 必须与之前 tool_use 块的 ID 匹配。
   // 同时包含助手之前的响应，以便 Claude 获得完整历史。
   $followup = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       tools: $tools,
       toolChoice: $toolChoice,
@@ -772,7 +772,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   # 将用户的请求连同工具定义一起发送。Claude 会根据
   # 请求和工具描述来决定是否调用该工具。
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: tools,
     tool_choice: tool_choice,
@@ -797,7 +797,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   # 其 tool_use_id 必须与之前 tool_use 块的 ID 匹配。
   # 同时包含 assistant 之前的响应，以便 Claude 获得完整历史。
   followup = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: tools,
     tool_choice: tool_choice,
@@ -882,7 +882,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
           Monday, March 30, 2026 at 10am.";
       let question = MessageParam::user(prompt);
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .add_tool(create_event)
@@ -1008,7 +1008,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
   ]
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=tools,
       tool_choice={"type": "auto", "disable_parallel_tool_use": True},
@@ -1036,7 +1036,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
       )
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           tools=tools,
           tool_choice={"type": "auto", "disable_parallel_tool_use": True},
@@ -1098,7 +1098,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
   ];
 
   let response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools,
     tool_choice: { type: "auto", disable_parallel_tool_use: true },
@@ -1124,7 +1124,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
     });
 
     response = await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools,
       tool_choice: { type: "auto", disable_parallel_tool_use: true },
@@ -1209,7 +1209,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = tools,
       ToolChoice = toolChoice,
@@ -1245,7 +1245,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
 
       response = await client.Messages.Create(new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = tools,
           ToolChoice = toolChoice,
@@ -1326,7 +1326,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
   	}
 
   	response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  		Model:      anthropic.ModelClaudeOpus5_5,
+  		Model:      anthropic.ModelClaudeOpus5_6,
   		MaxTokens:  1024,
   		Tools:      tools,
   		ToolChoice: toolChoice,
@@ -1363,7 +1363,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
   		))
 
   		response, err = client.Messages.New(ctx, anthropic.MessageNewParams{
-  			Model:      anthropic.ModelClaudeOpus5_5,
+  			Model:      anthropic.ModelClaudeOpus5_6,
   			MaxTokens:  1024,
   			Tools:      tools,
   			ToolChoice: toolChoice,
@@ -1450,7 +1450,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
           "Schedule a weekly team standup every Monday at 9am for the next 4 weeks, starting Monday, March 30, 2026. Invite the whole team: alice@example.com, bob@example.com, carol@example.com."));
 
       Message response = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(calendarTool)
           .toolChoice(toolChoice)
@@ -1475,7 +1475,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
                   .build()))));
 
           response = client.messages().create(MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addTool(calendarTool)
               .toolChoice(toolChoice)
@@ -1552,7 +1552,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
   ];
 
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       tools: $tools,
       toolChoice: $toolChoice,
@@ -1585,7 +1585,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
       ];
 
       $response = $client->messages->create(
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           maxTokens: 1024,
           tools: $tools,
           toolChoice: $toolChoice,
@@ -1654,7 +1654,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
   ]
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: tools,
     tool_choice: tool_choice,
@@ -1680,7 +1680,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
     }
 
     response = client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       tools: tools,
       tool_choice: tool_choice,
@@ -1758,7 +1758,7 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
       let question = MessageParam::user(prompt);
       // 在参数中保留完整的对话历史，使每一轮都能看到先前的上下文。
       let mut params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .add_tool(create_event)
@@ -1877,7 +1877,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
   ]
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=tools,
       messages=messages,
@@ -1902,7 +1902,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
       messages.append({"role": "user", "content": tool_results})
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           tools=tools,
           messages=messages,
@@ -1978,7 +1978,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
   ];
 
   let response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools,
     messages
@@ -2003,7 +2003,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
     messages.push({ role: "user", content: toolResults });
 
     response = await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools,
       messages
@@ -2100,7 +2100,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = tools,
       Messages = messages,
@@ -2131,7 +2131,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
 
       response = await client.Messages.Create(new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = tools,
           Messages = messages,
@@ -2219,7 +2219,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
   	}
 
   	response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Tools:     tools,
   		Messages:  messages,
@@ -2251,7 +2251,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
   		messages = append(messages, anthropic.NewUserMessage(toolResults...))
 
   		response, err = client.Messages.New(ctx, anthropic.MessageNewParams{
-  			Model:     anthropic.ModelClaudeOpus5_5,
+  			Model:     anthropic.ModelClaudeOpus5_6,
   			MaxTokens: 1024,
   			Tools:     tools,
   			Messages:  messages,
@@ -2346,7 +2346,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
           "Check what I have on Monday, March 30, 2026, then schedule a one-hour planning session that day that avoids any conflicts."));
 
       Message response = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(calendarTool)
           .addTool(listTool)
@@ -2373,7 +2373,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
           messages.add(MessageParam.ofUserOfContentBlockParams(toolResults));
 
           response = client.messages().create(MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addTool(calendarTool)
               .addTool(listTool)
@@ -2462,7 +2462,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
   ];
 
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       tools: $tools,
       messages: $messages,
@@ -2486,7 +2486,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
       $messages[] = ['role' => 'user', 'content' => $toolResults];
 
       $response = $client->messages->create(
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           maxTokens: 1024,
           tools: $tools,
           messages: $messages,
@@ -2564,7 +2564,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
   ]
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: tools,
     messages: messages
@@ -2585,7 +2585,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
     messages << {role: "user", content: tool_results}
 
     response = client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       tools: tools,
       messages: messages
@@ -2669,7 +2669,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
           planning session that day that avoids any conflicts.";
       let question = MessageParam::user(prompt);
       let mut params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .tools([create_event, list_events])
@@ -2790,7 +2790,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
   ]
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=tools,
       messages=messages,
@@ -2824,7 +2824,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
       messages.append({"role": "user", "content": tool_results})
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           tools=tools,
           messages=messages,
@@ -2904,7 +2904,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
   ];
 
   let response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools,
     messages
@@ -2937,7 +2937,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
     messages.push({ role: "user", content: toolResults });
 
     response = await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       tools,
       messages
@@ -3038,7 +3038,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = tools,
       Messages = messages,
@@ -3078,7 +3078,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
 
       response = await client.Messages.Create(new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = tools,
           Messages = messages,
@@ -3175,7 +3175,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
   	}
 
   	response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Tools:     tools,
   		Messages:  messages,
@@ -3210,7 +3210,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
   		messages = append(messages, anthropic.NewUserMessage(toolResults...))
 
   		response, err = client.Messages.New(ctx, anthropic.MessageNewParams{
-  			Model:     anthropic.ModelClaudeOpus5_5,
+  			Model:     anthropic.ModelClaudeOpus5_6,
   			MaxTokens: 1024,
   			Tools:     tools,
   			Messages:  messages,
@@ -3318,7 +3318,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
           "Schedule a one-hour all-hands on Monday, March 30, 2026 at 10am with everyone: " + emails));
 
       Message response = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(calendarTool)
           .addTool(listTool)
@@ -3347,7 +3347,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
           messages.add(MessageParam.ofUserOfContentBlockParams(toolResults));
 
           response = client.messages().create(MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addTool(calendarTool)
               .addTool(listTool)
@@ -3442,7 +3442,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
   ];
 
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       tools: $tools,
       messages: $messages,
@@ -3474,7 +3474,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
       $messages[] = ['role' => 'user', 'content' => $toolResults];
 
       $response = $client->messages->create(
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           maxTokens: 1024,
           tools: $tools,
           messages: $messages,
@@ -3556,7 +3556,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
   ]
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: tools,
     messages: messages
@@ -3585,7 +3585,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
     messages << {role: "user", content: tool_results}
 
     response = client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       tools: tools,
       messages: messages
@@ -3676,7 +3676,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
       );
       let question = MessageParam::user(prompt);
       let mut params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .tools([create_event, list_events])
@@ -3774,7 +3774,7 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
 
 
   final_message = client.beta.messages.tool_runner(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[create_calendar_event, list_calendar_events],
       messages=[
@@ -3840,7 +3840,7 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
   });
 
   const finalMessage = await client.beta.messages.toolRunner({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [createCalendarEvent, listCalendarEvents],
     messages: [
@@ -3950,7 +3950,7 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
   var runner = client.Beta.Messages.ToolRunner(
       new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages =
           [
@@ -4056,7 +4056,7 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
   		[]anthropic.BetaTool{createCalendarEvent, listCalendarEvents},
   		anthropic.BetaToolRunnerParams{
   			BetaMessageNewParams: anthropic.BetaMessageNewParams{
-  				Model:     anthropic.ModelClaudeOpus5_5,
+  				Model:     anthropic.ModelClaudeOpus5_6,
   				MaxTokens: 1024,
   				Messages: []anthropic.BetaMessageParam{
   					anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(
@@ -4158,7 +4158,7 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
       BetaToolRunner runner = client.beta()
           .messages()
           .toolRunner(MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .addUserMessage("Check what I have on Monday, March 30, 2026, then schedule a one-hour planning session that day that avoids any conflicts.")
               .addTool(CreateCalendarEvent.class)
@@ -4258,7 +4258,7 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
               'content' => 'Check what I have on Monday, March 30, 2026, then schedule a one-hour planning session that day that avoids any conflicts.',
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [$createCalendarEvent, $listCalendarEvents],
   );
 
@@ -4324,7 +4324,7 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
   # runner 会调用 API、运行所请求的工具并将结果回传，
   # 直到 Claude 给出最终答案。
   runner = client.beta.messages.tool_runner(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [CreateCalendarEvent.new, ListCalendarEvents.new],
     messages: [

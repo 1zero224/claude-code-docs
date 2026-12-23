@@ -12,13 +12,15 @@ description: 在一页中介绍 Claude API 的基础知识，专为 Claude 和�
 
 | 角色 | 模型和 ID |
 | ----- | ----- |
-| 适用于大多数工作（包括复杂的智能体编码）的推荐默认模型 | Claude Opus 5.5（`claude-opus-5-5`） |
-| 用于最困难的长时间运行智能体和研究任务的升级选择，价格为 Claude Opus 5.5 的 2 倍 | Claude Fable 5.2（`claude-fable-5-2`） |
-| 适用于同时需要速度和智能的任务 | Claude Sonnet 5.5（`claude-sonnet-5-5`） |
+| 适用于大多数工作（包括复杂的智能体编码）的推荐默认模型 | Claude Opus 5.6（`claude-opus-5-6`） |
+| 用于最困难的长时间运行智能体和研究任务的升级选择，价格为 Claude Opus 5.6 的 2 倍 | Claude Fable 5.2（`claude-fable-5-2`） |
+| 适用于同时需要速度和智能的任务 | Claude Sonnet 5.6（`claude-sonnet-5-6`） |
 | 适用于快速、经济高效的任务 | Claude Haiku 5.5（`claude-haiku-5-5`） |
-| 上一代 Opus 模型 | Claude Opus 5（`claude-opus-5`） |
-| 上一代 Sonnet 模型 | Claude Sonnet 5（`claude-sonnet-5`） |
+| 上一代 Opus 模型 | Claude Opus 5.5（`claude-opus-5-5`） |
+| 上一代 Sonnet 模型 | Claude Sonnet 5.5（`claude-sonnet-5-5`） |
 | 上一代 Haiku 模型 | Claude Haiku 4.5（`claude-haiku-4-5-20251001`） |
+
+在这些模型中，只有 Claude Opus 5.6 和 Claude Fable 5.2 要求 30 天的数据保留。部分组织有资格改为在 “zero data retention”（零数据保留，即 ZDR）下使用它们。如果您有 ZDR 安排或使用云平台，请先查看[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。如果您的配置不满足这些要求，Claude API 会返回 400 错误。
 
 ## 调用 API
 
@@ -27,7 +29,7 @@ description: 在一页中介绍 Claude API 的基础知识，专为 Claude 和�
 <CodeGroup exclude="shell:cURL, typescript, csharp, go, java, php, ruby">
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{"role": "user", "content": "Hello, Claude"}'
   ```
@@ -36,7 +38,7 @@ description: 在一页中介绍 Claude API 的基础知识，专为 Claude 和�
   import anthropic
 
   message = anthropic.Anthropic().messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -55,7 +57,7 @@ description: 在一页中介绍 Claude API 的基础知识，专为 Claude 和�
       "text": "Hello!"
     }
   ],
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "end_turn",
   "stop_sequence": null,
   "usage": {
@@ -77,7 +79,7 @@ description: 在一页中介绍 Claude API 的基础知识，专为 Claude 和�
 <CodeGroup exclude="shell:cURL, typescript, csharp, go, java, php, ruby">
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -93,7 +95,7 @@ description: 在一页中介绍 Claude API 的基础知识，专为 Claude 和�
   import anthropic
 
   message = anthropic.Anthropic().messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {"role": "user", "content": "Hello, Claude"},
@@ -193,7 +195,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
 请以 `user` 消息结束 `messages` 来代替预填充。然后，根据您希望从响应中获得的内容选择一种方法：
 
-* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会使响应遵循该 schema。在 schema 中使用 `enum` 时，它还会将某个值限制为固定选项，但[枚举值的大小写不同](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#enum-value-casing)的情况除外。
+* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会使响应遵循该 schema。在 schema 中使用 `enum` 时，它还会将某个值限制为固定选项，但 [Claude 5.5 及更早版本模型上的大小写](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/earlier-models#enum-value-casing)除外。
 * **其他输出格式：** 在系统提示（即请求的 [`system` 字段](https://platform.claude.com/docs/zh-CN/api/messages/create#create.system)）中描述格式。
 * **无开场白：** 在系统提示中要求直接给出答案。
 * **接续内容、减少拒绝或保持一致的角色：** 请参阅"提示最佳实践"页面的[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)部分。
@@ -220,7 +222,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
     https://platform.claude.com/docs/images/vision-example.jpg
 
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -236,7 +238,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
   # 选项 2：通过 URL 引用的图像
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -261,7 +263,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
   image_data = base64.standard_b64encode(httpx2.get(image_url).content).decode("utf-8")
 
   message = anthropic.Anthropic().messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -284,7 +286,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
   # 选项 2：通过 URL 引用的图像
   message_from_url = anthropic.Anthropic().messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -318,7 +320,9 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
 * Claude Fable 5.2（`claude-fable-5-2`）
 * Claude Mythos 5.2（`claude-mythos-5-2`）
+* Claude Opus 5.6（`claude-opus-5-6`）
 * Claude Opus 5.5（`claude-opus-5-5`）
+* Claude Sonnet 5.6（`claude-sonnet-5-6`）
 * Claude Fable 5.1（`claude-fable-5-1`）
 * Claude Mythos 5.1（`claude-mythos-5-1`）
 * Claude Fable 5（`claude-fable-5`）
@@ -338,7 +342,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 * Claude Sonnet 4.5（已退役，但 [Amazon Bedrock（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids) 除外）：仅支持手动扩展思考
 * Claude Haiku 4.5（`claude-haiku-4-5-20251001`）：仅支持手动扩展思考
 
-关于每个模型（包括 Claude Mythos Preview）对每个 `thinking` 值的处理方式，请参阅"思考"页面的[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)部分。
+关于每个模型（包括 Claude Mythos Preview）对每个 `thinking` 值的处理方式，请参阅"思考配置"中的[各模型支持的思考类型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#thinking-types-by-model)。
 
 <Note>
   在 Claude 4.7 及更高版本的模型上，不支持手动 “extended thinking”（扩展思考）（带有 `budget_tokens` 值的 `type: enabled`），使用时会返回 400 错误。请改用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`type: adaptive`）。
@@ -358,7 +362,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 <CodeGroup exclude="shell:cURL, typescript, csharp, go, java, php, ruby">
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   thinking:
     type: adaptive
@@ -375,7 +379,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       thinking={"type": "adaptive", "display": "summarized"},
       messages=[
@@ -434,7 +438,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
   # 第一个请求：Claude 调用工具，并可能先进行思考
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       thinking={"type": "adaptive", "display": "summarized"},
       tools=[weather_tool],
@@ -453,7 +457,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
   # 第二个请求：将响应连同工具结果一并发回
   continuation = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       thinking={"type": "adaptive", "display": "summarized"},
       tools=[weather_tool],
@@ -652,8 +656,8 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
 * Claude Fable 5.2 和 Claude Fable 5.1
 * Claude Mythos 5.2 和 Claude Mythos 5.1
-* Claude Opus 5.5
-* Claude Sonnet 5.5
+* Claude Opus 5.6 和 Claude Opus 5.5
+* Claude Sonnet 5.6 和 Claude Sonnet 5.5
 
 在这些模型上，请将 `tool_choice` 保持为 `auto`，并在提示中说明何时使用该工具。Claude 仍可能在不调用工具的情况下作答，因此请检查响应中是否包含 `tool_use` 块。要使每次完成的调用都与工具的 `input_schema` 匹配，请在工具定义中使用 `"strict": true` 开启[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
 
@@ -792,7 +796,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 <CodeGroup exclude="shell:cURL, typescript, csharp, go, java, php, ruby">
   ```bash CLI
   ant messages create --stream \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello"}'
   ```
@@ -805,7 +809,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
   with client.messages.stream(
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello"}],
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
   ) as stream:
       for text in stream.text_stream:
           print(text, end="", flush=True)
@@ -858,13 +862,17 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 }
 ```
 
+无论 `display` 取哪个值，该块的最后一个增量都是 `signature_delta`。请将其 `signature` 与该块一起保留。
+
+在 Claude Opus 5.6 和 Claude Sonnet 5.6 上，Claude 思考期间[摘要不会流式传输](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#summaries-that-dont-stream)。块的摘要（如果有）会在其思考结束后到达。在此之前，请将空的 `thinking_delta` 事件计为进度，以免您的客户端超时。
+
 ### 示例事件流
 
 以下事件流式传输一个简短的文本响应：
 
 ```sse
 event: message_start
-data: {"type": "message_start", "message": {"id": "msg_1nZdL29xx5MUA1yADyHTEsnR8uuvGzszyY", "type": "message", "role": "assistant", "content": [], "model": "claude-opus-5-5", "stop_reason": null, "stop_sequence": null, "usage": {"input_tokens": 25, "output_tokens": 1}}}
+data: {"type": "message_start", "message": {"id": "msg_1nZdL29xx5MUA1yADyHTEsnR8uuvGzszyY", "type": "message", "role": "assistant", "content": [], "model": "claude-opus-5-6", "stop_reason": null, "stop_sequence": null, "usage": {"input_tokens": 25, "output_tokens": 1}}}
 
 event: content_block_start
 data: {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}

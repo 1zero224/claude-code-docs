@@ -9,7 +9,9 @@ featureMetadata:
     - claude-mythos-5-2
     - claude-fable-5-1
     - claude-mythos-5-1
+    - claude-opus-5-6
     - claude-opus-5-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-haiku-5-5
   supportedPlatforms:
@@ -40,7 +42,7 @@ featureMetadata:
 
 更改模型 ID，并持续发送完整对话。不要移除思考，也不要为每个模型单独维护一份历史记录。
 
-新模型或账户无法使用的思考块永远不会导致错误。API 会在该次请求中丢弃它且不对其计费，Claude 会在没有该推理的情况下作答。例如，Claude Opus 5.5 无法读取 Claude Fable 5.1 的思考块：
+新模型无法使用的思考块永远不会导致错误。API 会在该次请求中丢弃它且不对其计费，Claude 会在没有该推理的情况下作答。例如，Claude Opus 5.5 无法读取 Claude Fable 5.1 的思考块：
 
 <Frame>
   ![同一历史记录依次发送给 Claude Fable 5.1、Claude Opus 5.5，再发送给 Claude Fable 5.1：其思考块被丢弃一次，然后被再次读取](https://platform.claude.com/docs/zh-CN/images/preserved-thinking-switch-and-back.svg)
@@ -89,22 +91,24 @@ featureMetadata:
 
 ## 并非由您的代码进行的切换
 
-路由器、[拒绝后的回退](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#after-a-refusal)或服务器端回退可能会替您切换模型，[其他提供商的模型也可能接管某一轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#other-provider-turns)。请持续发送完整对话。包含 `fallback` 块的轮次有其自身的规则。关于应排除哪些块，请参阅[继续对话](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#continuing-the-conversation)。
+路由器、[拒绝后的回退](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#after-a-refusal)或服务器端回退可能会替您切换模型，[其他提供商的模型也可能接管某一轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#other-provider-turns)。请持续发送完整对话。包含 `fallback` 块的轮次有其自身的规则。关于应排除哪些块，请参阅[发回该轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback/responses#send-the-turn-back)。
 
 任何切换都可能选中不接受系统消息的模型。请参阅[当模型不接受系统消息时](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#unchosen-switches-details)。
 
 ## 账户和云平台
 
-迁移到另一个账户或云平台的方式与切换模型相同：持续发送完整历史记录。
+迁移到另一个账户或云平台的方式与切换模型相同：持续发送完整历史记录。在 Claude Code 和 Claude Agent SDK 中，来自另一个组织的对话[可能会收到 403 错误](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#another-organization-403)。
 
 来自以下模型的思考块仅在生成它们的账户或与之关联的账户中有效：
 
 * Claude Fable 5.2
 * Claude Mythos 5.2
+* Claude Opus 5.6
+* Claude Sonnet 5.6
 * Claude Sonnet 5.5
 * Claude Haiku 5.5
 
-在其他任何账户中，API 会丢弃这些块，且不报错。[什么算作您的账户](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#accounts-by-platform)取决于平台。
+在其他任何账户中，API 会丢弃这些块且不对其计费。丢弃不会导致请求失败。[什么算作您的账户](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#accounts-by-platform)取决于平台。
 
 API 还可能丢弃[来自信誉不良账户的块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#good-standing)。
 
@@ -130,16 +134,18 @@ API 还可能丢弃[来自信誉不良账户的块](https://platform.claude.com/
 
 模型切换在每个平台上的工作方式都相同。在下表中，对勾表示您切换到的模型能读取这些块，短横线表示无法读取。经过多次切换后，请为历史记录中的每个模型各查看一行。
 
-| 切换前的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 |
-| ----- | ----- | ----- | ----- | ----- | ----- |
-| 切换前的 Claude 模型 | Fable 5.2、<br />Mythos 5.2 | Fable 5.1、<br />Mythos 5.1 | Opus<br />5.5 | Sonnet<br />5.5 | Haiku<br />5.5 |
-| Fable 5.2、Mythos 5.2 | ✅ | — | — | — | — |
-| Fable 5.1、Mythos 5.1 | ✅ | ✅ | — | — | — |
-| Fable 5、Mythos 5 | ✅ | ✅ | — | — | — |
-| Opus 5.5 | ✅ | ✅ | ✅ | — | — |
-| Opus 5 | ✅ | ✅ | ✅ | — | — |
-| Sonnet 5.5 | ✅ | — | ✅ | ✅ | — |
-| Haiku 5.5 | ✅ | — | ✅ | ✅ | ✅ |
+| 切换前的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 |
+| ----- | ----- | ----- | ----- | ----- | ----- | ----- | ----- |
+| 切换前的 Claude 模型 | Fable 5.2、<br />Mythos 5.2 | Fable 5.1、<br />Mythos 5.1 | Opus<br />5.6 | Opus<br />5.5 | Sonnet<br />5.6 | Sonnet<br />5.5 | Haiku<br />5.5 |
+| Fable 5.2、Mythos 5.2 | ✅ | — | ✅ | — | — | — | — |
+| Fable 5.1、Mythos 5.1 | ✅ | ✅ | — | — | — | — | — |
+| Fable 5、Mythos 5 | ✅ | ✅ | — | — | — | — | — |
+| Opus 5.6 | — | — | ✅ | — | — | — | — |
+| Opus 5.5 | ✅ | ✅ | ✅ | ✅ | ✅ | — | — |
+| Opus 5 | ✅ | ✅ | ✅ | ✅ | ✅ | — | — |
+| Sonnet 5.6 | — | — | ✅ | — | ✅ | — | — |
+| Sonnet 5.5 | ✅ | — | ✅ | ✅ | ✅ | ✅ | — |
+| Haiku 5.5 | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 如果某个模型没有对应的行或列，请参阅[较早的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#earlier-models)。要在平台之间迁移对话，请参阅[账户和云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)。
 
@@ -161,7 +167,7 @@ API 还可能丢弃[来自信誉不良账户的块](https://platform.claude.com/
 
 [具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)会以 400 错误拒绝 `thinking: {"type": "enabled"}`。当您将对话从请求中设置了 `"enabled"` 的模型迁移到这些模型之一时，请改为发送 `"adaptive"`。在这些模型上省略 `thinking` 同样会启用自适应思考。
 
-如果您的请求设置了 `"disabled"` 或 `"between_tools"`，请查看[新模型接受哪些思考类型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)。
+如果您的请求设置了 `"disabled"` 或 `"between_tools"`，请查看[新模型接受哪些思考类型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#thinking-types-by-model)。
 
 ### 当模型不接受系统消息时
 
@@ -174,7 +180,7 @@ API 还可能丢弃[来自信誉不良账户的块](https://platform.claude.com/
 
 ### 拒绝之后
 
-[允许的回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#naming-your-own-fallback-models)都无法读取拒绝模型的思考，因此回退模型会在没有该思考的情况下作答。回到您请求的模型后，Claude 会读取两个模型的思考。
+[允许的回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/fallback-models#permitted-fallback-models)都无法读取拒绝了请求的模型的思考，因此回退模型会在没有该思考的情况下作答。回到您请求的模型后，Claude 会读取两个模型的思考。
 
 ### 来自其他提供商模型的轮次
 
@@ -188,15 +194,29 @@ API 还可能丢弃[来自信誉不良账户的块](https://platform.claude.com/
 | Amazon Bedrock | 您的 AWS 账户 |
 | Claude Models on Google Cloud (Google managed) | 您的 Google Cloud 项目 |
 
+### 来自另一个组织的对话出现 403 错误
+
+在 Claude Code 和 Claude Agent SDK 中，继续来自另一个组织的对话可能会在任何模型上导致 403 错误。要继续该对话，请使用该对话所属组织的凭据。
+
+首先，取消设置来自其他组织的任何密钥或令牌，因为它可能会覆盖您的其他凭据（请参阅[身份验证优先级](https://code.claude.com/docs/zh-CN/authentication#authentication-precedence)）。然后使用以下方式之一：
+
+* **在您自己的机器上：** [登录](https://code.claude.com/docs/zh-CN/authentication#log-in-to-claude-code)该组织。
+* **在工作负载中，例如 CI 作业或服务器：** 使用该组织的 [Workload Identity Federation](https://code.claude.com/docs/zh-CN/authentication#anthropic-profiles-and-federation-credentials)（工作负载身份联合）设置。
+* **没有该组织的登录或联合设置时：** 使用该组织的某个[开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys)。
+
+如果您无法访问该对话所属的组织，请开始新对话。
+
 ### 来自信誉不良账户的块
 
-如果某个思考块由另一个账户生成，而该账户的信誉已不再良好，API 可能会丢弃该思考块。请求仍会成功，模型会在没有该块推理的情况下作答。
+如果某个思考块由另一个账户生成，而该账户的信誉已不再良好，API 可能会丢弃该思考块。丢弃不会导致请求失败，模型会在没有该块推理的情况下作答。
 
 此规则适用于发往以下模型的请求：
 
 * Claude Fable 和 Claude Mythos 模型
+* Claude Opus 5.6
 * Claude Opus 5.5
 * Claude Opus 5
+* Claude Sonnet 5.6
 * Claude Sonnet 5.5
 * Claude Haiku 5.5
 
@@ -215,8 +235,8 @@ API 还可能丢弃[来自信誉不良账户的块](https://platform.claude.com/
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.6、Claude Opus 5.5、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 #### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
 
@@ -228,20 +248,20 @@ API 还可能丢弃[来自信誉不良账户的块](https://platform.claude.com/
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.6、Claude Opus 5.5、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 #### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
-| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5.6、Claude Opus 5.5、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5.6、Claude Opus 5.5、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 #### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Opus 5.5、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 ## 后续步骤
 

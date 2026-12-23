@@ -94,7 +94,7 @@ Claude Enterprise 对这些任务有其自己的步骤。请参阅[跟踪过期�
   <Step title="移除已存储的凭证">
     <Tabs>
       <Tab title="Helm">
-        使用编程访问时，设置组件创建了一个以 release 命名的 Secret。未使用编程访问时，您自己创建了 `mcp-tunnel-token` 和 `mcp-tunnel-cert`。删除适用的项：
+        使用程序化访问时，设置组件创建了一个以 release 命名的 Secret。未使用程序化访问时，您自己创建了 `mcp-tunnel-token` 和 `mcp-tunnel-cert`。删除适用的项：
 
         ```bash
         kubectl -n mcp-tunnel delete secret \
@@ -104,7 +104,7 @@ Claude Enterprise 对这些任务有其自己的步骤。请参阅[跟踪过期�
       </Tab>
 
       <Tab title="Docker Compose">
-        私钥和证书位于 `data/` 中。隧道令牌位于 `data/tunnel-token`（编程流程）或您的 shell 环境中（手动流程）。`config/` 目录和 `docker-compose.yaml` 不包含任何密钥；如果您计划重新配置，请保留它们，否则也可以一并移除。
+        私钥和证书位于 `data/` 中。隧道令牌位于 `data/tunnel-token`（程序化流程）或您的 shell 环境中（手动流程）。`config/` 目录和 `docker-compose.yaml` 不包含任何密钥；如果您计划重新配置，请保留它们，否则也可以一并移除。
 
         ```bash
         sudo rm -rf data

@@ -27,7 +27,7 @@ description: 将模型调用从您自托管的 Claude Managed Agents 服务器�
 
 在除 `anthropic` 之外的所有取值下，服务器都不需要 Claude API 密钥。它会忽略 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 和 `ANTHROPIC_BASE_URL`。唯一的例外是您让服务器从这些变量之一读取其密钥的[模型网关](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#model-gateway)。
 
-智能体使用模型的 Claude API ID 来指定模型，例如 `claude-opus-5-5`。服务器会转换该 ID，因此同一个智能体定义无需修改即可在任何提供该模型的提供商下运行。如果该模型比您的服务器版本更新，您可能需要[将其添加到服务器的设置中](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#use-a-newer-model)。
+智能体使用模型的 Claude API ID 来指定模型，例如 `claude-opus-5-6`。服务器会转换该 ID，因此同一个智能体定义无需修改即可在任何提供该模型的提供商下运行。如果该模型比您的服务器版本更新，您可能需要[将其添加到服务器的设置中](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#use-a-newer-model)。
 
 某些工具和智能体设置取决于提供商。在选择提供商之前，请查看[各推理提供商的功能支持](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider/feature-support)。
 
@@ -46,7 +46,7 @@ inference:
   region: us-east-1
   #model_id_prefix: global.anthropic.
   #model_id_overrides:
-  #  claude-opus-5-5: us.anthropic.claude-opus-5-5
+  #  claude-opus-5-6: us.anthropic.claude-opus-5-6
 ```
 
 服务器使用 AWS SDK 默认凭据链在主机上找到的任何凭据为其调用签名。这可以是任务角色或 pod 身份。在工作站上，可以是 `AWS_PROFILE` 或 `AWS_ACCESS_KEY_ID`。
@@ -81,7 +81,7 @@ inference:
   foundry:
     resource: my-resource
   #model_id_overrides:
-  #  claude-opus-5-5: team-a-opus
+  #  claude-opus-5-6: team-a-opus
 ```
 
 `resource` 是您的 Foundry 资源名称，即其主机名的第一部分：`<resource>.services.ai.azure.com`。
@@ -102,9 +102,21 @@ inference:
 首先确认您的网关接受哪种请求：
 
 * **与 Claude API 相同的请求，使用一个长期凭据：** 保留默认提供商。将 `ANTHROPIC_BASE_URL` 设置为网关的地址，并将 `ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN` 设置为网关所需的凭据。
+
+  * 如果您使用 `ANTHROPIC_AUTH_TOKEN`，请在同一次更改中删除 `ANTHROPIC_API_KEY`。否则，服务器会改为将该密钥发送给网关。在 Docker Compose 上，该密钥位于 `.env` 中。在 Kubernetes 上，它位于 `cma-server-upstream` Secret 中。如果您的服务器 values 文件中设置了 `earlierNames: true`，请在[早期的对象和命令名称](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade/special-cases#object-names)中查找该 Secret 的名称。
+  * 在 Docker Compose 上，请在 `.env` 中设置这些变量，而不是在您的 shell 中设置。您 shell 中的值会覆盖 `.env` 中的值，因此请在每个 `docker compose` 命令前加上 `env -u ANTHROPIC_BASE_URL -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN`。
+
 * **与 Claude API 相同的请求，但使用短期令牌、在其他标头中传递的凭据或其自己的模型 ID：** 将 `inference.provider` 设置为 `gateway`，并将 `inference.gateway.format` 设置为 `anthropic-messages`。
+
 * **Amazon Bedrock 的 InvokeModel 格式：** 将 `inference.provider` 设置为 `gateway`，并将 `inference.gateway.format` 设置为 `bedrock-invoke`。
+
 * **Claude Models on Google Cloud (Google managed) 的 `rawPredict` 格式：** 将 `inference.provider` 设置为 `gateway`，并将 `inference.gateway.format` 设置为 `vertex-raw-predict`。
+
+在重启服务器之前，请按如下方式配置您的网关以处理模型调用：
+
+* **思考：** 在 Claude API 请求中，转发完整的 `anthropic-beta` 标头和 `thinking.block_binding` 请求字段。它们让模型能够保留其[早期思考](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#earlier-thinking)。
+* **流式传输：** 在流式回复到达时立即将其传递出去，否则[长回复可能会失败](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/troubleshooting#long-replies-fail)。
+* **缓存：** 如果您保留默认提供商，请不要添加任何 [`cache_control` 断点](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)。如果您使用 `gateway` 提供商，最多添加一个。如果您的网关添加了更多断点，某些轮次可能会失败。
 
 此示例将 `inference.provider` 设置为 `gateway`，并将 `inference.gateway.format` 设置为 `bedrock-invoke`，适用于接受一个长期密钥的网关。将密钥放入环境变量中，并填写变量名称，切勿填写其值：
 
@@ -116,7 +128,7 @@ inference:
     format: bedrock-invoke
     # Quote every model_map value.
     model_map:
-      claude-opus-5-5: "us.anthropic.claude-opus-5-5"
+      claude-opus-5-6: "us.anthropic.claude-opus-5-6"
       claude-sonnet-5: "us.anthropic.claude-sonnet-5"
   credentials:
     supplier: env
@@ -147,11 +159,13 @@ inference:
     format: anthropic-messages
     # Quote every model_map value.
     model_map:
-      claude-opus-5-5: "corp-claude-opus"
+      claude-opus-5-6: "corp-claude-opus"
       claude-sonnet-5: "corp-claude-sonnet"
 ```
 
 此处，`url` 是网关 Messages 路由的完整 URL，不含 `{model}`。
+
+要在此格式下保留模型的早期思考，请先确认您的网关会转发 `anthropic-beta` 和 `thinking.block_binding`，否则轮次可能会失败。然后，将 `inference.thinking_binding` 设置为 `true`。
 
 对于 `format: vertex-raw-predict`，请将 `gateway` 块替换为以下内容：
 
@@ -162,7 +176,7 @@ inference:
     format: vertex-raw-predict
     # Quote every model_map value.
     model_map:
-      claude-opus-5-5: "claude-opus-5-5"
+      claude-opus-5-6: "claude-opus-5-6"
       claude-sonnet-5: "claude-sonnet-5"
 ```
 
@@ -189,9 +203,9 @@ inference:
 服务器随后分两步获取每个令牌。首先，它调用您构建的 HTTP 回调。该回调返回一个 “assertion”（断言），即一份已签名的声明，通常是 “JSON Web Token”（JSON Web 令牌），即 JWT。然后，服务器在您的 OAuth 令牌端点用该断言换取访问令牌，并将其发送给网关。
 
 * `auth` 是服务器向回调进行身份验证的方式。示例使用客户端证书。要使用服务器从文件读取的 bearer 令牌，请设置 `auth: { type: bearer_file, token_file: /etc/callback/token }`。
-* `exchange` 指定您的 OAuth 令牌端点。服务器只向该端点发送 `grant_type` 和断言，不包含客户端 ID 或密钥。
-* 如果您的令牌端点需要更多信息，请省略 `exchange`。让您的回调自行获取访问令牌，并在 `assertion` 字段中返回它，服务器随后会将其发送给网关。
-* 在 Kubernetes 上，将证书文件放入一个 Secret 中，在 chart 的 `server.extensionFiles.secretName` 中指定其名称，并将 `cert_file` 和 `key_file` 指向 `/run/cma-server/extension-files/`。
+* `exchange` 指定您的 OAuth 令牌端点。默认情况下，服务器只向该端点发送 `grant_type` 和断言。如果该端点需要更多信息，请向 `exchange` 添加 `client_id`、`scope`、`params` 或 `auth`。有关它们的取值，请参阅[短期网关令牌](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#short-lived-gateway-tokens)。
+* 如果这些字段仍不够，请省略 `exchange`。让您的回调自行获取访问令牌，并在 `assertion` 字段中返回它，服务器随后会将其发送给网关。
+* 在 Kubernetes 上，将证书文件和任何客户端密钥放入一个 Secret 中，并在 chart 的 `server.extensionFiles.secretName` 中指定其名称。将 `cert_file`、`key_file` 和 `secret_file` 指向它们在 `/run/cma-server/extension-files/` 下的路径。
 
 服务器向回调发送一个 `POST` 请求，请求体如下：
 
@@ -255,7 +269,7 @@ level=INFO msg="upstream credential resolved" provider=bedrock
 
 这一行并不能证明您的账户已启用某个模型。缺失的模型会在首次使用它的轮次中以 `session.error` 的形式出现。
 
-您在 `ANTHROPIC_BASE_URL` 中指定的网关可能会拒绝[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)字段或标头。如果每个轮次都因此失败，请在[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)中将 `inference.model_fallback` 设置为 `false`。
+您在 `ANTHROPIC_BASE_URL` 中指定的网关可能会拒绝[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)字段或标头。如果每个轮次都因此失败，请在[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)中将 `inference.model_fallback` 设置为 `false`。
 
 ## 使用更新的模型
 

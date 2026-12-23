@@ -509,7 +509,11 @@ Update Deployment
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -1124,4 +1128,38 @@ Console.WriteLine(betaManagedAgentsDeployment);
     "type": "limit"
   }
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Deployments;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+DeploymentUpdateParams parameters = new() { DeploymentID = "depl_011CZkZcDH3vPqd7xnEfwTai" };
+
+var betaManagedAgentsDeployment = await client.Beta.Deployments.Update(parameters);
+
+Console.WriteLine(betaManagedAgentsDeployment);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Deployments;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+DeploymentUpdateParams parameters = new() { DeploymentID = "depl_011CZkZcDH3vPqd7xnEfwTai" };
+
+var betaManagedAgentsDeployment = await client.Beta.Deployments.Update(parameters);
+
+Console.WriteLine(betaManagedAgentsDeployment);
 ```

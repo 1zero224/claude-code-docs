@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -49,10 +51,6 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 
 ## 基本请求和响应
 
-<Note>
-  Claude 4.7 及更高版本的模型以及 Claude Mythos Preview，以及从 [API 版本 `2026-10-21`](https://platform.claude.com/docs/zh-CN/api/migration-2026-10-21#sampling-parameters) 开始的所有模型均不支持 `temperature`、`top_p` 和 `top_k` 采样参数。将它们设置为非默认值会返回 400 错误，而从 `2026-10-21` 开始，设置任何值都会返回该错误。请在请求负载中省略这些参数，改用提示来引导模型的行为。请参阅[迁移指南中的破坏性变更](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#opus-46-breaking-changes)。
-</Note>
-
 <CodeGroup>
   ```bash cURL
   curl https://api.anthropic.com/v1/messages \
@@ -60,7 +58,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "Hello, Claude"}
@@ -70,14 +68,14 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}'
   ```
 
   ```python Python
   message = anthropic.Anthropic().messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -88,7 +86,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   const anthropic = new Anthropic();
 
   const message = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }]
   });
@@ -100,7 +98,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }]
   };
@@ -112,7 +110,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -128,7 +126,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .addUserMessage("Hello, Claude")
       .build();
@@ -143,7 +141,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   $message = $client->messages->create(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
   echo json_encode($message, JSON_PRETTY_PRINT), PHP_EOL;
   ```
@@ -152,7 +150,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       { role: "user", content: "Hello, Claude" }
@@ -165,7 +163,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   let client = anthropic::Client::from_env()?;
 
   let params = MessageCreateParams::new(
-      Model::ClaudeOpus5_5,
+      Model::ClaudeOpus5_6,
       [MessageParam::user("Hello, Claude")],
       1024, // max_tokens
   );
@@ -185,7 +183,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
       "text": "Hello!"
     }
   ],
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "end_turn",
   "stop_sequence": null,
   "usage": {
@@ -195,7 +193,9 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 }
 ```
 
-在所有模型上，拒绝响应（`stop_reason: "refusal"`）还包含一个 `stop_details` 对象，用于标识触发拒绝的策略类别。有关字段参考和示例处理代码，请参阅[拒绝的样子](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)。
+在所有模型上，拒绝响应（`stop_reason: "refusal"`）还包含一个 `stop_details` 对象，用于标识触发拒绝的策略类别。有关字段参考，请参阅[拒绝响应](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/responses)；有关示例处理代码，请参阅[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#what-to-do)。
+
+请省略 `temperature`、`top_p` 和 `top_k`，改为通过提示来引导 Claude。从 [API 版本 `2026-10-21`](https://platform.claude.com/docs/zh-CN/api/migration-2026-10-21#sampling-parameters) 开始，发送其中任何一个参数都会在所有模型上返回 400 错误。在更早的版本中，Claude 4.7 及更高版本的模型以及 Claude Mythos Preview [可能会返回 400 错误](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#sampling-parameters)。
 
 ## 多轮对话
 
@@ -210,7 +210,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "Hello, Claude"},
@@ -222,7 +222,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}' \
     --message '{role: assistant, content: "Hello!"}' \
@@ -231,7 +231,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 
   ```python Python
   message = anthropic.Anthropic().messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {"role": "user", "content": "Hello, Claude"},
@@ -246,7 +246,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   const anthropic = new Anthropic();
 
   const message = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       { role: "user", content: "Hello, Claude" },
@@ -262,7 +262,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -280,7 +280,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -298,7 +298,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .addUserMessage("Hello, Claude")
       .addAssistantMessage("Hello!")
@@ -319,7 +319,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
           ['role' => 'assistant', 'content' => 'Hello!'],
           ['role' => 'user', 'content' => 'Can you describe LLMs to me?'],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo json_encode($message, JSON_PRETTY_PRINT), PHP_EOL;
@@ -329,7 +329,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       { role: "user", content: "Hello, Claude" },
@@ -348,7 +348,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
       MessageParam::assistant("Hello!"),
       MessageParam::user("Can you describe LLMs to me?"),
   ];
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, messages, 1024);
   let message = client.messages().create(params).await?;
   println!("{message:#?}");
   ```
@@ -365,7 +365,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
       "text": "Sure, I'd be happy to provide..."
     }
   ],
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "end_turn",
   "stop_sequence": null,
   "usage": {
@@ -591,7 +591,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
 请以一条 `user` 消息结束 `messages`，以代替预填充。然后，根据您希望从响应中获得的内容选择一种方法：
 
-* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会使响应遵循该 schema。如果 schema 中包含 `enum`，它还会将某个值限制为固定选项，但[枚举值的大小写不同](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#enum-value-casing)的情况除外。
+* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会使响应遵循该 schema。如果 schema 中包含 `enum`，它还会将某个值限制为固定选项，但[在 Claude 5.5 及更早版本模型上的大小写](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/earlier-models#enum-value-casing)情况除外。
 * **其他输出格式：** 在系统提示（即请求的 [`system` 字段](https://platform.claude.com/docs/zh-CN/api/messages/create#create.system)）中描述该格式。
 * **无开场白：** 在系统提示中要求直接回答。
 * **接续内容、减少拒绝或保持一致的角色：** 请参阅"提示最佳实践"页面中的[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)部分。
@@ -607,7 +607,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "system": "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.",
       "messages": [
@@ -618,7 +618,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --system "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer." \
     --message '{role: user, content: "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"}'
@@ -626,7 +626,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
   ```python Python
   message = anthropic.Anthropic().messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       system="Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.",
       messages=[
@@ -648,7 +648,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   const anthropic = new Anthropic();
 
   const message = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     system:
       "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.",
@@ -671,7 +671,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       System = "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.",
       Messages = [
@@ -700,7 +700,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   client := anthropic.NewClient()
 
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	System: []anthropic.TextBlockParam{
   		{Text: "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer."},
@@ -729,7 +729,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .system("Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.")
       .addUserMessage("What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae")
@@ -755,7 +755,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
       messages: [
           ['role' => 'user', 'content' => 'What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae'],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       system: 'Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.',
   );
   $answer = null;
@@ -775,7 +775,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     system_: "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.",
     messages: [
@@ -801,7 +801,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
       let system = "Answer with only the letter of the correct option. Work it out in your thinking \
           first. The reply is plain text with no Markdown and holds nothing but the answer.";
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .system(system)
@@ -835,7 +835,7 @@ API 返回类似以下的响应。使用 SDK 时，该示例只打印答案 `C`�
       "text": "C"
     }
   ],
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "end_turn",
   "stop_sequence": null,
   "usage": {
@@ -845,7 +845,7 @@ API 返回类似以下的响应。使用 SDK 时，该示例只打印答案 `C`�
 }
 ```
 
-`thinking` 字段为空，因为请求没有[要求提供思考摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。思考仍按输出计费，因此对于单个字母的答案，此响应计为 31 个输出令牌。要使用更少的令牌，请设置较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别。
+`thinking` 字段为空，因为请求没有[要求提供思考摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#display-values)。思考仍按输出计费，因此对于单个字母的答案，此响应计为 31 个输出令牌。要使用更少的令牌，请设置较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别。
 
 对于如此简单的问题，Claude 可能会跳过思考，只返回 `text` 块。请按 `type` 而不是按位置查找该块。然后，去除文本首尾的空白字符，并检查它是否为 `A`、`B` 或 `C`。
 
@@ -855,7 +855,7 @@ API 返回类似以下的响应。使用 SDK 时，该示例只打印答案 `C`�
 * **`refusal`：** Claude 拒绝作出响应。要在其他模型上重试，请参阅[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
 * **任何其他值：** 请重新发送请求或报告失败。
 
-此示例所用的模型默认开启思考。要在[默认关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)的 Claude 4.6 或更高版本模型上使用思考，请发送 `thinking: {"type": "adaptive"}`。
+此示例所用的模型默认开启思考。要在[默认关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#thinking-types-by-model)的 Claude 4.6 或更高版本模型上使用思考，请发送 `thinking: {"type": "adaptive"}`。
 
 ## 视觉
 
@@ -874,7 +874,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
     -H "content-type: application/json" \
     -d @- <<EOF
   {
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "max_tokens": 1024,
     "messages": [
       {"role": "user", "content": [
@@ -895,7 +895,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": [
@@ -915,7 +915,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
     -o ./vision-example.jpg
 
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -931,7 +931,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
 
   # 选项 2：通过 URL 引用的图像
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -955,7 +955,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
   image_data = base64.standard_b64encode(httpx2.get(image_url).content).decode("utf-8")
 
   message = anthropic.Anthropic().messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -978,7 +978,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
 
   # 选项 2：通过 URL 引用的图像
   message_from_url = anthropic.Anthropic().messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -1009,7 +1009,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
   const imageData = Buffer.from(imageArrayBuffer).toString("base64");
 
   const message = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -1035,7 +1035,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
 
   // 选项 2：通过 URL 引用的图像
   const messageFromUrl = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -1076,7 +1076,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -1103,7 +1103,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
   // 选项 2：通过 URL 引用的图像
   var parametersFromUrl = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -1152,7 +1152,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
   imageData := base64.StdEncoding.EncodeToString(imageBytes)
 
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -1168,7 +1168,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
 
   // 选项 2：通过 URL 引用的图像
   messageFromURL, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -1214,7 +1214,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
 
   Message message = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessageOfContentBlockParams(base64Content)
           .build());
@@ -1236,7 +1236,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
 
   Message messageFromUrl = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessageOfContentBlockParams(urlContent)
           .build());
@@ -1272,7 +1272,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
               ],
           ],
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
   echo $message;
 
@@ -1297,7 +1297,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
               ],
           ],
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
   echo $message_from_url;
   ```
@@ -1314,7 +1314,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
   image_data = Base64.strict_encode64(Net::HTTP.get(URI(image_url)))
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -1340,7 +1340,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
 
   # 选项 2：通过 URL 引用的图像
   message_from_url = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -1381,7 +1381,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
           ImageBlockParam::from_bytes(image_data, Base64ImageSourceMediaType::Jpeg).into(),
           ContentBlockParam::text("What is in the above image?"),
       ]);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 1024);
       let message = client.messages().create(params).await?;
       println!("{message:#?}");
 
@@ -1390,7 +1390,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
           ImageBlockParam::from_url(image_url).into(),
           ContentBlockParam::text("What is in the above image?"),
       ]);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 1024);
       let message_from_url = client.messages().create(params).await?;
       println!("{message_from_url:#?}");
       Ok(())
@@ -1409,7 +1409,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
       "text": "This image is a beautiful minimalist/flat-design illustration of a sunset landscape. Here's what it contains:\n\n**Sky & Sun:**\n- A warm gradient sky transitioning from golden-yellow at the top to deep orange toward the horizon\n- A large pale yellow sun positioned in the upper-right area\n\n**Birds:**\n- Three small silhouetted birds flying in the upper-left portion of the sky, depicted as simple \"M\" or \"v\" shapes\n\n**Mountains:**\n- Multiple layered mountain peaks in purple and maroon tones\n- The mountains overlap to create depth, with varying shades of dusty purple and deep burgundy\n\n**Water:**\n- A dark purple body of water at the bottom of the image\n- A reflection of the sun shown as horizontal cream/peach colored lines in the center-bottom area\n\nThe overall style is clean, geometric, and uses a warm sunset color palette (oranges, yellows, purples, and maroons), giving it a peaceful, serene aesthetic typical of modern vector/flat design artwork."
     }
   ],
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "end_turn",
   "stop_sequence": null,
   "usage": {

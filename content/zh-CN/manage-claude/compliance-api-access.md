@@ -12,16 +12,21 @@ description: 为您的组织启用 Compliance API，然后创建 Compliance Acce
   **所需角色：** 组织管理员（Claude Console），或主要所有者或组织所有者（claude.ai），或父组织所有者（admin.claude.com）。
 </Check>
 
-Compliance API 使用两种密钥类型，您创建哪一种取决于您的组织使用哪种 Claude 产品。主要所有者和组织所有者在 claude.ai 中创建 “Compliance Access Key”（合规访问密钥）；这些密钥可解锁完整的 Compliance API，但 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 的部分功能除外。新密钥仅覆盖一个组织，除非它是在 admin.claude.com 创建的。组织管理员在 Claude Console 中创建 “Admin API key”（Admin API 密钥）；这些密钥仅解锁 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（活动源）。例外是 Safety Cases API：在该 API 对您的组织可用期间创建的 Admin API 密钥也可以访问该 API。通过该 API，该密钥可以读取被标记的消息并响应 Safety Cases。
+Compliance API 使用两种密钥类型，您创建哪一种取决于您的组织使用哪种 Claude 产品：
+
+* **Compliance Access Key**（合规访问密钥）**：**&#x4E3B;要所有者和组织所有者在 claude.ai 中创建此类密钥。新密钥仅覆盖一个组织，除非您在 admin.claude.com 创建它。
+* **Console Admin API 密钥：**&#x7EC4;织管理员在 Claude Console 中创建此类密钥。
 
 ## 您需要哪种密钥？
 
 | 密钥类型 | 创建位置 | 用途 | 是否适用于 Compliance API？ |
 | ----- | ----- | ----- | ----- |
 | **Compliance Access Key** (`sk-ant-api01-...`) | claude.ai 中的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**） | 活动源、聊天、文件、项目、会话（在 Cowork 和 Claude Code 等应用中）、用户、组织元数据和组织设置 | 是（所有端点，Safety Cases API 的部分功能除外） |
-| **Admin API 密钥** (`sk-ant-admin01-...`) | Claude Console 中的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面 | [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 和 Compliance API 活动源 | 活动源以及 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)（适用于在该 API 可用期间创建的密钥） |
+| **Console Admin API 密钥** (`sk-ant-admin01-...`) | Claude Console 中的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面 | [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 和 Compliance API 活动源 | [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)和 Safety Cases。<br />对于 Safety Cases，请在 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 可用期间创建密钥。 |
 | **Analytics API 密钥** | claude.ai 中的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**） | Claude Enterprise Analytics API（请参阅[分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api)） | 否 |
 | **Claude API 密钥** (`sk-ant-api03-...`) | Claude Console 中的 [API 密钥](https://platform.claude.com/keys/api-keys)页面 | 通过 [Claude API](https://platform.claude.com/docs/zh-CN/api/overview) 调用 Claude 模型 | 否 |
+
+要[读取被标记的消息](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)，请使用 OAuth 访问令牌而不是密钥。
 
 一个 Claude Enterprise 租户有一个**父组织**（parent organization），它为其下的每个工作负载组织集中管理身份、SSO 和 SCIM。这些工作负载组织是父组织的**关联组织**（linked organizations）。
 
@@ -41,7 +46,7 @@ Compliance API 使用两种密钥类型，您创建哪一种取决于您的组�
 接受 Enterprise Frontier Safeguards (EFS) 和 Enterprise Data Controls 条款会为您的组织开启 Compliance API。
 
 <Warning>
-  具有 `read:compliance_user_data` 的 Compliance Access Key 可以读取该密钥覆盖的每个组织中的每个聊天、 文件、项目和会话记录，包括主要所有者未曾看过的内容。具有 `delete:compliance_user_data` 的密钥可以永久删除聊天、文件、 项目和代码工件。请像对待生产数据库凭据一样对待 Compliance Access Key： 将它们存储在密钥管理器中，切勿存储在源代码控制或 SIEM 转发器配置中。请以同样的方式对待 Admin API 密钥：在 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 对您的组织可用期间创建的 Admin API 密钥可以读取被标记消息的提示和响应。
+  具有 `read:compliance_user_data` 的 Compliance Access Key 可以读取该密钥覆盖的每个组织中的每个聊天、 文件、项目和会话记录，包括主要所有者未曾看过的内容。具有 `delete:compliance_user_data` 的密钥可以永久删除聊天、文件、 项目和代码工件。请像对待生产数据库凭据一样对待 Compliance Access Key： 将它们存储在密钥管理器中，切勿存储在源代码控制或 SIEM 转发器配置中。请以同样的方式对待 Console Admin API 密钥。
 </Warning>
 
 <Steps>
@@ -128,7 +133,14 @@ export ANTHROPIC_ADMIN_KEY=sk-ant-admin01-...
 
 使用不同的变量名可以防止在您同时配置两种密钥时 Admin API 密钥覆盖 Compliance Access Key。本指南中的 cURL 示例从 `$ANTHROPIC_COMPLIANCE_ACCESS_KEY` 读取密钥；使用 Admin API 密钥调用[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)时，请替换为 `$ANTHROPIC_ADMIN_KEY`。
 
-仅当创建密钥时组织已启用 Compliance API，Admin API 密钥才会带有 `read:compliance_activities` 范围；请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。它们无法被授予任何其他 Compliance API 范围，因此对活动源以外的任何端点的调用都会返回 [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。例外是 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)：在该 API 可用期间创建的密钥还会带有该 API 的三个范围。您之前创建的密钥永远不会获得这些范围，因此要访问该 API，请创建一个新密钥。
+Console Admin API 密钥在创建时获得其 Compliance API 范围，之后永远不会获得更多范围：
+
+| 密钥可访问的内容 | 您必须何时创建密钥 |
+| ----- | ----- |
+| 活动源（使用 `read:compliance_activities`） | 在该组织的 [Compliance API 处于开启状态](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)期间 |
+| Safety Cases 和 Safety Notices | 在 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 对该组织可用期间 |
+
+需要任何其他范围的端点都会返回 [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
 
 有关同一密钥在管理您的 Claude Console 组织中的作用，请参阅 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api)。
 
@@ -142,7 +154,7 @@ export ANTHROPIC_ADMIN_KEY=sk-ant-admin01-...
 
 ### 父组织的 Compliance API 关闭期间
 
-只有以下 Compliance API 端点可用，并且只能使用仅限于您组织的密钥：
+只有以下 Compliance API 端点可用，并且只能使用仅限于您组织的凭据：
 
 | 功能 | 端点 |
 | ----- | ----- |
@@ -163,8 +175,13 @@ export ANTHROPIC_ADMIN_KEY=sk-ant-admin01-...
 
 要检查您已有密钥的范围，请使用以下信号之一。
 
-* **密钥前缀。**`sk-ant-admin01-` 表示 Console Admin API 密钥。在 Compliance API 的作用域中，它仅带有 `read:compliance_activities`，并且仅当创建该密钥时组织已启用 Compliance API 时才带有。例外情况是在 Safety Cases API 可用期间创建的密钥，它还带有该 API 的作用域。`sk-ant-api01-` 表示 [Enterprise Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)，带有您在创建时选择的作用域。仅持有 Compliance API 作用域的此类密钥也称为 Compliance Access Key。
+* **密钥前缀。**&#x524D;缀显示密钥的类型：
+
+  * `sk-ant-admin01-` 表示 Console Admin API 密钥。其作用域取决于[您创建该 Admin API 密钥的时间](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)。
+  * `sk-ant-api01-` 表示 [Enterprise Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)，带有您在创建时选择的作用域。仅持有 Compliance API 作用域的此类密钥也称为 Compliance Access Key。
+
 * **设置界面。**&#x5BF9;于 Compliance Access Key，请打开 claude.ai 中 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**）的**密钥**部分。**作用域**列列出了每个密钥的作用域。Console Admin API 密钥列在 Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面（`platform.claude.com/keys/admin-keys`）上，没有可选择的作用域。
+
 * **错误响应。**&#x8D85;出密钥范围的调用会返回 403，其消息格式为 `Missing required scopes. Got: [<scopes the key carries>] Needed one of: [<scopes the endpoint accepts>]`（删除端点上为 `Needed: [...]`）。有关完整的错误目录，请参阅[处理 Compliance API 错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
 
 ```json
@@ -184,9 +201,15 @@ export ANTHROPIC_ADMIN_KEY=sk-ant-admin01-...
 
 要在不中断服务的情况下轮换密钥：
 
-1. 创建一个具有相同范围的新密钥。要替换同时读取其他组织的密钥，请参阅 [Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。在 Safety Cases API 对您的组织可用期间，新的 Admin API 密钥还会获得该 API 的范围。
+1. 创建一个具有相同范围的新密钥。
+
+   * 要替换同时读取其他组织的密钥，请参阅 [Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。
+   * 如果您在 Safety Cases API 可用期间创建 Console Admin API 密钥，该密钥还会获得 Safety Cases 的范围。
+
 2. 更新您的集成以使用新密钥。
+
 3. 验证集成使用新密钥能够成功运行。
+
 4. 删除旧密钥。
 
 轮换前存储的分页游标仍然有效：游标的范围限定于组织，而非密钥。

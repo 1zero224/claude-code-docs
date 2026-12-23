@@ -547,7 +547,11 @@ Create Deployment
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `workspace_id: Optional[str]` (header parameter)
 
@@ -1182,4 +1186,60 @@ print(beta_managed_agents_deployment.id)
     "type": "limit"
   }
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_deployment = client.beta.deployments.create(
+    agent={
+        "id": "agent_011CZkYpogX7uDKUyvBTophP",
+        "type": "agent",
+    },
+    environment_id="env_011CZkZ9X2dpNyB7HsEFoRfW",
+    initial_events=[
+        {
+            "content": [
+                {
+                    "text": "Compile yesterday's orders into report.md.",
+                    "type": "text",
+                }
+            ],
+            "type": "user.message",
+        }
+    ],
+    name="Daily order report",
+)
+print(beta_managed_agents_deployment.id)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_deployment = client.beta.deployments.create(
+    agent={
+        "id": "agent_011CZkYpogX7uDKUyvBTophP",
+        "type": "agent",
+    },
+    environment_id="env_011CZkZ9X2dpNyB7HsEFoRfW",
+    initial_events=[
+        {
+            "content": [
+                {
+                    "text": "Compile yesterday's orders into report.md.",
+                    "type": "text",
+                }
+            ],
+            "type": "user.message",
+        }
+    ],
+    name="Daily order report",
+)
+print(beta_managed_agents_deployment.id)
 ```

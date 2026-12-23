@@ -25,31 +25,30 @@ Claude Desktop checks whether Claude Code managed settings replace your policy o
 
 ## How Claude Desktop reports a replaced policy
 
-If Claude Code answers that it doesn't apply the values (a no), the session continues. Sessions in the Claude tab show no message. A Code session shows a message that begins with these words:
+If Claude Code answers that it doesn't apply the values, Claude Desktop compares your policy with the managed settings that Claude Code applies instead. If those settings hold every limit from your policy, you get no message, warning, or event.
 
-```text theme={null}
-Your organization's policy isn't fully applied on this computer
-```
+If a limit is missing, the session continues, and Claude Desktop reports the problem in these places:
 
-Claude Desktop also reports that answer outside the session:
-
-* **On the device**: Claude Desktop writes a warning to `main.log` in the [logs directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives) and to the [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#generate-a-diagnostic-report). The warning names the affected session types and the fix.
+* **In a Code session**: a message begins `Your organization's policy isn't fully applied on this computer` and names the missing limits, for example `sandbox.enabled: true`. The message leaves out some values, such as folders, commands, and addresses, so look those up in your configuration. Sessions in the Claude tab show no message.
+* **On the device**: Claude Desktop writes a warning to `main.log` in the [logs directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives) and to the [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#generate-a-diagnostic-report). The warning names the affected session types, the limits that are missing, and the fix.
 * **On your collector**: if you set [`otlpEndpoint`](https://claude.com/docs/third-party/claude-desktop/configuration#otlpendpoint), you receive a `desktop_local_policy_check_failed` event under the `service.name` value `claude-desktop`, unless you set [`otlpDesktopLogLevel`](https://claude.com/docs/third-party/claude-desktop/configuration#otlpdesktoploglevel) to `off`.
 
-In a Code session, Claude Desktop treats a no as a yes if no restriction is lost, for example where Claude Desktop sent only your model list and Claude Code applies the same list. The session then shows no message, and Claude Desktop doesn't write the warning or send the event.
+If Claude Code answers that it doesn't apply the values, Claude Desktop 19.56994.0 or later checks again after each turn, so the message can also appear later in a session. Once no limit is missing, a session that showed the message adds "Your organization's policy applies on this computer again."
 
 > [!WARNING]
 >
-> Claude Code answers yes when it applies at least one of the sent values, not necessarily all of them. Even with no message and no event, Claude Code can still leave out part of your policy.
+> The check passes when Claude Code applies at least one of the sent values, not necessarily all of them. Even with no message and no event, Claude Code can still leave out part of your policy.
 
 ## Apply your policy on the device
 
 To have your Claude Desktop policy apply on the device, make a change in whichever of these supplies the device's Claude Code managed settings:
 
 * **A `managed-settings.json` file, a configuration profile, a registry policy, or server-managed settings**: set `parentSettingsBehavior` to `"merge"` in each one that holds your Claude Code policy. Claude Code reads the key only from [the highest-priority one](https://code.claude.com/docs/en/managed-settings#how-claude-code-combines-managed-sources) that the session uses. See [Interaction with Claude Code's own managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings).
-* **A [`policyHelper`](https://code.claude.com/docs/en/settings-reference#policyhelper)**: put the limits from your Claude Desktop policy in what the helper returns. Claude Code never merges Claude Desktop's values with a helper's output. Claude Code still answers that it doesn't apply those values, and [the message, the warning, and the event](#how-claude-desktop-reports-a-replaced-policy) keep appearing.
+* **A [`policyHelper`](https://code.claude.com/docs/en/settings-reference#policyhelper)**: add the limits that the message or the warning names to what the helper returns. Claude Code never merges Claude Desktop's values with a helper's output. For the settings that each of your keys produces, see [Applied as managed policy](https://claude.com/docs/third-party/claude-desktop/code-keys.md#applied-as-managed-policy). Everything that the helper returns also applies to Claude Code in the terminal and in IDEs on the device.
 
-To check the fix, have the user start a new session of each type that the warning in `main.log` names, and then generate a [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#generate-a-diagnostic-report). Once Claude Code answers yes, `managed-config.txt` in the report no longer lists the warning. `main.log` and your collector don't show the recovery.
+To check the fix, have the user start a new session of each type that the warning in `main.log` names, and then generate a [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#generate-a-diagnostic-report). Once no limit is missing, `managed-config.txt` in the report no longer lists the warning. `main.log` and your collector don't show the recovery.
+
+If a policy helper returns every limit and the message still appears, update to Claude Desktop 19.56994.0 or later. Earlier versions report a replaced policy whenever a helper supplies the managed settings, including in sessions over SSH and in WSL.
 
 ## Policy check event on your collector
 
@@ -57,16 +56,16 @@ The `desktop_local_policy_check_failed` event carries these attributes:
 
 * **`tab`**: `code` for a Code session, or `cowork` for a session in the Claude tab
 * **`session_id`**: Claude Desktop's ID for the session that got the answer
-* **`why`**: one word for why Claude Desktop reports the answer, such as `cowork_tab` for a session in the Claude tab, `sent_sandbox` for sandbox settings that Claude Desktop sent, or `helper_named` for a `policyHelper` in the device's managed settings. Requires Claude Desktop 19.28495.1 or later
+* **`why`**: one word for the first kind of limit that is missing, such as `sent_sandbox` for the sandbox settings or `sent_rules` for permission rules, or `settings_unanswered` if Claude Code didn't say which settings it applies. Requires Claude Desktop 19.28495.1 or later
 
-Claude Desktop sends the event when Claude Code first [answers no to the policy check](#how-claude-desktop-reports-a-replaced-policy), once for Code sessions and once for sessions in the Claude tab. It sends the event again if Claude Code answers no after a restart of Claude Desktop, or after it answered yes.
+Claude Desktop sends the event when it first [finds a limit missing](#how-claude-desktop-reports-a-replaced-policy), once for Code sessions and once for sessions in the Claude tab. It sends the event again if other limits are missing later, or if a limit is missing after a restart of Claude Desktop or after the check had passed.
 
 The event doesn't name the device. To find the device, identify the user from the event's [user attribution](https://claude.com/docs/third-party/claude-desktop/telemetry-export.md#user-attribution) attributes, and ask that user.
 
 ## Policy status in WSL
 
-In Claude Desktop 18.19841.0 or later, Claude Desktop asks Claude Code whether it applies your policy values in a Code session in WSL, once each time Claude Code starts there.
+In Claude Desktop 18.19841.0 or later, Claude Desktop asks Claude Code whether it applies your policy values in a Code session in WSL each time Claude Code starts there. If Claude Code answers no, Claude Desktop 19.56994.0 or later asks again after each turn.
 
-If Claude Code answers no, the session continues and shows the message under [Policy status on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#policy-status-on-the-remote-host), with `wsl:<distribution>` in place of the host. Your collector receives the [`desktop_ssh_policy_check_failed` event](https://claude.com/docs/third-party/claude-desktop/ssh-policy#policy-events-in-your-collector), with `backend_kind` set to `wsl`.
+If Claude Code answers no and [a limit from your policy is missing](#how-claude-desktop-reports-a-replaced-policy), the session continues and shows the message under [Policy status on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#policy-status-on-the-remote-host), with `wsl:<distribution>` in place of the host. Your collector receives the [`desktop_ssh_policy_check_failed` event](https://claude.com/docs/third-party/claude-desktop/ssh-policy#policy-events-in-your-collector), with `backend_kind` set to `wsl`.
 
-To fix a distribution, set `parentSettingsBehavior` to `"merge"` in the Claude Code managed settings that the distribution uses. Claude Desktop doesn't ask again after each turn, so have the user start a new session to check the fix.
+To fix a distribution, set `parentSettingsBehavior` to `"merge"` in the Claude Code managed settings that the distribution uses. To check the fix, have the user start a new session.

@@ -2,11 +2,11 @@
 
 Claude Design 让您的团队通过与 Claude 对话来创建品牌一致的设计、原型和交互式微网站。演示文稿现在有了自己的工具 Claude Slides。
 
-Claude Design 可在免费版、专业版、Max、Ultra、团队和企业计划上使用。在团队和企业计划上默认启用。
+Claude Design 可在免费、专业版、Max、Ultra、团队和企业计划上使用。在团队和企业计划上默认启用。
 
 **注意：**工件、模板（包括**设计**）、设计系统和共享的设置现在集中在一个地方。在**[团队和企业计划的工件管理员指南](https://support.claude.com/en/articles/16994751)**中了解更多信息。本指南介绍如何在设计系统就位的情况下推出 Claude Design。
 
-Claude Design 在为您的组织首先设置**设计系统**时效果最佳。这确保您的团队创建的每个项目都符合您的品牌、排版、调色板和组件模式。本指南将引导您启用 Claude Design、建立正确的基础并将其推出给您的团队。
+当为您的组织首先设置**设计系统**时，Claude Design 效果最佳。这确保您的团队创建的每个项目都符合您的品牌、排版、调色板和组件模式。本指南将引导您启用 Claude Design、建立正确的基础并将其推出给您的团队。
 
 **[使用 Claude 创建工件](https://claude.ai/artifacts)**
 
@@ -24,9 +24,9 @@ Claude Design 独立版本已于 2026 年 12 月 14 日关闭。用户可以使�
 
 - **[组织设置 > Claude Design](https://claude.ai/admin-settings/claude-design)** 中的 **Claude Design [独立版本]**
 
-- **[组织设置 > 工件](https://claude.ai/admin-settings/artifacts)** 中的 **工件**
+- **[组织设置 > 工件](https://claude.ai/admin-settings/artifacts)**中的**工件**
 
-- **[组织设置 > 工件](https://claude.ai/admin-settings/artifacts)** 中的 **设计系统**，用于移动设计系统。在企业计划上默认关闭。
+- **[组织设置 > 工件](https://claude.ai/admin-settings/artifacts)**中的**设计系统**，用于移动设计系统。在企业计划上默认关闭。
 
 在具有自定义角色的企业计划上，每个用户的角色也需要这些功能。
 
@@ -46,11 +46,11 @@ Claude Design 独立版本已于 2026 年 12 月 14 日关闭。用户可以使�
 
 ### 谁应该设置设计系统
 
-为了获得最佳效果，我们建议从品牌和产品设计中吸收设计师。他们可以共同确保设计系统涵盖品牌标识和产品 UI 模式。
+为了获得最佳效果，我们建议从品牌和产品设计中吸取设计师。他们可以共同确保设计系统涵盖品牌标识和产品 UI 模式。
 
 ### 他们将做什么
 
-1. 如果设计系统已关闭，请要求所有者在**[组织设置 > 工件](https://claude.ai/admin-settings/artifacts)**中启用**设计系统**。
+1. 要求所有者在**[组织设置 > 工件](https://claude.ai/admin-settings/artifacts)**中启用**设计系统**（如果已关闭）。
 
 2. 收集品牌资产，例如代码库、幻灯片或其他设计参考。
 
@@ -64,15 +64,15 @@ Claude Design 独立版本已于 2026 年 12 月 14 日关闭。用户可以使�
 
 ## 推荐的推出阶段
 
-在企业计划上，您可以使用**[自定义角色](https://support.claude.com/en/articles/13930452-manage-custom-roles-on-enterprise-plans)**分阶段访问 Claude Design，使用**设计**功能（在**工件**下）。
+在企业计划上，您可以使用**[自定义角色](https://support.claude.com/en/articles/13930452-manage-custom-roles-on-enterprise-plans)**分阶段访问 Claude Design，具有**设计**功能（在**工件**下）。
 
 ### 第 1 阶段：设计系统设置
 
 - **人员：**2-4 名来自品牌和产品设计的受信任设计师和设计主管。
 
-- **目标：**创建并验证您的组织的设计系统，包括每个人都可以用作起点的产品模板。
+- **目标：**创建和验证您的组织的设计系统，包括每个人都可以用作起点的产品模板。
 
-- **检查点：**在继续之前检查生成的输出是否符合品牌一致性。
+- **检查点：**在继续之前审查生成的输出以确保品牌一致性。
 
 ### 第 2 阶段：设计团队入职
 
@@ -130,15 +130,15 @@ Claude Design 独立版本已于 2026 年 12 月 14 日关闭。用户可以使�
 
 ### 所有团队成员都需要上传品牌资产吗？
 
-不需要。一旦所有者或主要所有者将您的设计系统设置为默认值，当人们开始新设计时它会被预选。团队成员只需开始创建。
+不需要。一旦所有者或主要所有者将您的设计系统设置为默认值，当人们开始新设计时，它会被预先选择。团队成员只需开始创建。
 
 ### 我们可以为不同的品牌或子团队拥有多个设计系统吗？
 
 可以。组织可以拥有多个设计系统。
 
-### 如果有人在设置设计系统之前开始使用 Claude Design 会怎样？
+### 如果有人在设置设计系统之前开始使用 Claude Design 会发生什么？
 
-他们会获得功能性设计，但设计不会反映您的品牌。我们强烈建议先完成设计系统设置以获得最佳团队体验。
+他们会获得功能性设计，但设计不会反映您的品牌。我们强烈建议首先完成设计系统设置以获得最佳团队体验。
 
 ### 我们一次可以入职多少用户？
 
@@ -146,4 +146,4 @@ Claude Design 独立版本已于 2026 年 12 月 14 日关闭。用户可以使�
 
 ### 我们可以导出或存档生成的设计吗？
 
-Claude Design 支持导出为 HTML 包、PPTX、PDF 和 Google Slides，交付给 Claude Code，以及将设计发送到**[Claude Design 入门](https://support.claude.com/en/articles/14604416)**中列出的合作伙伴工具。
+Claude Design 支持导出为 HTML、PDF、PNG 和 ZIP，交付给 Claude Code，以及将设计发送到**[Claude Design 入门](https://support.claude.com/en/articles/14604416)**中列出的合作伙伴工具。

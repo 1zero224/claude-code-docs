@@ -30,8 +30,9 @@ description: 解决被拒绝的更改、缺失的控件、未获批准的用户�
 | 缺失的控件 | 解决方法 |
 | ----- | ----- |
 | **添加用户个人资料** | [使用 API 创建用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#create-a-profile-for-each-end-customer)。 |
+| **计划**页面上的**配置** | [检查您对 EFS 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)。 |
 | **符合 EFS 条件** | 检查您是否拥有组织管理员角色，以及您的组织是否已[接受 EFS 条款](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#sign-the-terms)。<br />如果两者都满足，请咨询您的 Anthropic 客户团队。 |
-| **加密密钥** | 检查您是否拥有组织管理员角色，然后按照[等待 Anthropic 完成设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)操作。 |
+| **加密密钥** | 检查您是否拥有组织管理员角色，以及是否在**数据保留**页面上选择了**组织**。<br />如果在您获得 [EFS 访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)一天后该控件仍然缺失，请咨询您的 Anthropic 客户团队或[联系支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)。 |
 | **资格列表版本** | Console 无法记录列表匹配结果。<br />对于您在列表中找到的客户，请[使用 API 标记该客户](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-onboard#mark-eligible)。 |
 | **资格列表版本**下您所匹配的版本 | 首先，将客户与[最新的资格列表](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-manage-customers#check-for-new-versions)进行匹配。 |
 | 资格列表的下载选项 | Console 不提供下载。<br />[使用 API 下载列表](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-with-the-api)。 |
@@ -65,12 +66,18 @@ description: 解决被拒绝的更改、缺失的控件、未获批准的用户�
 
 ## 客户的某项功能一直为 `inactive`
 
-如果[客户的批准所涵盖的功能](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-status-fields-and-events#programs-field)之一（例如 `storage`）一直为 `inactive`，请检查以下原因：
+[客户的批准所涵盖的某项功能](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-status-fields-and-events#programs-field)（例如 `storage`）可能一直为 `inactive`。请检查您是否在仅拥有零数据保留（ZDR）条款时标记了该客户。该标记会使 `storage` 保持为 `inactive`，且状态可能一直为 `pending`。
 
-| 原因 | 解决方法 |
-| ----- | ----- |
-| 在零数据保留（ZDR）条款下创建的标记 | 如果您在仅拥有 ZDR 条款时标记了该客户，状态可能一直为 `pending`，且 `storage` 将一直为 `inactive`。<br />要将其迁移到 EFS，请等待 [Anthropic 完成设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)，停止其 ZDR 请求，[移除标记](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#remove-a-mark)，然后[再次标记该客户](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-onboard#mark-eligible)。 |
-| 任何其他原因 | 咨询您的 Anthropic 客户团队。 |
+要将该客户迁移到 EFS，请按照以下步骤操作：
+
+1. 完成[设置您的组织](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up)，包括接受 EFS 条款。
+2. 请您的 Anthropic 客户团队确认您可以为 EFS 标记该客户。请等待答复，因为后续步骤会终止该客户的 ZDR。
+3. 将该客户的 ZDR 请求迁移到 [30 天保留](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#separate-eligible-traffic)或暂停这些请求。
+4. [移除标记](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#remove-a-mark)。
+5. [再次标记该客户](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-onboard#mark-eligible)。
+6. [检查其状态](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-onboard#check-status)。请等待 Anthropic 批准该用户配置文件后，再将其请求迁移到已开启 EFS 的工作区。
+
+对于任何其他原因，请咨询您的 Anthropic 客户团队。如果您没有客户团队，请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。
 
 ## 删除客户的用户配置文件后，存储桶的激活被拒绝
 
@@ -85,8 +92,8 @@ description: 解决被拒绝的更改、缺失的控件、未获批准的用户�
 
 在以下两种情况下，重试无法解决 404 错误：
 
-* Console Admin API 密钥无法读取承载您客户流量的组织中的消息。
-* 任何密钥都无法读取来自当前或曾经关联到用户配置文件的工作区的消息。
+* 访问令牌无法读取承载您客户流量的组织中的消息。
+* 任何密钥或访问令牌都无法读取来自当前或曾经关联到用户配置文件的工作区的消息。
 
 ## 注册 webhook 端点时返回 403 或 404 错误
 

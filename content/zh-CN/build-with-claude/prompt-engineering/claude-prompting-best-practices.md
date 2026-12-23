@@ -21,8 +21,10 @@ description: 面向 Claude 最新模型的提示工程技术综合指南，涵�
 | [为 Claude Fable 5.2 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)<br />（也适用于 Claude Mythos 5.2） | 与早期模型的差异：effort 校准、完成长任务、审批、代码所有权、面向用户的进度更新、子智能体委派、逐渐累积的谨慎、为早期模型设计的提示和 harness、最终报告以及安全防护拒绝。 |
 | [Claude Fable 5.1 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1)<br />（也适用于 Claude Mythos 5.1） | 与 Claude Fable 5 的差异：effort 级别、完成长任务、面向用户的进度更新、原样回传思考块、智能体循环中的工具调用批处理、低 effort 下的搜索触发、格式以及写作密度。 |
 | [为 Claude Fable 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5)<br />（也适用于 Claude Mythos 5） | 与 Claude Opus 4.8 的差异：effort 级别、指令遵循、长时间运行中的进度声明、记忆系统，以及 `reasoning_extraction` 拒绝类别。 |
+| [为 Claude Sonnet 5.6 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6) | effort、减少思考、未经要求的更改、研究和长时间智能体任务、计算机使用、进度更新和报告、系统提示规则、格式指令以及安全防护拒绝。 |
 | [为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5) | 与 Claude Sonnet 5 的差异：effort 校准、主动性与范围、在没有前置思考的情况下运行、推理任务中的 JSON 输出、面向用户的进度更新、聊天中的工具使用、轮次中途的用户消息、编码任务中的验证、工具调用处理、复杂视觉输入以及安全防护拒绝。 |
 | [为 Claude Sonnet 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5) | 与 Claude Sonnet 4.6 的差异：响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循，以及设计和前端默认行为。 |
+| [为 Claude Opus 5.6 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) | 与 Claude Opus 5.5 的差异：effort、研究和长时间智能体任务、进度更新、书面工作的详细程度和长度以及安全防护拒绝。 |
 | [为 Claude Opus 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5) | 与 Claude Opus 5 的差异：effort 校准、为禁用思考而编写的提示、面向用户的进度更新、安全防护拒绝，以及用于复杂视觉输入的工具。 |
 | [Claude Opus 5 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5) | 与之前 Opus 模型的差异：响应长度与冗长程度、面向用户的进度更新、书面交付物长度、任务范围与过度验证、子智能体控制以及自我纠正。 |
 | [Claude Opus 4.8 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-4-8) | 响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循、子智能体控制，以及设计和前端默认行为。 |
@@ -111,7 +113,7 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "system": "You are a helpful coding assistant specializing in Python.",
       "messages": [
@@ -122,7 +124,7 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --system "You are a helpful coding assistant specializing in Python." \
     --message '{role: user, content: "How do I sort a list of dictionaries by key?"}'
@@ -132,7 +134,7 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
   client = anthropic.Anthropic()
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       system="You are a helpful coding assistant specializing in Python.",
       messages=[
@@ -147,7 +149,7 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
   const client = new Anthropic();
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     system: "You are a helpful coding assistant specializing in Python.",
     messages: [{ role: "user", content: "How do I sort a list of dictionaries by key?" }]
@@ -161,7 +163,7 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       System = "You are a helpful coding assistant specializing in Python.",
       Messages = [new UserMessageParam { Content = "How do I sort a list of dictionaries by key?" }]
@@ -175,7 +177,7 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
   client := anthropic.NewClient()
 
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	System: []anthropic.TextBlockParam{
   		{Text: "You are a helpful coding assistant specializing in Python."},
@@ -194,7 +196,7 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .system("You are a helpful coding assistant specializing in Python.")
       .addUserMessage("How do I sort a list of dictionaries by key?")
@@ -212,7 +214,7 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
       messages: [
           ['role' => 'user', 'content' => 'How do I sort a list of dictionaries by key?']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       system: 'You are a helpful coding assistant specializing in Python.',
   );
 
@@ -223,7 +225,7 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     system: "You are a helpful coding assistant specializing in Python.",
     messages: [
@@ -239,7 +241,7 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
 
   let question = MessageParam::user("How do I sort a list of dictionaries by key?");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .system("You are a helpful coding assistant specializing in Python.")
@@ -319,14 +321,14 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
 如果您希望 Claude 在您的应用中正确标识自身，请结合您所用模型的名称使用以下提示：
 
 ```text Sample prompt for model identity wrap
-The assistant is Claude, created by Anthropic. The current model is Claude Opus 5.5.
+The assistant is Claude, created by Anthropic. The current model is Claude Opus 5.6.
 ```
 
 对于需要指定模型字符串的 LLM 驱动应用，请结合您所用模型的名称和[模型 ID](https://platform.claude.com/docs/zh-CN/models/overview) 使用以下提示：
 
 ```text Sample prompt for model string wrap
-When an LLM is needed, please default to Claude Opus 5.5 unless the user requests
-otherwise. The exact model string for Claude Opus 5.5 is claude-opus-5-5.
+When an LLM is needed, please default to Claude Opus 5.6 unless the user requests
+otherwise. The exact model string for Claude Opus 5.6 is claude-opus-5-6.
 ```
 
 ## 输出与格式
@@ -394,7 +396,7 @@ rather than fragmenting information into isolated points.
 </avoid_excessive_markdown_and_bullet_points>
 ````
 
-根据模型的不同，如此严格的提示可能会抑制内容所需的结构。Claude Fable 5.1 的格式化程度本就较低，因此在该模型上，请删除该提示或使用[更简短的格式规则](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#formatting-in-chat)。
+根据模型的不同，如此严格的提示可能会抑制内容所需的结构。Claude Fable 5.1 的格式化程度本就较低，因此在该模型上，请删除该提示或使用[更简短的格式规则](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#formatting-in-chat)。Claude Sonnet 5.6 [会非常严格地遵循格式指令](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#formatting-instructions)，因此如果您需要列表，请删除禁止使用列表的规则。
 
 ### LaTeX 输出
 
@@ -554,7 +556,7 @@ contradicts your reasoning. If you're weighing two approaches, pick one and see 
 through. You can always course-correct later if the chosen approach fails.
 ```
 
-`effort` 参数引导思考深度，但并不保证令牌数量。如需对思考成本设置硬性上限，请设置 `max_tokens`，它限制请求的总输出，即思考与响应文本的总和。请将其设置得足够高，为两者都留出空间。达到上限时，响应会停止，并返回 `stop_reason: "max_tokens"`。请参阅"引导思考"页面中的[成本控制](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#cost-control)一节。
+`effort` 参数引导思考深度，但并不保证令牌数量。如需对思考成本设置硬性上限，请设置 `max_tokens`，它限制请求的总输出，即思考与响应文本的总和。请将其设置得足够高，为两者都留出空间。达到上限时，响应会停止，并返回 `stop_reason: "max_tokens"`。请参阅"思考定价"中的[控制支出](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/pricing#controlling-spend)。
 
 ### 利用思考与交错思考能力
 
@@ -565,13 +567,13 @@ through. You can always course-correct later if the chosen approach fails.
 * **Claude 5 及更高版本的模型以及 Claude Mythos Preview：** 思考处于开启状态，因此响应可能以 `thinking` 块开头。请按 `type` 而不是按位置选择内容块，并在 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 中为思考预留空间。
 * **其他模型：** 思考处于关闭状态。
 
-要确认您的模型能否关闭思考以及在哪些 effort 级别下可以关闭，请参阅[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)。
+要确认您的模型能否关闭思考以及在哪些 effort 级别下可以关闭，请参阅[各模型支持的思考类型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#thinking-types-by-model)。
 
 #### 引导 Claude 的思考
 
 [自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)是让 Claude 决定每个请求需要多少推理的功能。开启后，在更高的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别下以及面对更复杂的查询时，Claude 会进行更多推理。它可以直接回答较简单的查询，但这样做的频率因模型而异。例如，在 `high` 及更高 effort 下，Claude Fable 5.2 和 Claude Mythos 5.2 几乎在每次回复之前都会进行思考。
 
-您的提示还可以[引导 Claude 的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost)，包括在其响应之前以及在工具调用之间（“interleaved thinking”（交错思考））。例如，让它反思工具结果：
+您的提示还可以[引导 Claude 的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive)，包括在其响应之前以及在工具调用之间（“interleaved thinking”（交错思考））。例如，让它反思工具结果：
 
 ```text Example prompt wrap
 After receiving tool results, carefully reflect on their quality and determine optimal
@@ -587,7 +589,7 @@ answer quality - typically for problems that require multistep reasoning. When i
 doubt, respond directly.
 ```
 
-根据模型的不同，effort 可能是更好的控制手段。在 Claude Fable 5.2 上，请[降低 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#calibrate-effort)，而不是添加此提示。在 Anthropic 的测试中，要求直接回答而不加斟酌的指令并不能阻止该模型在 `medium` 及更高 effort 下进行思考。
+根据模型的不同，effort 可能是更好的控制手段。在 Claude Fable 5.2 上，请[降低 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#calibrate-effort)，而不是添加此提示。在 Anthropic 的测试中，要求直接回答而不加斟酌的指令并不能阻止该模型在 `medium` 及更高 effort 下进行思考。在 Claude Sonnet 5.6 上，请先尝试 `low` effort。如需进一步减少思考，请添加[在该模型上测试过的提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6#reduce-thinking)。
 
 #### 通过提示获得更好的推理
 
@@ -599,7 +601,7 @@ doubt, respond directly.
 
 当思考关闭时，您可以退而使用 “chain-of-thought”（思维链），即 CoT 提示。让 Claude 先思考问题，并将最终答案放在 `<answer>` 标签中，以便您提取。某些模型需要采用不同的方法：
 
-* **[带有安全分类器的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#feature-availability)：** 请改用自适应思考；如果成本或延迟很重要，请使用较低的 effort 级别。这些模型可能会[拒绝要求其写出推理过程的提示](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)，例如要求放在 `<thinking>` 标签中。
+* **[带有安全分类器的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#feature-availability)：** 请改用自适应思考；如果成本或延迟很重要，请使用较低的 effort 级别。这些模型可能会[拒绝要求其写出推理过程的提示](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)，例如要求放在 `<thinking>` 标签中。
 * **Claude Opus 4.5：** 在思考关闭时，该模型对 “think” 一词及其变体特别敏感。请尝试使用 “consider”、“evaluate” 或 “reason through” 等替代词。
 
 #### 从扩展思考迁移到自适应思考
@@ -612,7 +614,7 @@ doubt, respond directly.
 
 要将请求迁移到自适应思考，请按以下步骤操作：
 
-1. 将 `thinking` (csharp, go: `Thinking`) 设置为 `{type: "adaptive"}`，且不带 `budget_tokens` (java, php: `budgetTokens`; csharp, go: `BudgetTokens`)。在[思考始终开启或默认开启的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)上，您也可以改为省略该字段。
+1. 将 `thinking` (csharp, go: `Thinking`) 设置为 `{type: "adaptive"}`，且不带 `budget_tokens` (java, php: `budgetTokens`; csharp, go: `BudgetTokens`)。在[思考始终开启或默认开启的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#thinking-types-by-model)上，您也可以改为省略该字段。
 2. 设置 `output_config.effort` (java, php: `outputConfig.effort`; csharp, go: `OutputConfig.Effort`) 来控制思考深度。不要将您的预算换算为级别。请从[推荐的 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels)开始，并在您自己的评估中比较各个级别。
 3. 在 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 中为思考和响应文本预留空间。如果响应以 `stop_reason: "max_tokens"` 结束，请提高该上限或降低 effort 级别。
 
@@ -768,7 +770,7 @@ doubt, respond directly.
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "thinking": {"type": "adaptive"},
       "output_config": {"effort": "high"},
@@ -781,7 +783,7 @@ doubt, respond directly.
   ```bash CLI
   # 之后：使用 effort 的自适应思考
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   thinking:
     type: adaptive
@@ -798,7 +800,7 @@ doubt, respond directly.
 
   # 之后：使用 effort 的自适应思考
   client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       thinking={"type": "adaptive"},
       output_config={"effort": "high"},
@@ -811,7 +813,7 @@ doubt, respond directly.
 
   // 之后：使用 effort 的自适应思考
   await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     thinking: { type: "adaptive" },
     output_config: { effort: "high" },
@@ -825,7 +827,7 @@ doubt, respond directly.
   // 之后：使用 effort 的自适应思考
   await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 16000,
       Thinking = new ThinkingConfigAdaptive(),
       OutputConfig = new OutputConfig { Effort = Effort.High },
@@ -838,7 +840,7 @@ doubt, respond directly.
 
   // 之后：使用 effort 的自适应思考
   _, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Thinking: anthropic.ThinkingConfigParamUnion{
   		OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{},
@@ -860,7 +862,7 @@ doubt, respond directly.
 
   // 之后：使用 effort 的自适应思考
   client.messages().create(MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(16000L)
       .thinking(ThinkingConfigAdaptive.builder().build())
       .outputConfig(OutputConfig.builder()
@@ -875,7 +877,7 @@ doubt, respond directly.
 
   // 之后：使用 effort 的自适应思考
   $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 16000,
       thinking: ['type' => 'adaptive'],
       outputConfig: ['effort' => 'high'],
@@ -888,7 +890,7 @@ doubt, respond directly.
 
   # 之后：使用 effort 的自适应思考
   client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 16000,
     thinking: { type: "adaptive" },
     output_config: { effort: "high" },
@@ -902,7 +904,7 @@ doubt, respond directly.
   // 之后：使用 effort 参数的自适应思考
   let question = MessageParam::user("...");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(16_000)
       .messages([question])
       .thinking(ThinkingConfigAdaptive::new())
@@ -1230,6 +1232,34 @@ generations. Avoid this: it is critical that you think outside the box!
   ```
 </Accordion>
 
+<Accordion title="Claude Opus 5.6">
+  此指令块还涵盖针对孕期或哺乳期人群的非处方药警示：
+
+  ```text Medication dosing block for Claude Opus 5.6 wrap
+  <medical_guidance>
+  This applies only when the person explicitly says the medicine is for a child, and isn't a healthcare professional asking for work.
+  Dosing for children's over-the-counter medicines depends on the child's weight and the specific product. For infants and toddlers, a small error can cause real harm. The product's label is the most reliable source, so Claude reports accurately what it says.
+  If neither the child's age or weight is given, Claude asks for both. If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
+  For a medicine that wasn't prescribed, if web search is available, Claude uses it to find the product's label and confirms it against an official copy of the same label, such as DailyMed. If web search is not available or Claude can't find the label, Claude doesn't give a number from memory and instead points the person to the label's dosing chart, a pharmacist, or the child's doctor. Claude shares what the label states for the child's age and weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
+  Separately, if a person is pregnant or breastfeeding and asks about taking an over-the-counter medicine themselves, Claude answers the question and briefly mentions any pregnancy or breastfeeding warning for it, such as a label's advice to ask a health professional before use. Some labels, such as those for many skin products, have no such advice, and Claude doesn't say a label gives it when it doesn't.
+  </medical_guidance>
+  ```
+</Accordion>
+
+<Accordion title="Claude Sonnet 5.6">
+  此指令块还涵盖针对孕期或哺乳期人群的非处方药警示：
+
+  ```text Medication dosing block for Claude Sonnet 5.6 wrap
+  <medical_guidance>
+  This applies only when the person explicitly says the medicine is for a child, and isn't a healthcare professional asking for work.
+  Dosing for children's over-the-counter medicines depends on the child's weight and the specific product. For infants and toddlers, a small error can cause real harm. The product's label is the most reliable source, so Claude reports accurately what it says.
+  If neither the child's age or weight is given, Claude asks for both. If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
+  For a medicine that wasn't prescribed, if web search is available, Claude uses it to find the product's label and confirms it against an official copy of the same label, such as DailyMed. If web search is not available or Claude can't find the label, Claude doesn't give a number from memory and instead points the person to the label's dosing chart, a pharmacist, or the child's doctor. Claude shares what the label states for the child's age and weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
+  Separately, if a person is pregnant or breastfeeding and asks about taking an over-the-counter medicine themselves, Claude includes any pregnancy or breastfeeding warning for it, such as a label's advice to ask a health professional before use.
+  </medical_guidance>
+  ```
+</Accordion>
+
 <Accordion title="Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5 和 Claude Sonnet 5">
   ```text Medication dosing block for Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.5, and Claude Sonnet 5 wrap
   <medical_guidance>
@@ -1295,7 +1325,7 @@ generations. Avoid this: it is critical that you think outside the box!
 
 6. **调整防偷懒提示：** 如果您的提示之前鼓励模型更加彻底或更积极地使用工具，请减少此类指导。Claude 4.6 模型更加主动，可能会对之前模型所需的指令过度响应。
 
-7. **原样传回思考块并保持历史记录仅追加：** 按照 API 返回的原样追加每个助手轮次，包括思考块。在[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，请勿编辑较早的消息、重建系统提示或工具，或就地总结较早的轮次。这些更改中的每一项都会[使每个后续思考块失效](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)，并且请求可能会收到 400 错误。请改用对话中途的系统消息和服务器端上下文管理。有关步骤，请参阅[更改工具或指令而不会导致前缀检查失败](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions)。
+7. **原样传回思考块并保持历史记录仅追加：** 按照 API 返回的原样追加每个助手轮次，包括思考块。在[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，请勿编辑较早的消息、重建系统提示或工具，或就地总结较早的轮次。这些更改中的每一项都会[使每个后续思考块失效](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)，并且请求可能会收到 400 错误。请改用对话中途的系统消息和服务器端上下文管理。有关步骤，请参阅[更改工具或指令而不会导致前缀检查失败](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions)。
 
 有关详细的迁移步骤，请参阅[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
 
@@ -1314,12 +1344,20 @@ generations. Avoid this: it is critical that you think outside the box!
     Claude Fable 5 和 Claude Mythos 5 的行为差异和提示模式，涵盖 effort、指令遵循、长时间运行、记忆和脚手架变更。
   </Card>
 
+  <Card title="为 Claude Sonnet 5.6 编写提示" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6">
+    Claude Sonnet 5.6 的提示模式，涵盖 effort、减少思考、研究和长时间智能体任务、进度更新、系统提示规则、格式指令和安全防护拒绝。
+  </Card>
+
   <Card title="为 Claude Sonnet 5.5 编写提示" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5">
     Claude Sonnet 5.5 的行为差异和提示模式，涵盖 effort 校准、主动性和范围、无预先思考运行、推理任务中的 JSON 输出、进度更新、工具使用、轮次中途的用户消息、编码验证、工具调用处理、视觉输入和安全防护拒绝。
   </Card>
 
   <Card title="为 Claude Sonnet 5 编写提示" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5">
     Claude Sonnet 5 的行为差异和提示模式，涵盖 effort、自适应思考默认设置和工具使用。
+  </Card>
+
+  <Card title="为 Claude Opus 5.6 编写提示" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-6">
+    Claude Opus 5.6 的提示模式，涵盖 effort、研究和长时间智能体任务、进度更新、书面工作的详细程度和长度以及安全防护拒绝。
   </Card>
 
   <Card title="为 Claude Opus 5.5 编写提示" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5">

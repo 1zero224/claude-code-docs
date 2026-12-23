@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -57,7 +59,7 @@ featureMetadata:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 65536,
       "tools": [
         {
@@ -92,7 +94,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages create --stream <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 65536
   tools:
     - name: make_file
@@ -121,7 +123,7 @@ featureMetadata:
 
   with client.messages.stream(
       max_tokens=65536,
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       tools=[
           {
               "name": "make_file",
@@ -165,7 +167,7 @@ featureMetadata:
   const client = new Anthropic();
 
   const stream = client.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 65536,
     tools: [
       {
@@ -214,7 +216,7 @@ featureMetadata:
 
   MessageCreateParams parameters = new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 65536,
       Tools =
       [
@@ -299,7 +301,7 @@ featureMetadata:
   }
 
   stream := client.Messages.NewStreaming(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 65536,
   	Tools:     []anthropic.ToolUnionParam{{OfTool: &makeFileTool}},
   	Messages: []anthropic.MessageParam{
@@ -355,7 +357,7 @@ featureMetadata:
       .build();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(65536L)
       .addTool(makeFileTool)
       .addUserMessage("Can you write a long poem and make a file called poem.txt?")
@@ -394,7 +396,7 @@ featureMetadata:
 
   $stream = $client->messages->createStream(
       maxTokens: 65536,
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [
           [
               'name' => 'make_file',
@@ -453,7 +455,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   stream = client.messages.stream(
-    model: Anthropic::Models::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Models::Model::CLAUDE_OPUS_5_6,
     max_tokens: 65_536,
     tools: [
       {
@@ -514,7 +516,7 @@ featureMetadata:
 
       let question = MessageParam::user("Can you write a long poem and make a file called poem.txt?");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(65536)
           .messages([question])
           .add_tool(make_file)
@@ -549,6 +551,8 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
 
 如果不使用 `eager_input_streaming`，API 会在将每个参数值流式传回之前对其进行缓冲和验证，因此在 Claude 完成生成大型参数之前不会打印任何内容。使用它之后，片段会从 Claude 开始生成参数的那一刻起到达，并且这些片段通常更长，在单词中间断开的情况也更少。
 
+[严格工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)的输入可能以更大的部分到达，或在调用结束时一次性全部到达。即使开启了细粒度流式传输，也会出现这种情况。该调用的块可能在其输入被截断的情况下保持打开状态，因此请仅在停止原因为 `tool_use` 时运行该工具。不要在下一个请求中将打开的块发送回去。请参阅[流式传输严格工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use#streaming-strict-tool-calls)。
+
 ## 累积工具输入增量
 
 累积约定与标准工具使用流式传输相同，因此本节在使用和不使用 `eager_input_streaming` 的情况下均适用。有关事件格式，请参阅流式传输消息中的[输入 JSON 增量](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming#input-json-delta)。细粒度工具流式传输改变的是您可以对结果做出的假设：服务器在不验证片段的情况下流式传输它们，因此累积的字符串可能不是有效的 JSON。
@@ -582,7 +586,7 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
   tool_inputs: dict[int, str] = {}  # index -> accumulated JSON string
 
   with client.messages.stream(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[
           {
@@ -622,7 +626,7 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
   const toolInputs = new Map<number, string>();
 
   const stream = client.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -675,7 +679,7 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
 
   MessageCreateParams parameters = new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools =
       [
@@ -744,7 +748,7 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
   toolInputs := map[int64]string{} // content block index -> accumulated JSON
 
   stream := client.Messages.NewStreaming(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{{
   		OfTool: &anthropic.ToolParam{
@@ -809,7 +813,7 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
       .build();
 
   MessageCreateParams createParams = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addTool(weatherTool)
       .addUserMessage("Weather in Paris?")
@@ -868,7 +872,7 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
 
   $stream = $client->messages->createStream(
       maxTokens: 1024,
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [
           [
               'name' => 'get_weather',
@@ -919,7 +923,7 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
   tool_inputs = {} # index -> accumulated JSON string
 
   stream = client.messages.stream_raw(
-    model: Anthropic::Models::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Models::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [
       {
@@ -977,7 +981,7 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
 
       let question = MessageParam::user("Weather in Paris?");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .add_tool(get_weather)
@@ -1045,6 +1049,8 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
 <Note>
   请使用您的 JSON 库构建包装对象，而不是通过拼接字符串，这样无效输入中的引号和其他特殊字符才能被正确转义。
 </Note>
+
+本节不适用于[块保持打开状态的严格工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use#streaming-strict-tool-calls)。请在下一个请求中省略该调用。
 
 ## 后续步骤
 

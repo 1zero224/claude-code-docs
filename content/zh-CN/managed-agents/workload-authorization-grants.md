@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -271,7 +273,7 @@ Anthropic 会限制每分钟为您的组织签署的授权许可数量。如果�
 
 ### 如果另一个凭据匹配同一服务器
 
-`wag` 凭据遵循与其他 MCP 凭据相同的规则。有关同一 vault 中的重复凭据，请参阅[添加凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#add-a-credential)；有关多个 vault 中的匹配，请参阅[在创建会话时引用 vault](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#reference-the-vault-at-session-creation)。
+`wag` 凭据遵循与其他 MCP 凭据相同的规则。有关同一 vault 中的重复凭据，请参阅[添加凭证](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#add-a-credential)；有关多个 vault 中的匹配，请参阅[在创建会话时引用 vault](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#reference-the-vault-at-session-creation)。
 
 ### 字段限制
 

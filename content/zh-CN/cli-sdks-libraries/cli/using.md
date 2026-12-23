@@ -20,7 +20,7 @@ ant <resource>[:<subresource>] <action> [flags]
 
 ```bash
 ant models list
-ant messages create --model claude-opus-5-5 --max-tokens 1024 ...
+ant messages create --model claude-opus-5-6 --max-tokens 1024 ...
 ant beta:agents retrieve --agent-id agent_01...
 ant beta:sessions:events list --session-id session_01...
 ```
@@ -49,12 +49,12 @@ ant beta:sessions:events list --session-id session_01...
 创建或修改资源的命令默认使用 `auto`。列出和检索命令在输出到终端时默认使用[交互式浏览器](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/using#interactive-explorer)，在通过管道传输时默认使用带缩进的 JSON。使用 `--format` 可覆盖任一默认值：
 
 ```bash
-ant models retrieve --model-id claude-opus-5-5 --format yaml
+ant models retrieve --model-id claude-opus-5-6 --format yaml
 ```
 
 ```yaml Output
 type: model
-id: claude-opus-5-5
+id: claude-opus-5-6
 ...
 ```
 
@@ -77,9 +77,9 @@ ant beta:agents list --transform "{id,name,model}" --format jsonl
 ```
 
 ```jsonl Output
-{"id": "agent_011CYm1BLqPX...", "name": "Docs CLI Test Agent", "model": "claude-opus-5-5"}
-{"id": "agent_011CYkVwfaEt...", "name": "Coffee Making Assistant", "model": "claude-opus-5-5"}
-{"id": "agent_011CYixHhtUP...", "name": "Coding Assistant", "model": "claude-opus-5-5"}
+{"id": "agent_011CYm1BLqPX...", "name": "Docs CLI Test Agent", "model": "claude-opus-5-6"}
+{"id": "agent_011CYkVwfaEt...", "name": "Coffee Making Assistant", "model": "claude-opus-5-6"}
+{"id": "agent_011CYixHhtUP...", "name": "Coding Assistant", "model": "claude-opus-5-6"}
 ```
 
 当表达式没有匹配到任何内容时，结果取决于它所作用的对象：
@@ -94,7 +94,7 @@ ant beta:agents list --transform "{id,name,model}" --format jsonl
 ```bash
 AGENT_ID=$(ant beta:agents create \
   --name "My Agent" \
-  --model '{id: claude-opus-5-5}' \
+  --model '{id: claude-opus-5-6}' \
   --transform id --raw-output)
 ```
 
@@ -122,7 +122,7 @@ ant beta:sessions create \
 ```bash
 ant beta:agents create \
   --name "Research Agent" \
-  --model '{id: claude-opus-5-5}' \
+  --model '{id: claude-opus-5-6}' \
   --tool '{type: agent_toolset_20260401}' \
   --tool '{type: custom, name: search_docs, description: Search the documentation, input_schema: {type: object, properties: {query: {type: string}}}}'
 ```
@@ -134,7 +134,7 @@ ant beta:agents create \
 ```bash
 ant beta:agents create <<'YAML'
 name: Research Agent
-model: claude-opus-5-5
+model: claude-opus-5-6
 system: |
   You are a research assistant. Cite sources for every claim.
 tools:
@@ -162,7 +162,7 @@ ant files upload --file ./report.pdf
 
 ```bash
 ant beta:agents create \
-  --name "Researcher" --model '{id: claude-opus-5-5}' <<'YAML'
+  --name "Researcher" --model '{id: claude-opus-5-6}' <<'YAML'
 system: "@./prompts/researcher.txt"
 YAML
 ```
@@ -171,7 +171,7 @@ YAML
 
 ```bash
 ant messages create \
-  --model claude-opus-5-5 \
+  --model claude-opus-5-6 \
   --max-tokens 1024 \
   --message '{role: user, content: [
     {type: document, source: {type: base64, media_type: application/pdf, data: "@./scan.pdf"}},

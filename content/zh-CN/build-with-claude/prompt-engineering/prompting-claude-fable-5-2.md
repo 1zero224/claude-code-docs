@@ -95,7 +95,7 @@ You are the owner and long-term maintainer of this codebase, and its design is u
 
 在长时间连续调用工具的过程中，Claude Fable 5.2 有时很少写出面向用户的文本。此外，模型也可能在进行第一次工具调用时不说明它将要做什么。
 
-首先，请检查您的客户端是否能收到模型的更新。在 Claude Fable 5.2 上，模型在工具调用之间写下的更新会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的形式返回。这些更新说明模型发现了什么以及接下来要做什么。在 `thinking.display` 的默认值 `"omitted"` 下，其文本为空。因此，只渲染 `text` 块的客户端在长时间的代理轮次中可能看起来毫无输出。设置 `display: "updates"`（beta，`thinking-display-updates-2026-08-18` 标头）可接收每条更新的简短摘要，设置 `"summarized"` 则可同时接收更新和推理摘要。然后在工具调用之间渲染非空的 `thinking` 块。
+首先，请检查您的客户端是否能收到模型的更新。在 Claude Fable 5.2 上，模型在工具调用之间写下的更新会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates)的形式返回。这些更新说明模型发现了什么以及接下来要做什么。在 `thinking.display` 的默认值 `"omitted"` 下，其文本为空。因此，只渲染 `text` 块的客户端在长时间的代理轮次中可能看起来毫无输出。设置 `display: "updates"`（beta，`thinking-display-updates-2026-08-18` 标头）可接收每条更新的简短摘要，设置 `"summarized"` 则可同时接收更新和推理摘要。然后在工具调用之间渲染非空的 `thinking` 块。
 
 频繁的更新在交互式场景中最为重要。如果这是您的用例，请尝试以下做法：
 
@@ -191,7 +191,7 @@ Use plain words, and write in clear, understandable full sentences. Do not use a
 
 ## 安全防护拒绝
 
-Claude Fable 5.2 运行的安全分类器可能会拒绝请求。被拒绝的请求会返回 `stop_reason: "refusal"`，并由 `stop_details.category` 指明[拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)：
+Claude Fable 5.2 运行的安全分类器可能会拒绝请求。被拒绝的请求会返回 `stop_reason: "refusal"`，并由 `stop_details.category` 指明[拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories)：
 
 * `cyber`：该请求可能促成网络危害，例如恶意软件或漏洞利用开发。
 * `cryptanalysis`：该请求可能有助于旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究。此类别还涵盖旨在解决该密码技术所依赖的数学问题的研究。
@@ -201,11 +201,11 @@ Claude Fable 5.2 运行的安全分类器可能会拒绝请求。被拒绝的请
 * `general_harms`：该请求属于其他使用政策领域。
 * `null`：该拒绝不对应任何已命名的类别。
 
-良性的网络安全和生命科学工作也可能触发 `cyber` 和 `bio` 分类器。如果这阻碍了您组织的正当工作，请参阅 Anthropic 的 [Cyber Verification Program](https://support.claude.com/en/articles/14604842) 和[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) 提供与 Claude Fable 5.2 相同的能力，但仅面向通过这些计划验证的组织。
+良性的网络安全和生命科学工作也可能触发 `cyber` 和 `bio` 分类器。如果这阻碍了您组织的正当安全工作，请参阅 Anthropic 的 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)。对于在 Claude API 上进行的生命科学工作，请参阅[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) 提供与 Claude Fable 5.2 相同的能力，但仅面向通过这些计划验证的组织。
 
 在 Claude Fable 5.2 和 Claude Mythos 5.2 上，对于旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究，一项范围较窄的安全防护可能会返回 `cryptanalysis` 拒绝。一些良性的数学研究也可能收到此类拒绝。此安全防护并非旨在拒绝在软件中使用密码技术，但其他安全防护可能仍然适用。Cyber Verification Program 不会解除此安全防护。
 
-如果您的提示、技能或工具描述要求模型在回复中写出其推理，请删除这些指令。要查看模型的推理过程，请设置 `display: "summarized"` 并阅读思考块。请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
+如果您的提示、技能或工具描述要求模型在回复中写出其推理，请删除这些指令。要查看模型的推理过程，请设置 `display: "summarized"` 并阅读思考块。请参阅[推理提取](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)。
 
 要在另一个模型上重试被拒绝的请求，请参阅[拒绝、回退和计费](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#refusals-fallback-and-billing)。
 

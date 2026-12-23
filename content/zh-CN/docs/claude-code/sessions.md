@@ -215,11 +215,22 @@ Claude Code 将使用 [`claude -p`](https://code.claude.com/docs/zh-CN/headless)
 | `Ctrl+A` | 显示此计算机上所有项目的会话。再次按下以返回到当前存储库 |
 | `Ctrl+W` | 显示当前存储库所有 worktrees 的会话。再次按下以返回到当前 worktree。仅在多 worktree 存储库中显示 |
 | `Ctrl+B` | 过滤到当前 git 分支的会话。再次按下以显示所有分支 |
+| `Ctrl+E` | [归档或取消归档](#archive-a-session)突出显示的会话（如果键盘提示中显示 `ctrl+e`） |
+| `Ctrl+S` | 显示或隐藏[已归档的会话](#archive-a-session)（如果键盘提示中显示 `ctrl+s`） |
 | `Esc` | 退出会话选择器或搜索模式 |
 
 每个会话的行以下列各项中第一个存在的项作为标签：您设置的名称、AI 生成的会话标题、对话摘要或您的某个提示词。
 
 使用 `/branch` 或 `--fork-session` 创建的会话会获得自己的会话 ID 并显示为单独的行。
+
+### 归档会话
+
+如果您在选择器的键盘提示中看到 `ctrl+e`，则可以归档会话，将其从[会话选择器](#use-the-session-picker)中隐藏：
+
+* **归档会话**：突出显示该会话并按 `Ctrl+E`。
+* **恢复会话**：按 `Ctrl+S` 显示已归档的会话，然后突出显示该会话并按 `Ctrl+E`。
+
+启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)后，`claude --continue` 会跳过您从选择器中归档的会话，直到您将其恢复或向其发送消息为止。Claude Code 仍会按照[保留清理规则](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)删除已归档会话的会话记录。
 
 ## 分支会话
 
@@ -321,7 +332,7 @@ Claude Code 将会话的文本记录写入 `/srv/tenant-a/projects/work/`，将�
 * **使用 1-64 个字母、数字、连字符或下划线**：不要使用 Windows 设备名称，例如 `con`。Claude Code 忽略任何其他值，并使用派生的名称。
 * **在启动 `claude` 的 shell 环境中设置它**：Claude Code 在启动时从该环境读取一次，因此设置文件中的 `env` 块无法设置它。
 
-一旦您命名了配置目录的项目目录，请继续使用该名称启动。如果您使用相同的 `CLAUDE_CONFIG_DIR` 但没有 `CLAUDE_CODE_PROJECT_DIR_NAME` 启动 Claude Code，它会再次读取和写入派生目录。存储在您的名称下的会话保留在磁盘上：在 [会话选择器](#use-the-session-picker) 中按 `Ctrl+A` 以列出该配置目录下每个项目目录中的会话（包括固定名称的那个项目目录），无论您如何启动，[`claude --resume <session-id>`](#resume-a-session) 都会找到存储在任一名称下的会话。
+每次使用该 `CLAUDE_CONFIG_DIR` 启动 Claude Code 时，请设置相同的 `CLAUDE_CODE_PROJECT_DIR_NAME` 值。如果省略它，Claude Code 会再次读取和写入使用派生名称的目录。要列出存储在您所选名称下的交互式会话，请在 [会话选择器](#use-the-session-picker) 中按 `Ctrl+A`。要恢复存储在任一名称下的会话，请运行 [`claude --resume <session-id>`](#resume-a-session)。
 
 ## 另请参阅
 

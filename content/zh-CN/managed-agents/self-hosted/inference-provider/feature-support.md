@@ -33,7 +33,7 @@ description: 查看在自托管 Claude Managed Agents 中，哪些推理提供�
 
 ## 模型回退
 
-使用 `anthropic` 时，当安全分类器拒绝某个请求时，可以由另一个 Claude 模型来响应该请求。默认情况下，您的服务器会请求这种[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)，但固定了区域的智能体除外。回退模型由 Anthropic 选择，其能力可能不如智能体自身的模型。
+使用 `anthropic` 时，当安全分类器拒绝某个请求时，可以由另一个 Claude 模型来响应该请求。默认情况下，您的服务器会请求这种[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)，但固定了区域的智能体除外。回退模型由 Anthropic 选择，其能力可能不如智能体自身的模型。
 
 没有任何事件会报告回退。如果最新回复是由回退模型编写的，检索会话时将显示该模型的 ID，而不是智能体自身模型的 ID。
 

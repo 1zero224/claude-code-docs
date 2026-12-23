@@ -14,8 +14,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -56,7 +58,7 @@ featureMetadata:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.",
@@ -71,7 +73,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -88,7 +90,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system="You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.",
@@ -106,7 +108,7 @@ featureMetadata:
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system:
@@ -126,7 +128,7 @@ featureMetadata:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       CacheControl = new CacheControlEphemeral(),
       System = "You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.",
@@ -144,7 +146,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.NewCacheControlEphemeralParam(),
   	System: []anthropic.TextBlockParam{
@@ -167,7 +169,7 @@ featureMetadata:
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .cacheControl(CacheControlEphemeral.builder().build())
           .system("You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.")
@@ -190,7 +192,7 @@ featureMetadata:
       messages: [
           ['role' => 'user', 'content' => "Analyze the major themes in 'Pride and Prejudice'."]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       cacheControl: CacheControlEphemeral::with(),
       system: 'You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.',
   );
@@ -201,7 +203,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: "You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.",
@@ -222,7 +224,7 @@ featureMetadata:
       provide insightful commentary on themes, characters, and writing style.";
   let question = MessageParam::user("Analyze the major themes in 'Pride and Prejudice'.");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .cache_control(CacheControl::ephemeral())
@@ -274,6 +276,7 @@ featureMetadata:
 | Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | $10 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok<sup>1</sup> | $50 / MTok |
 | Claude Fable 5 | $10 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok | $50 / MTok |
 | Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | $10 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok | $50 / MTok |
+| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |
 | Claude Opus 5.5 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |
 | Claude Opus 5 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
 | Claude Opus 4.8 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
@@ -282,6 +285,7 @@ featureMetadata:
 | Claude Opus 4.5 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
 | Claude Opus 4.1 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $15 / MTok | $18.75 / MTok | $30 / MTok | $1.50 / MTok | $75 / MTok |
 | Claude Opus 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $15 / MTok | $18.75 / MTok | $30 / MTok | $1.50 / MTok | $75 / MTok |
+| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |
 | Claude Sonnet 5.5 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |
 | Claude Sonnet 5 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.20 / MTok | $10 / MTok |
 | Claude Sonnet 4.6 | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
@@ -293,7 +297,7 @@ featureMetadata:
 
 *<sup>1 Cache hits and refreshes on Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1 are priced at 0.025x the base input price.</sup>*
 
-*<sup>2 Cache hits and refreshes on Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x the base input price.</sup>*
+*<sup>2 Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price.</sup>*
 
 *<sup>All other models use the standard 0.1x multiplier.</sup>*
 
@@ -326,7 +330,7 @@ featureMetadata:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are a helpful assistant that remembers our conversation.",
@@ -340,7 +344,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -359,7 +363,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system="You are a helpful assistant that remembers our conversation.",
@@ -379,7 +383,7 @@ featureMetadata:
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: "You are a helpful assistant that remembers our conversation.",
@@ -400,7 +404,7 @@ featureMetadata:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       CacheControl = new CacheControlEphemeral(),
       System = "You are a helpful assistant that remembers our conversation.",
@@ -423,7 +427,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.NewCacheControlEphemeralParam(),
   	System: []anthropic.TextBlockParam{
@@ -448,7 +452,7 @@ featureMetadata:
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .cacheControl(CacheControlEphemeral.builder().build())
           .system("You are a helpful assistant that remembers our conversation.")
@@ -475,7 +479,7 @@ featureMetadata:
           ['role' => 'assistant', 'content' => 'Nice to meet you, Alex! How can I help with your ML work today?'],
           ['role' => 'user', 'content' => 'What did I say I work on?'],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       cacheControl: CacheControlEphemeral::with(),
       system: 'You are a helpful assistant that remembers our conversation.',
   );
@@ -486,7 +490,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: "You are a helpful assistant that remembers our conversation.",
@@ -508,7 +512,7 @@ featureMetadata:
       MessageParam::user("What did I say I work on?"),
   ];
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages(messages)
       .cache_control(CacheControl::ephemeral())
@@ -547,7 +551,7 @@ featureMetadata:
 
 ```json
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "max_tokens": 1024,
   "cache_control": { "type": "ephemeral" },
   "system": [
@@ -651,7 +655,7 @@ featureMetadata:
 
 | 最小提示长度 | 模型 |
 | ----- | ----- |
-| 512 个令牌 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5<br />[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)<br />Claude Opus 5.5、Claude Opus 5<br />Claude Sonnet 5.5<br />Claude Haiku 5.5 |
+| 512 个令牌 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5<br />[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)<br />Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5<br />Claude Sonnet 5.6、Claude Sonnet 5.5<br />Claude Haiku 5.5 |
 | 1,024 个令牌 | Claude Opus 4.8、Claude Opus 4.1<br />Claude Sonnet 5、Claude Sonnet 4.6 |
 | 2,048 个令牌 | [Claude Mythos Preview](https://anthropic.com/glasswing)<br />Claude Opus 4.7 |
 | 4,096 个令牌 | Claude Opus 4.6、Claude Opus 4.5<br />Claude Haiku 4.5 |
@@ -712,10 +716,10 @@ Claude Opus 4.5 已在 Claude API 和其他 [Anthropic 运营的平台](https://
 | **速度设置** | ✓ | ✘ | ✘ | 在 [`speed: "fast"` 和标准速度](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)之间切换会使系统和消息缓存失效 |
 | **工具选择** | ✓ | ✓ | ✘ | 对 `tool_choice` 参数的更改只影响消息块 |
 | **图像** | ✓ | ✓ | ✘ | 在提示中任何位置添加/删除图像都会影响消息块 |
-| **思考参数** | 因模型而异 | 因模型而异 | ✘ | 思考配置（模式，以及扩展模式中的 `budget_tokens`）会被渲染到提示中，因此更改它总是会使消息块失效；在将该配置渲染在工具和系统之前的模型上，工具和系统缓存也会失效。请参阅[思考与提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-prompt-caching)。 |
-| **Effort 设置** | 因模型而异 | 因模型而异 | ✘ | 更改 [`output_config.effort`](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 值可能会使消息块失效，在某些模型上还可能使工具和系统缓存失效（请参阅[思考与提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-prompt-caching)）。将 effort 显式设置为模型的默认值等同于省略它，不会导致失效。在支持[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 的模型上，通过 `messages` 中的 `role: "system"` 消息传递的 effort 更改会使缓存前缀保持不变。 |
+| **思考参数** | 因模型而异 | 因模型而异 | ✘ | 思考配置（模式，以及扩展模式中的 `budget_tokens`）会被渲染到提示中，因此更改它总是会使消息块失效；在将该配置渲染在工具和系统之前的模型上，工具和系统缓存也会失效。请参阅[思考上下文与缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching#prompt-caching)。 |
+| **Effort 设置** | 因模型而异 | 因模型而异 | ✘ | 更改 [`output_config.effort`](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 值可能会使消息块失效，在某些模型上还可能使工具和系统缓存失效（请参阅[思考上下文与缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching#prompt-caching)）。将 effort 显式设置为模型的默认值等同于省略它，不会导致失效。在支持[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 的模型上，通过 `messages` 中的 `role: "system"` 消息传递的 effort 更改会使缓存前缀保持不变。 |
 | **向启用思考的请求传递非工具结果** | ✓ | ✓ | 因模型而异 | 在 Claude Opus 4.5 及更高版本的 Opus 模型、Claude Sonnet 4.6 及更高版本的 Sonnet 模型、Claude Haiku 5.5 以及所有 Claude Fable 和 Claude Mythos 模型上，思考块默认会被保留，因此缓存保持有效（✓）。在其他模型上，所有先前缓存的思考块都会从上下文中剥离，并且这些思考块之后的所有消息都会从缓存中移除（✘）。更多详情，请参阅[使用思考块进行缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#caching-with-thinking-blocks)。 |
-| **被丢弃的思考块** | ✓ | ✓ | ✘ | 当 API 丢弃在该请求中未被[保留](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-thinking)的思考块时，该请求中从该块位置开始的缓存前缀都会发生变化。接收模型可以读取且原样传回的块会使缓存保持完整。 |
+| **被丢弃的思考块** | ✓ | ✓ | ✘ | 当 API 丢弃在该请求中未被[保留](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)的思考块时，该请求中从该块位置开始的缓存前缀都会发生变化。接收模型可以读取且原样传回的块会使缓存保持完整。 |
 
 #### 更改指令或工具并保留缓存
 
@@ -805,7 +809,7 @@ User: [Text response, cache=True]
 
 在[保留先前思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#caching-with-thinking-blocks)上，先前的思考块默认会保留在上下文中，并仍是缓存前缀的一部分。在其他模型上，此时所有先前的思考块都会从上下文中移除。
 
-更多详细信息，请参阅[思考与提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-prompt-caching)。
+更多详细信息，请参阅[思考上下文与缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching#prompt-caching)。
 
 ### 缓存存储和共享
 
@@ -1015,7 +1019,7 @@ User: [Text response, cache=True]
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 0,
       "system": [
         {
@@ -1030,7 +1034,7 @@ User: [Text response, cache=True]
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 0
   system:
     - type: text
@@ -1050,7 +1054,7 @@ User: [Text response, cache=True]
 
   # 在用户到来之前触发此请求，以预热共享的系统提示缓存。
   prewarm = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=0,
       system=[
           {
@@ -1071,7 +1075,7 @@ User: [Text response, cache=True]
 
   // 在用户到来之前触发此请求，以预热共享的系统提示缓存。
   const prewarm = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 0,
     system: [
       {
@@ -1093,7 +1097,7 @@ User: [Text response, cache=True]
   var prewarm = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 0,
           System = new(
               [
@@ -1117,7 +1121,7 @@ User: [Text response, cache=True]
   client := anthropic.NewClient()
 
   prewarm, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 0,
   	System: []anthropic.TextBlockParam{
   		{
@@ -1142,7 +1146,7 @@ User: [Text response, cache=True]
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   Message prewarm = client.messages().create(MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(0)
       .systemOfTextBlockParams(List.of(TextBlockParam.builder()
           .text("You are an expert software engineer with deep knowledge of distributed systems...")
@@ -1160,7 +1164,7 @@ User: [Text response, cache=True]
   $client = new Client();
 
   $prewarm = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 0,
       system: [
           [
@@ -1181,7 +1185,7 @@ User: [Text response, cache=True]
   client = Anthropic::Client.new
 
   prewarm = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 0,
     system_: [
       {
@@ -1207,7 +1211,7 @@ User: [Text response, cache=True]
 
   // 在用户到来之前调用此请求，以预热共享的系统提示缓存。
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(0)
       .messages([MessageParam::user("warmup")])
       .system([system])
@@ -1229,7 +1233,7 @@ API 返回一个空的 `content` 数组：
   "type": "message",
   "role": "assistant",
   "content": [],
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "max_tokens",
   "stop_sequence": null,
   "usage": {
@@ -1272,7 +1276,7 @@ API 返回一个空的 `content` 数组：
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 0,
       "system": [
         {
@@ -1290,7 +1294,7 @@ API 返回一个空的 `content` 数组：
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "system": [
         {
@@ -1306,7 +1310,7 @@ API 返回一个空的 `content` 数组：
   ```bash CLI
   # 在应用启动时或按计划的时间间隔预热缓存。
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 0
   system:
     - type: text
@@ -1322,7 +1326,7 @@ API 返回一个空的 `content` 数组：
 
   # 之后，当用户提交消息时，系统提示前缀已被缓存。
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   system:
     - type: text
@@ -1352,7 +1356,7 @@ API 返回一个空的 `content` 数组：
   def prewarm_cache() -> None:
       """Call this at application startup or on a scheduled interval."""
       client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=0,
           system=SYSTEM_PROMPT,
           messages=[{"role": "user", "content": "warmup"}],
@@ -1362,7 +1366,7 @@ API 返回一个空的 `content` 数组：
   def respond(user_message: str) -> anthropic.types.Message:
       """The real user request; benefits from a warm cache."""
       return client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           system=SYSTEM_PROMPT,
           messages=[{"role": "user", "content": user_message}],
@@ -1393,7 +1397,7 @@ API 返回一个空的 `content` 数组：
   // 在应用启动时或按计划的时间间隔调用此函数。
   async function prewarmCache(): Promise<void> {
     await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 0,
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: "warmup" }]
@@ -1403,7 +1407,7 @@ API 返回一个空的 `content` 数组：
   // 真实的用户请求；可受益于已预热的缓存。
   async function respond(userMessage: string): Promise<Anthropic.Message> {
     return client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: userMessage }]
@@ -1436,7 +1440,7 @@ API 返回一个空的 `content` 数组：
       await client.Messages.Create(
           new()
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 0,
               System = new(systemPrompt),
               Messages = [new UserMessageParam { Content = "warmup" }],
@@ -1448,7 +1452,7 @@ API 返回一个空的 `content` 数组：
       await client.Messages.Create(
           new()
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               System = new(systemPrompt),
               Messages = [new UserMessageParam { Content = userMessage }],
@@ -1482,7 +1486,7 @@ API 返回一个空的 `content` 数组：
   // 在应用启动时或按计划的时间间隔调用此函数。
   func prewarmCache() error {
   	_, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 0,
   		System:    systemPrompt,
   		Messages: []anthropic.MessageParam{
@@ -1495,7 +1499,7 @@ API 返回一个空的 `content` 数组：
   // 真实的用户请求；可受益于已预热的缓存。
   func respond(userMessage string) (*anthropic.Message, error) {
   	return client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		System:    systemPrompt,
   		Messages: []anthropic.MessageParam{
@@ -1534,7 +1538,7 @@ API 返回一个空的 `content` 数组：
   // 在应用启动时或按计划的时间间隔调用此函数。
   void prewarmCache() {
       client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(0)
           .systemOfTextBlockParams(systemPrompt)
           .addUserMessage("warmup")
@@ -1544,7 +1548,7 @@ API 返回一个空的 `content` 数组：
   // 真实的用户请求；可受益于已预热的缓存。
   Message respond(String userMessage) {
       return client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .systemOfTextBlockParams(systemPrompt)
           .addUserMessage(userMessage)
@@ -1576,7 +1580,7 @@ API 返回一个空的 `content` 数组：
 
   // 在应用启动时或按计划间隔调用此函数。
   $prewarmCache = fn () => $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 0,
       system: $systemPrompt,
       messages: [['role' => 'user', 'content' => 'warmup']],
@@ -1584,7 +1588,7 @@ API 返回一个空的 `content` 数组：
 
   // 真实的用户请求；可受益于已预热的缓存。
   $respond = fn (string $userMessage) => $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       system: $systemPrompt,
       messages: [['role' => 'user', 'content' => $userMessage]],
@@ -1616,7 +1620,7 @@ API 返回一个空的 `content` 数组：
   # 在应用程序启动时或按计划的时间间隔调用此函数。
   def prewarm_cache(client)
     client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 0,
       system_: SYSTEM_PROMPT,
       messages: [{role: "user", content: "warmup"}]
@@ -1626,7 +1630,7 @@ API 返回一个空的 `content` 数组：
   # 真实的用户请求；可受益于已预热的缓存。
   def respond(client, user_message)
     client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       system_: SYSTEM_PROMPT,
       messages: [{role: "user", content: user_message}]
@@ -1654,7 +1658,7 @@ API 返回一个空的 `content` 数组：
   async fn prewarm_cache(client: &Client) -> anthropic::Result<()> {
       let warmup = MessageParam::user("warmup");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(0)
           .messages([warmup])
           .system([system_prompt()])
@@ -1667,7 +1671,7 @@ API 返回一个空的 `content` 数组：
   async fn respond(client: &Client, user_message: &str) -> anthropic::Result<Message> {
       let question = MessageParam::user(user_message);
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .system([system_prompt()])
@@ -1724,7 +1728,7 @@ API 返回一个空的 `content` 数组：
         -H "anthropic-version: 2026-10-21" \
         -H "content-type: application/json" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "system": [
             {
@@ -1748,7 +1752,7 @@ API 返回一个空的 `content` 数组：
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       system:
         - type: text
@@ -1769,7 +1773,7 @@ API 返回一个空的 `content` 数组：
       client = anthropic.Anthropic()
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           system=[
               {
@@ -1796,7 +1800,7 @@ API 返回一个空的 `content` 数组：
       const client = new Anthropic();
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         system: [
           {
@@ -1824,7 +1828,7 @@ API 返回一个空的 `content` 数组：
 
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           System = new MessageCreateParamsSystem(new List<TextBlockParam>
           {
@@ -1855,7 +1859,7 @@ API 返回一个空的 `content` 数组：
       client := anthropic.NewClient()
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	System: []anthropic.TextBlockParam{
       		{
@@ -1883,7 +1887,7 @@ API 返回一个空的 `content` 数组：
           AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
           MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .systemOfTextBlockParams(
                   List.of(
@@ -1917,7 +1921,7 @@ API 返回一个空的 `content` 数组：
                   'content' => 'What are the key terms and conditions in this agreement?'
               ]
           ],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           system: [
               [
                   'type' => 'text',
@@ -1938,7 +1942,7 @@ API 返回一个空的 `content` 数组：
       client = Anthropic::Client.new
 
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         system_: [
           {
@@ -1972,7 +1976,7 @@ API 返回一个空的 `content` 数组：
       ];
       let question = MessageParam::user("What are the key terms and conditions in this agreement?");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .system(system)
@@ -2002,7 +2006,7 @@ API 返回一个空的 `content` 数组：
 
     ```json
     {
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -2042,7 +2046,7 @@ API 返回一个空的 `content` 数组：
         -H "anthropic-version: 2026-10-21" \
         -H "content-type: application/json" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "system": [
             {
@@ -2085,7 +2089,7 @@ API 返回一个空的 `content` 数组：
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       system:
         - type: text
@@ -2121,7 +2125,7 @@ API 返回一个空的 `content` 数组：
       client = anthropic.Anthropic()
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           system=[
               {
@@ -2165,7 +2169,7 @@ API 返回一个空的 `content` 数组：
       const client = new Anthropic();
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         system: [
           {
@@ -2214,7 +2218,7 @@ API 返回一个空的 `content` 数组：
 
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           System = new MessageCreateParamsSystem(new List<TextBlockParam>
           {
@@ -2260,7 +2264,7 @@ API 返回一个空的 `content` 数组：
       client := anthropic.NewClient()
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	System: []anthropic.TextBlockParam{
       		{
@@ -2300,7 +2304,7 @@ API 返回一个空的 `content` 数组：
 
           // 创建消息参数
           MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .systemOfTextBlockParams(List.of(systemPrompt))
               // 第一条用户消息（不带缓存控制）
@@ -2361,7 +2365,7 @@ API 返回一个空的 `content` 数组：
                   ]
               ]
           ],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           system: [
               [
                   'type' => 'text',
@@ -2378,7 +2382,7 @@ API 返回一个空的 `content` 数组：
       client = Anthropic::Client.new
 
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         system_: [
           {
@@ -2439,7 +2443,7 @@ API 返回一个空的 `content` 数组：
           ]),
       ];
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages(messages)
           .system([system])
@@ -2472,7 +2476,7 @@ API 返回一个空的 `content` 数组：
         -H "anthropic-version: 2026-10-21" \
         -H "content-type: application/json" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "tools": [
             {
@@ -2568,7 +2572,7 @@ API 返回一个空的 `content` 数组：
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       tools:
         - name: search_documents
@@ -2658,7 +2662,7 @@ API 返回一个空的 `content` 数组：
       client = anthropic.Anthropic()
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           tools=[
               {
@@ -2771,7 +2775,7 @@ API 返回一个空的 `content` 数组：
       const client = new Anthropic();
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         tools: [
           {
@@ -2892,7 +2896,7 @@ API 返回一个空的 `content` 数组：
 
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools =
           [
@@ -3016,7 +3020,7 @@ API 返回一个空的 `content` 数组：
       	client := anthropic.NewClient()
 
       	response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Tools: []anthropic.ToolUnionParam{
       			{OfTool: &anthropic.ToolParam{
@@ -3129,7 +3133,7 @@ API 返回一个空的 `content` 数组：
               .build();
 
           MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               // 在最后一个工具上设置缓存控制的工具列表
               .addTool(
@@ -3290,7 +3294,7 @@ API 返回一个空的 `content` 数组：
                   ]
               ]
           ],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           system: [
               [
                   'type' => 'text',
@@ -3367,7 +3371,7 @@ API 返回一个空的 `content` 数组：
       client = Anthropic::Client.new
 
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         tools: [
           {
@@ -3567,7 +3571,7 @@ API 返回一个空的 `content` 数组：
           ];
 
           let params = MessageCreateParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages(messages)
               .tools(tools)
@@ -3703,7 +3707,7 @@ API 返回一个空的 `content` 数组：
 
     有关缓存失效的更多详细信息，请参阅[导致缓存失效的因素](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#what-invalidates-the-cache)。
 
-    有关思考的更多信息，包括其与工具使用和提示缓存的交互，请参阅[思考与提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-prompt-caching)。
+    有关思考的更多信息，包括其与工具使用和提示缓存的交互，请参阅[思考上下文与缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching#prompt-caching)。
   </Accordion>
 
   <Accordion title="如何启用提示缓存？">

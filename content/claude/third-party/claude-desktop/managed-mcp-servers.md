@@ -126,10 +126,35 @@ Have the server reject the TLS handshake or answer HTTP 403 when no certificate 
 
 In Claude Desktop 19.28495.1 or later, Claude can exchange files with your `http` servers that support it.
 
-* **Uploads**: set [`mcpFileUploadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfileuploadsenabled) to `true` to let Claude send files from the session's folders, and in a task also files that the user attached. Where Claude calls a tool without a prompt, the files go without one too.
-* **Downloads**: set [`mcpFileDownloadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfiledownloadsenabled) to `true` to save the files that these servers return, with no separate prompt
+* **Uploads**: set [`mcpFileUploadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfileuploadsenabled) to `true` to let Claude send files from the session's folders, and in a task also files that the user attached
+* **Downloads**: set [`mcpFileDownloadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfiledownloadsenabled) to `true` to let Claude save the files that these servers return
 
 Set these keys in your managed configuration, outside any server's entry. Each key covers all the `http` entries in `managedMcpServers`. Both keys are off by default, and neither works in Code sessions on an SSH host or in WSL.
+
+If a server keeps its files at an `https` address on another host, add that host by its full name to your [egress allowlist](https://claude.com/docs/third-party/claude-desktop/web-tools.md#set-the-egress-allowlist). Claude's shell commands and Web Fetch can then reach that host too.
+
+### Approvals and size limits for files
+
+In Claude Desktop 19.56994.0 or later, these rules apply to the files that Claude exchanges with a managed server:
+
+* **Approval**: Claude asks the user once before Claude sends the first file to a server, and once before Claude saves the first file from that server, even in **Auto mode** and bypass permissions mode. After the user approves, the tool's policy and the permission mode decide whether Claude asks before a call.
+* **Duration of an approval**: an approval lasts until the user disconnects the server, or you remove the server's entry or change its `url`. With [`mcpPersistentAlwaysAllowEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcppersistentalwaysallowenabled) set to `false`, an approval lasts only for the session.
+* **File size**: each file that Claude sends can be up to 499 MB, and each file that Claude saves can be up to 500 MB
+* **Refused hosts**: if Claude Desktop refuses a file's host, `main.log` in the [logs directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives) names that host
+
+Before that release, Claude asks no separate question about files. In those versions, the files of one call can total up to 100 MB to send and 25 MB to save.
+
+### Let a scheduled task exchange files
+
+In Claude Desktop 19.56994.0 or later, a scheduled task that runs on its own exchanges no files with a server until its user approves. Sending and saving each need their own approval. This includes existing tasks, so tell their users before you update.
+
+Find your value of [`mcpScheduledTaskApprovalLifetimeDays`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpscheduledtaskapprovallifetimedays) to see what the user does:
+
+* **Not set**: the user asks Claude, in a task or a local Code session, to exchange a file with that server, and approves. With `mcpPersistentAlwaysAllowEnabled` set to `false`, that approval ends with the session, so scheduled tasks exchange no files.
+* **`1` or more**: the user starts a run of the scheduled task and approves in that run. The approval covers only that scheduled task and lasts for that many days, even where `mcpPersistentAlwaysAllowEnabled` is `false`. Approvals from other sessions don't count.
+* **`0`**: no approval counts, so scheduled tasks exchange no files.
+
+A value of `1` or more also lets users save approvals in scheduled tasks [for other connector tools and for deleting files in a folder](https://claude.com/docs/third-party/claude-desktop/configuration.md#tool-approvals-on-scheduled-tasks).
 
 ## Background jobs in Code sessions
 
@@ -147,8 +172,8 @@ To show widgets, leave [`disableNonessentialServices`](https://claude.com/docs/t
 
 In a Code session on the device or in WSL, an MCP server that Claude Code connects itself can also return an MCP App. Claude Desktop shows that widget in a frame that the app serves itself, not on `*.claudemcpcontent.com`. The widget can't call tools. Requires Claude Desktop 19.9903.0 or later.
 
-* **Network access**: the widget can load only from public websites that it names and that [`coworkEgressAllowedHosts`](https://claude.com/docs/third-party/claude-desktop/web-tools#how-the-egress-allowlist-applies-in-code-sessions) allows, so a widget that needs any other host can stay blank.
-* **With `coworkEgressAllowedHosts` unset**: the widget loads from no website where [the unset key turns on the sandbox](https://claude.com/docs/third-party/claude-desktop/web-tools.md#unset-allowlist-in-code-sessions). On a device with only the local configuration file, the widget loads from every public website that it names.
+* **Network access**: the widget can load only from public websites that it names and that [`allowedEgressHosts`](https://claude.com/docs/third-party/claude-desktop/web-tools#how-the-egress-allowlist-applies-in-code-sessions) allows, so a widget that needs any other host can stay blank.
+* **With `allowedEgressHosts` unset**: the widget loads from no website where [the unset key turns on the sandbox](https://claude.com/docs/third-party/claude-desktop/web-tools.md#unset-allowlist-in-code-sessions). On a device with only the local configuration file, the widget loads from every public website that it names.
 * **With `disableNonessentialServices` set to `true`**: the conversation shows the plain tool result
 * **Availability**: Code sessions on an SSH host don't show these widgets. In an organization managed from the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md), Claude Desktop doesn't show them if the organization is [HIPAA-ready](https://support.claude.com/en/articles/13296973-hipaa-ready-enterprise-plans).
 

@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -43,7 +45,7 @@ featureMetadata:
 
 智能体读取的内容中隐藏的指令可能会操纵智能体。这被称为 “[prompt injection](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)”（提示注入）。Claude 本身对此具有抵御能力，但模型行为并不是一种安全控制措施。[保护您的 Managed Agents 部署](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment)中的设置可以在攻击尝试成功时限制其影响。
 
-Claude 在持续努力完成您交给它的任务时，也可能采取您未预料到的步骤。例如，它可能会使用它能访问到的工具或凭据来绕过障碍。同样的设置会限制此类步骤能够触及的范围，并且[离线审查者](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-monitoring#optionally-have-an-offline-reviewer-read-every-transcript)可以在事后标记它。
+Claude 在持续努力完成您交给它的任务时，也可能采取您未预料到的步骤。例如，它可能会使用它能访问到的工具或凭据来绕过障碍。同样的设置会限制此类步骤能够触及的范围，并且[离线审查器](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-monitoring#optionally-have-an-offline-reviewer-read-every-transcript)可以在事后标记它。
 
 | 可能出现的问题 | 示例 | 控制措施 |
 | ----- | ----- | ----- |

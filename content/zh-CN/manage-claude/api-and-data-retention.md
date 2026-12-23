@@ -17,7 +17,7 @@ Anthropic 现在为 Claude API 提供三种数据处理安排：[“legacy zero 
 不同的 API 和功能有不同的存储需求。如果某项功能不需要存储客户的提示或响应，它可能符合 ZDR 资格。如果某项功能必然需要存储，Anthropic 会在以下承诺下将保留范围设计得尽可能小：
 
 * 未经您的明确许可，保留的数据绝不会用于模型训练。
-* 只保留功能正常运行在技术上所必需的内容。默认情况下不保留对话内容（您的提示和 Claude 的输出）。例外情况是[受管控模型（Covered Models）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)，这些模型要求 30 天保留。
+* 只保留功能正常运行在技术上所必需的内容。默认情况下不保留对话内容（您的提示和 Claude 的输出）。例外情况是[受管控模型（Covered Models）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)，这些模型要求 30 天保留，除非您的组织有资格在零数据保留下使用它们。
 * 保留的数据会在尽可能短的 “time to live”（生存时间），即 TTL 内被清除，并且 Anthropic 致力于让客户控制数据的保留时长。保留的内容以及适用特定 TTL 时的保留时长，均记录在各功能的页面上。
 
 有几种保留模式不属于本页所述的 Legacy ZDR 和 HIPAA 安排。可通过 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 访问的数据遵循其自身的保留模式：
@@ -58,7 +58,7 @@ Compliance API 不会捕获已启用 ZDR 的本地会话。对于已启用 HIPAA
 * **Claude 消费者产品：** Claude Free、Pro、Max 和 Ultra 计划，包括这些计划的客户使用 Claude 的网页版、桌面版或移动应用或 Claude Code 的情况。
 * **Claude Teams 和 Claude Enterprise 产品界面：** 这些界面不符合 ZDR 资格。唯一的例外是 Claude Enterprise 上的 Claude Code，它有自己的 ZDR 方案，与本页所述的 Legacy ZDR 安排相互独立。该方案仅适用于 Claude Enterprise 上符合条件的账户，并需要 Anthropic 单独启用。请参阅 [Claude Code ZDR 文档](https://code.claude.com/docs/en/zero-data-retention)，该文档仅适用于 Claude Enterprise 组织。
 * **Claude for Excel：** 目前不符合 ZDR 资格。
-* **Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5 和 Claude Mythos 5：** 这些模型要求 30 天数据保留，除非获得 Anthropic 的明确授权，否则无法在 Legacy ZDR 下使用。请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+* **受管控模型：** 这些模型要求 30 天数据保留，除非您的组织有资格在零数据保留下使用它们。有关这些模型以及适用于每个模型的 Legacy ZDR 规则，请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
 * **第三方集成：** 由第三方网站、工具或其他集成处理的数据不在涵盖范围内，但其中一些可能提供类似方案。请查看每项服务的数据处理做法。
 * **被标记的内容和法律保全：** 请参阅[无论何种安排都适用的保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#retention-regardless-of-arrangement)。
 
@@ -79,7 +79,7 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 * **Claude API：** HIPAA 就绪适用于 Claude API（`api.anthropic.com`）上[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)中列出的符合资格的功能。
 * **Claude Platform on AWS：** HIPAA 就绪适用于 Claude Platform on AWS 所支持的[符合资格的功能](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)。有关要求和设置，请参阅 [Claude Platform on AWS 上的 HIPAA 就绪](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#hipaa-readiness)。
 * **Claude Models on Google Cloud (Anthropic managed)：** HIPAA 就绪适用于 Claude Models on Google Cloud (Anthropic managed) 所支持的[符合资格的功能](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)。有关要求和设置，请参阅 [Claude Models on Google Cloud (Anthropic managed) 上的 HIPAA 就绪](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#hipaa-readiness)。
-* **Microsoft Foundry 中的 Claude：** 当您满足 Microsoft Foundry 的 HIPAA 就绪要求时，[Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 在任一[托管选项](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)下均为符合资格的服务。有关这些要求、联系谁以及在何处查找涵盖的功能，请参阅 [Microsoft Foundry 中 Claude 的 HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#hipaa-readiness)。
+* **Microsoft Foundry 中的 Claude：** 当您满足 Microsoft Foundry 的 HIPAA 就绪要求时，[Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 为符合资格的服务。有关这些要求、联系谁以及在何处查找涵盖的功能，请参阅 [Microsoft Foundry 中 Claude 的 HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#hipaa-readiness)。
 
 ### HIPAA 就绪不涵盖的范围
 
@@ -107,27 +107,15 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 
 当使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)或带有 `strict: true` 的工具时，API 会将 JSON schema 编译为语法，这些语法与消息内容分开缓存。这些缓存的 schema 不会获得与提示和响应相同的 PHI 保护。**请勿在 JSON schema 定义中包含 PHI。** 此限制适用于 schema 属性名称、`enum` 值、`const` 值以及 `pattern` 正则表达式。患者特定信息应仅出现在消息内容中，在那里它受到 HIPAA 保护措施的保护。
 
-### HIPAA 错误处理
-
-您签署的 BAA 是确定哪些功能在涵盖范围内的官方依据。API 也会自动强制执行这些限制。当已启用 HIPAA 的组织发送包含不符合资格功能的请求时，API 会返回 `400` 错误，以防止意外使用不在您 BAA 涵盖范围内的功能：
-
-```json
-{
-  "type": "error",
-  "error": {
-    "type": "invalid_request_error",
-    "message": "The requested features are not available for HIPAA-regulated organizations without Zero Data Retention: code_execution."
-  }
-}
-```
-
-错误消息会列出在请求中检测到的不符合资格的功能；请将其移除后重试。“without Zero Data Retention”这一措辞是 API 自身的表述，不会改变解决方法。对于在[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)的"详细信息"列中注明不会被阻止的客户端工具，API 会接受相关请求，但这些工具仍不在 HIPAA 就绪范围内。
-
 ### HIPAA 就绪入门
 
 设置 HIPAA 就绪的 API 访问有两种方式。符合条件的组织可以使用 Anthropic 的标准 BAA 直接在 Claude Console 中启用；需要协商 BAA 的组织应与其客户团队合作。
 
 如果 Anthropic 有[该组织不处理 PHI 的记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#phi)，则该组织无法通过上述任一方式启用 HIPAA 就绪。当您的公司为获得该组织的 EFS 而作出该确认时，Anthropic 会添加此记录。
+
+<Warning>
+  HIPAA 就绪在组织级别强制执行。如果您同时需要 HIPAA 就绪的 API 访问和通用 API 访问，请为每种用途使用单独的组织。
+</Warning>
 
 #### 在 Console 中启用（标准 BAA）
 
@@ -149,7 +137,7 @@ Claude API 为处理 “protected health information”（受保护的健康信�
   </Step>
 
   <Step title="等待 HIPAA 就绪生效">
-    在您接受协议后，HIPAA 就绪控制措施最多可能需要一小时才能生效。API 会自动强制执行功能限制，对使用不符合资格功能的请求返回错误。有关该错误和客户端工具例外情况，请参阅 [HIPAA 错误处理](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-error-handling)。
+    在您接受协议后，HIPAA 就绪控制措施最多可能需要一小时才能生效。
   </Step>
 </Steps>
 
@@ -167,15 +155,53 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 
 #### 使用符合资格的功能进行构建
 
-无论您使用哪种方式，都请在[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)中确认哪些功能受支持，并查看 [PHI 处理指南](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#phi-handling-guidelines)，了解哪些功能限制了 PHI 可出现的位置。有关详细的配置和合规要求，请参阅 [HIPAA 实施指南](https://trust.anthropic.com/resources)。
+您签署的 BAA 是确定哪些功能在涵盖范围内的官方依据。无论您使用哪种方式，在通过某项功能发送 PHI 之前，都请查看您的 BAA 以及以下来源：
 
-<Warning>
-  HIPAA 就绪在组织级别强制执行。如果您同时需要 HIPAA 就绪的 API 访问和通用 API 访问，请为每种用途使用单独的组织。
-</Warning>
+* [HIPAA 实施指南](https://trust.anthropic.com/resources)，其中说明了哪些功能在涵盖范围内，并给出了详细的配置和合规要求
+* [功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)，其中说明了表中每项功能是否符合 HIPAA 就绪资格
+
+此外，请查看 [PHI 处理指南](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#phi-handling-guidelines)，了解哪些功能限制了 PHI 可出现的位置。
+
+### HIPAA 错误处理
+
+对于已启用 HIPAA 的组织，如果返回 `400` 错误且消息类似以下内容，则表示请求中包含不符合 HIPAA 就绪资格的功能：
+
+```json wrap
+{
+  "type": "error",
+  "error": {
+    "type": "invalid_request_error",
+    "message": "The requested features are not available for HIPAA-configured organizations: code_execution."
+  }
+}
+```
+
+该消息会列出 API 拒绝的功能。请将其从请求中移除后重试。如果某个不需要 HIPAA 就绪的工作负载需要这些功能，请为该工作负载使用单独的组织。
+
+请求成功并不能证明其在涵盖范围内，因此请勿依赖此错误来发现不在涵盖范围内的功能。要在发送 PHI 之前检查您的 BAA 涵盖哪些内容，请参阅[使用符合资格的功能进行构建](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#build-with-eligible-features)。
 
 ## 特定模型的数据保留要求
 
-Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5 和 Claude Mythos 5 被指定为受管控模型（Covered Models）。请参阅[受管控模型支持文章](https://support.claude.com/en/articles/15425695)。这些模型要求 30 天数据保留。因此，除非获得 Anthropic 的明确授权，否则这些模型均无法使用 Legacy ZDR。借助 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)，符合条件的组织可以在 Enterprise Frontier Safeguards ZDR 下使用这些模型。在 Claude API 上，如果组织的数据保留配置不满足此要求，则其向 Claude Fable 5 发出的请求会返回 `400 invalid_request_error`：
+受管控模型要求 30 天数据保留，除非您的组织有资格在零数据保留下使用它们。请参阅[受管控模型支持文章](https://support.claude.com/en/articles/15425695)。以下模型被指定为受管控模型：
+
+* Claude Fable 5.2、Claude Fable 5.1 和 Claude Fable 5
+* Claude Mythos 5.2、Claude Mythos 5.1 和 Claude Mythos 5
+* Claude Opus 5.6
+
+您可以通过以下方式使用受管控模型：
+
+* **使用 30 天保留：** 如果您的组织拥有 Legacy ZDR 安排，请[为工作区启用保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace)。
+
+* **在 EFS ZDR 下：** 如果您的组织符合条件，请设置 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)。请勿将受保护的健康信息（PHI）发送到使用 EFS 的工作区。
+
+* **在 Legacy ZDR 下：** 规则取决于模型：
+
+  * 所列的 Claude Fable 和 Claude Mythos 模型不可用，除非获得 Anthropic 的明确授权。
+  * 对于 Claude Opus 5.6，请[检查您的组织是否符合条件](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#legacy-zdr-eligibility)。
+
+采用标准数据保留的 Claude API 组织已满足 30 天要求。
+
+在 Claude API 上，如果您的数据保留配置不满足某个受管控模型的要求，则向该模型发出的请求会返回 400 `invalid_request_error`：
 
 ```json
 {
@@ -186,6 +212,8 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
   }
 }
 ```
+
+对于 Claude Mythos 模型，错误则为 404 `not_found_error`。404 也可能表示您无权访问该模型，因此请在开启保留之前让您的客户团队确认您的访问权限。
 
 30 天数据保留要求适用于提供受管控模型的所有平台。在 Claude API（包括 Claude Platform on AWS）上，由 Anthropic 处理保留的数据。在 Amazon Bedrock 和 Google Cloud’s Agent Platform 上，保留的数据会留在您的云提供商环境中；有关启用步骤，请查看各平台的文档。
 
@@ -225,19 +253,32 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
 
 如果 Claude Console 显示默认工作区的保留由组织级别管理，请使用其他工作区。
 
+### 在 Legacy ZDR 下使用 Claude Opus 5.6
+
+并非每个拥有 Legacy ZDR 安排的组织都有资格在该安排下使用 Claude Opus 5.6。本节不适用于[使用 EFS 的请求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)。
+
+请按照第一个符合您情况的场景操作：
+
+* **您运营向自己的客户提供 Claude 的平台：** 请让您的客户团队确认您的资格。您还必须接受平台零数据保留（Platform Zero Data Retention）条款，除非您之前签署的条款已涵盖该模型。请参阅[检查哪些终端客户符合条件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility)。如果您的客户团队确认您只有 [non-promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)，则对于这些服务，您无需接受平台零数据保留条款。
+* **您通过云提供商使用 Claude：** 请询问您的客户团队，您是否可以在该平台上以零数据保留方式使用该模型。除非 Anthropic 已确认您符合条件，否则请以 30 天保留方式使用该模型。在 Amazon Bedrock 上，[AWS 也可以确认您的资格](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#data-retention)。如果您的 Anthropic 客户团队确认您符合条件，则对于您自己的内部用途或 [non-promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)，您无需与 Anthropic 签署额外条款。对于 promptable 服务，您必须先接受平台零数据保留条款，除非您已签署的条款已涵盖该模型。
+* **您有 Anthropic 客户团队：** 请让他们确认您的资格。一旦他们确认您符合条件，您就可以在 Legacy ZDR 下将该模型用于您自己的内部用途以及 [non-promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)。这些用途无需签署额外条款。对于 promptable 服务，您必须先接受平台零数据保留条款，除非您已签署的条款已涵盖该模型。
+* **您没有客户团队：** 除非您已符合 Enterprise Frontier Safeguards 的条件，否则请[在 Verification Portal 中申请](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply)。并非每位申请者都会获得批准。如果您需要申请，则只有在 Anthropic 批准您的申请后，您现有的安排才会涵盖该模型。
+
+您的资格可能不会扩展到您在 Cyber Verification Program 下发出的请求。请参阅[该计划针对 Legacy ZDR 的规则](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#legacy-zdr)。
+
 ## 功能资格
 
 下表列出了哪些 Claude API 功能符合 Legacy ZDR、[Enterprise Frontier Safeguards ZDR（EFS ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 和 HIPAA 就绪安排的资格。这些表格按照[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)的方式对功能进行划分。
 
 每个资格列使用三种值：
 
-* **是：** 该功能在该安排下完全符合资格。对于 Legacy ZDR，"是"还假定您使用的模型不要求 30 天数据保留；无论功能资格如何，[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)都无法在 Legacy ZDR 下使用，除非获得 Anthropic 的明确授权，或在使用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 的工作区中使用。
+* **是：** 该功能在该安排下完全符合资格。对于 Legacy ZDR，"是"仅在您的组织有资格在 Legacy ZDR 下使用某个[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)时才适用于该模型。
 
 * **是（有条件）：** 您的提示和 Claude 的输出不会被存储，但会短暂保留一个有限的技术工件（在"详细信息"列中注明），以使该功能正常运行。有关约束这些功能的承诺，请参阅 [Anthropic 如何处理数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#how-anthropic-approaches-data-retention)。
 
-* **否：** 该功能不符合资格。除非"详细信息"列另有说明，否则适用以下规则：
+* **否：** 该功能不符合资格。如果您的组织已启用 HIPAA 就绪，请勿通过在 HIPAA 中标记为"否"的功能发送 PHI。除非"详细信息"列另有说明，否则适用以下规则：
 
-  * 在 HIPAA 就绪下，API 会阻止包含该功能的请求并返回 `400` 错误。
+  * 在 HIPAA 就绪下，请勿依赖 API 来阻止该功能。如果请求返回 `400` 错误，请参阅 [HIPAA 错误处理](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-error-handling)。
   * 在 Legacy ZDR 和 EFS ZDR 下，请勿依赖 API 来阻止该功能。该功能处理的任何数据都不在您的安排范围内，并适用该功能自身文档中载明的保留政策。
 
 对于 EFS ZDR，这些表格仅涵盖 `api.anthropic.com`。在 EFS ZDR 下，"不会被存储"是指不会由 Anthropic 存储：[Sealed Safety Data](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage#what-is-stored)（密封安全数据）会发送到您自己的存储中。EFS ZDR 在您的设置生效后适用。请参阅[更改需要多长时间](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#how-long-changes-take)。
@@ -269,8 +310,9 @@ ZDR 资格并不等同于您 BAA 的涵盖范围。例如，Web fetch 工具在 
 | ↳ [缓存诊断](https://platform.claude.com/docs/zh-CN/build-with-claude/cache-diagnostics) | `/v1/messages` 使用 `diagnostics` | 是（有条件） | 否 | 您的提示和 Claude 的输出不会被存储。由加密哈希和令牌数估算值组成的指纹会被短暂保留，以便与下一个请求进行比较。 [了解更多](https://platform.claude.com/docs/zh-CN/build-with-claude/cache-diagnostics#data-retention) |
 | [搜索结果](https://platform.claude.com/docs/zh-CN/build-with-claude/search-results) | `/v1/messages` 使用 `search_results` 源 | 是 | 是 |  |
 | [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs) | `/v1/messages` | 是（有条件） | 是 | 您的提示和 Claude 的输出不会被存储。仅缓存 JSON schema，自上次使用起最长保留 24 小时。这也涵盖严格工具使用（工具上的 `strict: true`），它使用相同的语法管道。 [了解更多](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#data-retention) 在 EFS ZDR 下，客户管理的密钥会关闭 Claude Fable 和 Claude Mythos 模型的结构化输出。 [了解更多](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-platform#turned-off-or-changed) JSON schema 定义中不得包含 PHI；请参阅 PHI 处理指南。 [了解更多](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#phi-handling-guidelines) |
-| [思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking) | `/v1/messages` 使用 `thinking` | 是 | 是 |  |
+| [思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking) | `/v1/messages` 使用 `thinking` | 是 | 是 | 思考标题不具备 HIPAA 资格。来自已启用 HIPAA 的组织且发送 `thinking-display-titles-2026-12-01` beta 标头的请求会返回 400 错误。 |
 | ↳ [自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive) | `/v1/messages` | 是 | 是 |  |
+| ↳ [思考标题](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/titles) | `/v1/messages` 使用 `display: "titles"` | 是 | 否 | 来自已启用 HIPAA 的组织且发送该 beta 标头的请求会返回 400 错误。 |
 | [阈值压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold) | `/v1/messages` 使用 `context_management` | 是 | 否 | 服务器端压缩结果通过 API 响应以无状态方式返回和往返传递。 |
 | [令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting) | `/v1/messages/count_tokens` | 是 | 是 | 在发送请求之前计算令牌数。 |
 | [工具搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-search-tool) | `/v1/messages` 使用 `tool_search` 工具 | 是 | 否 | 由 Anthropic 运行的服务器端工具；每次调用时在内存中搜索请求中的工具定义，响应后不存储任何内容。 |
@@ -339,11 +381,11 @@ ZDR 资格并不等同于您 BAA 的涵盖范围。例如，Web fetch 工具在 
   </Accordion>
 
   <Accordion title="如果我在 HIPAA 下使用不符合资格的功能会怎样？">
-    API 会返回类型为 `invalid_request_error` 的 `400` 错误，但在[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)的"详细信息"列中注明不会被阻止的客户端工具除外（这些工具会被接受，但仍不在 HIPAA 就绪范围内）。错误消息会指出哪些功能不可用。请从请求中移除这些功能后重试。请参阅 [HIPAA 错误处理](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-error-handling)。
+    即使请求成功，该功能仍不在 HIPAA 就绪范围内，因此请勿通过它发送 PHI。如果请求返回 `400` 错误，请参阅 [HIPAA 错误处理](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-error-handling)。
   </Accordion>
 
   <Accordion title="我可以将同一个组织同时用于 HIPAA 和非 HIPAA 工作负载吗？">
-    不可以。HIPAA 就绪在组织级别强制执行，并会自动阻止不符合资格的功能（表格"详细信息"列中注明的客户端工具是例外：它们不会被阻止，但仍不在 HIPAA 就绪范围内）。请为不需要 HIPAA 就绪的工作负载使用单独的组织。
+    不可以。HIPAA 就绪在组织级别强制执行，因此您的非 HIPAA 工作负载可能会收到 [HIPAA 错误处理](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-error-handling)中所述的 `400` 错误。请为不需要 HIPAA 就绪的工作负载使用单独的组织。
   </Accordion>
 
   <Accordion title="如何申请 HIPAA 就绪的 API 访问？">

@@ -139,7 +139,11 @@ Create Skill
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
+
+  - `:"resumption-2026-10-08"`
 
 - `workspace_id: optional String` (header parameter)
 
@@ -269,4 +273,40 @@ puts(beta_skill)
   "type": "skill",
   "updated_at": "2024-10-30T23:58:27.427722Z"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_skill = anthropic.beta.skills.create(files: [StringIO.new("Example data")])
+
+puts(beta_skill)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_skill = anthropic.beta.skills.create(files: [StringIO.new("Example data")])
+
+puts(beta_skill)
+```
+
+## Example (Microsoft Foundry)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::FoundryClient.new
+
+beta_skill = anthropic.beta.skills.create(files: [StringIO.new("Example data")])
+
+puts(beta_skill)
 ```

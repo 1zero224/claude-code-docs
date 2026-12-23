@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -78,7 +80,7 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [
         {
@@ -97,7 +99,7 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 4096 \
     --message '{
       role: user,
@@ -111,7 +113,7 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[
           {
@@ -129,7 +131,7 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       {
@@ -149,7 +151,7 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
 
   var message = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [new UserMessageParam { Content = "Use the code execution tool to calculate the mean and standard deviation of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]" }],
       Tools = [new CodeExecutionTool20250825()]
@@ -162,7 +164,7 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Use the code execution tool to calculate the mean and standard deviation of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]")),
@@ -181,7 +183,7 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(4096L)
       .addUserMessage("Use the code execution tool to calculate the mean and standard deviation of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]")
       .addTool(CodeExecutionTool20250825.builder().build())
@@ -202,7 +204,7 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
               'content' => 'Use the code execution tool to calculate the mean and standard deviation of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]',
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [new CodeExecutionTool20250825()],
   );
 
@@ -213,7 +215,7 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       {
@@ -234,7 +236,7 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]";
   let question = MessageParam::user(prompt);
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(4096)
       .messages([question])
       .add_tool(CodeExecutionTool20250825::new())
@@ -321,7 +323,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [{
         "role": "user",
@@ -343,7 +345,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
   # 然后将该文件用于代码执行：FILE_ID 是上传响应中返回的 ID
   ant messages create <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   messages:
     - role: user
@@ -366,7 +368,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
   # 在代码执行中使用 file_id
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[
           {
@@ -395,7 +397,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
   // 将 file_id 用于代码执行
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       {
@@ -429,7 +431,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
   // 将 file_id 用于代码执行
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [
           new UserMessageParam
@@ -467,7 +469,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
   // 将 file_id 用于代码执行
   response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -499,7 +501,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
   // 将 file_id 用于代码执行
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addUserMessageOfContentBlockParams(List.of(
               ContentBlockParam.ofText(TextBlockParam.builder()
@@ -526,7 +528,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
   // 将 file_id 与代码执行配合使用
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 4096,
       messages: [
           [
@@ -553,7 +555,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
   # 在代码执行中使用 file_id
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       {
@@ -585,7 +587,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
       ContentBlockParam::container_upload(file.id),
   ]);
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(4096)
       .messages([question])
       .add_tool(CodeExecutionTool20250825::new())
@@ -613,7 +615,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
   # 请求执行会创建文件的代码
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[
           {
@@ -652,7 +654,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
   // 请求执行会创建文件的代码
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       {
@@ -691,7 +693,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [new UserMessageParam { Content = "Create a matplotlib visualization and save it as output.png" }],
       Tools = [new CodeExecutionTool20250825()]
@@ -730,7 +732,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
   	ctx := context.Background()
 
   	response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 4096,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Create a matplotlib visualization and save it as output.png")),
@@ -794,7 +796,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addUserMessage("Create a matplotlib visualization and save it as output.png")
           .addTool(CodeExecutionTool20250825.builder().build())
@@ -846,7 +848,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
               'content' => 'Create a matplotlib visualization and save it as output.png',
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [new CodeExecutionTool20250825()],
   );
 
@@ -887,7 +889,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       {
@@ -939,7 +941,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
   let question =
       MessageParam::user("Create a matplotlib visualization and save it as output.png");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(4096)
       .messages([question])
       .add_tool(CodeExecutionTool20250825::new())
@@ -1226,7 +1228,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [{
         "role": "user",
@@ -1246,7 +1248,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
     -H "content-type: application/json" \
     -d '{
       "container": "'"$CONTAINER_ID"'",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [{
         "role": "user",
@@ -1262,7 +1264,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
   ```bash CLI
   # 第一个请求：创建一个包含随机数的文件
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 4096 \
     --message '{role: user, content: Write a file with a random number and save it to "/tmp/number.txt"}' \
     --tool '{type: code_execution_20250825, name: code_execution}'
@@ -1271,7 +1273,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
   # CONTAINER_ID 是第一个响应中的 container.id
   ant messages create \
     --container "$CONTAINER_ID" \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 4096 \
     --message '{role: user, content: Read the number from "/tmp/number.txt" and calculate its square}' \
     --tool '{type: code_execution_20250825, name: code_execution}'
@@ -1282,7 +1284,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
 
   # 第一个请求：在新容器中创建一个包含随机数的文件
   response1 = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[
           {
@@ -1296,7 +1298,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
   # 第二个请求：传回容器 ID，让 Claude 复用同一个容器
   response2 = client.messages.create(
       container=response1.container.id,
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[
           {
@@ -1315,7 +1317,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
 
   // 第一个请求：Claude 在一个新的代码执行容器中创建文件
   const response1 = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       {
@@ -1334,7 +1336,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
   // 第二个请求：传回容器 ID，以便复用同一个容器
   const response2 = await client.messages.create({
     container: response1.container.id,
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       { role: "user", content: "Read the number from /tmp/number.txt and calculate its square" }
@@ -1351,7 +1353,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
   // 第一个请求：Claude 在一个全新的代码执行容器中创建文件
   var response1 = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [new UserMessageParam { Content = "Write a file with a random number and save it to '/tmp/number.txt'" }],
       Tools = [new CodeExecutionTool20250825()]
@@ -1361,7 +1363,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
   var response2 = await client.Messages.Create(new()
   {
       Container = response1.Container!.ID,
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [new UserMessageParam { Content = "Read the number from '/tmp/number.txt' and calculate its square" }],
       Tools = [new CodeExecutionTool20250825()]
@@ -1380,7 +1382,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
 
   // 第一个请求：在新容器中创建一个包含随机数的文件
   response1, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Write a file with a random number and save it to '/tmp/number.txt'")),
@@ -1396,7 +1398,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfString: anthropic.String(response1.Container.ID),
   	},
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Read the number from '/tmp/number.txt' and calculate its square")),
@@ -1415,7 +1417,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
 
   // 第一个请求：在新容器中创建一个包含随机数的文件
   MessageCreateParams params1 = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(4096L)
       .addUserMessage("Write a file with a random number and save it to '/tmp/number.txt'")
       .addTool(CodeExecutionTool20250825.builder().build())
@@ -1426,7 +1428,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
   // 第二个请求：传回容器 ID，以便复用同一个容器
   MessageCreateParams params2 = MessageCreateParams.builder()
       .container(response1.container().orElseThrow().id())
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(4096L)
       .addUserMessage("Read the number from '/tmp/number.txt' and calculate its square")
       .addTool(CodeExecutionTool20250825.builder().build())
@@ -1448,7 +1450,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
               'content' => "Write a file with a random number and save it to '/tmp/number.txt'",
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [new CodeExecutionTool20250825()],
   );
 
@@ -1462,7 +1464,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
               'content' => "Read the number from '/tmp/number.txt' and calculate its square",
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [new CodeExecutionTool20250825()],
   );
 
@@ -1474,7 +1476,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
 
   # 第一个请求：Claude 在新的代码执行容器中创建文件
   response1 = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       {
@@ -1488,7 +1490,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
   # 第二个请求：传回容器 ID，以便 Claude 复用同一容器
   response2 = client.messages.create(
     container: response1.container.id,
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       {
@@ -1511,7 +1513,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
       let question =
           MessageParam::user("Write a file with a random number and save it to '/tmp/number.txt'");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(4096)
           .messages([question])
           .add_tool(CodeExecutionTool20250825::new())
@@ -1525,7 +1527,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
       let question =
           MessageParam::user("Read the number from '/tmp/number.txt' and calculate its square");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(4096)
           .messages([question])
           .container(container.id)

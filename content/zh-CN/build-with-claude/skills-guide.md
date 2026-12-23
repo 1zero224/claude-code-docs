@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -106,7 +108,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "container": {
         "skills": [
@@ -130,7 +132,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   container:
     skills:
@@ -150,7 +152,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "skills": [{"type": "anthropic", "skill_id": "pptx", "version": "latest"}]
@@ -166,7 +168,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [
@@ -197,7 +199,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = new ContainerParams
       {
@@ -223,7 +225,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -258,7 +260,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .container(ContainerParams.builder()
               .addSkill(SkillParams.builder()
@@ -284,7 +286,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
       messages: [
           ['role' => 'user', 'content' => 'Create a presentation about renewable energy']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       container: [
           'skills' => [
               [
@@ -306,7 +308,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     container: {
       skills: [
@@ -332,7 +334,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   let skill = SkillParams::anthropic("pptx").version("latest");
   let question = MessageParam::user("Create a presentation about renewable energy");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
       .container(ContainerParams::new().add_skill(skill))
       .add_tool(CodeExecutionTool20250825::new());
   let response = client.messages().create(params).await?;
@@ -368,7 +370,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   # 步骤 1：使用 Skill 创建文件
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "skills": [{"type": "anthropic", "skill_id": "xlsx", "version": "latest"}]
@@ -413,7 +415,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   // 步骤 1：使用 Skill 创建文件
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [{ type: "anthropic", skill_id: "xlsx", version: "latest" }]
@@ -456,7 +458,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   // 步骤 1：使用 Skill 创建文件
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = new ContainerParams
       {
@@ -508,7 +510,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   	// 步骤 1：使用 Skill 创建文件
   	response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 4096,
   		Container: anthropic.MessageCreateParamsContainerUnion{
   			OfContainers: &anthropic.ContainerParams{
@@ -590,7 +592,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
       // 步骤 1：使用 Skill 创建文件
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .container(ContainerParams.builder()
               .addSkill(SkillParams.builder()
@@ -642,7 +644,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
       messages: [
           ['role' => 'user', 'content' => 'Create an Excel file with a simple budget spreadsheet']
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       container: [
           'skills' => [
               ['type' => 'anthropic', 'skillID' => 'xlsx', 'version' => 'latest']
@@ -686,7 +688,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   # 步骤 1：使用 Skill 创建文件
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [{ type: "anthropic", skill_id: "xlsx", version: "latest" }]
@@ -734,7 +736,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   // 步骤 1：使用 Skill 创建文件
   let skill = SkillParams::anthropic("xlsx").version("latest");
   let question = MessageParam::user("Create an Excel file with a simple budget spreadsheet");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
       .container(ContainerParams::new().add_skill(skill))
       .add_tool(CodeExecutionTool20250825::new());
   let response = client.messages().create(params).await?;
@@ -972,7 +974,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   # 首次请求创建容器
   response1 = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "skills": [{"type": "anthropic", "skill_id": "xlsx", "version": "latest"}]
@@ -997,7 +999,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   ]
 
   response2 = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "id": response1.container.id,  # Reuse container
@@ -1013,7 +1015,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   // 首次请求创建容器
   const response1 = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [{ type: "anthropic", skill_id: "xlsx", version: "latest" }]
@@ -1037,7 +1039,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   ];
 
   const response2 = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       id: response1.container!.id, // Reuse container
@@ -1054,7 +1056,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   // 使用 Skill 的首次请求
   var parameters1 = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = new ContainerParams
       {
@@ -1083,7 +1085,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   var parameters2 = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = new ContainerParams
       {
@@ -1115,7 +1117,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   client := anthropic.NewClient()
 
   response1, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -1149,7 +1151,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   assistantText := strings.Join(textParts, "\n")
 
   response2, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -1189,7 +1191,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params1 = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .container(ContainerParams.builder()
               .addSkill(SkillParams.builder()
@@ -1205,7 +1207,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
       Message response1 = client.messages().create(params1);
 
       MessageCreateParams params2 = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .container(ContainerParams.builder()
               .id(response1.container().get().id())
@@ -1238,7 +1240,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
       messages: [
           ['role' => 'user', 'content' => 'Create a sample sales dataset and analyze it']
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       container: [
           'skills' => [
               ['type' => 'anthropic', 'skillID' => 'xlsx', 'version' => 'latest']
@@ -1262,7 +1264,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   $response2 = $client->messages->create(
       maxTokens: 4096,
       messages: $messages,
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       container: [
           'id' => $response1->container->id,
           'skills' => [
@@ -1281,7 +1283,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   client = Anthropic::Client.new
 
   response1 = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [{ type: "anthropic", skill_id: "xlsx", version: "latest" }]
@@ -1305,7 +1307,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   ]
 
   response2 = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       id: response1.container.id,
@@ -1331,7 +1333,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
       let skill = SkillParams::anthropic("xlsx").version("latest");
       let container = ContainerParams::new().add_skill(skill);
       let question = MessageParam::user("Create a sample sales dataset and analyze it");
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
           .container(container.clone())
           .add_tool(CodeExecutionTool20250825::new());
       let response1 = client.messages().create(&params).await?;
@@ -1376,7 +1378,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   max_retries = 10
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "skills": [
@@ -1398,7 +1400,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
 
       messages.append({"role": "assistant", "content": response.content})
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=4096,
           container={
               "id": response.container.id,
@@ -1423,7 +1425,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   const maxRetries = 10;
 
   let response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [{ type: "custom", skill_id: "skill_01AbCdEfGhIjKlMnOpQrStUv", version: "latest" }]
@@ -1443,7 +1445,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
       content: response.content as Anthropic.ContentBlockParam[]
     });
     response = await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 4096,
       container: {
         id: response.container!.id,
@@ -1475,7 +1477,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   {
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 4096,
           Container = containerId is null
               ? new ContainerParams
@@ -1532,7 +1534,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   maxRetries := 10
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -1562,7 +1564,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   	messages = append(messages, response.ToParam())
 
   	response, err = client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 4096,
   		Container: anthropic.MessageCreateParamsContainerUnion{
   			OfContainers: &anthropic.ContainerParams{
@@ -1604,7 +1606,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
 
       Message response = client.messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(4096L)
               .container(ContainerParams.builder()
                   .addSkill(SkillParams.builder()
@@ -1627,7 +1629,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
 
           response = client.messages().create(
               MessageCreateParams.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
+                  .model(Model.CLAUDE_OPUS_5_6)
                   .maxTokens(4096L)
                   .container(ContainerParams.builder()
                       .id(response.container().get().id())
@@ -1655,7 +1657,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   $response = $client->messages->create(
       maxTokens: 4096,
       messages: $messages,
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       container: [
           'skills' => [
               [
@@ -1678,7 +1680,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
       $response = $client->messages->create(
           maxTokens: 4096,
           messages: $messages,
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           container: [
               'id' => $response->container->id,
               'skills' => [
@@ -1703,7 +1705,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   max_retries = 10
 
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [
@@ -1724,7 +1726,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
     messages << { role: "assistant", content: response.content }
 
     response = client.messages.create(
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 4096,
       container: {
         id: response.container.id,
@@ -1754,7 +1756,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   let skill = SkillParams::custom("skill_01AbCdEfGhIjKlMnOpQrStUv").version("latest");
   let container = ContainerParams::new().add_skill(skill);
   let question = MessageParam::user("Generate and process a large sample dataset");
-  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
       .container(container.clone())
       .add_tool(CodeExecutionTool20250825::new());
   let mut response = client.messages().create(&params).await?;
@@ -1785,7 +1787,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "container": {
         "skills": [
@@ -1819,7 +1821,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   container:
     skills:
@@ -1845,7 +1847,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "skills": [
@@ -1869,7 +1871,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [
@@ -1910,7 +1912,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = new ContainerParams
       {
@@ -1948,7 +1950,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -1993,7 +1995,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .container(ContainerParams.builder()
               .skills(List.of(
@@ -2031,7 +2033,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
       messages: [
           ['role' => 'user', 'content' => 'Analyze sales data and create a presentation']
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       container: [
           'skills' => [
               [
@@ -2063,7 +2065,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [
@@ -2103,7 +2105,7 @@ Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause
       SkillParams::custom("skill_01AbCdEfGhIjKlMnOpQrStUv").version("latest"),
   ]);
   let question = MessageParam::user("Analyze sales data and create a presentation");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
       .container(container)
       .add_tool(CodeExecutionTool20250825::new());
   let response = client.messages().create(params).await?;
@@ -2828,7 +2830,7 @@ Skills 支持版本管理，以便安全地管理更新：
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "container": {
         "skills": [{
@@ -2847,7 +2849,7 @@ Skills 支持版本管理，以便安全地管理更新：
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "container": {
         "skills": [{
@@ -2869,7 +2871,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   # 使用特定版本：即创建响应中返回的 ID
   ant messages create <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   container:
     skills:
@@ -2886,7 +2888,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   # 使用最新版本
   ant messages create <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   container:
     skills:
@@ -2916,7 +2918,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   # 使用特定版本
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "skills": [
@@ -2933,7 +2935,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   # 使用最新版本
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "skills": [
@@ -2961,7 +2963,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   // 使用特定版本
   const specificVersionResponse = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [
@@ -2978,7 +2980,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   // 使用最新版本
   const latestVersionResponse = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [
@@ -3023,7 +3025,7 @@ Skills 支持版本管理，以便安全地管理更新：
   // 使用特定版本
   var specificVersionParams = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = new ContainerParams
       {
@@ -3047,7 +3049,7 @@ Skills 支持版本管理，以便安全地管理更新：
   // 使用最新版本
   var latestVersionParams = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = new ContainerParams
       {
@@ -3100,7 +3102,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   // 使用特定版本
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -3127,7 +3129,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   // 使用最新版本
   latestResponse, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -3183,7 +3185,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   // 使用特定版本
   MessageCreateParams specificVersionParams = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(4096L)
       .container(ContainerParams.builder()
           .addSkill(SkillParams.builder()
@@ -3201,7 +3203,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   // 使用最新版本
   MessageCreateParams latestVersionParams = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(4096L)
       .container(ContainerParams.builder()
           .addSkill(SkillParams.builder()
@@ -3245,7 +3247,7 @@ Skills 支持版本管理，以便安全地管理更新：
   $response = $client->messages->create(
       maxTokens: 4096,
       messages: [['role' => 'user', 'content' => 'Use updated Skill']],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       container: [
           'skills' => [[
               'type' => 'custom',
@@ -3261,7 +3263,7 @@ Skills 支持版本管理，以便安全地管理更新：
   $latestResponse = $client->messages->create(
       maxTokens: 4096,
       messages: [['role' => 'user', 'content' => 'Use latest Skill version']],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       container: [
           'skills' => [[
               'type' => 'custom',
@@ -3296,7 +3298,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   # 使用特定版本
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     container: {
       skills: [{
@@ -3312,7 +3314,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   # 使用最新版本
   latest_response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     container: {
       skills: [{
@@ -3352,7 +3354,7 @@ Skills 支持版本管理，以便安全地管理更新：
   // 使用特定版本
   let skill = SkillParams::custom(skill_id).version(new_version.id);
   let question = MessageParam::user("Use updated Skill");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
       .container(ContainerParams::new().add_skill(skill))
       .add_tool(CodeExecutionTool20250825::new());
   let response = client.messages().create(params).await?;
@@ -3360,7 +3362,7 @@ Skills 支持版本管理，以便安全地管理更新：
   // 使用最新版本
   let skill = SkillParams::custom(skill_id).version("latest");
   let question = MessageParam::user("Use latest Skill version");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
       .container(ContainerParams::new().add_skill(skill))
       .add_tool(CodeExecutionTool20250825::new());
   let response = client.messages().create(params).await?;
@@ -3539,7 +3541,7 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "container": {
         "skills": [
@@ -3568,7 +3570,7 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   container:
     skills:
@@ -3595,7 +3597,7 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
 
   # 与 Excel 配合使用以创建财务模型
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "skills": [
@@ -3622,7 +3624,7 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
 
   // 与 Excel 配合使用以创建财务模型
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [
@@ -3650,7 +3652,7 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
   // 与 Excel 配合使用以创建财务模型
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = new ContainerParams
       {
@@ -3686,7 +3688,7 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
 
   // 与 Excel 配合使用以创建财务模型
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -3730,7 +3732,7 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
 
       // 与 Excel Skill 配合使用以创建财务模型
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .container(ContainerParams.builder()
               .skills(List.of(
@@ -3767,7 +3769,7 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
       messages: [
           ['role' => 'user', 'content' => 'Build a DCF valuation model for a SaaS company']
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       container: [
           'skills' => [
               ['type' => 'anthropic', 'skillID' => 'xlsx', 'version' => 'latest'],
@@ -3789,7 +3791,7 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
 
   # 与 Excel 配合使用以创建财务模型
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [
@@ -3817,7 +3819,7 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
       SkillParams::custom(dcf_skill_id).version("latest"),
   ]);
   let question = MessageParam::user("Build a DCF valuation model for a SaaS company");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
       .container(container)
       .add_tool(CodeExecutionTool20250825::new());
   let response = client.messages().create(params).await?;
@@ -3882,7 +3884,7 @@ Skills 在代码执行容器中运行，具有以下限制：
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "container": {
         "skills": [{
@@ -3899,7 +3901,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   ```bash CLI
   # 固定到特定版本以保证稳定性
   ant messages create <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   container:
     skills:
@@ -4032,7 +4034,7 @@ Skills 在代码执行容器中运行，具有以下限制：
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "container": {
         "skills": [{
@@ -4049,7 +4051,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   ```bash CLI
   # 活跃开发时使用 latest
   ant messages create <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   container:
     skills:
@@ -4183,7 +4185,7 @@ Skills 在代码执行容器中运行，具有以下限制：
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "container": {
         "skills": [
@@ -4200,7 +4202,7 @@ Skills 在代码执行容器中运行，具有以下限制：
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "container": {
         "skills": [
@@ -4216,7 +4218,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   ```bash CLI
   # Skills 以固定的、缓存友好的顺序渲染到系统提示中
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   container:
     skills:
@@ -4233,7 +4235,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   # 更改 Skills 列表（[xlsx] 与 [xlsx, pptx]）会改变前缀，导致缓存未命中；而相同的列表则会命中缓存
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   container:
     skills:
@@ -4257,7 +4259,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   # Skills 以固定且对缓存友好的顺序渲染到系统提示中
   response1 = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "skills": [{"type": "anthropic", "skill_id": "xlsx", "version": "latest"}]
@@ -4268,7 +4270,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   # 更改 Skills 列表（[xlsx] 与 [xlsx, pptx]）会改变前缀，导致缓存未命中；而相同的列表则会命中缓存
   response2 = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       container={
           "skills": [
@@ -4290,7 +4292,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   // Skills 以固定的、对缓存友好的顺序渲染到系统提示中
   const response1 = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [{ type: "anthropic", skill_id: "xlsx", version: "latest" }]
@@ -4301,7 +4303,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   // 更改 Skills 列表（[xlsx] 与 [xlsx, pptx]）会改变前缀，导致缓存未命中；而相同的列表则会命中缓存
   const response2 = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     container: {
       skills: [
@@ -4320,7 +4322,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   // Skills 以固定的、对缓存友好的顺序渲染到系统提示中
   var parameters1 = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = new ContainerParams
       {
@@ -4344,7 +4346,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   // 更改 Skills 列表（[xlsx] 与 [xlsx, pptx]）会改变前缀，导致缓存未命中；而相同的列表则会命中缓存
   var parameters2 = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Container = new ContainerParams
       {
@@ -4377,7 +4379,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   // Skills 以固定的、对缓存友好的顺序渲染到系统提示中
   response1, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -4404,7 +4406,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   // 更改 Skills 列表（[xlsx] 与 [xlsx, pptx]）会改变前缀，导致缓存未命中；而相同的列表则会命中缓存
   response2, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -4445,7 +4447,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
       // Skills 以固定的、对缓存友好的顺序渲染到系统提示中
       MessageCreateParams params1 = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .container(ContainerParams.builder()
               .skills(List.of(
@@ -4465,7 +4467,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
       // 更改 Skills 列表（[xlsx] 与 [xlsx, pptx]）会改变前缀，导致缓存未命中；而列表相同则缓存命中
       MessageCreateParams params2 = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .container(ContainerParams.builder()
               .skills(List.of(
@@ -4499,7 +4501,7 @@ Skills 在代码执行容器中运行，具有以下限制：
       messages: [
           ['role' => 'user', 'content' => 'Analyze sales data']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       container: [
           'skills' => [
               ['type' => 'anthropic', 'skillID' => 'xlsx', 'version' => 'latest']
@@ -4517,7 +4519,7 @@ Skills 在代码执行容器中运行，具有以下限制：
       messages: [
           ['role' => 'user', 'content' => 'Create a presentation']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       container: [
           'skills' => [
               ['type' => 'anthropic', 'skillID' => 'xlsx', 'version' => 'latest'],
@@ -4536,7 +4538,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   # Skills 以固定、缓存友好的顺序渲染到系统提示中
   response1 = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     container: {
       skills: [{ type: "anthropic", skill_id: "xlsx", version: "latest" }]
@@ -4548,7 +4550,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   # 更改 Skills 列表（[xlsx] 与 [xlsx, pptx]）会改变前缀，导致缓存未命中；而相同的列表则会命中缓存
   response2 = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     container: {
       skills: [
@@ -4568,7 +4570,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   // Skills 以固定且利于缓存的顺序渲染到系统提示中
   let xlsx = SkillParams::anthropic("xlsx").version("latest");
   let question = MessageParam::user("Analyze sales data");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
       .container(ContainerParams::new().skills([xlsx.clone()]))
       .add_tool(CodeExecutionTool20250825::new());
   let response1 = client.messages().create(params).await?;
@@ -4577,7 +4579,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   // 而相同的列表则会缓存命中
   let pptx = SkillParams::anthropic("pptx").version("latest");
   let question = MessageParam::user("Create a presentation");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
       .container(ContainerParams::new().skills([xlsx, pptx]))
       .add_tool(CodeExecutionTool20250825::new());
   let response2 = client.messages().create(params).await?;
@@ -4604,7 +4606,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   try:
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=4096,
           container={
               "skills": [
@@ -4631,7 +4633,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   try {
     const response = await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 4096,
       container: {
         skills: [
@@ -4661,7 +4663,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   {
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 4096,
           Container = new ContainerParams
           {
@@ -4692,7 +4694,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -4737,7 +4739,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
       try {
           MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(4096L)
               .container(ContainerParams.builder()
                   .addSkill(SkillParams.builder()
@@ -4773,7 +4775,7 @@ Skills 在代码执行容器中运行，具有以下限制：
           messages: [
               ['role' => 'user', 'content' => 'Process data']
           ],
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           container: [
               'skills' => [
                   [
@@ -4802,7 +4804,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   begin
     response = client.messages.create(
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 4096,
       container: {
         skills: [
@@ -4838,7 +4840,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
   let skill = SkillParams::custom("skill_01AbCdEfGhIjKlMnOpQrStUv").version("latest");
   let question = MessageParam::user("Process data");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_6, [question], 4096)
       .container(ContainerParams::new().add_skill(skill))
       .add_tool(CodeExecutionTool20250825::new());
 

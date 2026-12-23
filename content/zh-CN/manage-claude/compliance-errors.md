@@ -257,6 +257,8 @@ This page of the session's transcript is too large to read, and retrying will no
 
 请求携带的 Compliance Access Key（`sk-ant-api01-...`）或 Admin API 密钥（`sk-ant-admin01-...`）未能通过身份验证。如果请求未携带密钥，或携带的是其他类型的密钥，则除组织设置和 Security posture 端点外，所有端点都会改为返回 404（[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)）。权限范围不正确的有效密钥会返回 [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
 
+发送访问令牌的被标记消息读取请求无需密钥。当令牌无效、已过期或已被撤销时，它会返回 401 错误。有关修复方法，请参阅[消息读取返回 401 错误](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api-troubleshooting#read-401)。
+
 ### API 密钥无效、已停用或已过期
 
 **类型：** `authentication_error`
@@ -295,7 +297,12 @@ API key has expired.
 
 Compliance Access Key 的作用域在创建后不可更改。要添加作用域，请创建新密钥。
 
-独立的 Claude Console 组织是指没有父组织的组织。它无法创建 Compliance Access Key，因此需要此类密钥的修复方法不适用于它。借助在 Compliance API 启用期间创建的 Console Admin API 密钥，它可以查询活动源。在 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 对您的组织可用期间创建的 Console Admin API 密钥也可以访问该 API。任何其他 Console Admin API 密钥都会从该 API 收到 403 错误。如果该 API 对您的组织可用，请另外创建一个 [Console Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)。
+独立的 Claude Console 组织是指没有父组织的组织。它无法创建 Compliance Access Key，因此需要此类密钥的修复方法不适用于它。借助在 Compliance API 启用期间创建的 Console Admin API 密钥，它可以查询活动源。
+
+在 Safety Cases API 上，修复方法取决于您请求的内容：
+
+* **Safety Cases：** 在该 API 对您的组织可用期间创建一个 [Console Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)。较早创建的密钥会收到 403 错误。
+* **被标记消息：** 此错误可能有其他原因和消息。请参阅[消息读取返回 403 错误](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api-troubleshooting#read-403)。
 
 对于新版项目体验中的项目，项目删除和文件删除还可能返回与作用域无关的 403。它通常带有错误代码。请参阅[删除被组织设置拒绝](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-refused-by-organization-settings)。
 
@@ -427,11 +434,14 @@ One of the organizations your API key reaches has compliance settings that do no
 Not found
 ```
 
-**原因：** 请求未携带 Compliance API 接受的凭据：未发送 API 密钥，或者密钥既不是 Compliance Access Key（`sk-ant-api01-...`）也不是 Admin API 密钥（`sk-ant-admin01-...`），例如 Claude API 密钥（`sk-ant-api03-...`）。其状态、类型和消息与路径不存在时相同，且与端点或任何资源 ID 无关，因此诸如 `GET /v1/compliance/activities` 之类的列表端点也会返回此正文。唯一的例外（Security posture 除外）是 `GET /v1/compliance/organizations/{organization_id}/settings`，它对此类请求返回 401 `authentication_error`。Security posture 端点 `GET /v1/compliance/organizations/{organization_id}/security_posture` 以相同方式响应此类请求。在所有端点上，未能通过身份验证的 Compliance Access Key 或 Admin API 密钥都会改为返回 [401 Unauthorized](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#401-unauthorized)。
+**原因：** 请求未携带 Compliance API 接受的凭据。要么您未发送 API 密钥，要么密钥既不是 Compliance Access Key（`sk-ant-api01-...`）也不是 Console Admin API 密钥（`sk-ant-admin01-...`）。例如，开发者 API 密钥（`sk-ant-api03-...`）无法使用。
+
+其状态、类型和消息与路径不存在时相同。它们与端点或任何资源 ID 无关。诸如 `GET /v1/compliance/activities` 之类的列表端点也会返回此正文。有两个端点对此类请求返回 401 `authentication_error`：`GET /v1/compliance/organizations/{organization_id}/settings` 和 Security posture 端点 `GET /v1/compliance/organizations/{organization_id}/security_posture`。在所有端点上，未能通过身份验证的 Compliance Access Key 或 Console Admin API 密钥都会改为返回 [401 Unauthorized](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#401-unauthorized)。
 
 **修复：** 请按照与您的情况对应的步骤操作：
 
 * **缺少密钥或密钥错误：** 在 `x-api-key` 请求头中发送密钥，并检查其是否以 `sk-ant-api01-` 或 `sk-ant-admin01-` 开头。有关密钥类型，请参阅[您需要哪种密钥？](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)。
+* **被标记消息读取：** 请发送[被标记消息的访问令牌](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)，而不是密钥。有关其他原因，请参阅[每次消息读取都返回 404 错误](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api-troubleshooting#every-read-404)。
 * **某个路径返回 `Not found` 而其他路径正常：** 如果请求头和密钥都正确，请对照 [Compliance API 参考](https://platform.claude.com/docs/zh-CN/api/compliance)检查该路径。
 * **Security posture 端点：** 请改为参阅 [Security posture 结果参考中的错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)。
 * **透明度日志端点：** 使用有效密钥时，仅为 `Not found` 的消息可能表示不存在该密钥可读取的日志。请参阅[透明度日志指南中的错误](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency-log#errors)。

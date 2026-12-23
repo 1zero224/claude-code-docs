@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -52,7 +54,7 @@ featureMetadata:
       -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
       -H "anthropic-version: 2026-10-21" \
       -d '{
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "messages": [
           {
@@ -103,7 +105,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   output_config:
     format:
@@ -180,7 +182,7 @@ featureMetadata:
 
 
   response = client.messages.parse(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       output_format=APIResponse,
       messages=[
@@ -208,7 +210,7 @@ featureMetadata:
   });
 
   const response = await client.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     output_config: { format: zodOutputFormat(APIResponseSchema) },
     messages: [
@@ -227,7 +229,7 @@ featureMetadata:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -291,7 +293,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	OutputConfig: anthropic.OutputConfigParam{
   		Format: anthropic.JSONOutputFormatParam{
@@ -391,7 +393,7 @@ featureMetadata:
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       StructuredMessageCreateParams<APIResponse> params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .outputConfig(APIResponse.class)
           .addUserMessage("Write an API response: request req_2abc3def has an invalid email.")
@@ -453,7 +455,7 @@ featureMetadata:
               'content' => 'Write an API response: request req_2abc3def has an invalid email.',
           ],
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       outputConfig: ['format' => APIResponse::class],
   );
 
@@ -487,7 +489,7 @@ featureMetadata:
   end
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     output_config: { format: APIResponse },
     messages: [
@@ -530,7 +532,7 @@ featureMetadata:
       let question =
           MessageParam::user("Write an API response: request req_2abc3def has an invalid email.");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();
@@ -545,10 +547,10 @@ featureMetadata:
 
 <CardGroup cols={2}>
   <Card title="结构化输出 schema 规则" icon="check" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules">
-    支持的 JSON Schema 功能、属性顺序、复杂度限制和缓存。
+    支持的 JSON Schema 功能、属性顺序、复杂度限制和 schema 编译。
   </Card>
 
   <Card title="结构化输出故障排除" icon="wrench" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting">
-    修复 schema 错误以及与您的 schema 不匹配的输出。
+    修复被截断的 JSON、schema 错误以及意外的值。
   </Card>
 </CardGroup>

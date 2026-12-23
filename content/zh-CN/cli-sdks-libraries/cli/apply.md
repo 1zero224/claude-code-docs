@@ -22,7 +22,7 @@ description: 将智能体、环境、技能、记忆存储、部署和保管库�
       ```markdown
       ---
       name: Summarizer
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       ---
 
       You are a helpful assistant that writes concise summaries.
@@ -114,7 +114,7 @@ State written to ./claude-lock.json
     ```markdown
     ---
     name: Code reviewer
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     tools:
       - type: agent_toolset_20260401
         configs:
@@ -134,7 +134,7 @@ State written to ./claude-lock.json
     ```markdown
     ---
     name: Engineering lead
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     multiagent:
       type: multiagent_20261001
       subagents:
@@ -218,7 +218,7 @@ ant apply .
 ```markdown agents/reviewer.md
 ---
 name: Code reviewer
-model: claude-opus-5-5
+model: claude-opus-5-6
 tools:
   - type: agent_toolset_20260401
     configs:
@@ -317,7 +317,7 @@ jobs:
           ref: main # the tip of main, so a queued run has the previous run's lockfile commit
       - name: Install the ant CLI
         run: |
-          VERSION=2.22.0
+          VERSION=2.24.0
           curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_linux_amd64.tar.gz" \
             | sudo tar -xz -C /usr/local/bin ant
       - name: Fetch GitHub OIDC token

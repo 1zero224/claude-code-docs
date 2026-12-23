@@ -141,6 +141,8 @@ Create Skill Version
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -246,6 +248,75 @@ Console.WriteLine(betaSkillVersion);
   "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_version"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using System.Text;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+VersionCreateParams parameters = new()
+{
+    SkillID = "skill_id",
+    Files = [Encoding.UTF8.GetBytes("Example data")],
+};
+
+var betaSkillVersion = await client.Beta.Skills.Versions.Create(parameters);
+
+Console.WriteLine(betaSkillVersion);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using System.Text;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+VersionCreateParams parameters = new()
+{
+    SkillID = "skill_id",
+    Files = [Encoding.UTF8.GetBytes("Example data")],
+};
+
+var betaSkillVersion = await client.Beta.Skills.Versions.Create(parameters);
+
+Console.WriteLine(betaSkillVersion);
+```
+
+### Example (Microsoft Foundry)
+
+```csharp
+using System;
+using System.Text;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Foundry;
+
+var client = new AnthropicFoundryClient(
+    DefaultAnthropicFoundryCredentials.FromEnv()
+        ?? throw new InvalidOperationException("Set ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY.")
+);
+
+VersionCreateParams parameters = new()
+{
+    SkillID = "skill_id",
+    Files = [Encoding.UTF8.GetBytes("Example data")],
+};
+
+var betaSkillVersion = await client.Beta.Skills.Versions.Create(parameters);
+
+Console.WriteLine(betaSkillVersion);
 ```
 
 ## List Skill Versions
@@ -390,6 +461,8 @@ List Skill Versions
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -480,6 +553,66 @@ await foreach (var item in page.Paginate())
     }
   ],
   "next_page": "next_page"
+}
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+VersionListParams parameters = new() { SkillID = "skill_id" };
+
+var page = await client.Beta.Skills.Versions.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+VersionListParams parameters = new() { SkillID = "skill_id" };
+
+var page = await client.Beta.Skills.Versions.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+### Example (Microsoft Foundry)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Foundry;
+
+var client = new AnthropicFoundryClient(
+    DefaultAnthropicFoundryCredentials.FromEnv()
+        ?? throw new InvalidOperationException("Set ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY.")
+);
+
+VersionListParams parameters = new() { SkillID = "skill_id" };
+
+var page = await client.Beta.Skills.Versions.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
 }
 ```
 
@@ -619,6 +752,8 @@ Download a skill version's content as a zip archive.
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -632,6 +767,60 @@ Download a skill version's content as a zip archive.
 ```csharp
 using System;
 using Anthropic.Models.Beta.Skills.Versions;
+
+VersionDownloadParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var response = await client.Beta.Skills.Versions.Download(parameters);
+
+Console.WriteLine(response);
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+VersionDownloadParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var response = await client.Beta.Skills.Versions.Download(parameters);
+
+Console.WriteLine(response);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+VersionDownloadParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var response = await client.Beta.Skills.Versions.Download(parameters);
+
+Console.WriteLine(response);
+```
+
+### Example (Microsoft Foundry)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Foundry;
+
+var client = new AnthropicFoundryClient(
+    DefaultAnthropicFoundryCredentials.FromEnv()
+        ?? throw new InvalidOperationException("Set ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY.")
+);
 
 VersionDownloadParams parameters = new() { SkillID = "skill_id", Version = "version" };
 
@@ -776,6 +965,8 @@ Get Skill Version
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -860,6 +1051,60 @@ Console.WriteLine(betaSkillVersion);
   "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_version"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+VersionRetrieveParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var betaSkillVersion = await client.Beta.Skills.Versions.Retrieve(parameters);
+
+Console.WriteLine(betaSkillVersion);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+VersionRetrieveParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var betaSkillVersion = await client.Beta.Skills.Versions.Retrieve(parameters);
+
+Console.WriteLine(betaSkillVersion);
+```
+
+### Example (Microsoft Foundry)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Foundry;
+
+var client = new AnthropicFoundryClient(
+    DefaultAnthropicFoundryCredentials.FromEnv()
+        ?? throw new InvalidOperationException("Set ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY.")
+);
+
+VersionRetrieveParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var betaSkillVersion = await client.Beta.Skills.Versions.Retrieve(parameters);
+
+Console.WriteLine(betaSkillVersion);
 ```
 
 ## Delete Skill Version
@@ -998,6 +1243,8 @@ Delete Skill Version
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -1060,6 +1307,60 @@ Console.WriteLine(betaDeletedSkillVersion);
   "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+VersionDeleteParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var betaDeletedSkillVersion = await client.Beta.Skills.Versions.Delete(parameters);
+
+Console.WriteLine(betaDeletedSkillVersion);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+VersionDeleteParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var betaDeletedSkillVersion = await client.Beta.Skills.Versions.Delete(parameters);
+
+Console.WriteLine(betaDeletedSkillVersion);
+```
+
+### Example (Microsoft Foundry)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Skills.Versions;
+
+using Anthropic.Foundry;
+
+var client = new AnthropicFoundryClient(
+    DefaultAnthropicFoundryCredentials.FromEnv()
+        ?? throw new InvalidOperationException("Set ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY.")
+);
+
+VersionDeleteParams parameters = new() { SkillID = "skill_id", Version = "version" };
+
+var betaDeletedSkillVersion = await client.Beta.Skills.Versions.Delete(parameters);
+
+Console.WriteLine(betaDeletedSkillVersion);
 ```
 
 ## Domain types

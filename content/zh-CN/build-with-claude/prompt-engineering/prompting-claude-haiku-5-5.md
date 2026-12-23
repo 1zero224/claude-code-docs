@@ -31,7 +31,7 @@ description: Claude Haiku 5.5 特有的提示模式：effort、搜索、结合�
 * `low` 是最便宜、最快的级别。适用于聊天、简短的工具任务以及简单的大批量请求。在较长的智能体提示中，模型在此级别下更有可能跳过搜索、过早停止或跳过检查。
 * `medium` 是默认级别。大多数工作（包括智能体编码）都可以从这里开始。
 * `high` 适用于知识型工作、较长的智能体任务以及严格的指令遵循。
-* `xhigh` 和 `max` 适用于在您的评估中质量提升足以证明成本合理的工作。在这些级别下，思考和回复会变得长得多，因此也请在 Claude Sonnet 5.5 上运行您的评估，并比较性能、成本和速度。
+* `xhigh` 和 `max` 适用于在您的评估中质量提升足以证明成本合理的工作。在这些级别下，思考和回复会变得长得多，因此也请在 Claude Sonnet 5.6 上运行您的评估，并比较性能、成本和速度。
 
 在调整 effort 时，请遵循以下建议：
 
@@ -126,18 +126,18 @@ Claude Haiku 5.5 有时会在用户看到的回复中写出类似推理的文本
 
 ## 安全防护拒绝
 
-Claude Haiku 5.5 运行的安全分类器可能会拒绝请求。被拒绝的请求会返回带有 `stop_reason: "refusal"` 的响应，并且 `stop_details.category` 会指明[拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)：
+Claude Haiku 5.5 运行的安全分类器可能会拒绝请求。被拒绝的请求会返回带有 `stop_reason: "refusal"` 的响应，并且 `stop_details.category` 会指明[拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories)：
 
 * `cyber`：该请求可能导致网络危害，例如恶意软件或漏洞利用开发。允许在源代码中查找漏洞。不允许高风险的军民两用网络安全工作。良性的网络安全工作也可能触发此类别。如果 `cyber` 分类器阻止了您组织的合法安全工作，您可以申请加入 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)。
 * `frontier_llm`：该请求可能涉及可能加速前沿 AI 开发的工作。
-* `bio`：该请求可能导致生物危害，例如危险的实验室方法。日常健康和教育类问题不受影响。如果 `bio` 分类器阻止了您组织的生命科学工作，您可以申请加入[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。
+* `bio`：该请求可能导致生物危害，例如危险的实验室方法。日常健康和教育类问题不受影响。如果 `bio` 分类器阻止了您组织在 Claude API 上的生命科学工作，您可以申请加入[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。
 * `reasoning_extraction`：该请求要求模型在回复文本中复现其内部推理过程。
 * `general_harms`：该请求属于其他使用政策领域。良性工作也可能触发此类别。
 
 为 Claude Haiku 4.5 编写的代码可能无法处理这些拒绝。
 
-无论是否使用流式传输，拒绝都可能在任何输出之前到达，也可能在部分输出之后到达。有关每种情况返回的内容以及是否计费，请参阅[拒绝的样子](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)和[拒绝如何计费](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#how-refusals-are-billed)。
+无论是否使用流式传输，拒绝都可能在任何输出之前到达，也可能在部分输出之后到达。有关每种情况返回的内容以及是否计费，请参阅[拒绝响应](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/responses)和[拒绝与回退定价](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/pricing)。
 
-Claude Haiku 5.5 没有[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)。如果请求被拒绝，请在您的客户端中处理 `stop_reason: "refusal"`。再次向 Claude Haiku 5.5 发送相同的请求通常会再次返回拒绝。
+Claude Haiku 5.5 没有[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)。如果请求被拒绝，请在您的客户端中处理 `stop_reason: "refusal"`。再次向 Claude Haiku 5.5 发送相同的请求通常会再次返回拒绝。
 
-要求 Claude Haiku 5.5 在回复中写出其思考或推理过程的提示、技能和工具描述，可能会以 `reasoning_extraction` 类别被拒绝。请修改提示，而不是重试请求：删除这些指令，并参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)了解应改为提出什么要求。Claude Haiku 5.5 默认返回空的 `thinking` 块，因此如需阅读其推理过程的摘要，请设置 `thinking: {"type": "adaptive", "display": "summarized"}`。
+要求 Claude Haiku 5.5 在回复中写出其思考或推理过程的提示、技能和工具描述，可能会以 `reasoning_extraction` 类别被拒绝。请修改提示，而不是重试请求：删除这些指令，并参阅[推理提取](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)了解应改为提出什么要求。Claude Haiku 5.5 默认返回空的 `thinking` 块，因此如需阅读其推理过程的摘要，请设置 `thinking: {"type": "adaptive", "display": "summarized"}`。

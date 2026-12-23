@@ -1,7 +1,7 @@
 ---
 title: 思考
 url: https://platform.claude.com/docs/zh-CN/build-with-claude/thinking
-description: 了解 Claude 的思考机制：如何开启思考、读取思考输出、通过 effort 控制思考深度，以及将思考与工具、缓存和流式传输结合使用。
+description: 让 Claude 在回答之前对问题进行推理，并选择您能看到多少推理内容。
 featureMetadata:
   status: stable
   zdr:
@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -41,177 +43,123 @@ featureMetadata:
 * **Messages API**：默认开启。在接受该值的模型上，`thinking: {"type": "disabled"}` 会将其关闭。在默认关闭的模型上，设置 `thinking` 即可将其开启。
 * **Managed Agents**：始终开启。由 Managed Agents 设置思考配置；智能体定义中没有 `thinking` 字段。
 
-一次性作答的模型必须第一次就把所有事情做对：没有草稿，没有检查，也无法中途改变方法。对于证明、棘手的 bug 或漫长的智能体任务，第一种方法往往不是最好的。
+让 Claude 帮助您使用本页
 
-“Thinking”（思考）消除了这一限制。当思考处于活动状态时，Claude 会在回答之前用自己的语言梳理问题：它会重述所问的内容、尝试不同方法、检查中间结果，并放弃站不住脚的路径。这种预先思考以 `thinking` 内容块的形式出现在响应之前，Claude 会借助它生成最终答案。这就是为什么思考能提升复杂任务的表现，例如数学、编程、分析和长时间运行的智能体工作——在这些任务中，答案的质量取决于中间过程，否则这些过程会被压缩进响应本身或被跳过。
+添加到我的项目:
 
-思考是有成本的：Claude 用于推理的令牌按输出令牌计费，即使思考文本没有返回给您也是如此，并且它们与响应文本一起计入 `max_tokens`。本页介绍思考在整个 API 中的行为方式：如何开启思考、读取其输出，以及管理它与工具、流式传输、缓存和上下文窗口之间的交互。
-
-## 思考的工作原理
-
-<Frame>
-  ![图表：Claude 决定是否预先思考，可能在工具调用之间思考，并在文本之前返回思考块](https://platform.claude.com/docs/zh-CN/images/how-thinking-works.svg)
-
-  * 步骤
-    * API 请求
-    * Claude 评估提示
-      * 然后执行以下两者之一
-        * 进行前置思考
-          * Claude 进行前置思考，然后将摘要提炼到 "thinking" 块中
-        * 跳过前置思考
-          * 不生成 "thinking" 块
-    * 工具使用？
-      * 可能的答案
-        * 是
-          * 工具循环 · 一个助手轮次
-            * Claude 调用工具
-            * 工具结果返回
-            * Claude 评估结果——可能再次思考，并添加 "thinking" 摘要
-              * 然后执行以下两者之一
-                * 更多工具调用
-                  * 返回“Claude 调用工具”
-                * 完成
-                  * 前往“返回一个响应”
-        * 否
-          * 前往“返回一个响应”
-    * 返回一个响应： 一个或多个 "thinking" 块，然后是最终的 "text" 块
-</Frame>
-
-Claude 是否会针对某个请求进行思考，以及思考的深度，取决于您的思考配置和请求的复杂程度。
-
-以下是预先思考在响应中的样子：一个或多个 `thinking` 内容块出现在 `text` 块之前。思考块与其后的 `text` 块一样，仍然是生成的内容，但它与正式响应是分开的。每个思考块还带有一个 `signature` 字段，这是完整推理的加密副本，您需要在多轮对话和工具使用对话中原样传回（请参阅[思考加密](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-encryption)）：
-
-```json
-{
-  "content": [
-    {
-      "type": "thinking",
-      "thinking": "Let me break this down. The question has two parts, so I'll start with the simpler one and use its result to constrain the second...",
-      "signature": "WaUjzkypQ2mUEVM36O2Txu...."
-    },
-    {
-      "type": "text",
-      "text": "Based on my analysis..."
-    }
-  ]
-}
+```text
+/claude-api 按照 https://platform.claude.com/docs/zh-CN/build-with-claude/thinking 的描述，在此项目中正确处理思考块
 ```
 
-您并不总能看到这段文本，而且您看到的也从来不是原始的思维链：思考块中的文本是 [Claude 推理的摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)。思考配置中的 `display` 字段控制是否返回该摘要：`"summarized"` 会返回摘要，而 `"omitted"`（许多模型上的默认值）返回的思考块中 `thinking` 字段为空。无论哪种方式，该块的计费方式相同，在多轮对话中的传回方式也相同。有关各模型的默认值和详细信息，请参阅[控制思考显示](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
+Explain it:
 
-如果 Claude 使用工具，思考也可能出现在工具调用之间。请参阅[思考与工具使用](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-with-tool-use)。有关完整的响应格式，请参阅 [Messages API 参考](https://platform.claude.com/docs/zh-CN/api/messages/create)。
+```text
+阅读 https://platform.claude.com/docs/zh-CN/build-with-claude/thinking 并解释什么是思考，以及它将如何帮助我的应用
+```
 
-## 配置思考
+“Thinking”（思考）让 Claude 在回答之前先梳理问题，就像人使用草稿纸一样。Claude 会判断每个请求需要多少思考，并将这部分工作与答案分开。包含多个步骤的任务（例如调试、分析和智能体工作）从中获益最多。
 
-思考有两种模式：自适应思考和[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)。自适应思考让 Claude 决定何时思考以及思考的深度。扩展思考也称为手动模式，使用您设置的令牌预算。
+## 何时调整思考
 
-在大多数模型上，思考默认开启，或者只需一个参数即可开启。下表展示了每个模型针对请求可发送的每种 `thinking` 值所使用的思考类型。400 错误表示 API 拒绝该请求，[思考功能故障排查](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting)列出了每种错误及其修复方法。
+在以下情况下调整思考：
 
-| 模型 | 无 `thinking` 字段 | `"adaptive"` | `"enabled"` 配合 `budget_tokens` | `"between_tools"` | `"disabled"` |
-| ----- | ----- | ----- | ----- | ----- | ----- |
-| Opus 5.5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
-| Sonnet 5.5 | 自适应 | 自适应 | 400 错误 | 在 `high` effort 或以下时关闭预先思考 | 400 错误 |
-| Haiku 5.5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 在 `high` effort 或以下时关闭 |
-| Fable 5.2 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
-| Mythos 5.2 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
-| Fable 5.1 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
-| Mythos 5.1 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
-| Fable 5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
-| Mythos 5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
-| Opus 5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 在 `high` effort 或以下时关闭 |
-| Sonnet 5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 关闭 |
-| Opus 4.8 | 关闭 | 自适应 | 400 错误 | 400 错误 | 关闭 |
-| Opus 4.7 | 关闭 | 自适应 | 400 错误 | 400 错误 | 关闭 |
-| Mythos Preview | 自适应 | 自适应 | 扩展 | 400 错误 | 400 错误 |
-| Opus 4.6 | 关闭 | 自适应 | 扩展（已弃用） | 400 错误 | 关闭 |
-| Sonnet 4.6 | 关闭 | 自适应 | 扩展（已弃用） | 400 错误 | 关闭 |
-| Opus 4.5 | 关闭 | 400 错误 | 扩展 | 400 错误 | 关闭 |
-| Sonnet 4.5 | 关闭 | 400 错误 | 扩展 | 400 错误 | 关闭 |
-| Haiku 4.5 | 关闭 | 400 错误 | 扩展 | 400 错误 | 关闭 |
+* 想了解 Claude 是如何得出答案的
+* 对难题得到的回答流于表面
+* 为超出常规请求所需的推理付费
+* 运行较长的智能体任务，而用户无法了解正在发生什么
 
-表中，"在 `high` effort 或以下"表示该请求在 `low`、`medium` 和 `high` effort 下有效，而在 `xhigh` 或 `max` 下返回 400 错误。
+默认情况下，Claude 会在请求需要时进行思考，而响应中不包含该思考的文本。当您只展示答案，且答案的质量和成本满足您的需求时，请保留默认设置。如果您希望更快地写出相同的响应，请使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)。
 
-在 Claude 5 及更高版本的模型和 Claude Mythos Preview 上，思考已经开启，但其文本[默认隐藏](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。要查看摘要，请发送 `thinking: {type: "adaptive", display: "summarized"}`：
+## 思考的作用
+
+Claude 一次写出一个令牌来生成响应，一个令牌是一个词或词的一部分。没有思考时，最先写出的词就已经是答案。Claude 没有余地先检验想法或发现错误。
+
+思考为 Claude 提供了这样的余地。在回答之前，Claude 会重述问题、尝试不同方法、检查结果，并放弃站不住脚的路径。然后，它根据这些工作写出答案。思考不会增加事实：Claude 仍然基于您的提示、工具结果和它的训练来工作。
+
+![对话：Claude 在思考块中比较两种顺序，然后在单独的块中给出答案](https://platform.claude.com/docs/zh-CN/images/thinking-conversation.svg)
+
+一段由三部分组成的对话。用户询问一件 $120 的夹克在 8% 税率下，应先使用 25% 折扣还是 $15 优惠券。在思考块中，Claude 计算两种顺序：先打折得到 $75.00，先用优惠券得到 $78.75。然后，Claude 在单独的块中回答：先打折，支付 $81.00。
+
+思考量会根据请求进行调整。使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive)时，对于单一事实的问题，Claude 思考很少或根本不思考；而对于棘手的 bug，则会深入思考。当 Claude 使用工具时，它还可以在每个结果之后进行思考，这就是[交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/interleaved)。
+
+思考以思考块的形式返回，位于答案之前。一个块包含摘要或不包含文本，从不包含原始思考。它还包含一个签名，即完整思考的加密副本，Claude 可以在后续轮次中继续使用它。
+
+## 获取带思考的响应
+
+将 `thinking` 设置为 `{"type": "adaptive"}`，并按块类型读取响应，因为第一个块并不总是答案。思考计入 `max_tokens`，因此请为两者都留出空间。
 
 <CodeGroup>
-  ```bash cURL
+  ```bash cURL wrap
+  # 令牌来自 ant auth login。工作负载或密钥持有者会发送自己的凭据。
   curl https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
+    -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
-      "thinking": {
-        "type": "adaptive",
-        "display": "summarized"
-      },
-      "messages": [
-        {
-          "role": "user",
-          "content": "Plan a no-downtime move of a 2 TB orders table."
-        }
-      ]
+      "thinking": {"type": "adaptive"},
+      "messages": [{
+        "role": "user",
+        "content": "A $120 jacket is 25% off, and I have a $15 coupon. Sales tax is 8%. Which should the store apply first for the lowest total, and what do I pay?"
+      }]
     }'
   ```
 
   ```bash CLI
-  ant messages create \
-    --model claude-opus-5-5 \
-    --max-tokens 16000 \
-    --thinking '{type: adaptive, display: summarized}' \
-    --message '{role: user, content: "Plan a no-downtime move of a 2 TB orders table."}'
+  ant messages create <<'YAML'
+  model: claude-opus-5-6
+  max_tokens: 16000
+  thinking:
+    type: adaptive
+  messages:
+    - role: user
+      content: >-
+        A $120 jacket is 25% off, and I have a $15 coupon. Sales
+        tax is 8%. Which should the store apply first for the
+        lowest total, and what do I pay?
+  YAML
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
+  prompt = (
+      "A $120 jacket is 25% off, and I have a $15 coupon. Sales "
+      "tax is 8%. Which should the store apply first for the "
+      "lowest total, and what do I pay?"
+  )
+
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
-      thinking={"type": "adaptive", "display": "summarized"},
-      messages=[
-          {
-              "role": "user",
-              "content": "Plan a no-downtime move of a 2 TB orders table.",
-          }
-      ],
+      thinking={"type": "adaptive"},
+      messages=[{"role": "user", "content": prompt}],
   )
 
   for block in response.content:
-      match block.type:
-          case "thinking":
-              print(f"\nThinking: {block.thinking}")
-          case "text":
-              print(f"\nResponse: {block.text}")
+      if block.type == "text":
+          print(block.text)
   ```
 
   ```typescript TypeScript
   const client = new Anthropic();
 
+  const prompt =
+    "A $120 jacket is 25% off, and I have a $15 coupon. Sales " +
+    "tax is 8%. Which should the store apply first for the " +
+    "lowest total, and what do I pay?";
+
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
-    thinking: {
-      type: "adaptive",
-      display: "summarized"
-    },
-    messages: [
-      {
-        role: "user",
-        content: "Plan a no-downtime move of a 2 TB orders table."
-      }
-    ]
+    thinking: { type: "adaptive" },
+    messages: [{ role: "user", content: prompt }]
   });
 
   for (const block of response.content) {
-    switch (block.type) {
-      case "thinking":
-        console.log(`\nThinking: ${block.thinking}`);
-        break;
-      case "text":
-        console.log(`\nResponse: ${block.text}`);
-        break;
+    if (block.type === "text") {
+      console.log(block.text);
     }
   }
   ```
@@ -219,27 +167,24 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
   ```csharp C#
   AnthropicClient client = new();
 
-  var parameters = new MessageCreateParams
+  var prompt =
+      "A $120 jacket is 25% off, and I have a $15 coupon. Sales "
+      + "tax is 8%. Which should the store apply first for the "
+      + "lowest total, and what do I pay?";
+
+  var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 16000,
-      Thinking = new ThinkingConfigAdaptive { Display = Display.Summarized },
-      Messages = [
-          new UserMessageParam { Content = "Plan a no-downtime move of a 2 TB orders table." }
-      ]
-  };
+      Thinking = new ThinkingConfigAdaptive(),
+      Messages = [new UserMessageParam { Content = prompt }],
+  });
 
-  var message = await client.Messages.Create(parameters);
-
-  foreach (var block in message.Content)
+  foreach (var block in response.Content)
   {
-      if (block.TryPickThinking(out ThinkingBlock? thinking))
+      if (block.TryPickText(out var text))
       {
-          Console.WriteLine($"\nThinking: {thinking.Thinking}");
-      }
-      else if (block.TryPickText(out TextBlock? text))
-      {
-          Console.WriteLine($"\nResponse: {text.Text}");
+          Console.WriteLine(text.Text);
       }
   }
   ```
@@ -247,87 +192,70 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
   ```go Go
   client := anthropic.NewClient()
 
-  response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  prompt := "A $120 jacket is 25% off, and I have a $15 coupon. Sales " +
+  	"tax is 8%. Which should the store apply first for the " +
+  	"lowest total, and what do I pay?"
+
+  params := anthropic.MessageNewParams{
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Thinking: anthropic.ThinkingConfigParamUnion{
-  		OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{
-  			Display: anthropic.ThinkingConfigAdaptiveDisplaySummarized,
-  		},
+  		OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{},
   	},
   	Messages: []anthropic.MessageParam{
-  		anthropic.NewUserMessage(anthropic.NewTextBlock("Plan a no-downtime move of a 2 TB orders table.")),
+  		anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
   	},
-  })
+  }
+  response, err := client.Messages.New(context.Background(), params)
   if err != nil {
   	log.Fatal(err)
   }
 
   for _, block := range response.Content {
-  	switch v := block.AsAny().(type) {
-  	case anthropic.ThinkingBlock:
-  		fmt.Printf("\nThinking: %s", v.Thinking)
-  	case anthropic.TextBlock:
-  		fmt.Printf("\nResponse: %s", v.Text)
+  	if text, ok := block.AsAny().(anthropic.TextBlock); ok {
+  		fmt.Println(text.Text)
   	}
   }
   ```
 
   ```java Java
-  import com.anthropic.models.messages.ThinkingConfigAdaptive;
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-  void main() {
-      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+  String prompt = "A $120 jacket is 25% off, and I have a $15 coupon. Sales "
+      + "tax is 8%. Which should the store apply first for the "
+      + "lowest total, and what do I pay?";
 
-      MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(16000L)
-          .thinking(ThinkingConfigAdaptive.builder()
-              .display(ThinkingConfigAdaptive.Display.SUMMARIZED)
-              .build())
-          .addUserMessage("Plan a no-downtime move of a 2 TB orders table.")
-          .build();
+  MessageCreateParams params = MessageCreateParams.builder()
+      .model(Model.CLAUDE_OPUS_5_6)
+      .maxTokens(16000L)
+      .thinking(ThinkingConfigAdaptive.builder().build())
+      .addUserMessage(prompt)
+      .build();
 
-      Message response = client.messages().create(params);
+  Message response = client.messages().create(params);
 
-      response.content().forEach(block -> {
-          block.thinking().ifPresent(thinkingBlock ->
-              IO.println("\nThinking: " + thinkingBlock.thinking())
-          );
-          block.text().ifPresent(textBlock ->
-              IO.println("\nResponse: " + textBlock.text())
-          );
-      });
+  for (var block : response.content()) {
+      block.text().ifPresent(text -> IO.println(text.text()));
   }
   ```
 
   ```php PHP
-  use Anthropic\Messages\Model;
-  use Anthropic\Messages\TextBlock;
-  use Anthropic\Messages\ThinkingBlock;
-
   $client = new Client();
 
-  $message = $client->messages->create(
+  $prompt = 'A $120 jacket is 25% off, and I have a $15 coupon. Sales '
+      . 'tax is 8%. Which should the store apply first for the '
+      . 'lowest total, and what do I pay?';
+
+  $response = $client->messages->create(
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 16000,
-      messages: [
-          [
-              'role' => 'user',
-              'content' => 'Plan a no-downtime move of a 2 TB orders table.'
-          ]
-      ],
-      model: Model::CLAUDE_OPUS_5_5,
-      thinking: ['type' => 'adaptive', 'display' => 'summarized'],
+      thinking: ['type' => 'adaptive'],
+      messages: [['role' => 'user', 'content' => $prompt]],
   );
 
-  foreach ($message->content as $block) {
-      switch (true) {
-          case $block instanceof ThinkingBlock:
-              echo "\nThinking: " . $block->thinking;
-              break;
-          case $block instanceof TextBlock:
-              echo "\nResponse: " . $block->text;
-              break;
+  foreach ($response->content as $block) {
+      if ($block instanceof \Anthropic\Messages\TextBlock) {
+          echo $block->text, PHP_EOL;
       }
   }
   ```
@@ -335,247 +263,43 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 16000,
-    thinking: {
-      type: "adaptive",
-      # 像这样的普通哈希使用 display:。类型化的 ThinkingConfigAdaptive 类
-      # 将其写作 display_（末尾带下划线），以避免遮蔽 Ruby 的 Kernel#display。
-      # 请求中发送的仍是 display。
-      display: "summarized"
-    },
-    messages: [
-      {
-        role: "user",
-        content: "Plan a no-downtime move of a 2 TB orders table."
-      }
-    ]
+  prompt = "A $120 jacket is 25% off, and I have a $15 coupon. Sales " \
+    "tax is 8%. Which should the store apply first for the " \
+    "lowest total, and what do I pay?"
+
+  response = client.messages.create(
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
+    max_tokens: 16_000,
+    thinking: {type: :adaptive},
+    messages: [{role: "user", content: prompt}]
   )
 
-  message.content.each do |block|
-    case block
-    when Anthropic::Models::ThinkingBlock
-      puts "\nThinking: #{block.thinking}"
-    when Anthropic::Models::TextBlock
-      puts "\nResponse: #{block.text}"
-    end
+  response.content.each do |block|
+    puts block.text if block.is_a?(Anthropic::Models::TextBlock)
   end
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
-  let question = MessageParam::user("Plan a no-downtime move of a 2 TB orders table.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-      .thinking(ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized));
+  let prompt = "A $120 jacket is 25% off, and I have a $15 coupon. Sales \
+      tax is 8%. Which should the store apply first for the \
+      lowest total, and what do I pay?";
+
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(16_000)
+      .messages([MessageParam::user(prompt)])
+      .thinking(ThinkingConfigAdaptive::new())
+      .build();
   let response = client.messages().create(params).await?;
 
-  for block in &response.content {
-      match block {
-          ContentBlock::Thinking(block) => println!("\nThinking: {}", block.thinking),
-          ContentBlock::Text(block) => println!("\nResponse: {}", block.text),
-          _ => {}
-      }
-  }
+  // text() 会拼接文本块，并跳过其他类型的块
+  println!("{}", response.text());
   ```
 </CodeGroup>
 
-对于简单的请求，Claude 可能会跳过思考。当它确实进行思考时，响应先包含摘要，然后是答案：
-
-```text Output wrap
-Thinking: I need to plan a zero-downtime move of the 2TB orders table, but the database and target aren't specified. I'll state my assumptions and lay out a plan with branches for the likely cases.
-
-Response: # No-downtime move of a 2 TB orders table
-
-I'm assuming Postgres or MySQL, moving the table to a new cluster, with live OLTP writes...
-```
-
-思考令牌计入 `max_tokens`，因此请将其设置得足够高，为思考和响应文本都留出空间。请参阅引导页面上的[成本控制](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#cost-control)以及[思考与上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-the-context-window)。
-
-在以下模型上，思考默认关闭，直到您将其开启：
-
-* **Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6 和 Claude Sonnet 4.6：** 使用您的[模型字符串](https://platform.claude.com/docs/zh-CN/models/overview)发送相同的请求。其中的 `type: "adaptive"` 会开启思考。
-* **Claude Opus 4.5、Claude Sonnet 4.5、Claude Haiku 4.5 和 Claude Opus 4.1：** 改为发送 `type: "enabled"` 和 `budget_tokens` (java, php: `budgetTokens`; csharp, go: `BudgetTokens`) 值。这些模型仅支持扩展思考。要使用自适应思考，请[迁移到更新的模型](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
-
-### 关闭思考
-
-许多模型无法关闭思考，有些模型仅在特定 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别下允许关闭。请在[各模型配置表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)中找到您的模型，然后使用适用的设置：
-
-* **如果思考默认关闭：** 省略 `thinking` (csharp, go: `Thinking`) 字段。
-* **如果模型接受 `"disabled"`：** 发送 `thinking: {type: "disabled"}`。
-* **如果模型接受 `"between_tools"`（Claude Sonnet 5.5）：** 发送 `thinking: {type: "between_tools"}`，这是该模型最低的思考设置。它只关闭预先思考，在 `high` effort 或以下时有效，并且不接受任何其他字段。
-* **如果两者都被拒绝：** 思考始终开启。若要减少思考，请降低 effort 级别。
-
-以下示例在 Claude Sonnet 5 上关闭思考：
-
-<CodeGroup>
-  ```bash cURL
-  curl https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "content-type: application/json" \
-    -d '{
-      "model": "claude-sonnet-5",
-      "max_tokens": 4096,
-      "thinking": {"type": "disabled"},
-      "messages": [
-        {
-          "role": "user",
-          "content": "Summarize this article in one sentence."
-        }
-      ]
-    }'
-  ```
-
-  ```bash CLI
-  ant messages create \
-    --model claude-sonnet-5 \
-    --max-tokens 4096 \
-    --thinking '{type: disabled}' \
-    --message '{role: user, content: "Summarize this article in one sentence."}'
-  ```
-
-  ```python Python
-  client = anthropic.Anthropic()
-
-  response = client.messages.create(
-      model="claude-sonnet-5",
-      max_tokens=4096,
-      thinking={"type": "disabled"},
-      messages=[{"role": "user", "content": "Summarize this article in one sentence."}],
-  )
-  ```
-
-  ```typescript TypeScript
-  const client = new Anthropic();
-
-  const response = await client.messages.create({
-    model: "claude-sonnet-5",
-    max_tokens: 4096,
-    thinking: { type: "disabled" },
-    messages: [{ role: "user", content: "Summarize this article in one sentence." }]
-  });
-  ```
-
-  ```csharp C#
-  AnthropicClient client = new();
-
-  var parameters = new MessageCreateParams
-  {
-      Model = Model.ClaudeSonnet5,
-      MaxTokens = 4096,
-      Thinking = new ThinkingConfigDisabled(),
-      Messages = [new UserMessageParam { Content = "Summarize this article in one sentence." }]
-  };
-
-  var message = await client.Messages.Create(parameters);
-  ```
-
-  ```go Go
-  client := anthropic.NewClient()
-
-  response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeSonnet5,
-  	MaxTokens: 4096,
-  	Thinking: anthropic.ThinkingConfigParamUnion{
-  		OfDisabled: &anthropic.ThinkingConfigDisabledParam{},
-  	},
-  	Messages: []anthropic.MessageParam{
-  		anthropic.NewUserMessage(anthropic.NewTextBlock("Summarize this article in one sentence.")),
-  	},
-  })
-  if err != nil {
-  	log.Fatal(err)
-  }
-  ```
-
-  ```java Java
-  import com.anthropic.models.messages.ThinkingConfigDisabled;
-
-  void main() {
-      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
-
-      MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_SONNET_5)
-          .maxTokens(4096L)
-          .thinking(ThinkingConfigDisabled.builder().build())
-          .addUserMessage("Summarize this article in one sentence.")
-          .build();
-
-      Message response = client.messages().create(params);
-  }
-  ```
-
-  ```php PHP
-  $client = new Client();
-
-  $message = $client->messages->create(
-      maxTokens: 4096,
-      messages: [
-          [
-              'role' => 'user',
-              'content' => 'Summarize this article in one sentence.'
-          ]
-      ],
-      model: Model::CLAUDE_SONNET_5,
-      thinking: ['type' => 'disabled'],
-  );
-  ```
-
-  ```ruby Ruby
-  client = Anthropic::Client.new
-
-  message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_SONNET_5,
-    max_tokens: 4096,
-    thinking: { type: "disabled" },
-    messages: [
-      {
-        role: "user",
-        content: "Summarize this article in one sentence."
-      }
-    ]
-  )
-  ```
-
-  ```rust Rust
-  let client = anthropic::Client::from_env()?;
-
-  let question = MessageParam::user("Summarize this article in one sentence.");
-  let params = MessageCreateParams::new(Model::ClaudeSonnet5, [question], 4096)
-      .thinking(ThinkingConfigParam::disabled());
-  let response = client.messages().create(params).await?;
-  ```
-</CodeGroup>
-
-关闭思考会改变某些模型返回的内容：
-
-* **使用 `"disabled"` 的 Claude Opus 5：** 模型偶尔可能会以纯文本形式编写工具调用，或在其输出中包含内部 XML 标签。要减少这两种情况，请参阅[在关闭思考的情况下运行](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#running-with-thinking-disabled)。
-* **使用 `"between_tools"` 的 Claude Sonnet 5.5：** 模型仍会返回其[工具调用之间的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的摘要。有关提示指导，请参阅[在不进行预先思考的情况下运行](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#running-without-up-front-thinking)。
-* **使用 `"disabled"` 的 Claude Haiku 5.5：** 当您同时[请求 JSON 输出](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#json-output-with-your-own-tools)时，模型可能会跳过它需要的工具调用。在关闭思考之前，请先尝试[较低的 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#use-effort-to-control-thinking)。
-
-在这三种情况下，[按消息进行的 effort 更改](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#errors)都可能返回 400 错误。
-
-要在代码中检查模型接受哪种设置，请从 [Models API](https://platform.claude.com/docs/zh-CN/models/overview#using-the-models-api) 读取 `capabilities.thinking.types.disabled.supported` 和 `capabilities.thinking.types.between_tools.supported`。
-
-## 读取思考输出
-
-### 控制思考显示
-
-`display` (ruby: `display_`; csharp, go: `Display`) 字段控制您在思考块中收到的文本。将其与 `type: "adaptive"` 或 `type: "enabled"` 一起设置，只有这两种类型接受该字段。
-
-| 值 | 您收到的文本 | 用途 |
-| ----- | ----- | ----- |
-| `"summarized"` | [Claude 推理的摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking) | 阅读或展示推理 |
-| `"omitted"` | 无 | 仅展示答案 |
-| `"updates"`（beta） | 仅某些模型编写的[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates) | 在工具调用之间显示状态 |
-
-在 Claude 4.7 及更高版本的模型和 [Claude Mythos Preview](https://anthropic.com/glasswing) 上，默认值为 `"omitted"`。在 Claude 4.6 及更早的模型上，默认值为 `"summarized"`。处于 beta 阶段的值需要其链接章节中给出的 beta 标头。
-
-使用 `"omitted"` 时，API 不发送任何思考文本，因此流式传输的答案会更早开始。每个块的 `thinking` (csharp, go: `Thinking`) 字段为空，而其 `signature` (csharp, go: `Signature`) 仍携带[加密的完整思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-encryption)：
-
-```json Output
+```json Response wrap
 {
   "content": [
     {
@@ -585,142 +309,97 @@ I'm assuming Postgres or MySQL, moving the table to a new cluster, with live OLT
     },
     {
       "type": "text",
-      "text": "The answer is 12,231."
+      "text": "**Apply the 25% discount first, then the $15 coupon.** You'll pay **$81.00**. ..."
     }
   ]
 }
 ```
 
-无论您设置哪个值，以下规则都适用：
+该思考块有签名但没有文本，因为文本默认是隐藏的。
 
-* **计费：** 您需要为完整的思考令牌付费，因此计费的输出令牌数与您看到的文本并不一致。省略文本降低的是延迟，而不是成本。
-* **后续轮次：** 原样[传回思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)，即使是空块也一样。API 会根据签名重建原始思考。
-* **更改值：** 您可以在轮次之间切换值。所有值的签名都相同。
+## 显示思考摘要
 
-### 摘要形式的思考
-
-要查看 Claude 推理的摘要，请设置 `display: "summarized"` 并读取 `thinking` 块。没有任何 display 设置会返回原始思维链。摘要形式的思考在防止滥用的同时，提供了思考带来的全部智能优势。
-
-使用摘要形式的思考时，请注意以下几点：
-
-* **成本：** 摘要的令牌不计费，完整的思考令牌计费。
-* **来源：** 摘要由另一个模型编写，它会保留关键思路。思考模型不会收到摘要。
-* **时机：** 摘要只增加极少的延迟，因此摘要可以在生成时即时流式传输。
-* **详细程度：** 在 Claude 4.6 及更早的模型上，前几行会更加详细，这对提示工程有帮助。Claude Mythos Preview 从第一个令牌就开始进行摘要，因此没有详细的开头。
-
-不要要求 Claude 将其内部推理放入响应文本中。如果这样做，任何[带有安全分类器的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#feature-availability)都可能以 `stop_details.category: "reasoning_extraction"` [拒绝该请求](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)。有关应改为要求什么，请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
-
-<Note>
-  在极少数需要访问完整思考输出的情况下，请[联系 Anthropic 销售团队](mailto:sales@anthropic.com)。
-</Note>
-
-### 流式传输思考
-
-思考支持[流式传输](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)。思考块以 `content_block_delta` 事件中的 `thinking_delta` 事件形式流式传输，并在该块的 `content_block_stop` 之前紧跟一个 `signature_delta` 事件。文本块随后照常流式传输。
-
-<Frame>
-  ![思考流：块打开，仅当 display 返回文本时增量才携带文本，一个签名增量关闭该块，然后是文本](https://platform.claude.com/docs/zh-CN/images/how-thinking-streams.svg)
-
-  * 流式传输事件
-    * 流打开：message\_start
-    * 思考块打开：content\_block\_start
-      * 然后，视 display 设置而定
-        * display: "summarized"
-          * thinking\_delta 事件携带思考摘要
-        * display: "omitted"
-          * thinking\_delta 事件不携带文本
-    * 到达单个 signature\_delta，然后 content\_block\_stop 关闭该块
-    * 文本块打开：content\_block\_start
-    * text\_delta 事件流式传输响应
-    * 流关闭： 带有停止原因的 message\_delta，然后是 message\_stop
-</Frame>
-
-以下示例使用自适应思考流式传输响应，并在思考和文本增量到达时将其打印出来：
+将 `display` 设置为 `"summarized"`，即可在每个思考块中填入可读的摘要。您可以使用摘要向用户展示 Claude 的推理，或调试提示。无论是否使用摘要，成本都相同。
 
 <CodeGroup>
-  ```bash cURL
+  ```bash cURL wrap
   curl https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
+    -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
-      "stream": true,
-      "thinking": {
-        "type": "adaptive",
-        "display": "summarized"
-      },
-      "messages": [
-        {
-          "role": "user",
-          "content": "Plan a no-downtime move of a 2 TB orders table."
-        }
-      ]
+      "thinking": {"type": "adaptive", "display": "summarized"},
+      "messages": [{
+        "role": "user",
+        "content": "A $120 jacket is 25% off, and I have a $15 coupon. Sales tax is 8%. Which should the store apply first for the lowest total, and what do I pay?"
+      }]
     }'
   ```
 
   ```bash CLI
-  ant messages create \
-    --model claude-opus-5-5 \
-    --max-tokens 16000 \
-    --thinking '{type: adaptive, display: summarized}' \
-    --message '{role: user, content: "Plan a no-downtime move of a 2 TB orders table."}' \
-    --stream \
-    --format jsonl
+  ant messages create <<'YAML'
+  model: claude-opus-5-6
+  max_tokens: 16000
+  thinking:
+    type: adaptive
+    display: summarized
+  messages:
+    - role: user
+      content: >-
+        A $120 jacket is 25% off, and I have a $15 coupon. Sales
+        tax is 8%. Which should the store apply first for the
+        lowest total, and what do I pay?
+  YAML
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  with client.messages.stream(
-      model="claude-opus-5-5",
+  prompt = (
+      "A $120 jacket is 25% off, and I have a $15 coupon. Sales "
+      "tax is 8%. Which should the store apply first for the "
+      "lowest total, and what do I pay?"
+  )
+
+  response = client.messages.create(
+      model="claude-opus-5-6",
       max_tokens=16000,
       thinking={"type": "adaptive", "display": "summarized"},
-      messages=[
-          {
-              "role": "user",
-              "content": "Plan a no-downtime move of a 2 TB orders table.",
-          }
-      ],
-  ) as stream:
-      for event in stream:
-          match event.type:
-              case "content_block_start":
-                  print(f"\nStarting {event.content_block.type} block...")
-              case "content_block_delta":
-                  delta = event.delta
-                  match delta.type:
-                      case "thinking_delta":
-                          print(delta.thinking, end="", flush=True)
-                      case "text_delta":
-                          print(delta.text, end="", flush=True)
+      messages=[{"role": "user", "content": prompt}],
+  )
+
+  for block in response.content:
+      match block.type:
+          case "thinking":
+              print(f"Thinking: {block.thinking}\n")
+          case "text":
+              print(f"Answer: {block.text}")
   ```
 
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const stream = client.messages.stream({
-    model: "claude-opus-5-5",
+  const prompt =
+    "A $120 jacket is 25% off, and I have a $15 coupon. Sales " +
+    "tax is 8%. Which should the store apply first for the " +
+    "lowest total, and what do I pay?";
+
+  const response = await client.messages.create({
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     thinking: { type: "adaptive", display: "summarized" },
-    messages: [{ role: "user", content: "Plan a no-downtime move of a 2 TB orders table." }]
+    messages: [{ role: "user", content: prompt }]
   });
 
-  for await (const event of stream) {
-    switch (event.type) {
-      case "content_block_start":
-        console.log(`\nStarting ${event.content_block.type} block...`);
+  for (const block of response.content) {
+    switch (block.type) {
+      case "thinking":
+        console.log(`Thinking: ${block.thinking}\n`);
         break;
-      case "content_block_delta":
-        switch (event.delta.type) {
-          case "thinking_delta":
-            process.stdout.write(event.delta.thinking);
-            break;
-          case "text_delta":
-            process.stdout.write(event.delta.text);
-            break;
-        }
+      case "text":
+        console.log(`Answer: ${block.text}`);
         break;
     }
   }
@@ -729,30 +408,28 @@ I'm assuming Postgres or MySQL, moving the table to a new cluster, with live OLT
   ```csharp C#
   AnthropicClient client = new();
 
-  var parameters = new MessageCreateParams
+  var prompt =
+      "A $120 jacket is 25% off, and I have a $15 coupon. Sales "
+      + "tax is 8%. Which should the store apply first for the "
+      + "lowest total, and what do I pay?";
+
+  var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 16000,
       Thinking = new ThinkingConfigAdaptive { Display = Display.Summarized },
-      Messages = [new UserMessageParam { Content = "Plan a no-downtime move of a 2 TB orders table." }]
-  };
+      Messages = [new UserMessageParam { Content = prompt }],
+  });
 
-  await foreach (var rawEvent in client.Messages.CreateStreaming(parameters))
+  foreach (var block in response.Content)
   {
-      if (rawEvent.TryPickContentBlockStart(out var start))
+      if (block.TryPickThinking(out var thinking))
       {
-          Console.WriteLine($"\nStarting {start.ContentBlock.Type.Raw()} block...");
+          Console.WriteLine($"Thinking: {thinking.Thinking}\n");
       }
-      else if (rawEvent.TryPickContentBlockDelta(out var delta))
+      else if (block.TryPickText(out var text))
       {
-          if (delta.Delta.TryPickThinking(out var thinkingDelta))
-          {
-              Console.Write(thinkingDelta.Thinking);
-          }
-          else if (delta.Delta.TryPickText(out var textDelta))
-          {
-              Console.Write(textDelta.Text);
-          }
+          Console.WriteLine($"Answer: {text.Text}");
       }
   }
   ```
@@ -760,8 +437,12 @@ I'm assuming Postgres or MySQL, moving the table to a new cluster, with live OLT
   ```go Go
   client := anthropic.NewClient()
 
-  stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  prompt := "A $120 jacket is 25% off, and I have a $15 coupon. Sales " +
+  	"tax is 8%. Which should the store apply first for the " +
+  	"lowest total, and what do I pay?"
+
+  params := anthropic.MessageNewParams{
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Thinking: anthropic.ThinkingConfigParamUnion{
   		OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{
@@ -769,102 +450,70 @@ I'm assuming Postgres or MySQL, moving the table to a new cluster, with live OLT
   		},
   	},
   	Messages: []anthropic.MessageParam{
-  		anthropic.NewUserMessage(anthropic.NewTextBlock("Plan a no-downtime move of a 2 TB orders table.")),
+  		anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
   	},
-  })
-
-  for stream.Next() {
-  	event := stream.Current()
-  	switch eventVariant := event.AsAny().(type) {
-  	case anthropic.ContentBlockStartEvent:
-  		fmt.Printf("\nStarting %s block...\n", eventVariant.ContentBlock.Type)
-  	case anthropic.ContentBlockDeltaEvent:
-  		switch deltaVariant := eventVariant.Delta.AsAny().(type) {
-  		case anthropic.ThinkingDelta:
-  			fmt.Print(deltaVariant.Thinking)
-  		case anthropic.TextDelta:
-  			fmt.Print(deltaVariant.Text)
-  		}
-  	}
   }
-  if err := stream.Err(); err != nil {
+  response, err := client.Messages.New(context.Background(), params)
+  if err != nil {
   	log.Fatal(err)
+  }
+
+  for _, block := range response.Content {
+  	switch block := block.AsAny().(type) {
+  	case anthropic.ThinkingBlock:
+  		fmt.Printf("Thinking: %s\n\n", block.Thinking)
+  	case anthropic.TextBlock:
+  		fmt.Printf("Answer: %s\n", block.Text)
+  	}
   }
   ```
 
   ```java Java
-  import com.anthropic.models.messages.ThinkingConfigAdaptive;
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-  void main() {
-      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+  String prompt = "A $120 jacket is 25% off, and I have a $15 coupon. Sales "
+      + "tax is 8%. Which should the store apply first for the "
+      + "lowest total, and what do I pay?";
 
-      MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(16000L)
-          .thinking(ThinkingConfigAdaptive.builder()
-              .display(ThinkingConfigAdaptive.Display.SUMMARIZED)
-              .build())
-          .addUserMessage("Plan a no-downtime move of a 2 TB orders table.")
-          .build();
+  MessageCreateParams params = MessageCreateParams.builder()
+      .model(Model.CLAUDE_OPUS_5_6)
+      .maxTokens(16000L)
+      .thinking(ThinkingConfigAdaptive.builder()
+          .display(ThinkingConfigAdaptive.Display.SUMMARIZED)
+          .build())
+      .addUserMessage(prompt)
+      .build();
 
-      try (var streamResponse = client.messages().createStreaming(params)) {
-          streamResponse.stream().forEach(event -> {
-              switch (event.type().value()) {
-                  case CONTENT_BLOCK_START -> {
-                      var startEvent = event.asContentBlockStart();
-                      var block = startEvent.contentBlock();
-                      switch (block.type().value()) {
-                          case THINKING -> IO.println("\nStarting thinking block...");
-                          case TEXT -> IO.println("\nStarting text block...");
-                      }
-                  }
-                  case CONTENT_BLOCK_DELTA -> {
-                      var deltaEvent = event.asContentBlockDelta();
-                      deltaEvent.delta().thinking().ifPresent(thinkingDelta ->
-                          IO.print(thinkingDelta.thinking())
-                      );
-                      deltaEvent.delta().text().ifPresent(textDelta ->
-                          IO.print(textDelta.text())
-                      );
-                  }
-              }
-          });
-      }
+  Message response = client.messages().create(params);
+
+  for (var block : response.content()) {
+      block.thinking().ifPresent(thinking ->
+          IO.println("Thinking: " + thinking.thinking() + "\n"));
+      block.text().ifPresent(text -> IO.println("Answer: " + text.text()));
   }
   ```
 
   ```php PHP
-  use Anthropic\Messages\Model;
-  use Anthropic\Messages\RawContentBlockDeltaEvent;
-  use Anthropic\Messages\RawContentBlockStartEvent;
-  use Anthropic\Messages\TextDelta;
-  use Anthropic\Messages\ThinkingDelta;
-
   $client = new Client();
 
-  $stream = $client->messages->createStream(
+  $prompt = 'A $120 jacket is 25% off, and I have a $15 coupon. Sales '
+      . 'tax is 8%. Which should the store apply first for the '
+      . 'lowest total, and what do I pay?';
+
+  $response = $client->messages->create(
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 16000,
-      messages: [
-          ['role' => 'user', 'content' => 'Plan a no-downtime move of a 2 TB orders table.']
-      ],
-      model: Model::CLAUDE_OPUS_5_5,
       thinking: ['type' => 'adaptive', 'display' => 'summarized'],
+      messages: [['role' => 'user', 'content' => $prompt]],
   );
 
-  foreach ($stream as $event) {
+  foreach ($response->content as $block) {
       switch (true) {
-          case $event instanceof RawContentBlockStartEvent:
-              echo "\nStarting {$event->contentBlock->type} block...\n";
+          case $block instanceof \Anthropic\Messages\ThinkingBlock:
+              echo "Thinking: {$block->thinking}\n\n";
               break;
-          case $event instanceof RawContentBlockDeltaEvent:
-              switch (true) {
-                  case $event->delta instanceof ThinkingDelta:
-                      echo $event->delta->thinking;
-                      break;
-                  case $event->delta instanceof TextDelta:
-                      echo $event->delta->text;
-                      break;
-              }
+          case $block instanceof \Anthropic\Messages\TextBlock:
+              echo "Answer: {$block->text}\n";
               break;
       }
   }
@@ -873,589 +522,424 @@ I'm assuming Postgres or MySQL, moving the table to a new cluster, with live OLT
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  stream = client.messages.stream(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 16000,
-    # 像这样的普通哈希使用 display:。类型化的 ThinkingConfigAdaptive 类
-    # 将其写作 display_（末尾带下划线），以避免遮蔽 Ruby 的 Kernel#display。
-    # 请求中发送的仍是 display。
-    thinking: { type: "adaptive", display: "summarized" },
-    messages: [
-      { role: "user", content: "Plan a no-downtime move of a 2 TB orders table." }
-    ]
+  prompt = "A $120 jacket is 25% off, and I have a $15 coupon. Sales " \
+    "tax is 8%. Which should the store apply first for the " \
+    "lowest total, and what do I pay?"
+
+  response = client.messages.create(
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
+    max_tokens: 16_000,
+    thinking: {type: :adaptive, display: :summarized},
+    messages: [{role: "user", content: prompt}]
   )
 
-  stream.each do |event|
-    case event
-    when Anthropic::Streaming::ThinkingEvent
-      print event.thinking
-    when Anthropic::Streaming::TextEvent
-      print event.text
+  response.content.each do |block|
+    case block
+    when Anthropic::Models::ThinkingBlock
+      puts "Thinking: #{block.thinking}\n\n"
+    when Anthropic::Models::TextBlock
+      puts "Answer: #{block.text}"
     end
   end
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
-  let question = MessageParam::user("Plan a no-downtime move of a 2 TB orders table.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-      .thinking(ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized));
+  let prompt = "A $120 jacket is 25% off, and I have a $15 coupon. Sales \
+      tax is 8%. Which should the store apply first for the \
+      lowest total, and what do I pay?";
 
-  let mut stream = client.messages().create_stream(params).await?;
-  while let Some(event) = stream.try_next().await? {
-      match event {
-          MessageStreamEvent::ContentBlockStart(event) => {
-              println!("\nStarting {} block...", event.content_block.kind());
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(16_000)
+      .messages([MessageParam::user(prompt)])
+      .thinking(ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized))
+      .build();
+  let response = client.messages().create(params).await?;
+
+  for block in &response.content {
+      match block {
+          ContentBlock::Thinking(block) => {
+              println!("Thinking: {}\n", block.thinking)
           }
-          MessageStreamEvent::ContentBlockDelta(event) => match event.delta {
-              ContentBlockDelta::Thinking(delta) => print!("{}", delta.thinking),
-              ContentBlockDelta::Text(delta) => print!("{}", delta.text),
-              _ => {}
-          },
+          ContentBlock::Text(block) => println!("Answer: {}", block.text),
           _ => {}
       }
-      stdout().flush()?;
   }
   ```
 </CodeGroup>
 
-要在流式传输后重新组装带有签名的完整思考块，请使用 SDK 的消息累积辅助方法 `stream.get_final_message()` (typescript: `stream.finalMessage()`; ruby: `stream.accumulated_message`; csharp: `.Aggregate()`; go: `message.Accumulate(event)`; java, php: `MessageAccumulator`; rust: `.accumulate()`)，而不是自己拼接增量。
+要在流中显示摘要，请参阅[流式传输思考摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/examples/streaming-thinking-summaries)。在 Claude Opus 5.6 和 Claude Sonnet 5.6 上，摘要会[在推理结束后到达](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#summaries-that-dont-stream)。要在 Claude 思考时显示简短的状态行，请使用[思考标题](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/titles)。
 
-<Accordion title="完整的流式事件跟踪">
-  ```sse Output
-  event: message_start
-  data: {"type": "message_start", "message": {"id": "msg_01...", "type": "message", "role": "assistant", "content": [], "model": "claude-opus-5-5", "stop_reason": null, "stop_sequence": null}}
+## 调整 Claude 的思考量
 
-  event: content_block_start
-  data: {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": "", "signature": ""}}
+调整 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 以改变 Claude 思考的频率和深度。当答案流于表面时提高 effort，当常规请求成本过高或耗时过长时降低 effort。对于单个困难或常规的轮次，请[通过提示引导思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive#steer-thinking-from-the-prompt)。
 
-  event: content_block_delta
-  data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "I need to plan a zero-downtime move of the 2TB orders table, but the database and target aren't specified. I'll state my assumptions and lay out a plan with branches for the likely cases."}}
+## 继续对话
 
-  // Any additional thinking deltas...
+将整个响应（包括思考块）添加到 `messages` 中，以便 Claude 保留其先前的推理。原样发送这些块，即使是空块也一样。当您返回工具结果时，这些块是必需的，具体规则请参阅[思考与工具使用](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/tool-use)。
 
-  event: content_block_delta
-  data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "EqQBCgIYAhIM1gbcDa9GJwZA2b..."}}
+<CodeGroup exclude="shell">
+  ```python Python
+  client = anthropic.Anthropic()
 
-  event: content_block_stop
-  data: {"type": "content_block_stop", "index": 0}
-
-  event: content_block_start
-  data: {"type": "content_block_start", "index": 1, "content_block": {"type": "text", "text": ""}}
-
-  event: content_block_delta
-  data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "# No-downtime move of a 2 TB orders table"}}
-
-  // Additional text deltas...
-
-  event: content_block_stop
-  data: {"type": "content_block_stop", "index": 1}
-
-  event: message_delta
-  data: {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": null}}
-
-  event: message_stop
-  data: {"type": "message_stop"}
-  ```
-</Accordion>
-
-使用 `display: "summarized"` 时（如前面的示例所示），`thinking_delta` 事件携带摘要。
-
-使用 `display: "omitted"` 时，该块会有一个或多个空的 `thinking_delta` 事件，然后是其 `signature_delta`。块一关闭，文本就开始流式传输：
-
-```sse Output wrap
-event: content_block_start
-data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}}
-
-event: content_block_delta
-data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}}
-
-event: content_block_delta
-data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"EosnCkYICxIMMb3LzNrMu..."}}
-
-event: content_block_stop
-data: {"type":"content_block_stop","index":0}
-
-event: content_block_start
-data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}}
-```
-
-使用 `display: "updates"`（处于 beta 阶段）时，推理块的流式传输方式与 `"omitted"` 下相同。每个[进度更新块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)会在它所引出的 `tool_use` 块之前，以 `thinking_delta` 事件的形式流式传输其文本。在进度更新块打开之前出现数秒的停顿是正常的：
-
-```sse Output wrap
-event: content_block_start
-data: {"type":"content_block_start","index":1,"content_block":{"type":"thinking","thinking":"","signature":""}}
-
-event: content_block_delta
-data: {"type":"content_block_delta","index":1,"delta":{"type":"thinking_delta","thinking":"Confirmed the retry path never refreshes the expired token. Editing auth.py to add the refresh call."}}
-
-event: content_block_delta
-data: {"type":"content_block_delta","index":1,"delta":{"type":"signature_delta","signature":"Es8CCkYICxIM..."}}
-
-event: content_block_stop
-data: {"type":"content_block_stop","index":1}
-
-event: content_block_start
-data: {"type":"content_block_start","index":2,"content_block":{"type":"tool_use","id":"toolu_01D7FLrfh4GYq7yT1ULFeyMV","name":"edit_file","input":{}}}
-```
-
-在 `"updates"` 下，一旦某个块的 `thinking_delta` 事件携带了非空文本，就将该块视为进度更新。
-
-API 以批次流式传输内容，因此文本可能会延迟到达，并以大小不均的块到达，尤其是在思考块中。有关流式传输的一般机制，请参阅[流式传输消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)。
-
-## 思考与 effort
-
-`thinking` 参数控制 Claude 在回答之前是否在[思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)中进行思考；`effort` 参数控制 Claude 在整个响应中投入多少工作量，在自适应模式下，这包括它思考的频率和深度。不要将 `adaptive` 作为 `effort` 的值传递：`adaptive` 是一种思考模式，而不是努力程度级别。
-
-请选择与您的目标相符的控制方式：
-
-* **降低成本或延迟：** 首先降低 effort 级别。它会整体缩减响应，包括思考。
-* **获得更频繁或更深入的思考：** 提高 effort 级别，或参阅[引导 Claude 的思考频率](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#tuning-thinking-behavior)。
-* **跳过思考：** [关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#turning-thinking-off)。如果您的模型不允许，请降低 effort 级别。
-* **限制每个请求的输出：** 设置 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`)，这是严格限制。Effort 是软性引导。
-
-要选择级别，请比较[每个级别对思考的影响](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#effort-levels)。[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 页面列出了每个模型支持的级别。在仅支持扩展思考的模型中，只有 Claude Opus 4.5 支持 effort，它会[与思考预算协同工作](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking#budget-rules-and-tuning)。
-
-## 思考与工具使用
-
-思考可以与[工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)配合，让 Claude 对工具选择进行推理并处理工具结果。有两个约束条件：
-
-1. **工具选择：** 使用 `tool_choice: {"type": "auto"}`（默认值）或 `tool_choice: {"type": "none"}`。强制工具使用要么返回错误，要么跳过思考，具体取决于模型和思考模式。请参阅[响应预填充与强制工具使用](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#response-prefill-and-forced-tool-use)。
-2. **保留思考块：** 返回工具结果时，您必须将助手消息中的思考块完整且未经修改地传回 API。请参阅[保留思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)。
-
-**工具使用循环是一个助手轮次。** 从模型的角度来看，只有当 Claude 完成其完整响应时，助手轮次才会结束，而完整响应可能包括多次工具调用和结果。以下整个序列是单个助手轮次：
-
-```text wrap
-User: "What's the weather in Paris?"
-Assistant: [thinking] + [tool_use: get_weather]
-User: [tool_result: "20°C, sunny"]
-Assistant: [text: "The weather in Paris is 20°C and sunny"]
-```
-
-**在轮次之间切换思考，而不是在轮次内切换。** 在整个轮次中，思考保持开启或关闭，并处于同一种模式。完成助手轮次后，再为下一个轮次更改思考配置：
-
-```text wrap
-User: "What's the weather?"
-Assistant: [tool_use] (thinking disabled)
-User: [tool_result]
-Assistant: [text: "It's sunny"]
-User: "What about tomorrow?"
-Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
-```
-
-切换思考或更改其模式会使提示缓存失效。请参阅[思考与提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-prompt-caching)。
-
-**轮次中间的冲突会平稳降级。** 如果您在轮次中间切换思考（例如在工具调用与其结果之间），API 会针对该请求关闭思考，并且不返回错误。要确认思考是否开启，请检查响应中是否有 `thinking` 块。
-
-如果对话历史与思考模式不相符，API 还可能剥离思考块或关闭思考。使用扩展思考时，最后一个助手轮次必须以思考块开始。使用自适应思考时，任何轮次都无需如此。
-
-### 保留思考块
-
-当 Claude 调用工具时，它会暂停构建响应以等待外部信息。当您返回工具结果时，Claude 会继续构建同一个响应，因此其先前的推理必须仍然存在。请将每个 `thinking` 块连同它所伴随的 `tool_use` 块一起，完整且未经修改地传回 API。这之所以重要，有两个原因：
-
-1. **推理连续性：** 思考块记录了导致工具请求的逐步推理。包含它们可以让 Claude 从中断的地方继续推理。
-2. **上下文维护：** 工具结果在 API 结构中以用户消息的形式出现，但它们属于同一个连续的推理流程。保留思考块可以在多次 API 调用之间维持该流程。
-
-简而言之：
-
-* **必需：** 在工具使用轮次内，传回思考块。
-* **建议：** 跨轮次时，传回所有内容。
-* **允许：** 在工具使用之外，省略之前轮次的思考，但不能省略您保留的两个块之间的块。
-
-您无需自行修剪旧的思考。在多轮对话中传回所有思考块，API 会自动过滤它们，保留维持模型推理所需的块，并且只对实际展示给 Claude 的块计算输入令牌费用。保留哪些之前轮次的块因模型而异。请参阅[按模型划分的思考块保留](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)。要覆盖默认行为，请使用 [`clear_thinking_20251015` 上下文编辑策略](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。
-
-在最新的助手消息中，连续 `thinking` 块的顺序必须与模型在原始请求中生成的内容一致：您不能重新排列、编辑或部分丢弃它们。这也包括 [`redacted_thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#redacted-thinking-blocks)。
-
-<Note>
-  被修改的思考块会以 400 错误被拒绝。有关确切的错误消息和修复方法，请参阅[400 错误提示思考块不能被修改](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-blocks-modified)。唯一的例外是：放在[省略](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)块的空 `thinking` 字段中的文本会被忽略，而不是被拒绝。
-</Note>
-
-有关包含每种 SDK 代码的完整示例，请参阅[演练两轮工具使用往返](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-tool-workflows#two-turn-tool-use-round-trip)。该示例定义了一个工具，接收思考加工具使用的响应，并将助手轮次与工具结果一起回传。
-
-### 交错思考
-
-“Interleaved thinking”（交错思考）让 Claude 可以在工具调用之间进行思考，从而在决定下一步做什么之前对每个结果进行推理。没有交错思考，Claude 也可以串联工具调用：交错改变的是思考块出现的位置，而不是调用能否串联。
-
-使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)时，交错会自动进行。在以下模型上，工具调用之间的推理始终出现在思考块中：
-
-* Claude Fable 5.2、Claude Fable 5.1 和 Claude Fable 5
-* Claude Mythos 5.2、Claude Mythos 5.1、Claude Mythos 5 和 Claude Mythos Preview
-* Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8 和 Claude Opus 4.7
-* Claude Sonnet 5.5
-
-在使用手动扩展思考的模型上，交错需要 beta 标头，并且会改变思考预算的计算方式。[手动模式下的交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking#interleaved-thinking)介绍了各模型的规则以及特定平台的标头行为。
-
-使用交错思考时，思考额度可以跨越整个助手轮次，而不是单个响应。交错思考仅支持[通过 Messages API 使用的工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)。
-
-有关展示交错思考在双工具工作流中带来哪些变化的完整对比，请参阅[交错思考如何改变流程](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-tool-workflows#how-interleaved-thinking-changes-the-flow)。
-
-### 工具调用之间的进度更新
-
-“Progress update”（进度更新）是为观察智能体的人编写的说明，与模型的推理分开。它说明模型刚刚发现了什么以及接下来要做什么。以下模型可以在工具调用之间编写进度更新：
-
-* Claude Fable 5.2、Claude Fable 5.1 和 Claude Fable 5
-* Claude Mythos 5.2 和 Claude Mythos 5.1
-* Claude Opus 5.5
-* Claude Sonnet 5.5
-
-更新会作为独立的带签名 `thinking` 块返回，紧接在它所引出的 `tool_use` 或 `server_tool_use` 块之前。较短的更新也可能改为以 `text` 块的形式返回。进度更新块包含的内容取决于 [display 设置](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)：
-
-| `display` | 推理块 | 进度更新块 |
-| ----- | ----- | ----- |
-| `"omitted"`（这些模型上的默认值） | `thinking` 字段为空 | `thinking` 字段为空 |
-| `"updates"`（beta） | `thinking` 字段为空 | 摘要文本 |
-| `"summarized"` | 摘要文本 | 摘要文本，无法与推理块区分 |
-
-要显示进度更新并隐藏推理，请设置 `display: "updates"` 并发送 beta 标头 `thinking-display-updates-2026-08-18`：
-
-```json
-{
-  "model": "claude-opus-5-5",
-  "max_tokens": 16000,
-  "thinking": { "type": "adaptive", "display": "updates" },
-  "tools": [
-    {
-      "name": "edit_file",
-      "description": "Replace the contents of a file in the repository.",
-      "input_schema": {
-        "type": "object",
-        "properties": {
-          "path": { "type": "string" },
-          "content": { "type": "string" }
-        },
-        "required": ["path", "content"]
+  messages: list[MessageParam] = [
+      {
+          "role": "user",
+          "content": "A $120 jacket is 25% off, and I have a $15 coupon. "
+          "Sales tax is 8%. Which should the store apply first for "
+          "the lowest total, and what do I pay?",
       }
-    }
-  ],
-  "messages": [
+  ]
+
+  first = client.messages.create(
+      model="claude-opus-5-6",
+      max_tokens=16000,
+      thinking={"type": "adaptive"},
+      messages=messages,
+  )
+
+  messages.append({"role": "assistant", "content": first.content})
+  messages.append({"role": "user", "content": "What if the coupon is $30?"})
+
+  second = client.messages.create(
+      model="claude-opus-5-6",
+      max_tokens=16000,
+      thinking={"type": "adaptive"},
+      messages=messages,
+  )
+
+  for block in second.content:
+      if block.type == "text":
+          print(block.text)
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+
+  const messages: Anthropic.MessageParam[] = [
     {
-      "role": "user",
-      "content": "The login test fails after an hour of uptime. Find out why and fix it."
+      role: "user",
+      content:
+        "A $120 jacket is 25% off, and I have a $15 coupon. " +
+        "Sales tax is 8%. Which should the store apply first for " +
+        "the lowest total, and what do I pay?"
+    }
+  ];
+
+  const first = await client.messages.create({
+    model: "claude-opus-5-6",
+    max_tokens: 16000,
+    thinking: { type: "adaptive" },
+    messages
+  });
+
+  messages.push({ role: "assistant", content: first.content });
+  messages.push({ role: "user", content: "What if the coupon is $30?" });
+
+  const second = await client.messages.create({
+    model: "claude-opus-5-6",
+    max_tokens: 16000,
+    thinking: { type: "adaptive" },
+    messages
+  });
+
+  for (const block of second.content) {
+    if (block.type === "text") {
+      console.log(block.text);
+    }
+  }
+  ```
+
+  ```csharp C#
+  AnthropicClient client = new();
+
+  List<MessageParam> messages =
+  [
+      new UserMessageParam
+      {
+          Content = "A $120 jacket is 25% off, and I have a $15 coupon. "
+              + "Sales tax is 8%. Which should the store apply first for "
+              + "the lowest total, and what do I pay?",
+      },
+  ];
+
+  Task<Message> Send() => client.Messages.Create(new MessageCreateParams
+  {
+      Model = Model.ClaudeOpus5_6,
+      MaxTokens = 16000,
+      Thinking = new ThinkingConfigAdaptive(),
+      Messages = messages,
+  });
+
+  var first = await Send();
+
+  messages.Add(new AssistantMessageParam
+  {
+      Content = first.Content
+          .Select(block => new ContentBlockParam(block.Json))
+          .ToList(),
+  });
+  messages.Add(new UserMessageParam { Content = "What if the coupon is $30?" });
+
+  var second = await Send();
+
+  foreach (var block in second.Content)
+  {
+      if (block.TryPickText(out var text))
+      {
+          Console.WriteLine(text.Text);
+      }
+  }
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  prompt := "A $120 jacket is 25% off, and I have a $15 coupon. " +
+  	"Sales tax is 8%. Which should the store apply first for " +
+  	"the lowest total, and what do I pay?"
+
+  params := anthropic.MessageNewParams{
+  	Model:     anthropic.ModelClaudeOpus5_6,
+  	MaxTokens: 16000,
+  	Thinking: anthropic.ThinkingConfigParamUnion{
+  		OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{},
+  	},
+  	Messages: []anthropic.MessageParam{
+  		anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
+  	},
+  }
+
+  first, err := client.Messages.New(context.Background(), params)
+  if err != nil {
+  	log.Fatal(err)
+  }
+
+  params.Messages = append(params.Messages,
+  	first.ToParam(),
+  	anthropic.NewUserMessage(
+  		anthropic.NewTextBlock("What if the coupon is $30?"),
+  	),
+  )
+
+  second, err := client.Messages.New(context.Background(), params)
+  if err != nil {
+  	log.Fatal(err)
+  }
+
+  for _, block := range second.Content {
+  	if text, ok := block.AsAny().(anthropic.TextBlock); ok {
+  		fmt.Println(text.Text)
+  	}
+  }
+  ```
+
+  ```java Java
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+  MessageCreateParams.Builder params = MessageCreateParams.builder()
+      .model(Model.CLAUDE_OPUS_5_6)
+      .maxTokens(16000L)
+      .thinking(ThinkingConfigAdaptive.builder().build())
+      .addUserMessage("A $120 jacket is 25% off, and I have a $15 coupon. "
+          + "Sales tax is 8%. Which should the store apply first for "
+          + "the lowest total, and what do I pay?");
+
+  Message first = client.messages().create(params.build());
+
+  params.addMessage(first);
+  params.addUserMessage("What if the coupon is $30?");
+
+  Message second = client.messages().create(params.build());
+
+  for (var block : second.content()) {
+      block.text().ifPresent(text -> IO.println(text.text()));
+  }
+  ```
+
+  ```php PHP
+  $client = new Client();
+
+  $messages = [
+      [
+          'role' => 'user',
+          'content' => 'A $120 jacket is 25% off, and I have a $15 coupon. '
+              . 'Sales tax is 8%. Which should the store apply first for '
+              . 'the lowest total, and what do I pay?',
+      ],
+  ];
+
+  $first = $client->messages->create(
+      model: Model::CLAUDE_OPUS_5_6,
+      maxTokens: 16000,
+      thinking: ['type' => 'adaptive'],
+      messages: $messages,
+  );
+
+  $messages[] = AssistantMessageParam::fromArray(['content' => $first->content]);
+  $messages[] = ['role' => 'user', 'content' => 'What if the coupon is $30?'];
+
+  $second = $client->messages->create(
+      model: Model::CLAUDE_OPUS_5_6,
+      maxTokens: 16000,
+      thinking: ['type' => 'adaptive'],
+      messages: $messages,
+  );
+
+  foreach ($second->content as $block) {
+      if ($block instanceof \Anthropic\Messages\TextBlock) {
+          echo $block->text, PHP_EOL;
+      }
+  }
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  messages = [
+    {
+      role: "user",
+      content: "A $120 jacket is 25% off, and I have a $15 coupon. " \
+        "Sales tax is 8%. Which should the store apply first for " \
+        "the lowest total, and what do I pay?"
     }
   ]
-}
-```
 
-此时任何带有文本的 `thinking` 块都是进度更新，因此请将这些块与 `text` 块一起渲染。在以下针对 `tool_result` 的响应中，第一个块是推理，第二个块是进度更新：
-
-```json Output
-{
-  "content": [
-    {
-      "type": "thinking",
-      "thinking": "",
-      "signature": "EqMBCkYICxIM..."
-    },
-    {
-      "type": "thinking",
-      "thinking": "Confirmed the retry path never refreshes the expired token. Editing auth.py to add the refresh call.",
-      "signature": "Es8CCkYICxIM..."
-    },
-    {
-      "type": "tool_use",
-      "id": "toolu_01D7FLrfh4GYq7yT1ULFeyMV",
-      "name": "edit_file",
-      "input": { "path": "auth.py", "content": "..." }
-    }
-  ]
-}
-```
-
-按如下方式处理进度更新：
-
-* **不要期望每一步都有更新：** 无论是否使用[交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#interleaved-thinking)，每个工具调用最多有一个更新。在较高的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 下以及在较长的工具链中，模型编写的更新可能会更少。要通过提示获得更多更新，请在[特定模型指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#model-specific-guidance)中找到您模型的指南。
-* **不要显示空块：** 在任何 display 设置下，进度更新块都可能为空。
-* **允许任意长度：** 说明的摘要通常为一两句话，但这并不能保证。
-* **流式传输时预计会有停顿：** 进度更新块打开前可能会经过数秒。有关事件，请参阅[流式传输思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#streaming-thinking)。
-* **原样传回每个块：** 包括空块。模型会获得它所编写的完整说明，而不是摘要。计入您输出令牌的也是完整说明。
-
-如果没有其 beta 标头，`"updates"` 会返回与未知值相同的 400 `invalid_request_error`。要在云平台上发送该标头，请参阅[其他平台上的 beta 功能](https://platform.claude.com/docs/zh-CN/api/beta-headers#beta-features-on-other-platforms)。
-
-使用 [Claude Sonnet 5.5 上的 `"between_tools"`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#turning-thinking-off) 时，请省略 `display` (ruby: `display_`; csharp, go: `Display`)。更新会附带其摘要文本返回，就像在 `"updates"` 下一样。
-
-#### 继续被中断的响应
-
-响应可能会在工具调用或工具结果之后不久因 `max_tokens`、`model_context_window_exceeded` 或 `stop_sequence` 而停止。此时，其最后一个块可能是一个代表未完成工作的进度更新，您可以像显示其他更新一样显示它。
-
-在 `"updates"` 和 `"summarized"` 下，其文本恰好为 `This part of the response was interrupted before it finished.`。在 `"omitted"` 下，它为空。
-
-要继续，请原样传回助手轮次，并追加一条新的 `user` 消息。针对该轮次中的每个 `tool_use` 块附带一个 `tool_result`。
-
-### 按模型划分的思考块保留
-
-之前助手轮次中的思考块默认是否保留在上下文中，取决于模型：
-
-* **保留所有之前的轮次：** Claude Opus 4.5 及更高版本的 Opus 模型、Claude Sonnet 4.6 及更高版本的 Sonnet 模型、Claude Haiku 5.5、Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5 以及 Claude Mythos Preview。
-* **仅保留进行中的轮次（仅保留最后一个轮次的模型）：** 较早的 Opus 和 Sonnet 模型，以及截至 Claude Haiku 4.5 的所有 Haiku 模型。当您传回较旧的思考块时，API 会自动将其剥离。您无需自行删除它们。
-
-保留带来两个好处：
-
-* **缓存优化：** 保留的思考块允许在工具使用期间命中缓存，因为它们会与工具结果一起传回，并在整个助手轮次中增量缓存，从而在多步骤工作流中节省令牌。
-* **不影响智能水平：** 保留思考块不会对模型性能产生负面影响。
-
-代价是上下文占用：在保留全部轮次的模型上，长对话会消耗更多上下文空间，因为保留的思考块与其他对话历史一样计为输入（请参阅[思考与上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-the-context-window)）。在这两种机制下，该行为都是自动的。请按照[保留思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)中的说明，继续传回完整、未经修改的思考块。要在任一方向上覆盖默认行为，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。
-
-## 在对话中途切换模型
-
-当您[切换模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)时（例如在[分类器拒绝回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)之后），请继续原样传回思考块。如果剥离它们，您会丢失新模型可以读取的任何推理。您还会失去[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)，因为回退抵扣要求请求体保持不变。
-
-每个模型只能读取自己的块以及某些其他模型的块。API 会忽略或丢弃其余的块，且不对其计费。要了解某次切换是否会保留推理，请查看[模型切换表](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)。
-
-## 保留思考
-
-在[支持保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，思考块与其之前的内容绑定：系统提示、工具和较早的消息。如果您的代码更改了其中任何一项并传回该块，该块将无法通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)。此时，该请求可能会收到 400 错误。
-
-有关什么算作更改以及应改为发送什么，请参阅[思考块的前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks)。如果请求因“The block is bound to a different conversation”而失败，请前往[修复绑定到其他对话的思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation)。
-
-除前缀检查外，另有两条规则会丢弃思考块，且不会报错。一个模型只能读取部分其他模型的思考块（请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)）。此外，来自某些模型的块仅在生成它们的账户或与之关联的账户中有效（请参阅[账户和云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)）。
-
-## 思考与提示缓存
-
-“Prompt caching”（提示缓存）（[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)）与思考之间存在几种特定的交互方式。以下规则适用于两种思考模式。
-
-**配置变更可能会使缓存失效。** 思考配置和解析后的 [`effort`](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别会被渲染到提示本身中，因此更改其中任何一项都会改变提示。
-
-在 `adaptive`、`enabled` 和 `disabled` 之间切换，或更改 `budget_tokens`，都会使缓存断点失效。消息级断点总是会未命中，而工具和系统提示断点也可能未命中，具体取决于模型在何处渲染该配置。更改 effort 值可能会使任何模型上的消息级断点失效。在 Claude Opus 5、Claude Sonnet 5、Claude Fable 5、Claude Mythos 5 以及支持 effort 的更早模型上，更改 effort 值还可能使工具和系统提示断点失效。请将任何思考或顶层 effort 变更视为使整个缓存失效。
-
-在支持[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 的模型上，通过 `messages` 中的 `role: "system"` 消息进行的 effort 变更会使缓存前缀保持不变。保持相同配置的连续请求会保留缓存，并且将参数显式设置为其默认值等同于省略该参数。
-
-在任何[保留思考条件](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-thinking)下被 API 丢弃的思考块，会从该块的位置开始改变缓存前缀。原样传回的块会使缓存保持完整。
-
-**思考块会与工具结果一起缓存。** 在工具使用循环中，当您发出包含工具结果的后续请求时，就会发生缓存。此时，之前的对话历史（包括其中的思考块）可以被缓存，并且这些缓存的思考块在从缓存读取时会在您的用量指标中计为输入令牌。即使没有显式的 `cache_control` 标记，这也会自动发生，并且对于常规思考和交错思考的行为相同。代价是：您在响应中再也看不到的思考块，在从缓存读取时仍然会计入输入令牌用量。
-
-**之前的块是否在上下文中取决于模型。** 这由[保留默认行为](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)决定。在保留全部轮次的模型上，之前轮次的思考块会保留在缓存和上下文中。在仅保留最后一个轮次的模型上，一旦您发送了一条不是工具结果的用户消息，之前所有的思考块都会从上下文中剥离。在这些模型上，如下对话：
-
-```text wrap
-User: ["What's the weather in Paris?"],
-Assistant: [thinking_block_1] + [tool_use block 1],
-User: [tool_result_1, cache=True],
-Assistant: [thinking_block_2] + [text block 2],
-User: [Text response, cache=True]
-```
-
-会被当作思考块从未存在过来处理：
-
-```text wrap
-User: ["What's the weather in Paris?"],
-Assistant: [tool_use block 1],
-User: [tool_result_1, cache=True],
-Assistant: [text block 2],
-User: [Text response, cache=True]
-```
-
-在保留全部轮次的模型上，同一请求会将 `thinking_block_1` 和 `thinking_block_2` 保留在上下文和缓存中。
-
-**降级会从可缓存的历史中剥离思考。** 如果思考在轮次中途被禁用，而您在当前工具使用轮次中传入了思考内容，则该思考内容会被剥离，并且该请求的思考保持禁用状态（请参阅[优雅降级](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-with-tool-use)）。[交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#interleaved-thinking)会放大缓存失效的影响，因为思考块可能出现在多个工具调用之间。
-
-<Tip>
-  思考密集型任务的完成时间通常超过默认的 5 分钟缓存有效期。请考虑使用 [1 小时缓存时长](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#1-hour-cache-duration)，以便在较长的思考会话和多步骤工作流中保持缓存命中。
-</Tip>
-
-## 思考与上下文窗口
-
-`max_tokens`（包括 Claude 在当前轮次中生成的所有思考）作为严格限制强制执行。在 Claude 4.5 及更新的模型上，如果输入令牌加上 `max_tokens` 超过"context window"（上下文窗口）大小，API 会接受该请求。如果生成随后达到上下文窗口限制，它会以 `stop_reason: "model_context_window_exceeded"` 停止，而不是返回错误。在较早的模型上，API 会返回验证错误。请参阅[停止原因与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons)。
-
-思考如何计入窗口取决于其生成时间：
-
-* **当前轮次的思考**始终计入 `max_tokens`，按输出令牌计费，并在生成它的轮次中占用上下文窗口空间。
-* **之前轮次的思考**取决于[保留默认行为](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)。在[保留所有之前轮次的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)上，之前的思考块会保留在上下文中，计入窗口，并像其他对话历史一样按输入令牌计费。在仅保留最后一个轮次的模型上，当您传回较旧的思考块时，API 会自动将其剥离，因此它们不会占用窗口空间或输入令牌。
-
-实际应用中：
-
-* 在保留全部轮次的模型上，请将思考视为普通对话历史来规划您的上下文窗口预算，因为它确实如此。长时间的智能体会话会在上下文中累积思考。如果您需要回收空间，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。
-* 在仅保留最后一个轮次的模型上，思考只是每轮的成本：每轮的思考计入该轮的 `max_tokens`，然后从窗口中移除。
-
-以下图表说明了仅保留最后一个轮次（剥离）的机制。第一张图展示了多轮对话：每轮的思考块在输出中生成，但不会带入后续轮次的输入中。
-
-<Frame>
-  ![在剥离之前思考的模型上进行思考：每轮的思考都会生成，但不会带入后续轮次的输入](https://platform.claude.com/docs/zh-CN/images/context-window-thinking.svg)
-
-  * 0 个令牌
-  * 上下文窗口起初为空；每一轮的块从这里向下填充
-  * 轮次
-    * 第 1 轮
-      * 第 1 轮输入
-        * 系统
-        * 用户消息
-      * 第 1 轮输出
-        * 思考
-        * 文本响应
-      * 第 1 轮的输入和文本响应成为第 2 轮输入的一部分；思考块则不会
-    * 第 2 轮
-      * 第 2 轮输入
-        * 系统
-        * 用户消息
-        * 文本响应
-        * 用户消息
-      * 第 2 轮输出
-        * 思考
-        * 文本响应
-      * 第 2 轮的输入和文本响应成为第 3 轮输入的一部分；思考块则不会
-    * 第 3 轮
-      * 第 3 轮输入
-        * 系统
-        * 用户消息
-        * 文本响应
-        * 用户消息
-        * 文本响应
-        * 用户消息
-      * 第 3 轮输出
-        * 思考
-        * 文本响应
-  * 上下文窗口
-  * 1M（或 200k）个令牌
-  * 上下文窗口限制截断了第 3 轮的输出
-</Frame>
-
-第二张图展示了同一机制下的工具使用：在助手轮次期间，思考与其工具结果一起保留在上下文中，然后在下一个用户轮次时移除。
-
-<Frame>
-  ![在剥离之前思考的模型上结合工具进行思考：思考与其工具结果一起保留，直到下一个用户轮次](https://platform.claude.com/docs/zh-CN/images/context-window-thinking-tools.svg)
-
-  * 0 个令牌
-  * 上下文窗口起初为空；每一轮的块从这里向下填充
-  * 轮次
-    * 第 1 轮
-      * 第 1 轮输入
-        * 工具
-        * 用户消息
-      * 第 1 轮输出
-        * 思考
-        * 文本响应
-        * 工具使用
-      * 第 1 轮的输入和输出（包括思考块）成为第 2 轮输入的一部分
-    * 第 2 轮
-      * 第 2 轮输入
-        * 工具
-        * 用户消息
-        * 思考
-        * 文本响应
-        * 工具使用
-        * 工具结果
-      * 第 2 轮输出
-        * 文本响应
-      * 第 2 轮的输入和输出（不含思考块）成为第 3 轮输入的一部分
-    * 第 3 轮
-      * 第 3 轮输入
-        * 工具
-        * 用户消息
-        * 文本响应
-        * 工具使用
-        * 工具结果
-        * 文本响应
-        * 用户消息
-      * 第 3 轮输出
-        * 思考
-        * 因截断而没有文本响应
-  * 上下文窗口 1M（或 200k）个令牌
-  * 上下文窗口限制在第 3 轮的思考块期间截断其输出
-</Frame>
-
-使用[令牌计数 API](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting) 为您的特定用例获取准确的计数，尤其是包含思考的多轮对话。
-
-## 思考加密
-
-完整的思考内容经过加密，并在每个思考块的 `signature` 字段中返回。当您传回思考块时，API 使用该签名来验证思考块是否由 Claude 生成。
-
-使用签名时，请注意以下几点：
-
-* 仅在[结合思考使用工具](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-with-tool-use)时才严格需要传回思考块。否则，您可以省略之前轮次的思考块，但不能省略您保留的两个块之间的块。如果您确实传回了它们，API 是保留还是剥离它们取决于模型（请参阅[按模型划分的思考块保留](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)）。使用[上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)来配置此行为。
-* 传回思考块时，请将所有内容完全按照接收时的样子传回，以保持一致性并避免潜在问题。
-* 在[流式传输响应](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#streaming-thinking)时，签名会在 `content_block_stop` 事件之前，作为 `content_block_delta` 事件中的 `signature_delta` 到达。
-* Claude 4 及更高版本模型中的 `signature` 值明显比之前的模型更长。
-* `signature` 字段是不透明的：请勿解释或解析它。
-* `signature` 值在各平台之间兼容：在一个平台上生成的值可以在另一个平台上使用。
-* 来自某些模型的思考块是例外。它们仅在生成它们的账户或与之关联的账户中有效。有关这些模型，请参阅[账户和云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)。
-
-## 已编辑的思考块
-
-除了常规的 `thinking` 块之外，当 Claude 的部分推理因安全原因被编辑时，API 可能会返回 `redacted_thinking` 块。`redacted_thinking` 块在 `data` 字段中包含加密的思考内容，没有可读文本：
-
-```json
-{
-  "type": "redacted_thinking",
-  "data": "..."
-}
-```
-
-`data` 字段是不透明且经过加密的。与常规思考块上的 `signature` 字段一样，在结合[工具](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-with-tool-use)继续多轮对话时，请将 `redacted_thinking` 块原样传回 API。
-
-如果您的代码在结合工具使用往返传递响应时按类型过滤内容块（例如 `block.type == "thinking"`），请同时包含 `redacted_thinking` 块。仅按 `block.type == "thinking"` 过滤会静默丢弃 `redacted_thinking` 块，并破坏[保留思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)中描述的多轮协议。
-
-`redacted_thinking` 块是一种独立的内容块类型，在思考因安全原因被编辑时返回。这与 [`display: "omitted"`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display) 选项不同，后者返回 `thinking` 字段为空的常规 `thinking` 块。
-
-## 限制与功能兼容性
-
-### 采样参数
-
-省略 `temperature`、`top_p` 和 `top_k`。在 [API 版本 `2026-10-21`](https://platform.claude.com/docs/zh-CN/api/migration-2026-10-21#sampling-parameters) 及更高版本中，包含其中任何一个参数的请求在每个模型上都会返回 400 错误。在较早的 API 版本中，限制取决于模型：
-
-* **Claude 4.7 及更高版本的模型和 Claude Mythos Preview：** 无论是否开启思考，非默认值都会返回 400 错误。`temperature` 的默认值为 `1`。`top_p` 的默认值为 `0.99`，因此 `top_p` 为 `1` 会失败。同时发送 `temperature` 和 `top_p` 即使都是默认值也会失败。
-* **Claude 4.6 及更早的模型：** 开启思考时，您只能更改 `top_p`，且其值必须在 `0.95` 到 `1` 之间。
-
-### 响应预填充与强制工具使用
-
-Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 会以 400 错误拒绝预填充的最终助手轮次，无论是否启用思考。请参阅[不支持预填充](https://platform.claude.com/docs/zh-CN/api/errors#prefill-not-supported)。在较早的模型上，API 接受文本预填充，但会在关闭思考的情况下运行该请求。
-
-要让 Claude 在调用工具之前进行思考，请使用 `tool_choice: {"type": "auto"}` 并在提示中说明何时使用该工具。强制工具使用（`{"type": "any"}` 或 `{"type": "tool", ...}`）要么失败，要么跳过思考：
-
-* **[拒绝强制工具使用的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)：** 请求始终返回 400 错误。要获得符合 schema 的输出，请改用[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)或[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
-* **其他模型，使用扩展思考时：** 请求返回错误。
-* **其他模型，使用自适应思考时：** 响应以工具调用开头，并且没有 `thinking` 块。
-
-### 输出限制
-
-每个模型接受的 `max_tokens` 上限如下所列。在 [Message Batches API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#extended-output-beta) 上，`output-300k-2026-03-24` [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)会为列出了批处理上限的模型提高该上限。
-
-| Model | Max output tokens | Batches beta ceiling |
-| :---- | :---- | :---- |
-| Claude Fable 5.2 | 128K | — |
-| Claude Mythos 5.2 | 128K | — |
-| Claude Fable 5.1 | 128K | — |
-| Claude Mythos 5.1 | 128K | — |
-| Claude Fable 5 | 128K | — |
-| Claude Mythos 5 | 128K | — |
-| Claude Mythos Preview | 128K | Not available |
-| Claude Opus 5.5 | 128K | 300K |
-| Claude Opus 5 | 128K | 300K |
-| Claude Opus 4.8 | 128K | 300K |
-| Claude Opus 4.7 | 128K | 300K |
-| Claude Opus 4.6 | 128K | 300K |
-| Claude Opus 4.5 | 64K | Not available |
-| Claude Sonnet 5.5 | 128K | 300K |
-| Claude Sonnet 5 | 128K | 300K |
-| Claude Sonnet 4.6 | 128K | 300K |
-| Claude Haiku 5.5 | 128K | 300K |
-| Claude Haiku 4.5 | 64K | Not available |
-
-如需以编程方式读取模型的限制，请参阅[使用 Models API](https://platform.claude.com/docs/zh-CN/models/overview#using-the-models-api)。
-
-### 长请求
-
-当 `max_tokens` 大于 21,333 时，SDK 要求使用流式传输，以避免长时间运行的请求出现 HTTP 超时。这是客户端验证，而非 API 限制。如果您不需要增量处理事件，请将 `.stream()` (java: `.createStreaming()`; csharp: `.CreateStreaming()`; go: `.NewStreaming()`; php: `->createStream()`; rust: `.create_stream()`) 与 `.get_final_message()` (typescript: `.finalMessage()`; ruby: `.accumulated_message`; csharp: `.Aggregate()`; go: `message.Accumulate(event)`; java, php: `MessageAccumulator`; rust: `.accumulate()`) 配合使用，以获取完整的 `Message` 对象，而无需自行从各个事件中组装。请参阅[无需处理事件即可获取最终消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming#get-the-final-message-without-handling-events)。启用思考时，响应时间会更长，因为生成思考块会增加处理时间。对于每个请求的思考量超过约 32k 令牌的工作负载，请使用[批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)来避免网络问题：此类请求的运行时间可能长到触及系统超时和打开连接数限制。
-
-## 后续步骤
+  first = client.messages.create(
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
+    max_tokens: 16_000,
+    thinking: {type: :adaptive},
+    messages: messages
+  )
+
+  messages << {role: "assistant", content: first.content}
+  messages << {role: "user", content: "What if the coupon is $30?"}
+
+  second = client.messages.create(
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
+    max_tokens: 16_000,
+    thinking: {type: :adaptive},
+    messages: messages
+  )
+
+  second.content.each do |block|
+    puts block.text if block.is_a?(Anthropic::Models::TextBlock)
+  end
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let prompt = "A $120 jacket is 25% off, and I have a $15 coupon. \
+      Sales tax is 8%. Which should the store apply first for \
+      the lowest total, and what do I pay?";
+
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(16_000)
+      .messages([MessageParam::user(prompt)])
+      .thinking(ThinkingConfigAdaptive::new())
+      .build();
+  let first = client.messages().create(&params).await?;
+
+  let params = params
+      .add_message(first)
+      .add_message(MessageParam::user("What if the coupon is $30?"));
+  let second = client.messages().create(params).await?;
+
+  println!("{}", second.text());
+  ```
+</CodeGroup>
+
+## 在工具使用期间显示进度
+
+将[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates)显示为状态行，同时保持推理隐藏。进度更新是 Claude 在工具调用之间编写的简短说明，介绍它发现了什么以及接下来要做什么。
+
+## Managed Agents
+
+在 Managed Agents 中，思考始终开启，并且智能体没有 `thinking` 字段。在智能体的模型上设置 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 以进行调整。会话通过 `agent.thinking` 事件报告思考，该事件是[会话事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)之一。该事件不包含文本。
+
+## 注意事项
+
+* **成本：** 无论您是否看到思考，所有思考都按输出令牌计费。[思考定价](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/pricing)介绍了如何衡量和限制思考成本。
+* **被截断的答案：** 较长的思考可能在答案开始之前就用完全部 `max_tokens`。请提高该限制或降低 effort。[Resumable Messages](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption)让 Claude 可以在另一个请求中继续相同的推理。
+* **上下文：** 之前的思考块会保留在对话中并计为输入。[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)可以释放这部分空间。
+* **缓存：** 在请求之间更改思考类型会导致缓存的消息未命中。[思考上下文与缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching)列出了每种更改会使哪些内容失效。
+* **编辑过的历史：** 更改系统提示、工具或之前的消息可能会使后续的思考块失效。[保留思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)说明了哪些编辑是安全的。
+* **冲突：** 强制工具调用或预填充会跳过思考或返回错误。思考配置中的[其他请求字段](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#other-request-fields)列出了每个字段的行为。
+* **特殊情况：** [扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)使用固定的令牌预算，已被弃用，适用于较早的模型。少数模型允许您[关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off)，但降低 effort 是更好的第一步。
+
+## 更多关于思考的内容
 
 <CardGroup cols={2}>
-  <Card title="引导思考" icon="compass" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost">
-    通过 effort 级别、系统提示指导和逐消息引导，控制 Claude 思考的频率和深度，并了解思考的成本和定价。
+  <Card title="定价" icon="coins" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/pricing">
+    思考令牌如何计费、响应在何处报告它们，以及如何限制思考的成本。
   </Card>
 
-  <Card title="工具和多轮工作流中的思考" icon="wrench" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-tool-workflows">
-    逐步完成一个正确保留思考块的完整两轮工具使用往返流程，并了解交错思考如何改变该流程。
+  <Card title="故障排查" icon="tool" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting">
+    修复思考块为空或缺失、答案被截断、缓存命中丢失以及与思考块相关的错误。
+  </Card>
+
+  <Card title="常见问题" icon="help" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/faq">
+    关于思考显示什么、成本多少以及需要存储和传回什么的简短解答。
+  </Card>
+</CardGroup>
+
+## 参考
+
+<CardGroup cols={2}>
+  <Card title="思考配置" icon="file" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration">
+    `thinking` 字段、每个模型如何处理每个值、display 默认值，以及使用思考时适用的限制。
+  </Card>
+
+  <Card title="思考块" icon="file" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks">
+    响应中的思考块和已隐去的思考块、它们的摘要和签名、它们如何流式传输，以及如何传回它们。
+  </Card>
+
+  <Card title="思考与工具使用" icon="file" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/tool-use">
+    思考在工具循环中的工作方式，包括需要传回的块、轮次中的更改、工具选择以及思考出现的位置。
+  </Card>
+
+  <Card title="思考上下文与缓存" icon="file" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching">
+    每个模型保留哪些之前的思考块、思考如何计入上下文窗口，以及哪些操作会使提示缓存失效。
+  </Card>
+</CardGroup>
+
+## 示例
+
+<CardGroup cols={2}>
+  <Card title="流式传输思考摘要" icon="lightbulb" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/examples/streaming-thinking-summaries">
+    在 Claude 的思考摘要到达时即时显示，然后显示答案。
+  </Card>
+
+  <Card title="构建跨工具调用进行思考的智能体" icon="graduation-cap" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/examples/think-with-tools-across-turns">
+    构建一个小型库存智能体，它在工具调用之间进行推理，并将推理从一个轮次保留到下一个轮次。
+  </Card>
+</CardGroup>
+
+## 了解更多
+
+<CardGroup cols={2}>
+  <Card title="使用思考块" icon="book" href="https://platform.claude.com/cookbook/extended-thinking-extended-thinking">
+    使用自适应思考，读取和流式传输 Claude 的推理，并统计其消耗的令牌。
+  </Card>
+
+  <Card title="结合工具使用思考" icon="book" href="https://platform.claude.com/cookbook/extended-thinking-extended-thinking-with-tool-use">
+    将自适应思考与一个或多个工具调用结合使用，并正确传回思考块。
+  </Card>
+</CardGroup>
+
+## 相关主题
+
+<CardGroup cols={2}>
+  <Card title="Effort" icon="sliders" href="https://platform.claude.com/docs/zh-CN/build-with-claude/effort">
+    控制 Claude 在响应上花费的令牌数量，并在同一模型上在深度与速度和成本之间进行权衡。
   </Card>
 
   <Card title="保留思考" icon="stack" href="https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking">
-    了解您的 Messages API 集成是否会编辑对话历史，并用能使较早思考块保持有效的 API 功能替换每种编辑。
-  </Card>
-
-  <Card title="思考问题排查" icon="hammer" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting">
-    诊断并修复最常见的思考故障：配置导致的 400 错误、思考块为空或缺失、`max_tokens` 停止以及缓存未命中。
-  </Card>
-
-  <Card title="Effort" icon="sliders" href="https://platform.claude.com/docs/zh-CN/build-with-claude/effort">
-    使用 effort 参数控制 Claude 在响应时使用的令牌数量，在响应的全面性与令牌效率之间进行权衡。
+    决定 Claude 能否使用您从之前轮次传回的思考块的检查。
   </Card>
 </CardGroup>
 
@@ -1488,7 +972,10 @@ Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 会以 400 错�
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
+| 详细信息 | — | 思考标题不具备 HIPAA 资格。来自已启用 HIPAA 的组织且发送 `thinking-display-titles-2026-12-01` beta 标头的请求会返回 400 错误。 |
 
 适用的端点：
 
 * `/v1/messages` 使用 `thinking`
+
+有关每个模型的默认值和接受的值，请参阅[思考配置](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration)。

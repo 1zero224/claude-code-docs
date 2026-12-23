@@ -9,7 +9,9 @@ featureMetadata:
     - claude-mythos-5-2
     - claude-fable-5-1
     - claude-mythos-5-1
+    - claude-opus-5-6
     - claude-opus-5-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-haiku-5-5
   supportedPlatforms:
@@ -34,7 +36,7 @@ messages.1.content.0: Invalid `signature` in `thinking` block. The block is boun
 
 “A different conversation” 指的是该块之前的内容不同：[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)不会比较会话或用户。错误消息说要移除该块，但[只移除该块是不够的](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#remove-by-hand)。[其他错误](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#similar-errors)可能看起来与此类似。
 
-如果该应用不是您的，请开始一个新对话并告知其维护者。如果您[移除了机密、个人数据或注入的文本](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#remove-sensitive-content)，或者您的请求[关闭了思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#turning-thinking-off)，请[手动移除思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#remove-by-hand)，而不是执行步骤 1。
+如果该应用不是您的，请开始一个新对话并告知其维护者。如果您[移除了机密、个人数据或注入的文本](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#remove-sensitive-content)，或者您的请求[关闭了思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off)，请[手动移除思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#remove-by-hand)，而不是执行步骤 1。
 
 <Steps>
   <Step title="立即停止错误">
@@ -157,15 +159,16 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
 * 在您移除了机密、个人数据或注入的文本之后，因为 `"drop_block"` 会将思考留在您存储的历史记录中。
 * 当思考关闭时（`"disabled"` 或 `"between_tools"`），因为 `"drop_block"` 需要 `"adaptive"`，而这会开启思考并增加输出令牌。
 
-1. 移除错误指出的块，以及其后的每个 `thinking` 和 [`redacted_thinking`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#redacted-thinking-blocks) 块，否则同样的错误接着会指出下一个无效块。但如果您的历史记录包含 `role: "system"` 消息，或连续两条相同角色的消息，请移除每个 `thinking` 和 `redacted_thinking` 块。错误会将此类消息计为其前一条消息的一部分，因此它指出的位置可能低于您数组中的索引。`input_transformations` 条目的 `path` 则会单独计算每条消息。
+1. 移除错误指出的块，以及其后的每个 `thinking` 和 [`redacted_thinking`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#redacted-thinking-blocks) 块，否则同样的错误接着会指出下一个无效块。但如果您的历史记录包含 `role: "system"` 消息，或连续两条相同角色的消息，请移除每个 `thinking` 和 `redacted_thinking` 块。错误会将此类消息计为其前一条消息的一部分，因此它指出的位置可能低于您数组中的索引。`input_transformations` 条目的 `path` 则会单独计算每条消息。
 2. 保留其他所有块，然后再次发送请求。不要把移除的块放回去。
 
 ### 看起来与此类似的错误
 
 这些错误不会说明该块绑定到了其他对话，设置 `prefix_mismatch_behavior` 可能无法消除它们：
 
-* 在 “Invalid `signature` in `thinking` block” 之后就结束、说明 “cannot be modified”，或与 `budget_tokens` 有关的消息：[思考功能故障排查](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting)
-* 与 `temperature` 或预填充回复有关的消息：[限制与功能兼容性](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#limits-and-feature-compatibility)
+* 在 “Invalid `signature` in `thinking` block” 之后就结束，或说明 “cannot be modified” 的消息：[思考功能故障排查](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting)
+* 与 `budget_tokens` 有关的消息：[扩展思考故障排除](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking/troubleshooting)
+* 与 `temperature` 或预填充回复有关的消息：[其他请求字段](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#other-request-fields)
 
 ### 何时可以停止发送 `"drop_block"`
 
@@ -221,7 +224,7 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
   for turn, user_turn in enumerate(user_turns, start=1):
       messages.append({"role": "user", "content": user_turn})
       response = client.beta.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=16000,
           thinking={
               "type": "adaptive",
@@ -254,7 +257,7 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
   for (const [turnIndex, userTurn] of userTurns.entries()) {
     messages.push({ role: "user", content: userTurn });
     const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 16000,
       thinking: {
         type: "adaptive",
@@ -298,7 +301,7 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
       var response = await client.Beta.Messages.Create(
           new()
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 16000,
               Thinking = new BetaThinkingConfigAdaptive
               {
@@ -348,7 +351,7 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
   		system = []anthropic.BetaTextBlockParam{{Text: "Answer briefly."}}
   	}
   	response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 16000,
   		Thinking: anthropic.BetaThinkingConfigParamUnion{
   			OfAdaptive: &anthropic.BetaThinkingConfigAdaptiveParam{
@@ -400,7 +403,7 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
           "How many have exactly 10?");
 
       MessageCreateParams.Builder conversation = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(16000L)
           .thinking(BetaThinkingConfigAdaptive.builder()
               .blockBinding(BetaThinkingBlockBinding.builder()
@@ -452,7 +455,7 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
   foreach ($userTurns as $turnIndex => $userTurn) {
       $messages[] = ['role' => 'user', 'content' => $userTurn];
       $response = $client->beta->messages->create(
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           maxTokens: 16000,
           thinking: BetaThinkingConfigAdaptive::with(
               blockBinding: BetaThinkingBlockBinding::with(
@@ -494,7 +497,7 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
     # 只有最后一个请求添加了系统提示，这是有意更改前缀
     system_param = (turn_index == user_turns.length - 1) ? { system_: "Answer briefly." } : {}
     response = client.beta.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 16_000,
       thinking: {
         type: "adaptive",
@@ -545,7 +548,7 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
       let binding = BetaThinkingBlockBinding::new()
           .prefix_mismatch_behavior(BetaThinkingPrefixMismatchBehavior::DropBlock);
       let mut params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(16_000)
           .messages([])
           .thinking(BetaThinkingConfigAdaptive::new().block_binding(binding))

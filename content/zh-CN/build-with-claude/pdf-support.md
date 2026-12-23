@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -100,7 +102,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{
         "role": "user",
@@ -121,7 +123,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -138,7 +140,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   ```python Python
   client = anthropic.Anthropic()
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -164,7 +166,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   const anthropic = new Anthropic();
 
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -204,7 +206,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   // 创建包含文档和文本内容块的消息
   var message = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -226,7 +228,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   client := anthropic.NewClient()
 
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -260,7 +262,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   // 创建包含文档和文本内容块的消息
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -301,7 +303,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo $message;
@@ -311,7 +313,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   anthropic = Anthropic::Client.new
 
   message = anthropic.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -342,7 +344,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
       ContentBlockParam::text("What are the key findings in this document?"),
   ]);
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .build();
@@ -358,7 +360,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   "id": "msg_01Hfp8YuFjQ55VgWbpdHDehB",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "content": [
     {
       "type": "text",
@@ -389,7 +391,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   # 使用 pdf_base64.txt 的内容创建 JSON 请求文件
   jq -n --rawfile PDF_BASE64 pdf_base64.txt '{
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "max_tokens": 1024,
     "messages": [{
       "role": "user",
@@ -417,7 +419,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   ```
 
   ```bash CLI
-  ant messages create --model claude-opus-5-5 --max-tokens 1024 <<'YAML'
+  ant messages create --model claude-opus-5-6 --max-tokens 1024 <<'YAML'
   messages:
     - role: user
       content:
@@ -448,7 +450,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   # 使用 base64 编码发送给 Claude
   client = anthropic.Anthropic()
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -486,7 +488,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   // 发送包含 base64 编码 PDF 的 API 请求
   const anthropic = new Anthropic();
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -532,7 +534,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   // 创建包含文档和文本内容块的消息
   var message = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -571,7 +573,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   // 使用 base64 编码发送给 Claude
   client := anthropic.NewClient()
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -622,7 +624,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   // 创建包含文档和文本内容块的消息
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -680,7 +682,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo $message;
@@ -700,7 +702,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   # 使用 base64 编码发送给 Claude
   anthropic = Anthropic::Client.new
   message = anthropic.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -741,7 +743,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
           ContentBlockParam::text("What are the key findings in this document?"),
       ]);
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();
@@ -770,7 +772,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{
         "role": "user",
@@ -795,7 +797,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   # 然后在您的消息中使用上传响应中的 file_id
   ant messages create <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -818,7 +820,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   # 在消息中使用已上传的文件
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -852,7 +854,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   // 在消息中使用已上传的文件
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -894,7 +896,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   // 在消息中使用已上传的文件
   var message = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -934,7 +936,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   // 在消息中使用已上传的文件
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -964,7 +966,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   // 在消息中使用已上传的文件
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -1020,7 +1022,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo $message;
@@ -1038,7 +1040,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   # 在消息中使用已上传的文件
   message = anthropic.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -1072,7 +1074,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
       ContentBlockParam::text("What are the key findings in this document?"),
   ]);
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .build();
@@ -1143,7 +1145,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   curl -sL "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf" |
     base64 | tr -d '\n' |
     jq -Rs '{
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{
         role: "user",
@@ -1166,7 +1168,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -1196,7 +1198,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   # 使用已缓存的文档创建消息
   client = anthropic.Anthropic()
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -1234,7 +1236,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   // 使用已缓存的文档创建消息
   const anthropic = new Anthropic();
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -1271,7 +1273,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
 
   var message = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -1310,7 +1312,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   // 创建带有缓存控制的文档块
   client := anthropic.NewClient()
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -1356,7 +1358,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   String pdfBase64 = Base64.getEncoder().encodeToString(response.body());
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -1418,7 +1420,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo $message;
@@ -1435,7 +1437,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   anthropic = Anthropic::Client.new
 
   message = anthropic.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -1477,7 +1479,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
       let prompt = "Which model has the highest human preference win rates across each use-case?";
       let question = MessageParam::user([document.into(), ContentBlockParam::text(prompt)]);
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();
@@ -1501,7 +1503,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
     {
       "custom_id": "my-first-request",
       "params": {
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "messages": [{
           "role": "user",
@@ -1523,7 +1525,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
     {
       "custom_id": "my-second-request",
       "params": {
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "messages": [{
           "role": "user",
@@ -1557,7 +1559,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   requests:
     - custom_id: my-first-request
       params:
-        model: claude-opus-5-5
+        model: claude-opus-5-6
         max_tokens: 1024
         messages:
           - role: user
@@ -1573,7 +1575,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
                   across each use-case?
     - custom_id: my-second-request
       params:
-        model: claude-opus-5-5
+        model: claude-opus-5-6
         max_tokens: 1024
         messages:
           - role: user
@@ -1605,7 +1607,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
           {
               "custom_id": "my-first-request",
               "params": {
-                  "model": "claude-opus-5-5",
+                  "model": "claude-opus-5-6",
                   "max_tokens": 1024,
                   "messages": [
                       {
@@ -1631,7 +1633,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
           {
               "custom_id": "my-second-request",
               "params": {
-                  "model": "claude-opus-5-5",
+                  "model": "claude-opus-5-6",
                   "max_tokens": 1024,
                   "messages": [
                       {
@@ -1675,7 +1677,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
       {
         custom_id: "my-first-request",
         params: {
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [
             {
@@ -1701,7 +1703,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
       {
         custom_id: "my-second-request",
         params: {
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [
             {
@@ -1747,7 +1749,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
               CustomID = "my-first-request",
               Params = new()
               {
-                  Model = Model.ClaudeOpus5_5,
+                  Model = Model.ClaudeOpus5_6,
                   MaxTokens = 1024,
                   Messages =
                   [
@@ -1770,7 +1772,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
               CustomID = "my-second-request",
               Params = new()
               {
-                  Model = Model.ClaudeOpus5_5,
+                  Model = Model.ClaudeOpus5_6,
                   MaxTokens = 1024,
                   Messages =
                   [
@@ -1815,7 +1817,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   		{
   			CustomID: "my-first-request",
   			Params: anthropic.MessageBatchNewParamsRequestParams{
-  				Model:     anthropic.ModelClaudeOpus5_5,
+  				Model:     anthropic.ModelClaudeOpus5_6,
   				MaxTokens: 1024,
   				Messages: []anthropic.MessageParam{
   					anthropic.NewUserMessage(
@@ -1830,7 +1832,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   		{
   			CustomID: "my-second-request",
   			Params: anthropic.MessageBatchNewParamsRequestParams{
-  				Model:     anthropic.ModelClaudeOpus5_5,
+  				Model:     anthropic.ModelClaudeOpus5_6,
   				MaxTokens: 1024,
   				Messages: []anthropic.MessageParam{
   					anthropic.NewUserMessage(
@@ -1877,7 +1879,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
               .customId("my-first-request")
               .params(
                   BatchCreateParams.Request.Params.builder()
-                      .model(Model.CLAUDE_OPUS_5_5)
+                      .model(Model.CLAUDE_OPUS_5_6)
                       .maxTokens(1024)
                       .addUserMessageOfContentBlockParams(
                           List.of(
@@ -1906,7 +1908,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
               .customId("my-second-request")
               .params(
                   BatchCreateParams.Request.Params.builder()
-                      .model(Model.CLAUDE_OPUS_5_5)
+                      .model(Model.CLAUDE_OPUS_5_6)
                       .maxTokens(1024)
                       .addUserMessageOfContentBlockParams(
                           List.of(
@@ -1952,7 +1954,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
           [
               'customID' => 'my-first-request',
               'params' => [
-                  'model' => Model::CLAUDE_OPUS_5_5,
+                  'model' => Model::CLAUDE_OPUS_5_6,
                   'maxTokens' => 1024,
                   'messages' => [
                       [
@@ -1978,7 +1980,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
           [
               'customID' => 'my-second-request',
               'params' => [
-                  'model' => Model::CLAUDE_OPUS_5_5,
+                  'model' => Model::CLAUDE_OPUS_5_6,
                   'maxTokens' => 1024,
                   'messages' => [
                       [
@@ -2022,7 +2024,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
       {
         custom_id: "my-first-request",
         params: {
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -2048,7 +2050,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
       {
         custom_id: "my-second-request",
         params: {
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -2103,7 +2105,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
               ContentBlockParam::text(prompt),
           ]);
           let params = BatchCreateRequestParams::builder()
-              .model(Model::ClaudeOpus5_5)
+              .model(Model::ClaudeOpus5_6)
               .max_tokens(1024)
               .messages([question])
               .build();

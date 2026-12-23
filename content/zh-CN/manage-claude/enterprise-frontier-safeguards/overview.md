@@ -46,6 +46,12 @@ Enterprise Frontier Safeguards（EFS）是面向使用 [Claude 最强大模型](
       * Anthropic 管理的密钥 或您的密钥
 </Frame>
 
+Claude Opus 5.6 要求 30 天数据保留，除非您的组织符合在 ZDR 下使用它的条件。如果您符合 EFS 的条件，则可以对此模型使用 EFS。如果您有 [Legacy ZDR 安排](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)，则可能不需要这样做。请查看您是否可以[在 Legacy ZDR 下使用 Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#legacy-zdr-eligibility)。
+
+Amazon Bedrock 上的情况有所不同。在该平台上，EFS 可能不会将此模型的数据写入您的存储桶，符合条件的客户无需存储桶即可[在此模型上获得 ZDR 资格](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#data-retention)。
+
+Claude Models on Google Cloud (Google managed) 上的情况也有所不同。在该平台上，EFS 可能不会将 Claude Opus 5.6 的数据写入您的存储桶，[符合条件的客户](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#legacy-zdr-eligibility)无需存储桶即可在此模型上获得 ZDR 资格。即使您有存储桶，也请在依赖此模型的 ZDR 之前，先请您的 Anthropic 客户团队予以确认。
+
 Anthropic 不对 EFS 收费，EFS 也不会改变模型行为、API 定价或速率限制。您的云服务提供商会照常就您的存储向您收费，包括读取、写入和数据出站传输。
 
 EFS 涵盖在为 EFS 配置的工作区中对 Messages API 的请求，无论使用哪个模型。它不涵盖 Claude Platform 功能为其自身用途而存储的数据，即使是在 Messages API 请求中。示例包括代码执行容器、Files API 上传的文件、Batch API 结果以及 Claude Managed Agents 会话。请参阅常见问题中的[数据与保留](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#data-and-retention)。

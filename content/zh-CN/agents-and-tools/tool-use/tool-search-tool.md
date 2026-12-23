@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -89,7 +91,7 @@ Claude 4.5 及更高版本的模型均支持两种工具搜索变体。
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 2048,
       "messages": [
         {
@@ -140,7 +142,7 @@ Claude 4.5 及更高版本的模型均支持两种工具搜索变体。
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 2048
   messages:
     - role: user
@@ -180,7 +182,7 @@ Claude 4.5 及更高版本的模型均支持两种工具搜索变体。
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=2048,
       messages=[{"role": "user", "content": "What is the weather in San Francisco?"}],
       tools=[
@@ -221,7 +223,7 @@ Claude 4.5 及更高版本的模型均支持两种工具搜索变体。
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 2048,
     messages: [
       {
@@ -277,7 +279,7 @@ Claude 4.5 及更高版本的模型均支持两种工具搜索变体。
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 2048,
       Messages = [new UserMessageParam { Content = "What is the weather in San Francisco?" }],
       Tools = [
@@ -326,7 +328,7 @@ Claude 4.5 及更高版本的模型均支持两种工具搜索变体。
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 2048,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("What is the weather in San Francisco?")),
@@ -399,7 +401,7 @@ Claude 4.5 及更高版本的模型均支持两种工具搜索变体。
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(2048L)
           .addUserMessage("What is the weather in San Francisco?")
           .addTool(ToolSearchToolRegex20251119.builder()
@@ -432,7 +434,7 @@ Claude 4.5 及更高版本的模型均支持两种工具搜索变体。
       messages: [
           ['role' => 'user', 'content' => 'What is the weather in San Francisco?'],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [
           [
               'type' => 'tool_search_tool_regex_20251119',
@@ -480,7 +482,7 @@ Claude 4.5 及更高版本的模型均支持两种工具搜索变体。
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 2048,
     messages: [
       { role: "user", content: "What is the weather in San Francisco?" }
@@ -567,7 +569,7 @@ Claude 4.5 及更高版本的模型均支持两种工具搜索变体。
 
       let question = MessageParam::user("What is the weather in San Francisco?");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(2048)
           .messages([question])
           .add_tool(tool_search)
@@ -651,7 +653,9 @@ Claude 搜索目录，发现 `get_weather` 并调用它。响应以 `stop_reason
 
 两种工具搜索变体（`regex` 和 `bm25`）都会搜索工具名称、描述、参数名称和参数描述。
 
-在内部，API 会将延迟工具排除在系统提示前缀之外。当 Claude 通过工具搜索发现一个延迟工具时，API 会在对话中内联追加一个 `tool_reference` 块，然后在将其传递给 Claude 之前将其展开为完整的工具定义。[严格模式](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)的语法基于完整的工具列表构建，因此将 `defer_loading` 与严格模式一起使用不会导致 API 重新编译语法。
+在内部，API 会将延迟工具排除在系统提示前缀之外。当 Claude 通过工具搜索发现一个延迟工具时，API 会在对话中内联追加一个 `tool_reference` 块，然后在将其传递给 Claude 之前将其展开为完整的工具定义。
+
+在 [Claude 5.5 及更早的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/earlier-models#grammar-compilation-and-caching)上，[严格模式](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)的语法基于完整的工具列表构建，因此将 `defer_loading` 与严格模式一起使用不会导致 API 重新编译语法。
 
 ## 响应格式
 

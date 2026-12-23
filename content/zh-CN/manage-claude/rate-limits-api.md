@@ -354,6 +354,8 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   ```
 </CodeGroup>
 
+一个条目可以涵盖其 `display_name` 中未提及的模型。在此响应中，Claude Opus 5.6 和 Claude Opus 5.5 共享第一个条目的限制：
+
 ```json
 {
   "data": [
@@ -365,7 +367,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
         "id": "rlg_01Hq7YkP3mZ9dTwRx4cVbN2s",
         "display_name": "Claude Opus 5.5"
       },
-      "models": ["claude-opus-5-5"],
+      "models": ["claude-opus-5-5", "claude-opus-5-6"],
       "limits": [
         { "type": "requests_per_minute", "value": 4000 },
         { "type": "input_tokens_per_minute", "value": 10000000 },
@@ -412,20 +414,20 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
 <CodeGroup>
   ```bash cURL
   # 返回一页结果；省略 `limit` 时，该页包含所有条目。
-  curl "https://api.anthropic.com/v1/organizations/rate_limits?model=claude-opus-5-5" \
+  curl "https://api.anthropic.com/v1/organizations/rate_limits?model=claude-opus-5-6" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
   # 根据需要自动获取更多页面。
-  ant organization:rate-limits list --model claude-opus-5-5
+  ant organization:rate-limits list --model claude-opus-5-6
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  rate_limits = client.organization.rate_limits.list(model="claude-opus-5-5")
+  rate_limits = client.organization.rate_limits.list(model="claude-opus-5-6")
 
   # 根据需要自动获取更多页面。
   for entry in rate_limits:
@@ -439,7 +441,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   const client = new Anthropic();
 
   const rateLimits = await client.organization.rateLimits.list({
-    model: "claude-opus-5-5"
+    model: "claude-opus-5-6"
   });
 
   // 根据需要自动获取更多页面。
@@ -457,7 +459,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
 
   var rateLimits = await client.Organization.RateLimits.List(new()
   {
-      Model = "claude-opus-5-5"
+      Model = "claude-opus-5-6"
   });
 
   // 根据需要自动获取更多页。
@@ -476,7 +478,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   client := anthropic.NewClient()
 
   rateLimits := client.Organization.RateLimits.ListAutoPaging(context.Background(), anthropic.OrganizationRateLimitListParams{
-  	Model: anthropic.String(anthropic.ModelClaudeOpus5_5),
+  	Model: anthropic.String(anthropic.ModelClaudeOpus5_6),
   })
 
   // 根据需要自动获取更多页面。
@@ -504,7 +506,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = RateLimitListParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5.asString())
+          .model(Model.CLAUDE_OPUS_5_6.asString())
           .build();
       var rateLimits = client.organization().rateLimits().list(params);
 
@@ -527,7 +529,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   $client = new Client();
 
   $rateLimits = $client->organization->rateLimits->list(
-      model: Model::CLAUDE_OPUS_5_5->value,
+      model: Model::CLAUDE_OPUS_5_6->value,
   );
 
   // 仅读取第一页；省略 `limit` 时，第一页即包含所有条目。
@@ -543,7 +545,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  rate_limits = client.organization.rate_limits.list(model: Anthropic::Model::CLAUDE_OPUS_5_5)
+  rate_limits = client.organization.rate_limits.list(model: Anthropic::Model::CLAUDE_OPUS_5_6)
 
   # 仅读取第一页；省略 `limit` 时，第一页即包含所有条目。
   rate_limits.data.each do |entry|
@@ -558,7 +560,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   ```rust Rust
   let client = Client::from_env()?;
 
-  let params = RateLimitListParams::new().model(Model::ClaudeOpus5_5.as_str());
+  let params = RateLimitListParams::new().model(Model::ClaudeOpus5_6.as_str());
   let mut rate_limits = client
       .organization()
       .rate_limits()
@@ -775,7 +777,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
         "id": "rlg_01Hq7YkP3mZ9dTwRx4cVbN2s",
         "display_name": "Claude Opus 5.5"
       },
-      "models": ["claude-opus-5-5"],
+      "models": ["claude-opus-5-5", "claude-opus-5-6"],
       "limits": [
         {
           "type": "requests_per_minute",
@@ -1031,7 +1033,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
         "id": "rlg_01Hq7YkP3mZ9dTwRx4cVbN2s",
         "display_name": "Claude Opus 5.5"
       },
-      "models": ["claude-opus-5-5"],
+      "models": ["claude-opus-5-5", "claude-opus-5-6"],
       "limits": [
         {
           "type": "requests_per_minute",
@@ -1120,7 +1122,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
 * 当 `value` 为 `null` 时，会清除覆盖值，使工作区重新继承组织的值。清除没有覆盖值的限制器类型不会产生任何更改。
 * 请求中未指定的限制器类型保持其当前值。
 
-以下请求更新工作区在 Claude Opus 5.5 组上的限制。它将每分钟请求数提高到 2,000，并清除每分钟输入令牌数的覆盖值：
+以下请求更新工作区在 Claude Opus 5.5 组上的限制，该组还涵盖 Claude Opus 5.6。它将每分钟请求数提高到 2,000，并清除每分钟输入令牌数的覆盖值：
 
 <CodeGroup>
   ```bash cURL
@@ -1346,7 +1348,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
     "id": "rlg_01Hq7YkP3mZ9dTwRx4cVbN2s",
     "display_name": "Claude Opus 5.5"
   },
-  "models": ["claude-opus-5-5"],
+  "models": ["claude-opus-5-5", "claude-opus-5-6"],
   "limits": [
     {
       "type": "requests_per_minute",

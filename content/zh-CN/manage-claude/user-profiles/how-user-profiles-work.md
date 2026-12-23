@@ -50,9 +50,12 @@ Anthropic 根据[隐私政策](https://www.anthropic.com/legal/privacy)处理用
 
 | 请求 | 用户配置文件 |
 | ----- | ----- |
+| 为在[某些模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)上从您这里获得[零数据保留（ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention)的终端客户发出 | 必需 |
 | 为通过您的平台使用 Anthropic 计划（例如 Cyber Verification Program）的终端客户发出 | 必需 |
 | 为您的其他终端客户发出 | 如果 Anthropic 已告知您，您的平台必须使用用户配置文件，则为必需 |
 | 为您自己的使用量发出 | 不需要 |
+
+对于[某些模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)，您需要先拥有相应条款，才能在[promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)中向终端客户提供 ZDR。请咨询您的客户团队，了解这是否适用于您提供的模型，以及需要在什么日期之前设置用户配置文件。要以标准数据保留方式提供任何模型，您不需要 [ZDR 条款](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/offer-zero-data-retention)。
 
 终端客户获得的 Anthropic 计划（例如 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)）批准属于他们自己，而不属于您的平台。要了解该批准可能如何通过您的平台生效，请参阅[向终端客户发送 Verification Portal 链接](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal)。
 

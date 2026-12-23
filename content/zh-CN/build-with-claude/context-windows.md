@@ -88,7 +88,7 @@ description: 了解上下文窗口的工作原理、扩展思考和工具使用�
 * Claude Fable 5.2、Claude Fable 5.1 和 Claude Fable 5
 * Claude Mythos 5.2、Claude Mythos 5.1、Claude Mythos 5 和 Claude Mythos Preview
 
-在较早的 Opus 和 Sonnet 模型以及截至 Claude Haiku 4.5 的所有 Haiku 模型上，当您将之前的思考块传回时，API 会自动将其从对话历史中剥离。这会为对话内容保留令牌容量。有关各模型的默认行为，请参阅[各模型的思考块保留](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)。要在任一方向上覆盖默认行为，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。
+在较早的 Opus 和 Sonnet 模型以及截至 Claude Haiku 4.5 的所有 Haiku 模型上，当您将之前的思考块传回时，API 会自动将其从对话历史中剥离。这会为对话内容保留令牌容量。有关各模型的默认行为，请参阅[各模型保留的块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching#blocks-kept-by-model)。要在任一方向上覆盖默认行为，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。
 
 下图展示了在会剥离之前思考块的模型上启用思考时令牌的管理方式：
 
@@ -194,7 +194,7 @@ description: 了解上下文窗口的工作原理、扩展思考和工具使用�
 
   <Step title="工具结果处理（第 2 轮）">
     * **输入组件：** 第一轮中的每个块以及 `tool_result`。请将思考块与相应的工具结果一起返回。
-    * **输出组件：** 在工具结果传回给 Claude 之后，Claude 仅以文本响应（在下一条 `user` 消息之前不会有额外的思考，除非启用了[交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#interleaved-thinking)）。
+    * **输出组件：** 在工具结果传回给 Claude 之后，Claude 仅以文本响应（在下一条 `user` 消息之前不会有额外的思考，除非启用了[交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/interleaved)）。
     * **令牌计算：** 所有输入和输出组件都计入上下文窗口，所有输出组件都按输出令牌计费。
   </Step>
 
@@ -211,10 +211,10 @@ description: 了解上下文窗口的工作原理、扩展思考和工具使用�
   * API 使用加密签名来验证思考块的真实性。
 
 <Note>
-  [交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#interleaved-thinking)让 Claude 能够在工具调用之间进行思考，包括在收到工具结果之后。当请求使用自适应思考时，它是自动启用的。使用手动扩展思考时，是否支持取决于模型：请参阅[手动模式下的交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking#interleaved-thinking)。
+  [交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/interleaved)让 Claude 能够在工具调用之间进行思考，包括在收到工具结果之后。当请求使用自适应思考时，它是自动启用的。使用手动扩展思考时，是否支持取决于模型：请参阅[按模型划分的交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking/reference#interleaving-by-model)。
 </Note>
 
-有关将工具与思考结合使用的更多信息，请参阅[思考与工具使用](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-with-tool-use)。
+有关将工具与思考结合使用的更多信息，请参阅[思考与工具使用](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/tool-use)。
 
 要减少工具定义本身消耗的上下文，请参阅[管理工具上下文](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/manage-tool-context)，或使用[工具搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-search-tool)延迟加载工具定义。
 

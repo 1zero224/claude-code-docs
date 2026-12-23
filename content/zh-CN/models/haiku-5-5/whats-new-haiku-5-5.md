@@ -49,7 +49,7 @@ Claude Haiku 5.5 拥有 1M 令牌的[上下文窗口](https://platform.claude.co
 
 ### 较早的思考块保留在上下文中
 
-Claude Haiku 5.5 会在上下文中保留所有较早助手轮次的思考块，并且它们计为输入令牌。Claude Haiku 4.5 仅保留最新轮次的块。因此，多轮对话携带的输入令牌比仅由分词器变更所能解释的更多。要移除较旧的块，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。请参阅[各模型的思考块保留](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)。
+Claude Haiku 5.5 会在上下文中保留所有较早助手轮次的思考块，并且它们计为输入令牌。Claude Haiku 4.5 仅保留最新轮次的块。因此，多轮对话携带的输入令牌比仅由分词器变更所能解释的更多。要移除较旧的块，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。请参阅[各模型保留的块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching#blocks-kept-by-model)。
 
 ### 相同文本计为更多令牌
 

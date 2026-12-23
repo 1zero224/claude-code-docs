@@ -179,6 +179,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -528,6 +530,40 @@ Console.WriteLine(betaUserProfile);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+UserProfileCreateParams parameters = new();
+
+var betaUserProfile = await client.Beta.UserProfiles.Create(parameters);
+
+Console.WriteLine(betaUserProfile);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+UserProfileCreateParams parameters = new();
+
+var betaUserProfile = await client.Beta.UserProfiles.Create(parameters);
+
+Console.WriteLine(betaUserProfile);
+```
+
 ## List User Profiles
 
 `UserProfileListPage Beta.UserProfiles.List(parameters, cancellationToken = default)`
@@ -701,6 +737,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -1048,6 +1086,44 @@ await foreach (var item in page.Paginate())
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+UserProfileListParams parameters = new();
+
+var page = await client.Beta.UserProfiles.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+UserProfileListParams parameters = new();
+
+var page = await client.Beta.UserProfiles.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
 ## Get User Profile
 
 `BetaUserProfile Beta.UserProfiles.Retrieve(parameters, cancellationToken = default)`
@@ -1177,6 +1253,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -1527,6 +1605,40 @@ Console.WriteLine(betaUserProfile);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+UserProfileRetrieveParams parameters = new() { UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9" };
+
+var betaUserProfile = await client.Beta.UserProfiles.Retrieve(parameters);
+
+Console.WriteLine(betaUserProfile);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+UserProfileRetrieveParams parameters = new() { UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9" };
+
+var betaUserProfile = await client.Beta.UserProfiles.Retrieve(parameters);
+
+Console.WriteLine(betaUserProfile);
+```
+
 ## Update User Profile
 
 `BetaUserProfile Beta.UserProfiles.Update(parameters, cancellationToken = default)`
@@ -1702,6 +1814,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -2052,6 +2166,40 @@ Console.WriteLine(betaUserProfile);
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+UserProfileUpdateParams parameters = new() { UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9" };
+
+var betaUserProfile = await client.Beta.UserProfiles.Update(parameters);
+
+Console.WriteLine(betaUserProfile);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+UserProfileUpdateParams parameters = new() { UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9" };
+
+var betaUserProfile = await client.Beta.UserProfiles.Update(parameters);
+
+Console.WriteLine(betaUserProfile);
+```
+
 ## Delete User Profile
 
 `BetaDeletedUserProfile Beta.UserProfiles.Delete(parameters, cancellationToken = default)`
@@ -2182,6 +2330,8 @@ Stop sending the profile's ID first. See the [User profiles guide](https://platf
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -2229,6 +2379,40 @@ Console.WriteLine(betaDeletedUserProfile);
   "type": "user_profile_deleted",
   "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+UserProfileDeleteParams parameters = new() { UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9" };
+
+var betaDeletedUserProfile = await client.Beta.UserProfiles.Delete(parameters);
+
+Console.WriteLine(betaDeletedUserProfile);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+UserProfileDeleteParams parameters = new() { UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9" };
+
+var betaDeletedUserProfile = await client.Beta.UserProfiles.Delete(parameters);
+
+Console.WriteLine(betaDeletedUserProfile);
 ```
 
 ## Create Enrollment URL
@@ -2361,6 +2545,8 @@ On the Claude API, create an action URL instead. See [Send an end customer a lin
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -2413,6 +2599,46 @@ Console.WriteLine(betaUserProfileEnrollmentUrl);
   "type": "enrollment_url",
   "url": "https://platform.claude.com/user-profiles/enrollment/M3J0bGJxZ2ppMnptbnB1"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+UserProfileCreateEnrollmentUrlParams parameters = new()
+{
+    UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9",
+};
+
+var betaUserProfileEnrollmentUrl = await client.Beta.UserProfiles.CreateEnrollmentUrl(parameters);
+
+Console.WriteLine(betaUserProfileEnrollmentUrl);
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+UserProfileCreateEnrollmentUrlParams parameters = new()
+{
+    UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9",
+};
+
+var betaUserProfileEnrollmentUrl = await client.Beta.UserProfiles.CreateEnrollmentUrl(parameters);
+
+Console.WriteLine(betaUserProfileEnrollmentUrl);
 ```
 
 ## Domain types
@@ -3487,6 +3713,8 @@ See [Send an end customer a link to the Verification Portal](https://platform.cl
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -3540,6 +3768,27 @@ Console.WriteLine(betaUserProfileActionUrl);
   "type": "user_profile_action_url",
   "url": "https://platform.claude.com/user-profiles/enrollment/M3J0bGJxZ2ppMnptbnB1"
 }
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles.ActionUrls;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+ActionUrlCreateParams parameters = new()
+{
+    UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9",
+    Action = new(),
+};
+
+var betaUserProfileActionUrl = await client.Beta.UserProfiles.ActionUrls.Create(parameters);
+
+Console.WriteLine(betaUserProfileActionUrl);
 ```
 
 ## User Profiles › Eligibility Lists
@@ -3684,6 +3933,8 @@ List the versions of the eligibility list that `policy` names, newest first. To 
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -3770,6 +4021,44 @@ await foreach (var item in page.Paginate())
     }
   ],
   "next_page": "next_page"
+}
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles.EligibilityLists;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EligibilityListListParams parameters = new() { Policy = "policy" };
+
+var page = await client.Beta.UserProfiles.EligibilityLists.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles.EligibilityLists;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EligibilityListListParams parameters = new() { Policy = "policy" };
+
+var page = await client.Beta.UserProfiles.EligibilityLists.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
 }
 ```
 
@@ -3901,6 +4190,8 @@ Read one version of an eligibility list. Only platforms that Anthropic has appro
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -3988,6 +4279,46 @@ Console.WriteLine(betaEligibilityList);
   "policy": "efs_edc_20261119",
   "type": "eligibility_list"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles.EligibilityLists;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EligibilityListRetrieveParams parameters = new()
+{
+    EligibilityListID = "elst_011CZkZEw1jJdr7oATSiWoB2",
+};
+
+var betaEligibilityList = await client.Beta.UserProfiles.EligibilityLists.Retrieve(parameters);
+
+Console.WriteLine(betaEligibilityList);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles.EligibilityLists;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+EligibilityListRetrieveParams parameters = new()
+{
+    EligibilityListID = "elst_011CZkZEw1jJdr7oATSiWoB2",
+};
+
+var betaEligibilityList = await client.Beta.UserProfiles.EligibilityLists.Retrieve(parameters);
+
+Console.WriteLine(betaEligibilityList);
 ```
 
 ### Download Eligibility List
@@ -4118,6 +4449,8 @@ Download the file of one version of an eligibility list. Compare the copy's leng
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
   - `string workspaceID` (header parameter)
@@ -4147,6 +4480,46 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ```csharp
 using System;
 using Anthropic.Models.Beta.UserProfiles.EligibilityLists;
+
+EligibilityListDownloadParams parameters = new()
+{
+    EligibilityListID = "elst_011CZkZEw1jJdr7oATSiWoB2",
+};
+
+var response = await client.Beta.UserProfiles.EligibilityLists.Download(parameters);
+
+Console.WriteLine(response);
+```
+
+#### Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles.EligibilityLists;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+EligibilityListDownloadParams parameters = new()
+{
+    EligibilityListID = "elst_011CZkZEw1jJdr7oATSiWoB2",
+};
+
+var response = await client.Beta.UserProfiles.EligibilityLists.Download(parameters);
+
+Console.WriteLine(response);
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles.EligibilityLists;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
 
 EligibilityListDownloadParams parameters = new()
 {
@@ -4287,6 +4660,8 @@ Get the profile's encryption keys and storage buckets for Claude on Google Cloud
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -4860,6 +5235,8 @@ Turn a control on or off, or change the key or bucket set for a region. Controls
     - `McpClient2026_11_21("mcp-client-2026-11-21")`
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 

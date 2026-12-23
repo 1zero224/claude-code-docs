@@ -143,7 +143,11 @@ Delete a Memory
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
+
+  - `:"resumption-2026-10-08"`
 
 - `workspace_id: optional String` (header parameter)
 
@@ -189,4 +193,34 @@ puts(beta_managed_agents_deleted_memory)
   "id": "id",
   "type": "memory_deleted"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_managed_agents_deleted_memory = anthropic.beta.memory_stores.memories.delete(
+  "memory_id",
+  memory_store_id: "memory_store_id"
+)
+
+puts(beta_managed_agents_deleted_memory)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_managed_agents_deleted_memory = anthropic.beta.memory_stores.memories.delete(
+  "memory_id",
+  memory_store_id: "memory_store_id"
+)
+
+puts(beta_managed_agents_deleted_memory)
 ```

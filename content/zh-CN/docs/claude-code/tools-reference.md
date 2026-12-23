@@ -25,7 +25,7 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 | 工具 | 描述 |
 | :- | :- |
 | `Agent` | 生成一个[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，具有自己的上下文窗口来处理任务。启用 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 后，携带 `name` 的调用可以改为启动一个[队友](https://code.claude.com/docs/zh-CN/agent-teams.md#how-claude-starts-agent-teams)。请参阅 [Agent 工具行为](#agent-tool-behavior) |
-| `Artifact` | 将 HTML 文件作为 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 发布到 claude.ai：一个私有的交互式页面。您可以通过公开链接共享它，或在 Team 和 Enterprise 计划上在您的组织内共享，其中公开共享需要所有者[启用它](https://code.claude.com/docs/zh-CN/artifacts.md#control-public-sharing)。需要 Pro、Max、Ultra、Team 或 Enterprise 计划和 `/login` 身份验证；请参阅[可用性](https://code.claude.com/docs/zh-CN/artifacts.md#availability) |
+| `Artifact` | 将 HTML 文件作为 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 发布到 claude.ai：一个私有的交互式页面。您可以通过公开链接共享它，或在 Team 和 Enterprise 计划上在您的组织内共享，其中公开共享需要 Owner [启用它](https://code.claude.com/docs/zh-CN/artifacts.md#control-public-sharing)。需要 Pro、Max、Ultra、Team 或 Enterprise 计划和 `/login` 身份验证；请参阅[可用性](https://code.claude.com/docs/zh-CN/artifacts.md#availability) |
 | `AskUserQuestion` | 提出多选问题以收集要求或澄清歧义。问题默认保持打开状态，直到您回答。请参阅 [AskUserQuestion 工具行为](#askuserquestion-tool-behavior) |
 | `Bash` | 在您的环境中执行 shell 命令。请参阅 [Bash 工具行为](#bash-tool-behavior) |
 | `CodeHost` | 以您的名义发表评论、解决讨论串，或重新运行失败的 GitLab 或 Azure DevOps 检查。在 GitLab、Bitbucket 或 Azure DevOps 上的 [`/ship` 或 `/steward` 监视](https://code.claude.com/docs/zh-CN/ship-command#what-claude-does-during-a-watch)期间可用，[受限监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#your-session-has-a-limited-watch)除外。需要 Claude Code v2.1.348 或更高版本 |
@@ -41,6 +41,7 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 | `Glob` | 基于模式匹配查找文件。在 macOS、Linux 和 WSL 上默认不存在。请参阅 [Glob 工具行为](#glob-tool-behavior) |
 | `Grep` | 在文件内容中搜索模式。在 macOS、Linux 和 WSL 上默认不存在。请参阅 [Grep 工具行为](#grep-tool-behavior) |
 | `ListAgents` | 列出 Claude 可以使用 `SendMessage` 向其发送消息的 Agent 和会话。支持 `/list-agents` 命令。请参阅[Claude 可以到达哪些会话](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#see-which-sessions-claude-can-reach)。仅在[启用跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#availability)的会话中出现 |
+| `ListConnectors` | 列出已安装的 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。仅限[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) |
 | `ListMcpResourcesTool` | 列出连接的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)公开的资源。不包括 [MCP Apps UI 资源](https://code.claude.com/docs/zh-CN/mcp.md#reference-mcp-resources)，这些是主机应用程序要呈现的页面 |
 | `ListPlugins` | 列出[为您的 claude.ai 账户启用的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)。需要[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)或[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)。在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上不可用 |
 | `ListSkills` | 列出[为您的 claude.ai 账户启用的 skill](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave)。在与 `ListPlugins` 相同的会话中可用 |
@@ -53,10 +54,12 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 | `PushNotification` | 从本地会话发送桌面通知，并在使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时或在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中发送手机推送。推送传递通过 Anthropic 托管的基础设施运行，无法从 Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 或 Microsoft Foundry 访问 |
 | `Read` | 读取文件的内容。在 Manual 模式下，读取[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的大多数文件之前会先询问。请参阅 [Read 工具行为](#read-tool-behavior) |
 | `ReadMcpResourceTool` | 按 URI 读取特定 MCP 资源 |
+| `ReadNotifications` | 读取 [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events)以及为[云端](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)或 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话排队的通知 |
 | `RemoteTrigger` | 在 claude.ai 上创建、更新、运行和列出[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)（以前称为 Routine）。支持 `/schedule` 命令。在 Claude Code v2.1.317 或更高版本上，创建、更改或运行任务需要权限。[`RemoteTrigger` 输入参考](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#remotetrigger)记录了其操作以及移除该工具的组织策略。需要 Pro、Max、Ultra、Team 或 Enterprise 计划。在 Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上不可用 |
 | `REPL` | 运行 Claude 在 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md) 中编写的 JavaScript。仅在 Code Mode 开启时可用。有关 Claude Code 如何检查该代码中的工具调用，请参阅[权限检查](https://code.claude.com/docs/zh-CN/code-mode.md#permission-checks) |
 | `ReportFindings` | 将代码审查发现报告为结构化列表，每个发现都有文件、摘要和失败场景，以便 Claude Code 可以呈现它们。当活跃的代码审查指令要求它这样做时，Claude 会调用它。Claude 还可以为发现指定可选的 `category` 段，例如 `correctness` 或 `test-coverage` |
 | `ScheduleWakeup` | 重新安排[自定步调 `/loop`](https://code.claude.com/docs/zh-CN/scheduled-tasks#let-claude-choose-the-interval)的下一次迭代。Claude 在每次迭代结束时调用此工具以选择下一次运行的时间，在一分钟到一小时之间。要改为结束循环，Claude 使用 `stop: true` 调用它，这会取消待处理的唤醒。待处理的唤醒出现在 [Stop hook 输入](https://code.claude.com/docs/zh-CN/hooks.md#stop-input)中的 `session_crons` 中 |
+| `SearchMcpRegistry` | 按关键字搜索 claude.ai 连接器。仅限云端会话 |
 | `SearchPlugins` | 搜索您的 claude.ai 插件目录。在与 `ListPlugins` 相同的会话中可用 |
 | `SearchSkills` | 搜索 claude.ai skill。在与 `ListPlugins` 相同的会话中可用 |
 | `SendFeedback` | 已于 2026 年 12 月 7 日移除。之前用于起草反馈报告供您审查和发送。请参阅 [SendFeedback 工具行为](#sendfeedback-tool-behavior) |
@@ -65,6 +68,7 @@ Claude Code 可以访问一组内置工具，帮助它理解和修改您的代�
 | `ShareOnboardingGuide` | 上传 `ONBOARDING.md` 并返回队友可以在 Claude Code 中打开的共享链接。在编写指南后从 `/team-onboarding` 调用。适用于 Team 和 Enterprise 计划上的 claude.ai 订阅者 |
 | `Skill` | 执行[skill](https://code.claude.com/docs/zh-CN/skills.md#control-who-invokes-a-skill)。在运行设置了 `allowed-tools`、`disallowed-tools` 或 `hooks` 的 skill，或[来自 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#approvals-for-mcp-skills) 之前，可能会请求您的批准 |
 | `SubagentHandback` | 将子代理的最终报告传递给接收该子代理结果的任何对话。仅在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中提供，提供给除[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)之外的大多数子代理。分类器在传递报告前审查它。需要 Claude Code v2.1.271 或更高版本 |
+| `SuggestConnectors` | 根据 `SearchMcpRegistry` 的结果建议连接器。仅限云端会话 |
 | `SuggestPluginInstall` | 显示一张您可以添加的[建议插件卡片](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#plugin-suggestions-in-the-conversation)。在与 `ListPlugins` 相同的会话中可用 |
 | `SuggestSkills` | 显示一张您可以添加的 claude.ai skill 卡片。在与 `ListPlugins` 相同的会话中可用 |
 | `TaskCreate` | 在任务列表中创建新任务。仅在[任务工具可用性](#task-tool-availability)下列出的模型上默认提供，在其他模型上当您选择加入时提供 |
@@ -154,7 +158,14 @@ Claude 使用 `AskUserQuestion` 在需要决策或澄清时向您提出多选题
 
 ## Bash 工具行为
 
-Bash 工具在单独的进程中运行每个命令。
+Bash 工具让 Claude 运行 shell 命令，例如构建、测试和 `git` 命令。各个命令不共享同一个 shell 进程，因此只有[部分状态会在命令之间保留](#what-persists-between-commands)。
+
+您可以更改命令的限制及其运行方式：
+
+* 如果命令超时或其输出被截断，请查看[超时和输出限制](#timeout-and-output-limits)
+* 对于长时间运行的进程（例如开发服务器），Claude 可以启动[后台命令](#background-commands)
+* 要限制命令可以使用的内存，请设置 [Linux 和 WSL 上的内存限制](#memory-limit-on-linux-and-wsl)
+* 如果您审计 Claude Code 启动的进程，请参阅它如何运行 [Windows 上的只读命令](#read-only-commands-on-windows)
 
 ### 命令之间保留的内容
 
@@ -216,7 +227,7 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 
 在使用 `-p` 标志且以文本形式（而不是使用 `--input-format stream-json`）传递提示词的运行中，两个默认值都是 10 分钟而不是 30 分钟。
 
-当后台命令达到其时间限制时，Claude Code 停止它并告诉 Claude 原因，Claude 可以使用更长的 `timeout` 重新启动命令，如果工作仍然需要的话。停止通知读作 `Background command "<description>" was stopped after reaching its background time limit`。
+当后台命令达到其时间限制时，Claude Code 停止它并告诉 Claude 原因，Claude 可以使用更长的 `timeout` 重新启动命令，如果工作仍然需要的话。停止通知内容为 `Background command "<description>" was stopped after reaching its background time limit`。
 
 #### 提高后台命令的时间限制
 
@@ -262,6 +273,10 @@ Claude Code 也可以将它启动的其他类型的进程计入同一限制。�
 * **变量未设置**：Claude Code 从 Anthropic 从服务器传递的配置中获取其他限制类型的集合，该集合可能随时间变化，因此当您需要不变的集合时设置变量
 * **权限门控 hook**：即使每种类型都受限，Claude Code 也会从上限中排除可以阻止或更改操作结果的 hook，以及任何此类 hook 调用的 MCP 服务器，因此内核杀死权限门控 hook 不能允许它阻止的操作
 
+### Windows 上的只读命令
+
+在 Windows 上，某些只读 Bash 命令（例如 `cat notes.txt | grep TODO`）可以在 Claude Code 内部运行，而无需启动它们所指定的程序。如果您的安全或审计工具需要这些命令在 [Git Bash](https://code.claude.com/docs/zh-CN/setup.md#set-up-on-windows) 中运行，请将 [`CLAUDE_CODE_DISABLE_IN_PROCESS_SHELL_READS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量设置为 `1`。
+
 ## Edit 工具行为
 
 Edit 工具执行精确字符串替换。它接受一个 `old_string` 和一个 `new_string`，并用后者替换前者。
@@ -305,15 +320,14 @@ Claude 结束交互式会话后，会话被锁定。新提示和大多数命令�
 
 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)永远不会获得该工具。共享主对话工具列表的后台任务会看到它，但在那里调用它不会结束任何内容。
 
-该工具仅在以下所有条件都满足时出现：
+在 CLI 中，该工具仅在以下所有条件都满足时出现：
 
 * **模型**：会话的模型是 Claude Opus 4.8、Claude Sonnet 5、Claude Fable 5 或这些系列之一的更高版本。
-* **界面**：交互式终端会话，包括 IDE 集成终端中的 `claude` 会话，这是[JetBrains 插件](https://code.claude.com/docs/zh-CN/jetbrains.md)运行它的方式。其他界面不包括该工具，例如：
+* **使用入口**：交互式终端会话，包括 IDE 集成终端中的 `claude` 会话，这是 [JetBrains 插件](https://code.claude.com/docs/zh-CN/jetbrains.md)运行它的方式。该工具在以下会话等场景中不可用：
   * 非交互式 `-p` 运行
   * 通过 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) TypeScript 和 Python 包的会话
-  * [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)面板，它捆绑了自己的 CLI
   * [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)
-  * [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
+  * [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
 * **启动模式**：不是 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 会话。裸模式仅加载 shell 和文件工具，因此该工具从不在那里注册。
 * **提供商**：在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上不可用，或在通过[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)登录的会话上不可用。
 
@@ -321,7 +335,7 @@ Claude 结束交互式会话后，会话被锁定。新提示和大多数命令�
 
 EnterWorktree 工具会创建一个隔离的 [git worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 并切换到其中。如果提供了 `path`，它会切换到一个现有的 worktree，而不是创建新的 worktree。
 
-* **`path` 可以指定哪些 worktree**：首次进入时，目标可以是当前仓库的 worktree。在包含其他仓库的仓库中，目标也可以是嵌套在其中的仓库的 worktree。
+* **`path` 可以指定哪些 worktree**：首次进入时，目标可以是当前仓库的 worktree。在包含其他仓库的仓库中，目标也可以是嵌套在其中的仓库的 worktree。在 v2.1.352 或更高版本中，[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)可以拒绝嵌套仓库。
 * **位于 `.claude/worktrees/` 之外的路径**：在 Claude 进入该位置的 worktree 之前，Claude Code 会请求您的批准，因为会话的工作目录和写入权限会移至该位置。
 * **在 worktree 内部时**：在 worktree 会话中，只能使用 `path` 形式，且目标必须位于该会话所属仓库的 `.claude/worktrees/` 下。对于固定了工作目录的子代理（例如 [`isolation: worktree`](https://code.claude.com/docs/zh-CN/sub-agents#supported-frontmatter-fields)），同样如此。
 * **工具缺失时**：一旦启用 [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockwritesoutsideworkingdirectories)，Claude Code 会移除 `EnterWorktree` 和 `ExitWorktree`，或拒绝对它们的调用。如需继续在 worktree 中工作，请参阅 [Claude 没有 `EnterWorktree` 工具](https://code.claude.com/docs/zh-CN/worktrees#claude-has-no-enterworktree-tool)。
@@ -662,8 +676,8 @@ Claude 使用 WebFetch 在网页上查找信息。URL 可以来自您，也可�
 | 您已允许的域名获取失败 | 该 URL 还必须通过 [WebFetch 域名安全检查](https://code.claude.com/docs/zh-CN/data-usage.md#webfetch-domain-safety-check)，除非您使用 [`skipWebFetchPreflight`](https://code.claude.com/docs/zh-CN/settings-reference#skipwebfetchpreflight) 关闭该检查。请参阅 [WebFetch 域名安全检查失败](https://code.claude.com/docs/zh-CN/errors.md#webfetch-domain-safety-check-failed)。 |
 | 在自动模式下，获取被阻止且您没有看到提示 | 为该域名添加允许规则。如果是分类器阻止了获取，您也可以在终端中打开 `/permissions`，并在 **Recently blocked** 选项卡下[批准该获取](https://code.claude.com/docs/zh-CN/auto-mode-config.md#review-denials)，以便 Claude 重试。 |
 | 在 `claude -p` 或 Agent SDK 中，获取被拒绝 | 这些运行[以 Manual 模式启动](https://code.claude.com/docs/zh-CN/permission-modes.md#which-mode-a-non-interactive-run-starts-in)，需要批准的调用会被拒绝。请添加允许规则或以自动模式启动。 |
-| 您自己设置文件中的规则不起作用 | 如果您的组织设置了 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)，Claude Code 会忽略该规则。请让管理员将其添加到托管设置中。 |
-| 将域名添加到沙箱的 [`allowedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-alloweddomains) 后仍继续出现提示 | WebFetch 不读取该列表，因此请添加 WebFetch 允许规则 |
+| 您自己设置文件中的规则不起作用 | 如果您的组织设置了 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)，Claude Code 会在 `WebFetch` 调用中忽略该规则。请让管理员将其添加到托管设置中。 |
+| 将域名添加到沙箱的 [`allowedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-alloweddomains) 后仍继续出现权限提示 | 该列表不会批准获取操作，因此请添加 WebFetch 允许规则 |
 | 您未允许的域名没有出现提示 | 对于一组内置的预先批准文档域名，以及在 `auto` 和 `bypassPermissions` 模式下，Claude Code 会跳过提示。如果仍要求提示，请为该域名添加 `ask` 规则。沙箱中的 Bash 命令不会继承预先批准的集合。 |
 | claude.ai Artifact 链接又带来了一个提示 | 请参阅[读取与您共享的 Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#read-an-artifact-shared-with-you) |
 
@@ -763,7 +777,7 @@ WebSearch 权限规则不需要指定符。`allow` 或 `deny` 中的单独 `WebS
 
 > [!NOTE]
 >
-> WebSearch 在 Claude API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 和 Microsoft Foundry 上可用。在 Google Cloud 的 Agent Platform 上，它适用于 Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型。Amazon Bedrock 不公开服务器端网络搜索工具。
+> WebSearch 在 Claude API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) 和 Microsoft Foundry 上可用。在 Google Cloud 的 Agent Platform 上，它适用于 Opus 4、Sonnet 4、Haiku 4.5 及更高版本的模型。WebSearch 在 Amazon Bedrock 上不可用。
 
 ### 会话搜索限制
 
@@ -786,7 +800,7 @@ Write tool 创建一个新文件或用提供的完整内容覆盖现有文件。
 对于某些模型和文件，Claude 必须先在当前对话中读取现有文件，然后才能覆盖它：
 
 * Claude Opus 4.6、Claude Haiku 4.5 和更早的模型始终需要读取，因此对未读的现有文件进行 Write 操作会失败并显示错误。
-* 较新的模型可以在与[先读取后编辑](#edit-tool-behavior)相同的条件下覆盖他们在此会话中从未读过的文件：读取它不需要权限提示，且 Read tool 可用。
+* 当读取文件不需要权限提示且 Read tool 可用时，其他模型可以覆盖未读的文件。对于位于您的[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的文件，Claude 可能仍需要先读取。
 * 某些文件在每个模型上都需要读取，例如 Jupyter notebooks 和 Claude 仅部分读取的文件（带有[`PARTIAL view` 通知](#large-files)）。
 
 此约束不适用于新文件。

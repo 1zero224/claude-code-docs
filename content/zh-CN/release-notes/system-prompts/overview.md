@@ -9,6 +9,10 @@ Claude 的网页界面（[claude.ai](https://claude.ai)）、桌面应用和移�
 对于当前模型，这些页面发布核心系统提示的一个版本，该版本用于某些关闭了网络搜索的对话。其他对话（包括开启了网络搜索的对话）使用其他版本，这些页面不会发布这些版本。某些模型的页面上有多个带日期的条目。
 
 <CardGroup cols={3}>
+  <Card id="claude-opus-5-6" title="Claude Opus 5.6" icon="file" href="https://platform.claude.com/docs/zh-CN/release-notes/system-prompts/claude-opus-5-6" />
+
+  <Card id="claude-sonnet-5-6" title="Claude Sonnet 5.6" icon="file" href="https://platform.claude.com/docs/zh-CN/release-notes/system-prompts/claude-sonnet-5-6" />
+
   <Card id="claude-fable-5-2" title="Claude Fable 5.2" icon="file" href="https://platform.claude.com/docs/zh-CN/release-notes/system-prompts/claude-fable-5-2" />
 
   <Card id="claude-haiku-5-5" title="Claude Haiku 5.5" icon="file" href="https://platform.claude.com/docs/zh-CN/release-notes/system-prompts/claude-haiku-5-5" />

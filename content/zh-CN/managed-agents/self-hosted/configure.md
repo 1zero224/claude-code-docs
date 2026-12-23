@@ -20,6 +20,10 @@ description: 让用户和服务使用来自您的身份提供商的令牌调用�
   </Step>
 
   <Step title="在设置文件中列出身份提供商">
+    <Warning>
+      某些提供商（例如 Google 和 GitHub Actions）会在同一个颁发者 URL 下为其所有客户签发令牌。对于这类提供商，外部人员可以获取针对您的受众的令牌，因此本步骤示例中的 `roles` 条目并不安全。如果您的提供商以这种方式工作，请在编写条目时遵循[与其他组织共享的提供商](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#shared-issuer)中的说明。
+    </Warning>
+
     在[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)的 `auth.issuers` 下添加一个条目：
 
     ```yaml
@@ -35,18 +39,18 @@ description: 让用户和服务使用来自您的身份提供商的令牌调用�
               role: developer
     ```
 
-    * `name` 用于在日志行中标识该签发方，服务器还会将其记录为每个资源创建者的一部分。一旦有人创建了资源，就不要再更改它。
+    * `name` 用于在日志行中标识该颁发者，服务器还会将其记录为每个资源创建者的一部分。一旦有人创建了资源，就不要再更改它。
     * `issuer_url` 必须等于您令牌的 `iss` 声明。
     * `audiences` 列出令牌的 `aud` 声明可以携带的值，例如第一步中的标识符。
     * `roles` 将组映射到 `admin`、`developer` 或 `user`。匹配到的最高角色生效。
 
-    有关其他字段，请参阅[签发方条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#issuer-entries)。如果您的提供商是 Microsoft Entra ID，另请参阅 [Microsoft Entra ID](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#microsoft-entra-id)。
+    有关其他字段，请参阅[颁发者条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#issuer-entries)。如果您的提供商是 Microsoft Entra ID，另请参阅 [Microsoft Entra ID](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#microsoft-entra-id)。
   </Step>
 
   <Step title="重启您的服务器并检查登录">
     [重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。调用方在任何接受服务器 API 密钥的路由上，以 `Authorization: Bearer <token>` 的形式发送令牌。
 
-    对于每个经令牌验证的请求，服务器都会记录 `auth=oidc`、签发方的 `name` 以及调用方的主体（`sub=`）。
+    对于每个经令牌验证的请求，服务器都会记录 `auth=oidc`、颁发者的 `name` 以及调用方的主体（`sub=`）。
   </Step>
 </Steps>
 
@@ -54,15 +58,25 @@ description: 让用户和服务使用来自您的身份提供商的令牌调用�
 
 | 响应 | 原因 | 服务器日志行中包含 |
 | ----- | ----- | ----- |
-| `401`，与错误 API 密钥相同 | 令牌未通过检查。日志行中有具体原因。 | `oidc token` |
-| `403` | 令牌的组未匹配任何 `roles` 条目 | `token holds no role` |
+| `401` | 令牌未通过检查。日志行中有具体原因。 | `oidc token` |
+| `403` | 令牌的组未匹配任何 `roles` 条目。 | `token holds no role` |
 
 ### Microsoft Entra ID
 
-Entra ID 在两个方面与其他提供商不同。这两项设置都放在签发方条目中：
+Entra ID 在两个方面与其他提供商不同。这两项设置都放在颁发者条目中：
 
 * **用户身份：** Entra ID 会在每个客户端应用程序中为同一个人提供不同的 `sub`，因此使用默认值会将一个人记录为多个创建者。请设置 `subject_claim: oid`。
 * **组：** 如果某人属于很多组，Entra ID 会在令牌中省略 `groups` 声明。这样该用户就不会匹配任何 `roles` 条目。为避免这种情况，请让 Entra ID 仅发出分配给该应用程序的组。或者在 Entra ID 中为用户分配应用角色，并设置 `groups_claim: roles`，让服务器读取应用角色来代替组。
+
+### 与其他组织共享的提供商
+
+如果您的提供商为其所有客户使用同一个 `issuer_url`，那么只有您的 `roles` 条目能将外部人员拒之门外。请在颁发者条目中遵循以下规则：
+
+* 将 `groups_claim` 设置为一个其值仅由您自己的调用方持有的声明，例如 GitHub Actions 的 `repository_owner_id`。对于 Google，请使用 `sub`，因为 Google 的令牌不包含组。不要匹配 `email`，因为个人账户也可以使用公司地址。
+* 将每个这样的值用引号括起来列为一个 `group`，不要使用 `*` 或 `?`。删除所有其他 `roles` 条目。
+* 不要设置 `default_role`。
+
+如果您自己的授权服务取代了内置角色，服务器将不会读取 `roles`，因此该服务必须拒绝外部人员。
 
 ## 各角色可执行的操作
 
@@ -95,15 +109,15 @@ Entra ID 在两个方面与其他提供商不同。这两项设置都放在签�
     某些提供商需要使用[其他重定向 URI](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#other-redirect-uris) 之一。
   </Step>
 
-  <Step title="将应用程序添加到签发方条目">
-    在签发方条目中添加 `login_client_id` 和 `login_scopes`：
+  <Step title="将应用程序添加到颁发者条目">
+    在颁发者条目中添加 `login_client_id` 和 `login_scopes`：
 
     ```yaml
     login_client_id: 0oa1b2c3d4e5f6g7h8i9
     login_scopes: [openid, cma-server.access]
     ```
 
-    `login_scopes` 列出您的提供商签发 `aud` 声明位于签发方条目 `audiences` 列表中的令牌所需的作用域。
+    `login_scopes` 列出您的提供商签发 `aud` 声明位于颁发者条目 `audiences` 列表中的令牌所需的作用域。
 
     然后，[重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。
   </Step>

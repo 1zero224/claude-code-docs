@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering
 description: Claude Opus 4.8 的行为差异与提示模式，涵盖冗长度、努力程度校准、工具使用、子智能体以及前端默认设置。
 ---
 
-本指南介绍 Claude Opus 4.8 特有的提示模式。有关该模型的规格，请参阅 [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)。要迁移到最新的 Opus 模型，请参阅[从 Claude Opus 4.8 迁移到 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8)。有关适用于所有当前 Claude 模型的技术，请参阅[提示最佳实践](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices)。
+本指南介绍 Claude Opus 4.8 特有的提示模式。有关该模型的规格，请参阅 [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)。要迁移到最新的 Opus 模型，请参阅 [Claude Opus 5.6 迁移指南](https://platform.claude.com/docs/zh-CN/models/opus-5-6/migration-guide#migrating-from-claude-opus-4-8)。有关适用于所有当前 Claude 模型的技术，请参阅[提示最佳实践](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices)。
 
 Claude Opus 4.8 在长周期智能体工作、知识工作、视觉和记忆任务方面具有特别的优势。它无需修改即可在现有的 Claude Opus 4.7 提示上表现良好。以下模式涵盖了最常需要调优的行为。
 

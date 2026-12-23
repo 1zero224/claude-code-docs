@@ -22,7 +22,7 @@ Claude 的响应会根据它使用的是[客户端工具还是服务器工具](h
   ```json JSON
   {
     "id": "msg_01Aq9w938a90dw8q",
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "stop_reason": "tool_use",
     "role": "assistant",
     "content": [
@@ -41,7 +41,7 @@ Claude 的响应会根据它使用的是[客户端工具还是服务器工具](h
   ```
 </Accordion>
 
-当您收到客户端工具的工具使用响应 时，请按以下步骤操作：
+当您收到客户端工具的工具使用响应且其停止原因为 `tool_use` 时，请按以下步骤操作：
 
 1. 对于每个 `tool_use` 块，运行该块所指定的工具，并传入其 `input`。
 2. 在新请求中，保留之前的消息，并将响应的 `content` 原样作为 `assistant` 消息添加。
@@ -249,7 +249,7 @@ Claude 在内部运行工具，并将结果直接整合到其响应中，无需�
     然后 Claude 可以补全缺失的信息后再次调用该工具。
 
     <Tip>
-      要完全消除无效的工具调用，请在工具定义上使用带有 `strict: true` 的[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。这可以保证工具输入始终与您的 schema 完全匹配，从而防止缺少参数和类型不匹配。
+      要使工具输入遵循您的 schema，请在工具定义上使用带有 `strict: true` 的[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
     </Tip>
   </Accordion>
 

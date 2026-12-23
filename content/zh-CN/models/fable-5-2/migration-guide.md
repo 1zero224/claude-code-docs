@@ -34,7 +34,7 @@ Explain it:
 
 * **Fable：**[从 Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-fable-5-1-to-claude-fable-5-2) 或[从 Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-fable-5-to-claude-fable-5-2) 迁移。
 * **Mythos：**[从 Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-mythos-5-1-to-claude-mythos-5-2) 或[从 Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-mythos-5-to-claude-mythos-5-2) 迁移。
-* **Opus：**[从 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-5-5-to-claude-fable-5-2)、[从 Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-5-to-claude-fable-5-2) 或[从 Claude Opus 4.8 或更早版本](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-4-8-to-claude-fable-5-2)迁移。
+* **Opus：**[从 Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-5-6-to-claude-fable-5-2)、[从 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-5-5-to-claude-fable-5-2)、[从 Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-5-to-claude-fable-5-2) 或[从 Claude Opus 4.8 或更早版本](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-4-8-to-claude-fable-5-2)迁移。
 
 有关此版本的概述，请参阅 [Claude Fable 5.2 的新功能](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2)。有关行为差异和特定于模型的提示模式，请参阅[为 Claude Fable 5.2 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)。
 
@@ -47,7 +47,7 @@ Claude Fable 5.2 可在 Claude API、[Amazon Bedrock（`bedrock-runtime`）](htt
 * **思考：**[Adaptive thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（自适应思考）始终开启，与 Claude Fable 5.1 相同。模型会决定何时思考以及思考多少，而 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 参数控制思考的深度。`thinking: {type: "disabled"}` 和手动扩展思考（`thinking: {type: "enabled", budget_tokens: N}`）都会返回 400 错误。
 * **Effort：**&#x652F;持全部五个 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别，默认值为 `high`，与 Claude Fable 5.1 相同。请参阅 [Claude Fable 5.2 的推荐 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels-for-claude-fable-5-2)。
 * **Prefill（预填充）：**&#x9884;填充 assistant 消息会返回 400 错误，与 Claude Fable 5.1 相同。请改用系统提示中的指令。
-* **采样参数：**&#x7701;略 `temperature`、`top_p` 和 `top_k`，与 Claude Fable 5.1 相同。有关会返回 400 错误的取值，请参阅[采样参数](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#sampling-parameters)。
+* **采样参数：**&#x7701;略 `temperature`、`top_p` 和 `top_k`，与 Claude Fable 5.1 相同。有关会返回 400 错误的取值，请参阅[采样参数](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#sampling-parameters)。
 * **工具选择：**&#x652F;持 `{type: "auto"}`（默认值）和 `{type: "none"}`。使用 `{type: "any"}` 或 `{type: "tool", name: "..."}` 强制工具调用会返回 400 错误，与 Claude Fable 5.1 相同。
 * **结构化输出：**&#x5728;使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)（CMEK）的组织中，[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)对这两个模型均不可用，与 Claude Fable 5.1 相同。这包括严格工具使用和 JSON 输出。如果您的请求在此类组织中设置了 `strict: true` 或 `output_config.format`，请将其移除，并在您的代码中验证输出。
 
@@ -71,7 +71,7 @@ Claude Fable 5.2 可在 Claude API、[Amazon Bedrock（`bedrock-runtime`）](htt
 
 ## 从 Claude Fable 5.1 迁移到 Claude Fable 5.2
 
-迁移基本上可以直接替换。API 接口、始终开启的自适应思考、强制工具选择限制以及数据保留要求都与 Claude Fable 5.1 一致。Claude Fable 5.2 还可能返回 `"cryptanalysis"` [拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)。Claude Fable 5.2 成本更低：每百万输入令牌 8 美元，每百万输出令牌 40 美元，而 Claude Fable 5.1 分别为 10 美元和 50 美元。有四项变更可能会破坏您的代码。未通过用于捕获对早期轮次编辑的 [“prefix check”（前缀检查）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)会返回 400 错误（请参阅[绑定到其他对话的思考块](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)）。Claude Fable 5.1 无法读取 Claude Fable 5.2 的思考块。早期的 computer use 工具 `computer_20251124` 在除 Amazon Bedrock 之外的所有平台上都会返回 400 错误。使用 Advisor 工具时，Claude Fable 5.2 “executor”（执行器）只接受 Claude Fable 5.2 或 Claude Mythos 5.2 作为其顾问。
+迁移基本上可以直接替换。API 接口、始终开启的自适应思考、强制工具选择限制以及数据保留要求都与 Claude Fable 5.1 一致。Claude Fable 5.2 还可能返回 `"cryptanalysis"` [拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories)。Claude Fable 5.2 成本更低：每百万输入令牌 8 美元，每百万输出令牌 40 美元，而 Claude Fable 5.1 分别为 10 美元和 50 美元。有四项变更可能会破坏您的代码。未通过用于捕获对早期轮次编辑的 [“prefix check”（前缀检查）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)会返回 400 错误（请参阅[绑定到其他对话的思考块](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)）。Claude Fable 5.1 无法读取 Claude Fable 5.2 的思考块。早期的 computer use 工具 `computer_20251124` 在除 Amazon Bedrock 之外的所有平台上都会返回 400 错误。使用 Advisor 工具时，Claude Fable 5.2 “executor”（执行器）只接受 Claude Fable 5.2 或 Claude Mythos 5.2 作为其顾问。
 
 ### 更新您的模型名称
 
@@ -170,6 +170,17 @@ model = "claude-mythos-5-2"  # After
 * 重新运行您的 effort 扫描，并重新建立成本和延迟基线。
 * 对照[审查为早期模型设计的提示和 harness](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#review-instructions-written-for-earlier-models)，检查您沿用的系统提示、技能和其他指令。
 
+## 从 Claude Opus 5.6 迁移到 Claude Fable 5.2
+
+Claude Opus 5.5 的大部分步骤都适用于 Claude Opus 5.6，因为两者具有相同的价格、速率限制和默认 effort。首先，请为以下存在差异的步骤做好规划：
+
+* **模型切换：**&#x43;laude Fable 5.2 无法读取 Claude Opus 5.6 的思考块，因此 API 会在不报错的情况下丢弃它们。如果某个对话需要其早期推理，请在 Claude Opus 5.6 上完成该对话。从 Claude Fable 5.2 切换到 Claude Opus 5.6 会保留推理。
+* **回退模型：**&#x5982;果您将 `claude-opus-5-5` 指定为回退模型，请将其替换为 Claude Fable 5.2 的[允许的回退目标](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/fallback-models#permitted-fallback-models)之一。
+* **结构化输出：**&#x5BF9;照 Claude Fable 5.2 更低的 [schema 复杂度限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/earlier-models#complexity-limits)检查您的请求，例如严格工具数量上限为 20 个而非 256 个。超出限制的请求会返回 400 错误。
+* **前缀检查：**&#x5982;果您的代码在 Claude Opus 5.6 上通过了[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)，则无需再次测试。Claude Fable 5.2 检查的是对早期轮次的相同编辑。
+
+然后，完成[从 Claude Opus 5.5 迁移到 Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-5-5-to-claude-fable-5-2) 中的步骤，将 `claude-opus-5-6` 作为您要替换的模型 ID。如果您使用快速模式，请查看[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)了解每个模型支持的平台。
+
 ## 从 Claude Opus 5.5 迁移到 Claude Fable 5.2
 
 Claude Fable 5.2 使用与 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) 相同的 Messages API 和工具使用模式。两个模型都始终进行自适应思考，并对强制工具选择返回 400 错误，因此您请求中的这些部分可以直接沿用。当您将流量或回退路径迁移到 Claude Fable 5.2 时，以下差异适用。
@@ -189,7 +200,7 @@ model = "claude-fable-5-2"  # After
 
 3. **Claude Opus 5.5 无法读取 Claude Fable 5.2 的思考块：**&#x4ECE; Claude Fable 5.2 切换到 Claude Opus 5.5 的对话会保留其文本和工具调用，但切换后的轮次将在没有 Claude Fable 5.2 推理的情况下运行。API 会在模型接收之前丢弃这些块，请求会成功，被丢弃的块不会计费。预计切换后第一个轮次的成本和延迟会更高。反方向上，Claude Fable 5.2 可以读取 Claude Opus 5.5 的思考块，因此从 `claude-opus-5-5` 切换到 `claude-fable-5-2` 的对话会保留其早期推理。
 
-4. **安全分类器和回退：**&#x43;laude Fable 5.2 运行的安全分类器涵盖 Claude Fable 5.1 的所有 `stop_details` 类别。它还可能返回 `"cryptanalysis"`。请处理[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)中的每个类别，而不仅仅是您在 Claude Opus 5.5 上见过的类别。要在另一个模型上重新运行被拒绝的请求，请设置 `fallbacks: "default"`，它会在 Anthropic 针对该类别推荐的模型上重试，或者构建您自己的重试逻辑。该参数在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段，并且需要 `server-side-fallback-2026-07-01` beta 标头。有关 Claude Fable 5.2 允许的回退目标，请参阅[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#where-it-works)。使用 `fallbacks: "default"` 时，API 不会重试因 `"reasoning_extraction"` 而被拒绝的请求，而是将其返回给您。回退模型不会收到 Claude Fable 5.2 的思考块。请参阅[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
+4. **安全分类器和回退：**&#x43;laude Fable 5.2 运行的安全分类器涵盖 Claude Fable 5.1 的所有 `stop_details` 类别。它还可能返回 `"cryptanalysis"`。请处理[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories)中的每个类别，而不仅仅是您在 Claude Opus 5.5 上见过的类别。要在另一个模型上重新运行被拒绝的请求，请设置 `fallbacks: "default"`，它会在 Anthropic 针对该类别推荐的模型上重试，或者构建您自己的重试逻辑。该参数在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段，并且需要 `server-side-fallback-2026-07-01` beta 标头。有关 Claude Fable 5.2 允许的回退目标，请参阅[允许的回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/fallback-models#permitted-fallback-models)。使用 `fallbacks: "default"` 时，API 不会重试因 `"reasoning_extraction"` 而被拒绝的请求，而是将其返回给您。回退模型不会收到 Claude Fable 5.2 的思考块。请参阅[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
 
 5. **定价：**&#x43;laude Fable 5.2 的价格为每百万输入令牌 8 美元、每百万输出令牌 40 美元，而 Claude Opus 5.5 分别为 4 美元和 20 美元。两个模型的提示缓存读取均为每百万令牌 0.20 美元。请参阅[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)。
 
@@ -228,7 +239,7 @@ model = "claude-fable-5-2"  # After
 
 ## 从 Claude Fable 5 迁移到 Claude Fable 5.2
 
-API 接口、上下文窗口和输出限制、分词器以及始终开启的自适应思考都与 Claude Fable 5 一致。Claude Fable 5.2 还可能返回 `"cryptanalysis"` [拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)。以下部分变更也适用于从 Claude Mythos 5 迁移到 Claude Mythos 5.2 的情况。有关具体是哪些变更，请参阅[从 Claude Mythos 5 迁移到 Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-mythos-5-to-claude-mythos-5-2)。
+API 接口、上下文窗口和输出限制、分词器以及始终开启的自适应思考都与 Claude Fable 5 一致。Claude Fable 5.2 还可能返回 `"cryptanalysis"` [拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories)。以下部分变更也适用于从 Claude Mythos 5 迁移到 Claude Mythos 5.2 的情况。有关具体是哪些变更，请参阅[从 Claude Mythos 5 迁移到 Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-mythos-5-to-claude-mythos-5-2)。
 
 ### 更新您的模型名称
 
@@ -341,11 +352,11 @@ model = "claude-fable-5-2"  # After
 
    反过来，Claude Opus 5 无法读取 Claude Fable 5.2 的块。从 Claude Fable 5.2 转移到 Claude Opus 5 的对话，在切换后的轮次中将在没有 Claude Fable 5.2 推理的情况下运行。API 会在模型接收这些块之前将其丢弃，请求会成功，并且被丢弃的块不会计费。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
 
-5. **工具调用之间的文本以思考块形式返回：** 在 Claude Opus 5 上，模型在工具调用之间编写的文本以 `text` 块形式返回。在 Claude Fable 5.2 上，这些叙述以进度更新 `thinking` 块的形式返回，每次工具调用之前最多一个。如果您的界面会渲染这些叙述，请将 `thinking.display` 设置为 `"updates"`（该值处于 beta 阶段），以便以文本形式接收进度更新，同时推理保持隐藏；或设置为 `"summarized"` 以同时接收两者。然后渲染 `tool_use` 块之间的非空 `thinking` 块。请参阅[工具调用之间的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)。
+5. **工具调用之间的文本以思考块形式返回：** 在 Claude Opus 5 上，模型在工具调用之间编写的文本以 `text` 块形式返回。在 Claude Fable 5.2 上，这些叙述以进度更新 `thinking` 块的形式返回，每次工具调用之前最多一个。如果您的界面会渲染这些叙述，请将 `thinking.display` 设置为 `"updates"`（该值处于 beta 阶段），以便以文本形式接收进度更新，同时推理保持隐藏；或设置为 `"summarized"` 以同时接收两者。然后渲染 `tool_use` 块之间的非空 `thinking` 块。请参阅[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates)。
 
 6. **使用 computer use 工具集代替 `computer_20251124`：** Claude Opus 5 在配合其 beta 标头时接受较早的 `computer_20251124` 工具。Claude Fable 5.2 在除 Amazon Bedrock 以外的所有平台上都会对其返回 400 错误。请参阅[使用 computer use 工具集代替 `computer_20251124`](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-computer-use)。
 
-7. **安全分类器与回退：** Claude Fable 5.2 的安全分类器涵盖的 `stop_details` 类别比 Claude Opus 5 的分类器更广泛。请预期会出现额外的 `stop_details.category` 值，例如 `"bio"`。请处理[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)中的每个类别。若要在其他模型上重新运行被拒绝的请求，请设置 `fallbacks: "default"`，或构建您自己的重试机制。该参数在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段，并且需要 `server-side-fallback-2026-07-01` beta 标头。有关允许的回退目标，请参阅[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#where-it-works)。
+7. **安全分类器与回退：** Claude Fable 5.2 的安全分类器涵盖的 `stop_details` 类别比 Claude Opus 5 的分类器更广泛。请预期会出现额外的 `stop_details.category` 值，例如 `"bio"`。请处理[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories)中的每个类别。若要在其他模型上重新运行被拒绝的请求，请设置 `fallbacks: "default"`，或构建您自己的重试机制。该参数在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段，并且需要 `server-side-fallback-2026-07-01` beta 标头。有关允许的回退目标，请参阅[允许的回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/fallback-models#permitted-fallback-models)。
 
 8. **定价：** Claude Fable 5.2 的费用为每百万输入令牌 $8 USD、每百万输出令牌 $40 USD，而 Claude Opus 5 为 $5 USD 和 $25 USD。提示缓存读取为每百万令牌 $0.20 USD，相比之下为 $0.50 USD。请参阅[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)。
 
@@ -373,7 +384,7 @@ model = "claude-fable-5-2"  # After
 * 将模型 ID 从 `claude-opus-5` 更新为 `claude-fable-5-2`。
 * 在转移生产流量之前，请检查您的[速率限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#rate-limits)。Claude Fable 5.2 的速率限制与 Claude Opus 5 的相互独立，且在每个层级的令牌限制都更低。
 * 删除任何 `thinking: {type: "disabled"}` 配置。通过较低的 effort 级别控制令牌开销，重新审视 `max_tokens`，并按 `type` 选择内容块。
-* 在每个轮次中原样传回 `thinking` 块，包括空块。在工具使用循环中，将它们与工具结果一起发回。请参阅[保留思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)。
+* 在每个轮次中原样传回 `thinking` 块，包括空块。在工具使用循环中，将它们与工具结果一起发回。请参阅[发送回思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#send-thinking-blocks-back)。
 * 将强制 `tool_choice`（`any` 或 `tool`）替换为 `auto` 加上明确的指令和 `strict: true` 工具，或替换为 JSON 输出。在使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)的组织中，严格工具使用和 JSON 输出不适用于 Claude Fable 5.2。在这种情况下，请保持 `auto` 和指令，并在您的代码中验证工具输入。
 * 如果您的代码自行构建 `messages` 数组，请针对 `claude-fable-5-2` 运行[编辑较早的轮次会使思考块失效](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-edited-history)中的测试，修复每个 `prefix_binding_mismatch` 条目，并保持历史记录仅追加。
 * 如果您在 Amazon Bedrock 以外的任何平台上通过 `computer_20251124` 使用 computer use，Claude Fable 5.2 会对该工具返回 400 错误。请改为声明 `computer_toolset_20260801`，并针对该工具集更新您的代理循环。
@@ -417,7 +428,37 @@ Claude Opus 5 部分适用于 Claude Opus 4.8 上的代码，因为这两个模�
 
    对于仍发送到 Claude Opus 4.8 的任何请求（例如重试），请不要包含 `speed`。
 
-如果您的代码使用的是 Claude Opus 4.7 或更早版本，还需应用 Claude Opus 5.5 指南迁移清单中的部分内容。从 [Claude Opus 4.7 或更早版本](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migration-checklist-from-claude-opus-47)这一组开始，依次应用其后的每一组，直到并包括提及您的模型的那一组为止。这些组涵盖了 Claude Opus 4.8 之前所做的请求变更，例如已移除的采样参数和 beta 标头。仅当[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出您要迁移到的模型时，才应用该清单中的快速模式一项。在使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)的组织中，结构化输出不适用于 Claude Fable 5.2，因此请勿在其中应用 `output_config.format` 一项。请改为从您的请求中删除 `output_format`，并在您的代码中验证 JSON。
+### Claude Opus 4.7 或更早版本的额外步骤
+
+要让您的代码为 Claude Fable 5.2 做好准备，请应用包含您当前模型的每一组：
+
+* **Claude Opus 4.7 或更早版本：**
+
+  * 移除所有上下文窗口 beta 标头。
+  * 如果您的代码通过重建历史记录来更新指令，请改为发送[对话中途系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)。
+
+* **Claude Opus 4.6 或更早版本：**
+
+  * 移除 `temperature`、`top_p` 和 `top_k`。
+  * 移除 `thinking: {type: "enabled", budget_tokens: N}`，并改为[选择一个 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels-for-claude-fable-5-2)。
+  * [重新计算您的提示的令牌数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)，因为相同的文本可能会占用更多令牌。然后，重新审视 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 以及所有压缩触发条件。
+  * 如果您发送图像，请为其[更高的分辨率和令牌成本](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)做好预算。更新所有[重新缩放坐标](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#rescale-coordinates-when-you-cannot-pre-resize)的代码。
+
+* **Claude Opus 4.5 或更早版本：**
+
+  * 将 assistant 预填充替换为系统提示中的指令。
+  * 使用标准 JSON 解析器解析工具输入。
+  * 将 `output_format` 替换为 `output_config.format` (ruby: `output_config.format_`; java, php: `outputConfig.format`; csharp, go: `OutputConfig.Format`)。如果您的组织使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)，则两者都不要发送，并在您的代码中验证 JSON。
+  * 移除 `effort-2025-11-24` 和 `interleaved-thinking-2025-05-14` beta 标头。
+  * 移除 `fine-grained-tool-streaming-2025-05-14` beta 标头，并为每个需要的用户定义工具[开启细粒度流式传输](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/fine-grained-tool-streaming#how-to-use-fine-grained-tool-streaming)。
+
+* **Claude Opus 4.1 或更早版本：**
+
+  * 迁移到[文本编辑器](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/text-editor-tool)、[代码执行](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool#upgrade-to-latest-tool-version)和[计算机使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)工具的最新版本。将文本编辑器命名为 `str_replace_based_edit_tool`，并移除所有使用其 `undo_edit` 命令的代码。
+  * 处理 `refusal` 和 `model_context_window_exceeded` [停止原因](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons)。
+  * 如果您的代码精确匹配工具调用的字符串参数，请考虑末尾换行符的情况。
+  * 移除 `token-efficient-tools-2025-02-19` 和 `output-128k-2025-02-19` beta 标头。
+  * 对照[提示最佳实践](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices)审查您的提示。
 
 ### 迁移清单
 
@@ -429,4 +470,4 @@ Claude Opus 5 部分适用于 Claude Opus 4.8 上的代码，因为这两个模�
 * 如果您使用 Advisor 工具且您的代码会读取建议文本，请移除该依赖：建议会以加密的 `advisor_redacted_result` 块形式到达。
 * 如果您的请求设置了 `speed: "fast"`，请移除 `speed`。如果要改为在 Claude Fable 5.2 上使用快速模式，请按照[与 Claude Opus 5 相比的变更内容](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#what-changes-from-claude-opus-5)中的快速模式一项操作。
 * 在您自己的评估上运行全新的 effort 扫描，而不是沿用为 Claude Opus 4.8 调优的设置。
-* 对于 Claude Opus 4.7 或更早版本，还需应用 Claude Opus 5.5 指南中适用于您的模型的清单组。除非[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出您要迁移到的模型，否则请省略快速模式一项。在使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)的组织中，还需省略 `output_config.format` 一项，并从您的请求中删除 `output_format`。
+* 对于 Claude Opus 4.7 或更早版本，还需按照[这些模型的额外步骤](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#extra-steps-from-claude-opus-4-7)操作。

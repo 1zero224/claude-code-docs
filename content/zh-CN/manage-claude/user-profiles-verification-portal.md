@@ -222,7 +222,10 @@ Anthropic 运营着一些计划，为获得批准的组织提供更多访问权�
 关联每个发送带有用户配置文件 ID 的请求的账户或项目。请将您自己的使用量放在单独的账户或项目中，该账户或项目无需关联。
 
 <Warning>
-  您无法自行取消关联账户或项目。关联还可能终止 Anthropic 已授予该账户或项目的访问权限，例如数据保留豁免。
+  您无法自行取消关联账户或项目，并且关联可能会改变其访问权限：
+
+  * 关联可能终止 Anthropic 已授予该账户或项目的访问权限，例如数据保留豁免。
+  * 在 Claude Models on Google Cloud (Google managed) 上，一旦您的公司接受 ZDR 条款，关联可能会使该项目中的每位终端客户都获得 ZDR：请参阅[将 Google Cloud 项目排除在 ZDR 之外](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#keep-zdr-off-a-google-cloud-project)。
 </Warning>
 
 请仅关联到用于创建您的用户配置文件的组织。如果该账户或项目本身已拥有访问权限，请在关联之前咨询您的 Anthropic 客户团队。如果您希望为某个 AWS 账户启用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 或 ZDR，请始终改为从 AWS 开始关联该账户，并向您的客户团队咨询具体方法。
@@ -231,7 +234,9 @@ Anthropic 运营着一些计划，为获得批准的组织提供更多访问权�
 
 <Steps>
   <Step title="开始关联">
-    请让用于创建您的用户配置文件的组织的管理员或所有者前往 Anthropic 位于 `portal.anthropic.com` 的 Verification Portal 中的 **Linked accounts（已关联账户）**。如果该组织使用的是 Claude Platform on AWS，他们需从 Claude Console 中的 [计划](https://platform.claude.com/settings/programs) 页面打开门户。然后，他们开始关联该账户或项目。
+    请让用于创建您的用户配置文件的组织的管理员或所有者前往 Anthropic 位于 `portal.anthropic.com` 的 Verification Portal 中的 **Linked accounts（已关联账户）**。然后，他们开始关联该账户或项目。
+
+    如果该组织使用的是 Claude Platform on AWS，他们需改为从 Claude Console 打开门户。他们以 **Admin** 角色[从 AWS 登录](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#signing-in)，然后在[授权或计划](https://platform.claude.com/settings/grants)页面上点击**打开验证门户**。
   </Step>
 
   <Step title="按照门户的说明操作">

@@ -72,12 +72,19 @@ description: 修复自托管 Claude Managed Agents 中失败的升级和回滚�
 
 如果 `.spec.replicas` 是唯一冲突的字段，请使用 `--force-conflicts` 再次运行相同的命令。该冲突表示最后更改副本数量的是 Helm 以外的某个组件。
 
+### `tar` 或 `keep-names.sh` 报告错误
+
+在 Docker Compose 上[准备新发布版本](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#before-you-upgrade)的命令每次都会覆盖新的 `.env` 和 `compose.config.yaml`。请另行保存您对这些文件所做的任何编辑，然后在同一终端中重试。需要重新运行的内容取决于哪个命令失败：
+
+* **`tar`：** 修复原因并重新运行所有命令。
+* **`keep-names.sh` 或 `cp`：** 按照错误提示操作，并且仅在其要求时才将数据库或卷名称添加到旧的 `.env` 中。然后，在旧的 Compose 目录中仅重新运行这两个命令。再次解压发布归档会清除对新 `docker-compose.yml` 所做的任何修复。
+
 ### Compose 提示缺少 `CMA_PG_USER`
 
 再次运行 `keep-names.sh`，将您的数据库和卷名称记录到 `.env` 中。如果没有这些名称，Compose 将停止并提示 `required variable CMA_PG_USER is missing a value`。
 
 <Warning>
-  在升级期间，请勿手动添加 `CMA_PG_USER`。如果只有该变量，堆栈将以空数据库启动。
+  在升级期间，除非[脚本的错误](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/troubleshooting#prepare-fails)要求，否则请勿手动添加 `CMA_PG_USER` 或其他名称。如果只设置了该变量，或者卷名称有误，堆栈将以空数据库启动。
 </Warning>
 
 要记录这些名称，请使用按照[准备新发布版本](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#before-you-upgrade)中所述设置好的终端：
@@ -135,6 +142,13 @@ description: 修复自托管 Claude Managed Agents 中失败的升级和回滚�
 3. 如果日志显示 `Secret {namespace}/{name} records key {key}`，请使用 `kubectl -n <namespace> delete secret <name>` 删除该 Secret。如果日志显示其他错误，请保留该 Secret 并改为修复该错误。
 4. 再运行一次服务器的 `helm upgrade`。它会使用新的环境密钥重新创建被删除的 Secret。
 
+### 回滚到 0.16.x 或更早版本后现有会话失败
+
+请启动一个新会话，因为这些版本并不总是能够继续由新版本服务过的会话。能否找回之前的会话取决于其错误：
+
+* **每一轮都出现 `model_request_failed_error`：** 该会话可以在您下次升级后继续。在 Claude API 上，错误显示为 `The block is bound to a different conversation`；在其他提供商上，显示为 `the model request failed with status 400`。
+* **`unknown_error`：** 该会话已结束，无法继续。
+
 ## 会话和工具
 
 ### 会话在工具调用处停滞
@@ -142,6 +156,19 @@ description: 修复自托管 Claude Managed Agents 中失败的升级和回滚�
 检查是否有 worker（即运行 `bash` 等工具的进程）正在轮询该会话的环境。如果没有 worker，Claude 仍会回复，但会话会在第一个需要 worker 的调用处等待，且不报任何错误。当有 worker 执行该调用时，会话将继续。
 
 当会话的[记忆存储无法挂载](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-operations#memory-stores-fail-to-mount)时，会话也会停滞。
+
+### 某一轮以 `tool_use_limit_reached_error` 结束
+
+发送一条 `user.message` 以继续。如果您的客户端会自动执行此操作，请设置[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)，否则会话的花费可能不受限制。
+
+该错误有两个原因：
+
+* **连续太多回复调用了工具：** 主线程连续产生了 500 个此类回复，其间没有来自 worker 或客户端的任何应答，例如当智能体只调用 MCP 工具时。您无法更改此限制。
+* **回复在工具调用期间达到了长度上限：** 错误消息以 `This turn stopped because 5 model responses` 开头。请将工作拆分成更小的部分来请求。
+
+### `bash` 调用在没有提示的情况下被拒绝
+
+让智能体将命令中的任何不可见字符或控制字符写成转义序列。其中一些字符可能会隐藏文本，因此在 `always_ask` 权限策略下，您的服务器都会拒绝该调用。Windows 换行符和粘贴进来的不间断空格是常见原因。
 
 ### 智能体的 MCP 工具缺失
 
@@ -182,6 +209,106 @@ description: 修复自托管 Claude Managed Agents 中失败的升级和回滚�
 
 * **您的服务器曾繁忙或宕机：** 这会导致[延迟和跳过的运行](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/scheduled-deployments#late-and-skipped-runs)。
 * **您使用了自己的授权服务：** 在这样的服务器上，调度不会运行。
+
+### 已删除会话的最后记忆更改丢失
+
+您无法恢复沙箱尚未保存的更改。为了给它留出保存的时间，每当您删除使用记忆存储的会话时，请按照以下步骤操作：
+
+1. [将您的客户端指向您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/call-the-api#point-your-client-at-your-server)。在 cURL 示例中，请将 `https://api.anthropic.com` 替换为 `$ANTHROPIC_BASE_URL`，否则您会将凭据发送给 Anthropic。
+2. 等待会话不再处于 `running` 状态，否则您的服务器可能会拒绝归档它。
+3. [复制您需要的任何 `/workspace` 文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/restore-a-backup#copy-files)，因为归档会删除该卷。
+4. [归档会话](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#archiving-a-session)。
+5. 等待 2 分钟，然后[删除会话](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#deleting-a-session)。
+
+### Docker Compose 上磁盘空间不足
+
+如果磁盘已满，请[从磁盘已满的状态中恢复](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/troubleshooting#full-disk)。否则，请按照以下步骤删除会话卷，这会永久删除其中的文件。请勿改为清理（prune）卷，因为这可能会[删除仍在使用的会话的文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/sandbox-files#disk-space)。
+
+1. 从您不再使用的会话或已超过[空闲限制](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/sandbox-files#how-long-files-last)的会话中[复制您需要的文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/restore-a-backup#copy-files)。
+
+2. 在您的 API 客户端中，归档您不再使用的会话。
+
+3. 如果您的堆栈使用了自定义项目名称，请将其导出为 `COMPOSE_PROJECT_NAME`。
+
+4. 在包含 `docker-compose.yml` 的目录中，删除已归档或已超过空闲限制的会话的卷：
+
+   ```bash
+   docker compose exec sandbox cma-clean-workspaces now
+   ```
+
+### Docker Compose 上请求返回 `529` 错误
+
+如果失败的请求会写入数据，请立即检查 Docker 的磁盘是否已满，例如在 Linux 上使用 `df -h`。会话卷与数据库共享该磁盘。如果磁盘仍有空间，请重试请求，因为您的服务器可能正处于高负载状态。
+
+在磁盘已满时，PostgreSQL 可能会在几分钟内停止，之后读取也会失败。要释放空间并重新启动它，请按照以下步骤操作：
+
+<Steps>
+  <Step title="选择要删除的卷">
+    从 `docker system df -v` 中，选择一个您不再需要的会话的卷。其名称为 `<project>-ws-<session-id>`。
+  </Step>
+
+  <Step title="停止容器">
+    使用 `docker ps --filter label=cma-server.session=<session-id>` 找到该会话的容器，并使用 `docker stop` 停止它，这也会将其删除。对任何正在占满磁盘的会话执行相同操作。
+  </Step>
+
+  <Step title="复制其文件（可选）">
+    在磁盘已满时，通过容器复制会失败。在 Linux 上，请将文件直接复制到另一个磁盘：
+
+    ```bash
+    (umask 077 && sudo tar \
+      -C "$(docker volume inspect -f '{{.Mountpoint}}' <volume-name>)" \
+      -cf - . > <file-on-another-disk>)
+    ```
+
+    按照[复制您需要的文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/restore-a-backup#copy-files)中的方法检查并解压副本。
+  </Step>
+
+  <Step title="删除卷">
+    <Warning>
+      此步骤会永久删除该卷的文件。
+    </Warning>
+
+    运行 `docker volume rm <volume-name>`。
+  </Step>
+
+  <Step title="重新启动数据库">
+    设置您运行 Compose 命令的终端：
+
+    * 运行 `unset ANTHROPIC_BASE_URL ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN`。否则，Compose 会将它们的值传递给您的服务器，而服务器会使用这些值进行模型调用。
+    * 如果您的堆栈使用了额外的 Compose 文件，请在 `COMPOSE_FILE` 中列出每个文件，包括 `docker-compose.yml` 以及任何 `docker-compose.override.yml`。例如，运行 `export COMPOSE_FILE=docker-compose.yml:docker-compose.egress.yml`。
+    * 如果您的堆栈有自定义项目名称，请将其导出为 `COMPOSE_PROJECT_NAME`。
+
+    在 Compose 目录中，重新启动 PostgreSQL 并启动堆栈：
+
+    ```bash
+    docker compose restart postgres
+    docker compose up -d
+    ```
+  </Step>
+
+  <Step title="防止磁盘再次被占满">
+    如果是智能体的命令占满了磁盘，它可能会再次运行，因此请立即[中断其会话](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#interrupt-the-agent)。然后，[释放更多磁盘空间](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/troubleshooting#low-disk-space)。
+  </Step>
+</Steps>
+
+## 模型网关
+
+### 每一轮都失败
+
+检查模型网关的地址和凭据。如果其日志显示它拒绝了请求的某一部分，请使其满足[模型网关要求](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#model-gateway)。
+
+如果您的模型网关拒绝流式调用，那么在开启流式传输时每一轮都会失败。如果您无法让它接受这些调用，请关闭流式传输：
+
+1. 将模型网关及其代理的读取超时提高到与 `limits.model_call_timeout`（默认为 20 分钟）一致。
+2. 如果您使用的是其他提供商，请删除任何 [`gateway` 不接受的设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#inference-provider)，例如 `inference.model_fallback`，否则您的服务器将无法启动。然后，[切换到 `gateway` 提供商](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#model-gateway)。
+3. 将 `inference.gateway.streaming` 设置为 `false` 并[应用更改](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。
+
+### 只有较长的回复失败
+
+除非您使用 `gateway` 提供商并关闭其 [`streaming` 设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#model-gateway)，否则回复会以流式传输方式返回。对于 `bedrock-invoke` 和 `vertex-raw-predict` 格式，该设置默认关闭。修复方法取决于您的回复是否以流式传输返回：
+
+* **使用流式传输：** 关闭模型网关中的缓冲；如果无法关闭，请[关闭流式传输](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/troubleshooting#every-turn-fails)。当缓冲使回复的等待时间超过 `limits.stream_idle_timeout`（默认为 5 分钟）时，您的服务器会不断重试，直到该轮失败。每次尝试都可能产生费用。
+* **不使用流式传输：** 将模型网关及其代理的读取超时提高到与 `limits.model_call_timeout`（默认为 20 分钟）一致。
 
 ## 后续步骤
 

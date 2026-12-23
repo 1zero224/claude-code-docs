@@ -153,6 +153,8 @@ Create a Memory Store
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -243,6 +245,30 @@ print(beta_managed_agents_memory_store.id)
   "type": "memory_store",
   "updated_at": "2019-12-27T18:11:19.117Z"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_memory_store = client.beta.memory_stores.create(
+    name="x",
+)
+print(beta_managed_agents_memory_store.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_memory_store = client.beta.memory_stores.create(
+    name="x",
+)
+print(beta_managed_agents_memory_store.id)
 ```
 
 ## List Memory Stores
@@ -395,6 +421,8 @@ List Memory Stores
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -487,6 +515,28 @@ print(page.id)
   ],
   "next_page": "page_MjAyNS0wNS0xNFQwMDowMDowMFo="
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+page = client.beta.memory_stores.list()
+page = page.data[0]
+print(page.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+page = client.beta.memory_stores.list()
+page = page.data[0]
+print(page.id)
 ```
 
 ## Retrieve a Memory Store
@@ -617,6 +667,8 @@ Retrieve a Memory Store
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -707,6 +759,30 @@ print(beta_managed_agents_memory_store.id)
   "type": "memory_store",
   "updated_at": "2019-12-27T18:11:19.117Z"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_memory_store = client.beta.memory_stores.retrieve(
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory_store.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_memory_store = client.beta.memory_stores.retrieve(
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory_store.id)
 ```
 
 ## Update a Memory Store
@@ -859,6 +935,8 @@ Update a Memory Store
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -949,6 +1027,30 @@ print(beta_managed_agents_memory_store.id)
   "type": "memory_store",
   "updated_at": "2019-12-27T18:11:19.117Z"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_memory_store = client.beta.memory_stores.update(
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory_store.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_memory_store = client.beta.memory_stores.update(
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory_store.id)
 ```
 
 ## Delete a Memory Store
@@ -1081,6 +1183,8 @@ Delete a Memory Store
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1125,6 +1229,30 @@ print(beta_managed_agents_deleted_memory_store.id)
   "id": "id",
   "type": "memory_store_deleted"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_deleted_memory_store = client.beta.memory_stores.delete(
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_deleted_memory_store.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_deleted_memory_store = client.beta.memory_stores.delete(
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_deleted_memory_store.id)
 ```
 
 ## Archive a Memory Store
@@ -1257,6 +1385,8 @@ Archive a Memory Store
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1347,6 +1477,30 @@ print(beta_managed_agents_memory_store.id)
   "type": "memory_store",
   "updated_at": "2019-12-27T18:11:19.117Z"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_memory_store = client.beta.memory_stores.archive(
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory_store.id)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_memory_store = client.beta.memory_stores.archive(
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory_store.id)
 ```
 
 ## Domain types
@@ -1571,6 +1725,8 @@ Create a Memory
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1677,6 +1833,34 @@ print(beta_managed_agents_memory.id)
   "updated_at": "2019-12-27T18:11:19.117Z",
   "content": "content"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_memory = client.beta.memory_stores.memories.create(
+    memory_store_id="memory_store_id",
+    content="content",
+    path="/P",
+)
+print(beta_managed_agents_memory.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_memory = client.beta.memory_stores.memories.create(
+    memory_store_id="memory_store_id",
+    content="content",
+    path="/P",
+)
+print(beta_managed_agents_memory.id)
 ```
 
 ### List Memories
@@ -1847,6 +2031,8 @@ List Memories
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -1973,6 +2159,32 @@ print(page)
   ],
   "next_page": "page_MjAyNS0wNS0xNFQwMDowMDowMFo="
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+page = client.beta.memory_stores.memories.list(
+    memory_store_id="memory_store_id",
+)
+page = page.data[0]
+print(page)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+page = client.beta.memory_stores.memories.list(
+    memory_store_id="memory_store_id",
+)
+page = page.data[0]
+print(page)
 ```
 
 ### Retrieve a Memory
@@ -2121,6 +2333,8 @@ Retrieve a Memory
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -2226,6 +2440,32 @@ print(beta_managed_agents_memory.id)
   "updated_at": "2019-12-27T18:11:19.117Z",
   "content": "content"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_memory = client.beta.memory_stores.memories.retrieve(
+    memory_id="memory_id",
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_memory = client.beta.memory_stores.memories.retrieve(
+    memory_id="memory_id",
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory.id)
 ```
 
 ### Update a Memory
@@ -2400,6 +2640,8 @@ Update a Memory
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -2505,6 +2747,32 @@ print(beta_managed_agents_memory.id)
   "updated_at": "2019-12-27T18:11:19.117Z",
   "content": "content"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_memory = client.beta.memory_stores.memories.update(
+    memory_id="memory_id",
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_memory = client.beta.memory_stores.memories.update(
+    memory_id="memory_id",
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory.id)
 ```
 
 ### Delete a Memory
@@ -2645,6 +2913,8 @@ Delete a Memory
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -2694,6 +2964,32 @@ print(beta_managed_agents_deleted_memory.id)
   "id": "id",
   "type": "memory_deleted"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_deleted_memory = client.beta.memory_stores.memories.delete(
+    memory_id="memory_id",
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_deleted_memory.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_deleted_memory = client.beta.memory_stores.memories.delete(
+    memory_id="memory_id",
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_deleted_memory.id)
 ```
 
 ## Memory Stores › Memory Versions
@@ -2898,6 +3194,8 @@ List Memory Versions
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: Optional[str]` (header parameter)
@@ -3093,6 +3391,32 @@ print(page.id)
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+page = client.beta.memory_stores.memory_versions.list(
+    memory_store_id="memory_store_id",
+)
+page = page.data[0]
+print(page.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+page = client.beta.memory_stores.memory_versions.list(
+    memory_store_id="memory_store_id",
+)
+page = page.data[0]
+print(page.id)
+```
+
 ### Retrieve a Memory Version
 
 `beta.memory_stores.memory_versions.retrieve(memory_version_id, **kwargs) -> BetaManagedAgentsMemoryVersion`
@@ -3238,6 +3562,8 @@ Retrieve a Memory Version
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -3429,6 +3755,32 @@ print(beta_managed_agents_memory_version.id)
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_memory_version = client.beta.memory_stores.memory_versions.retrieve(
+    memory_version_id="memory_version_id",
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory_version.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_memory_version = client.beta.memory_stores.memory_versions.retrieve(
+    memory_version_id="memory_version_id",
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory_version.id)
+```
+
 ### Redact a Memory Version
 
 `beta.memory_stores.memory_versions.redact(memory_version_id, **kwargs) -> BetaManagedAgentsMemoryVersion`
@@ -3560,6 +3912,8 @@ Redact a Memory Version
   - `"mcp-client-2026-11-21"`
 
   - `"platform-efs-attestation-2026-11-05"`
+
+  - `"thinking-display-titles-2026-12-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -3749,4 +4103,30 @@ print(beta_managed_agents_memory_version.id)
     "type": "session_actor"
   }
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_memory_version = client.beta.memory_stores.memory_versions.redact(
+    memory_version_id="memory_version_id",
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory_version.id)
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_memory_version = client.beta.memory_stores.memory_versions.redact(
+    memory_version_id="memory_version_id",
+    memory_store_id="memory_store_id",
+)
+print(beta_managed_agents_memory_version.id)
 ```

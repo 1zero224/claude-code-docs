@@ -31,7 +31,39 @@ description: 修复失败的 Safety Cases API 请求，并调查您无法读取�
 
 如果错误持续存在，请[联系您的 Anthropic 客户团队](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#get-help)。
 
+## 消息读取返回 401 错误
+
+您的凭据无效、已过期或已被撤销，因此请获取新的凭据。
+
+<Where cloud="claude" label="Claude Platform">
+
+该凭据是[被标记消息的访问令牌](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)。如果 `ANTHROPIC_AUTH_TOKEN` 保存的是旧令牌，请取消设置它。
+
+</Where>
+
+## 消息读取返回 403 错误
+
+<Where cloud="aws gcp" label="Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed)">
+
+请对照[获取访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)中的每个步骤检查您的设置。
+
+</Where>
+
+<Where cloud="claude" label="Claude Platform">
+
+请发送[被标记消息的访问令牌](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)。它需要 `flagged_messages:read` 范围，并且其用户或服务账户需要管理员角色。如果 `ANTHROPIC_API_KEY` 和 `ANTHROPIC_AUTH_TOKEN` 保存的是其他凭据，请取消设置它们。
+
+如果您的组织设置了 [IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist)，请从列表中的地址发送请求。
+
+</Where>
+
 ## 每次消息读取都返回 404 错误
+
+<Where cloud="claude" label="Claude Platform">
+
+请发送[被标记消息的访问令牌](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)。开发者 API 密钥会返回此错误。如果 `ANTHROPIC_API_KEY` 和 `ANTHROPIC_AUTH_TOKEN` 保存的是其他凭据，请取消设置它们。
+
+</Where>
 
 请对照[消息读取的限制](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-limits)检查您的请求，并稍后重试。如果错误持续存在，请就以下可能的原因[联系您的 Anthropic 客户团队](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#get-help)：
 
@@ -47,7 +79,8 @@ description: 修复失败的 Safety Cases API 请求，并调查您无法读取�
 <Where cloud="claude" label="Claude Platform">
 
 * 该消息已过期或不再被标记。
-* 您使用[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)发送了该消息，而您的密钥无法读取此类消息。
+* 您的所有 Safety Case 均未列出该消息。
+* 您使用[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)发送了该消息，而您的凭据无法读取此类消息。
 * `anthropic-user-profile-id` 标头与该消息不匹配。
 
 </Where>

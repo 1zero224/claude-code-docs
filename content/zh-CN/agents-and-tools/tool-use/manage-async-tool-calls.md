@@ -31,11 +31,11 @@ description: 发送进度更新、向用户显示 Claude 的文本，以及提�
 
 ## 向用户显示 Claude 的文本
 
-Claude 的文本并不总是以 `text` 块的形式到达您这里。在某些模型上，Claude 在工具调用（包括 `wait`）之前编写的文本可能会以 `thinking` 块的形式返回。在这些模型上，使用默认的 `thinking.display` 时，该块为空。有关模型和设置，请参阅思考页面上的[工具调用之间的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)。在那里，进度更新是 Claude 自己的说明，而不是您发送的结果。
+Claude 的文本并不总是以 `text` 块的形式到达您这里。在某些模型上，Claude 在工具调用（包括 `wait`）之前编写的文本可能会以 `thinking` 块的形式返回。在这些模型上，使用默认的 `thinking.display` 时，该块为空。有关模型和设置，请参阅[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates)。在那里，进度更新是 Claude 自己的说明，而不是您发送的结果。
 
 Claude 可以先报告某个调用的情况，然后为另一个调用使用 `wait`，因此该报告是工具调用之前的文本。如果您的应用程序必须显示此类报告，请为 Claude 提供一个向用户发送消息的工具：
 
-* 在系统提示中，告诉 Claude 将其用于此类报告，而不是用于回复用户的消息。
+* 在系统提示中，告诉 Claude 将其用于此类报告，并在没有调用运行时以普通文本回复。
 * 与[等待工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#declare-the-wait-tool)一样，在第一个请求中在 `tools` 中声明它。
 
 有关示例工具，请参阅 Prompting Claude Fable 5 中的[创建发送给用户的工具](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5#create-a-send-to-user-tool)。那里的示例工具并非该模型专用。对于 Claude Opus 5.5 和 Claude Sonnet 5.5，请参阅 [Prompting Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#user-facing-progress-updates) 或 [Prompting Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#user-facing-progress-updates) 中的"面向用户的进度更新"。

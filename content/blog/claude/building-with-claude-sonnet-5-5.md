@@ -190,7 +190,7 @@ Sonnet 5.5 also adds per-message effort (beta), mid-conversation system messages
 
 ### Re-run your effort sweep
 
-Effort levels are recalibrated, so a level doesn't produce the same amount of thinking as it did on Sonnet 5, and your old setting won't carry over. Start with `high` unless your workload is agentic or latency-sensitive. For agentic coding and multistep tool use, start with `medium` for well-specified tasks and move to `high` for harder or longer ones. For chat and other latency-sensitive work, start with `medium` or `low`. Use `xhigh` or `max` only where your evals show a quality gain.
+Effort levels are recalibrated, so a level doesn't produce the same amount of thinking as it did on Sonnet 5, and [your old setting won't carry over](https://claude.com/resources/articles/how-teams-evaluate-new-models). Start with `high` unless your workload is agentic or latency-sensitive. For agentic coding and multistep tool use, start with `medium` for well-specified tasks and move to `high` for harder or longer ones. For chat and other latency-sensitive work, start with `medium` or `low`. Use `xhigh` or `max` only where your evals show a quality gain.
 
 Thinking counts toward `max_tokens`, so leave room. For agentic coding, set `max_tokens` to 128,000, the model's maximum, and stream the response. To get less thinking, lower the effort level, because asking the model in the system prompt to think less doesn't reliably reduce it.
 

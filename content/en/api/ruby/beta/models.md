@@ -159,6 +159,8 @@ The Models API response can be used to determine which models are available for 
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
 
 - `workspace_id: optional String` (header parameter)
@@ -519,6 +521,30 @@ puts(page)
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+page = anthropic.beta.models.list
+
+puts(page)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+page = anthropic.beta.models.list
+
+puts(page)
+```
+
 ## Get a Model
 
 `beta.models.retrieve(model_id, **kwargs) -> BetaModelInfo`
@@ -648,6 +674,8 @@ The Models API response can be used to determine information about a specific mo
   - `:"mcp-client-2026-11-21"`
 
   - `:"platform-efs-attestation-2026-11-05"`
+
+  - `:"thinking-display-titles-2026-12-01"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -1000,6 +1028,30 @@ puts(beta_model_info)
   "retires_at": "2019-12-27T18:11:19.117Z",
   "type": "model"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_model_info = anthropic.beta.models.retrieve("model_id")
+
+puts(beta_model_info)
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_model_info = anthropic.beta.models.retrieve("model_id")
+
+puts(beta_model_info)
 ```
 
 ## Domain types

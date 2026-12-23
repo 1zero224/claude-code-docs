@@ -35,13 +35,11 @@ Claude apps gateway 是 Anthropic 自己的[网关](https://code.claude.com/docs
 * **凭据**：上游 API 密钥或云凭据仅存在于您的基础设施中。开发人员使用公司 SSO 进行身份验证并接收[短期的持有者令牌](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#session)。
 * **访问控制**：您的 IdP 组映射到模型允许列表、[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)策略和[上游](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#send-each-team-to-its-own-upstream)。网关在服务器端强制执行模型访问，并选择每个组的托管设置策略，CLI 在[托管设置层](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)应用该策略。
 * **遥测**：每个配置的目标接收[OpenTelemetry Protocol (OTLP) 指标](https://code.claude.com/docs/zh-CN/monitoring-usage.md)，默认包含 token 计数、模型和用户身份，日志和跟踪作为按目标的选择加入。
-* **上游路由**：客户端向网关发送 Anthropic Messages API，网关为每个上游进行转换，无论是 Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Google Cloud 的 Agent Platform、Microsoft Foundry 还是 Anthropic API，并在它们之间进行故障转移。您可以更改区域、提供商或故障转移顺序，而开发人员无需注意或重新配置。
+* **上游路由**：客户端使用 Anthropic Messages API 与网关通信，网关为每个上游进行转换，并在它们之间进行故障转移。上游可以是 Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Claude Models on Google Cloud（Anthropic 托管）](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#claude-models-on-google-cloud-anthropic-managed)、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Anthropic API。您可以更改区域、提供商或故障转移顺序，而开发人员无需注意或重新配置。
 
 ![显示 Claude Code 客户端和 Claude Desktop 通过 HTTPS 和持有者令牌连接到您基础设施内自托管的 Claude apps gateway 的图表，网关通过您的 IdP 让用户登录，在 PostgreSQL 中存储身份验证状态，将遥测中继到您的 OTLP 收集器，并将推理转发到 Amazon Bedrock、Claude Platform on AWS、Google Cloud、Microsoft Foundry 或 Anthropic API](https://mintcdn.com/claude-code/VbyXug8hBU9UK6oT/images/claude-gateway-architecture.svg?fit=max\&auto=format\&n=VbyXug8hBU9UK6oT\&q=85\&s=9e4f1190fc56718144190a3db61c63af)
 
-> [!NOTE]
->
-> 网关自己的数据平面不会向 Anthropic 基础设施发送任何内容，除非 Anthropic API 是配置的上游。您控制遥测、审计日志、托管设置和开发人员的 IdP 身份的去向，网关不会将它们中的任何一个发送给 Anthropic。对于其余流量，CLI 进程可以发送什么以及如何关闭它，请参阅[合规态势](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#compliance-posture)。
+要了解哪些数据会到达 Anthropic，请参阅[数据流](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#data-flow)。
 
 ### 其他网关实现
 
@@ -57,7 +55,7 @@ Claude apps gateway 是 Anthropic 自己的[网关](https://code.claude.com/docs
 
 ## 快速入门
 
-本快速入门演示最小路径：在您的 IdP 中注册 OAuth 客户端，编写 `gateway.yaml`，使用 Docker Compose 运行网关和 Postgres，并端到端验证登录。它使用 Amazon Bedrock 上游。如需使用 Claude Platform on AWS、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Anthropic API，请按照[配置参考](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstreams)中所示替换 `upstreams` 块。
+本快速入门演示最小路径：在您的 IdP 中注册 OAuth 客户端，编写 `gateway.yaml`，使用 Docker Compose 运行网关和 Postgres，并端到端验证登录。它使用 Amazon Bedrock 上游。如需使用其他上游，请按照[配置参考](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstreams)中所示替换 `upstreams` 块。
 
 > [!NOTE]
 >
@@ -123,14 +121,13 @@ upstreams:
     auth: {} # 空：AWS 默认凭据链
 # （IRSA、EC2/ECS 任务角色、环境变量、~/.aws）
 
-# 模型会自动按上游转换。内置目录
-# 将 claude-opus-4-8 映射到 us.anthropic.claude-opus-4-8 等，
-# 对于每个 Bedrock 支持的 Claude 模型。设置为 false 并添加 `models:` 列表以
-# 仅公开特定模型。
+# 模型会自动按上游转换。例如，内置目录
+# 将 claude-opus-4-8 映射到 us.anthropic.claude-opus-4-8。
+# 设置为 false 并添加 `models:` 列表以仅公开特定模型。
 auto_include_builtin_models: true
 ```
 
-网关通过 `${ENV_VAR}` 扩展读取机密，因此您可以将此文件保存在版本控制中。对于预配置吞吐量 ARN 或非美国地区，请添加 [`models`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#models) 块。
+网关通过 `${ENV_VAR}` 扩展读取机密，因此您可以将此文件保存在版本控制中。对于预配置吞吐量 ARN、非美国地区或 [Opus 5.6 和 Sonnet 5.6](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#offer-a-later-opus-or-sonnet)，请添加 [`models`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#models) 块。
 
 > [!NOTE]
 >
@@ -395,7 +392,12 @@ Claude Desktop 的各个标签页运行在嵌入式 Claude Code 会话之上，�
 
 #### 哪些机器需要启用该选项
 
-仅运行 Claude Desktop 的机器需要启用。Claude Desktop 会自行将模型列表和已禁用工具列表应用于嵌入式会话，但出站允许列表只能以父设置的形式到达这些会话，形式为 `WebFetch` 域规则和沙箱网络规则。如果不启用该选项，这些会话将在没有出站限制的情况下运行，而且不会有任何警告。网关仍会拒绝针对策略未授予的模型的推理请求。
+仅运行 Claude Desktop 的机器需要启用 `parentSettingsBehavior: "merge"` 选项。[`cli` 策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#choose-cli-or-code)下的 Code 标签页会话只能以[父设置](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)的形式获取[出站允许列表](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#claude-desktop-overlay)，具体有两种形式：
+
+* `WebFetch` 域规则，允许列出的主机，但不阻止其他主机
+* 沙箱网络规则，在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)运行的环境中限制 shell 命令
+
+当 Claude Code 忽略父设置时，`cli` 策略下的 Code 标签页会话会失去这两类规则。Claude Desktop 仍会将模型列表和已禁用工具列表应用于嵌入式会话。网关仍会拒绝针对策略未授予的模型的推理请求。
 
 插件市场允许列表也只能以父设置的形式到达嵌入式会话。当您在 Claude Desktop 的托管配置中关闭用户添加的插件市场时，Claude Desktop 2.16120.0 或更高版本会隐藏您的组织未配置的市场，并拒绝从这些市场安装。为阻止嵌入式会话加载已从这些市场安装的插件，它会以父设置的形式向这些会话发送 `strictKnownMarketplaces` 列表。如果不启用该选项，Claude Code 会忽略该列表，这些插件会继续加载。
 
@@ -404,7 +406,7 @@ Claude Desktop 的各个标签页运行在嵌入式 Claude Code 会话之上，�
 * **Cowork 会话，以及 [`cli` 策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#choose-cli-or-code)下的 Code 标签页会话**：启用该选项。对于通过 SSH 运行的 Code 标签页会话，请在远程主机上启用。
 * **开发人员通过 `/login` 登录的会话**：每个会话都会从网关获取其策略，无需启用该选项。
 
-由 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 提供托管设置的机器群无法使用该选项：在这些机器群上，Claude Code 从不合并父设置，因为它仅从帮助程序的输出中读取托管设置。
+由 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 提供托管设置的机器群无法使用该选项：在这些机器群上，Claude Code 不会合并父设置。
 
 #### 启用该选项
 
@@ -478,7 +480,7 @@ Claude Code 会以精简形式转发父进程提供的 [`sandbox.credentials`](h
 
 默认情况下，hook 锁定以及 `allowManagedPermissionRulesOnly` 对开发人员自身规则的作用需要由胜出来源设置；在 [Claude Code 如何组合托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)中所述的 `managedSourcesBehavior` 合并选项下，Claude Code 会对每个锁定应用任何来源所设置的最严格值。在 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 机器群上，Claude Code 仅从帮助程序的输出中读取锁定。
 
-每个锁定都会让 Claude Code 忽略开发人员自己针对该设置的条目，因此请在锁定旁边包含您组织的允许列表：
+请在锁定旁边包含您组织的允许列表：
 
 * **网络域**：使用空的托管域列表进行锁定会阻止所有沙箱化的出站流量。
 * **MCP 服务器**：只有当某个托管来源或父进程提供的设置包含 `allowedMcpServers` 列表时，该锁定才会阻止服务器。
@@ -580,7 +582,7 @@ Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步
 | SAML、LDAP 和其他非 OIDC 身份验证 | 不支持 | 仅 OIDC。如果需要，使用 OIDC 桥前置 |
 | 多租户（多个 OIDC 发行者） | 不支持 | 每个网关一个发行者。运行单独的实例 |
 | Windows 服务器 | 不支持 | 在 Linux 上部署。仅本地开发的 macOS |
-| Helm 图表 | 不可用 | 网关作为标准无状态 Deployment 运行；请参阅[部署指南](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#kubernetes) |
+| Helm chart | 不可用 | 网关作为标准无状态 Deployment 运行；请参阅[部署指南](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#kubernetes) |
 | 管理员 UI | 仅支出限制 | 在[连接到网关](#connect-claude-desktop)的 Claude Desktop 4.23118.0 或更高版本中，[`admin.admin_groups`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#admin) 的成员可以管理支出限制。其他配置是 YAML 文件；重新部署以更改它 |
 
 ## 后续步骤

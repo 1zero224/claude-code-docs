@@ -32,11 +32,11 @@ agent:
 
 ## 查找 `/plugin` 运行的位置
 
-`/plugin` 是您在运行的 Claude Code 终端会话中键入的命令，它打开一个交互式面板。本节中的条目涵盖了您可以键入它但它无法运行的地方，以及不存在的命令拼写。
+`/plugin` 是您在运行中的 Claude Code 会话中键入的命令，它会打开一个交互式面板。
 
 ### `/plugin isn't available in this environment`
 
-您在 Claude Code 终端会话之外的某个地方键入了 `/plugin`，Claude 用这一行进行了回复。例如，您会在使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)和 Agent SDK 中看到此回复。
+您在无法运行 `/plugin` 的地方键入了它，例如在使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中或在 Agent SDK 中。
 
 从您所在的表面安装插件：
 
@@ -680,11 +680,11 @@ Could not move the new copy of this plugin version into /home/user/.claude/plugi
 
 ### 插件在桌面应用中未更新
 
-如果您安装的插件在桌面应用中停留在旧版本，请从终端更新它：
+如果您从市场安装的插件在桌面应用中停留在旧版本，并且不在[您的 claude.ai 账户上](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)，请从终端更新它：
 
 1. 在会话的文件夹中打开终端。对于 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.md)，请在 SSH 主机上打开该终端，并在您的计算机上再打开一个，因为插件可能位于其中任意一处。
-2. 在每个终端中，如果该机器没有 `claude` 命令，请[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)。运行 `claude plugin list` 查找插件的名称。
-3. 在列表显示该插件的每个终端中运行 `claude plugin update <plugin>`
+2. 在每个终端中，如果该机器没有 `claude` 命令，请[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)。运行 `claude plugin list` 查找插件的名称和作用域。
+3. 在列表显示该插件的每个终端中，针对每个作用域各更新一次，例如 `claude plugin update formatter@my-marketplace --scope project`
 4. 在桌面应用中启动新会话以加载新版本
 
 对于[本地会话](https://code.claude.com/docs/zh-CN/desktop.md#environment-configuration)中的自动更新，请查看[哪些市场和插件会自动更新](https://code.claude.com/docs/zh-CN/plugins/loading.md#which-marketplaces-and-plugins-auto-update)。设置错误会阻止这些会话中的自动更新，因此请在会话文件夹中的终端里运行 [`claude doctor`](https://code.claude.com/docs/zh-CN/debug-your-config) 来找到它们。更改自动更新或设置后，退出并重新打开桌面应用。
@@ -728,8 +728,8 @@ claude plugin install <name>@<marketplace>
 * **`claude plugin list`**：将其打印为 `Note:`
 * **`claude plugin install`、`uninstall` 和 `update`**：拒绝并显示 `Plugin "<name>" was not installed:`、`Plugin "<name>" was not uninstalled:` 或 `Plugin "<name>" was not updated:`，后跟相同的文本
 * **这三个命令中任何一个上的 `--json`**：结果行携带相同的 `message` 和 `failureCode: "install_records_unreadable"`
-* **多个这样的记录**：消息读作 `holds records under`
-* **整个文件声明此版本不知道的格式**：消息读作 `installed_plugins.json is in a format (version <N>) that this version of Claude Code does not know` 而不是
+* **多个这样的记录**：消息显示为 `holds records under`
+* **整个文件声明此版本不知道的格式**：消息会改为显示 `installed_plugins.json is in a format (version <N>) that this version of Claude Code does not know`
 
 消息指明的记录在 `installed_plugins.json` 中是有效的 JSON，在有效的插件 id 下，但其字段对此版本不解析。最可能是另一个版本的 Claude Code 写了它，也许是更新的版本。
 
@@ -1189,7 +1189,7 @@ claude plugin install my-plugin@my-marketplace --config api_url=https://example.
 
 **Errors** 选项卡显示此行，或 `Marketplace "<name>" is blocked by enterprise policy`，用于您已注册的市场。
 
-阻止 [市场源](#marketplace-source-is-blocked-by-enterprise-policy) 的托管设置同样在加载时应用。`strictKnownMarketplaces` 不包括此市场，或 `blockedMarketplaces` 列出了它，因此 Claude Code 停止加载它及其插件。对于允许列表变体，指导行显示允许的源，或 `Contact your administrator to configure allowed marketplace sources`。对于阻止列表变体，它显示为 `This marketplace source is explicitly blocked by your administrator`。
+阻止 [市场源](#marketplace-source-is-blocked-by-enterprise-policy) 的托管设置同样在加载时应用。`strictKnownMarketplaces` 不包括此市场，或 `blockedMarketplaces` 列出了它，因此 Claude Code 未加载该市场中的一个或多个插件。对于允许列表变体，指导行显示允许的源，或 `Contact your administrator to configure allowed marketplace sources`。对于阻止列表变体，它显示为 `This marketplace source is explicitly blocked by your administrator`。
 
 ### `Plugin "<name>" is blocked by your organization's policy and cannot be installed`
 

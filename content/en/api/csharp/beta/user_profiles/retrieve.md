@@ -133,7 +133,11 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -480,4 +484,38 @@ Console.WriteLine(betaUserProfile);
   "type": "user_profile",
   "updated_at": "2026-03-15T10:00:00Z"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+UserProfileRetrieveParams parameters = new() { UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9" };
+
+var betaUserProfile = await client.Beta.UserProfiles.Retrieve(parameters);
+
+Console.WriteLine(betaUserProfile);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.UserProfiles;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+UserProfileRetrieveParams parameters = new() { UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9" };
+
+var betaUserProfile = await client.Beta.UserProfiles.Retrieve(parameters);
+
+Console.WriteLine(betaUserProfile);
 ```

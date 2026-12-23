@@ -17,7 +17,7 @@ description: 关于 Anthropic Terraform 提供程序的可查阅事实：它在�
 
 ## 组织锁定
 
-在 Claude API 上，每个提供程序块都需要 `organization_id`。云平台使用其他参数，如[云平台](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#cloud-platforms)中所述。 您可以在 Claude Console 的[组织设置](https://platform.claude.com/settings/organization)页面中，或在 `ant auth status` 的输出中找到该 ID。
+在 Claude API 上，每个提供程序块都需要 `organization_id`。云平台使用其他参数，如[云平台](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#cloud-platforms)中所述。您可以在 Claude Console 的[组织设置](https://platform.claude.com/settings/organization)页面中，或在 `ant auth status` 的输出中找到该 ID。
 
 在规划或应用任何内容之前，提供程序会确认其凭据属于该组织，如果不属于则停止：
 
@@ -64,7 +64,7 @@ provider "anthropic" {
 
 ## 资源以及 `terraform destroy` 的作用
 
-有关每个资源的参数和属性，请参阅其参考页面，位于 [Terraform Registry](https://registry.terraform.io/providers/anthropics/anthropic/latest/docs) 上。 提供程序的资源类型比这些文档涵盖的更多，Registry 会列出全部资源类型。某些资源具有[删除保护](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#deletion-protection)，默认开启。在其开启时，`terraform destroy` 会报错并停止，而不是执行以下表格所述的操作。
+有关每个资源的参数和属性，请参阅其参考页面，位于 [Terraform Registry](https://registry.terraform.io/providers/anthropics/anthropic/latest/docs) 上。提供程序的资源类型比这些文档涵盖的更多，Registry 会列出全部资源类型。某些资源具有[删除保护](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#deletion-protection)，默认开启。在其开启时，`terraform destroy` 会报错并停止，而不是执行以下表格所述的操作。
 
 ### 组织资源
 
@@ -82,9 +82,9 @@ provider "anthropic" {
 | `anthropic_external_key` | 删除密钥配置，但前提是没有任何工作区（无论是否已归档）使用该密钥。将密钥附加到工作区是单向操作。要停止管理该密钥，请使用带有 `lifecycle { destroy = false }` 的 `removed` 块。 |
 | `anthropic_telemetry_destination` | 删除该目标。 |
 
-`anthropic_beta_claude_tag_*` 资源为 Claude Enterprise 组织管理 Slack 中的 Claude Tag。它们使用 Enterprise Admin API 密钥，而不是[各资源的凭据](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#credentials-for-each-resource)中列出的凭据。请为它们提供单独的配置或单独的提供程序块，并锁定到该 Claude Enterprise 组织。如果其他提供程序块共享该配置，请在每个块中设置 `profile`，以免它们从 `ANTHROPIC_API_KEY` 中获取该密钥（请参阅[多个身份](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#multiple-identities)）。请参阅[使用 Terraform 管理设置](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#manage-settings-with-terraform)。
-
 对于具有用户或开发者等组织角色的人员，请使用 `anthropic_workspace_member`。组织管理员和计费成员已在每个工作区中拥有角色。API 会拒绝将他们添加到工作区或从工作区中移除。
+
+`anthropic_beta_claude_tag_*` 资源为 Claude Enterprise 组织管理 Slack 中的 Claude Tag。它们使用 Enterprise Admin API 密钥，而不是[各资源的凭据](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#credentials-for-each-resource)中所列的凭据。请为它们提供单独的配置或单独的提供程序块，并锁定到该 Claude Enterprise 组织。如果其他提供程序块共享该配置，请在每个块中设置 `profile`。否则，这些块可能会从 `ANTHROPIC_API_KEY` 中获取 Enterprise Admin API 密钥（请参阅[多个身份](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#multiple-identities)）。请参阅[使用 Terraform 管理 Claude Tag](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api/terraform)。
 
 ### Managed Agents 资源
 
@@ -239,7 +239,7 @@ provider "anthropic" {
 
 每个 `file` 块的 `path` 都以相同的顶层文件夹开头，且 `SKILL.md` 直接位于该文件夹中，例如 `my-skill/SKILL.md`。文件夹的名称必须与 `SKILL.md` frontmatter 中的 `name` 一致。
 
-更改 `display_name` 或 `SKILL.md` 中的 `name` 会替换该技能，从而删除其所有版本。 在进行任一更改之前，请关闭[删除保护](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#deletion-protection)。
+更改 `display_name` 或 `SKILL.md` 中的 `name` 会替换该技能，从而删除其所有版本。在进行任一更改之前，请关闭[删除保护](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#deletion-protection)。
 
 ### 技能版本
 
@@ -282,7 +282,7 @@ provider "anthropic" {
 
 ### 已删除或已归档的对象
 
-如果有人在 Terraform 之外删除或归档了某个对象，下一次规划会警告该对象已不存在，并提议重新创建它。 对于服务账户、工作区服务账户和联合身份资源，缺少 `org:admin` 的联合身份配置文件或登录会改为收到错误。请参阅[各资源的凭据](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#credentials-for-each-resource)。
+如果有人在 Terraform 之外删除或归档了某个对象，下一次规划会警告该对象已不存在，并提议重新创建它。对于服务账户、工作区服务账户和联合身份资源，缺少 `org:admin` 的联合身份配置文件或登录会改为收到错误。请参阅[各资源的凭据](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#credentials-for-each-resource)。
 
 ## 状态和规划输出
 

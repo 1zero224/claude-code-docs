@@ -26,13 +26,24 @@ A project fits any job you'd otherwise split across several chats. A few ways to
 ## What admins control
 Projects aren't available to some organizations, including those with the HIPAA-ready configuration, zero data retention (Claude Code included), customer-managed encryption keys, some custom data retention settings, or access through a third-party provider, such as Amazon Bedrock.
 As the Project coordinator setting rolls out, Owners can turn on projects in [Organization settings > Projects (opens in new tab)](https://claude.ai/admin-settings/projects).
-A project uses plan limits faster than a single chat does. Use is billed by where the project was created (as Cowork from the Chat tab or as Claude Code from the Code tab), and prices don't change on either plan. On Enterprise, project tags (in beta), like cost codes, can be added to new projects by the member who created them, with some limits, and projects upgraded after November 30 keep their tags.
+A project uses plan limits faster than a single chat does. Use is billed by where the project was created (as Cowork from the Chat tab or as Claude Code from the Code tab), and prices don't change on either plan. On Enterprise, project tags, like cost codes, can be added to new projects by the member who created them, with some limits, and projects upgraded after November 30 keep their tags.
 ## Getting started
 Once an Owner [turns projects on (opens in new tab)](https://claude.ai/admin-settings/projects) for your organization, open Projects in the sidebar on the web or in the Claude desktop or mobile app, and select New project. The [Projects documentation (opens in new tab)](https://code.claude.com/docs/en/claude-projects) covers setup and limits.
 ## Keep exploring
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 21, 2026
+### Claude Opus 5.6 and Claude Sonnet 5.6
+More thorough, more perceptive models for the work teams do most. Claude Opus 5.6 brings new depth to complex coding and 3D design, and Claude Sonnet 5.6 can bring higher quality to everyday reports, reviews, and bug fixes.
+Claude apps
+2 more: Claude Code and Claude PlatformClaude CodeClaude Platform
+(opens in new tab)](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)[
+Article Dec 21, 2026
+### Turn ideas into physical objects with Claude 3D Builds
+Go from idea to 3D model with Claude 3D Builds, now in beta.
+Claude apps
+](https://claude.com/resources/articles/claude-3d-builds)[
 Article Dec 17, 2026
 ### Offer zero data retention with Enterprise Frontier Safeguards to your eligible customers
 Claude Platform
@@ -50,15 +61,5 @@ Claude apps
 Article Dec 16, 2026
 ### Advancing Claude for Microsoft 365
 Claude Enterprise
-](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
-Article Dec 15, 2026
-### Making Claude Science easier to use and share
-Researchers can now use Claude Science alongside their other projects and tools in Claude.
-Claude Science
-](https://claude.com/resources/articles/claude-science-easier-to-use-and-share)[
-Article Dec 15, 2026
-### Bringing Salesforce into Claude
-Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
-Claude Enterprise
-](https://claude.com/resources/articles/salesforce-in-claude)
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)
 View more

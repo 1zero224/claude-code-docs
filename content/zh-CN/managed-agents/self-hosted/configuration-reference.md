@@ -62,15 +62,16 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 * **列表：** 列表在文件中是 YAML 列表，在变量中是逗号分隔的字符串。
 * **时长：** 时长是带单位的数字，例如 `30s`、`5m` 或 `1h`。
 * **整数：** 整数是纯数字，不带符号、前导零或下划线。
+* **文本：** 在文件中，请为看起来像数字或布尔值的文本加引号，例如 `"0123"`。否则，服务器可能无法启动，或者 Helm 可能会在不报错的情况下更改该值。
 
-启动时，服务器会记录您设置的设置以及大多数默认值，每项都附带其值的来源，例如 `server.addr=0.0.0.0:8400 (file)`。对于机密值，服务器会记录 `***`，但服务器自行生成的服务器 API 密钥除外。
+启动时，服务器会记录您设置的设置以及大多数默认值，每项都附带其值的来源，例如 `server.addr=0.0.0.0:8400 (file)`。对于机密值，服务器会记录 `***`。
 
 ## 服务器和日志
 
 | 设置<br />环境变量 | 默认值 | 描述 |
 | ----- | ----- | ----- |
 | `server.addr`<br />`CMA_SERVER__ADDR` | `127.0.0.1:8400` | 服务器监听的地址。 |
-| `server.api_key`<br />`CMA_SERVER__API_KEY` | 无 | [服务器 API 密钥](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted#the-three-credentials)。使用 `store.backend: postgres` 时必需，除非 `auth.refuse_server_api_key` 为 `true`。使用 `memory` 时，如果您未设置密钥，服务器会生成一个密钥，并在启动时记录到日志中。 |
+| `server.api_key`<br />`CMA_SERVER__API_KEY` | 无 | [服务器 API 密钥](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted#the-three-credentials)。使用 `store.backend: postgres` 时必需，除非 `auth.refuse_server_api_key` 为 `true`。使用 `memory` 时，如果您未设置密钥，服务器会生成一个密钥，将其保存在文件中，并在日志中记录该文件的路径。 |
 | `server.id_marker`<br />`CMA_SERVER__ID_MARKER` | `local` | 服务器创建的每个 ID 中前缀之后的内容。`local` 生成 `sesn_local_01…`，`none` 生成 `sesn_01…`，与托管服务相同。 |
 | `server.shutdown_delay`<br />`CMA_SERVER__SHUTDOWN_DELAY` | `0s` | 收到停止信号后服务器继续提供服务的时长，在此期间其 “readiness probe”（就绪探针）会返回 `not_ready`。最大值为 `5m`。 |
 | `server.max_connections`<br />`CMA_SERVER__MAX_CONNECTIONS` | `0` | 服务器在 `server.addr` 上同时保持打开的最大连接数。`0` 表示无限制。达到上限时，新连接会等待，直到另一个连接关闭或其客户端放弃。事件流、worker 轮询和健康探针都会计入。在 Kubernetes 上，如果 pod 的探针等待时间过长，kubelet 会重启该 pod。 |
@@ -87,15 +88,27 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | 设置<br />环境变量 | 默认值 | 描述 |
 | ----- | ----- | ----- |
 | `store.backend`<br />`CMA_STORE__BACKEND` | `memory` | 服务器保存数据的位置。可选值为 `memory`（重启会清除数据）和 `postgres`。 |
-| `store.database_url`<br />`CMA_STORE__DATABASE_URL` | 无 | PostgreSQL 连接字符串。使用 `postgres` 时必需。 |
+| `store.database_url`<br />`CMA_STORE__DATABASE_URL` | 无 | PostgreSQL 连接字符串。使用 `postgres` 时必需。如果您自行编写连接字符串，请遵循[连接字符串规则](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade/special-cases#database-connections)。 |
 | `store.control_database_url`<br />`CMA_STORE__CONTROL_DATABASE_URL` | `store.database_url` 的值 | 服务器自身维护连接（例如其心跳）所用的连接字符串。 |
 | `store.listen_database_url`<br />`CMA_STORE__LISTEN_DATABASE_URL` | `store.database_url` 的值 | 服务器用于监听通知的那一个连接所用的连接字符串。处于事务模式的 “connection pooler”（连接池）无法承载该连接。 |
 | `store.migrate_database_url`<br />`CMA_STORE__MIGRATE_DATABASE_URL` | `store.database_url` 的值 | 服务器的 `migrate` 命令使用的连接字符串。处于事务模式的连接池无法承载该连接。 |
+| `store.migrate_grant_to`<br />`CMA_STORE__MIGRATE_GRANT_TO` | 无 | 当由其他角色运行 `migrate` 时，您的服务器所使用的数据库角色。每次迁移都会向您服务器的角色授予其所需的权限。在 Kubernetes 上，请改为设置 chart 的 `migrate.grantTo`。 |
 | `store.pool_max_conns`<br />`CMA_STORE__POOL_MAX_CONNS` | `24` | 单个服务器的连接池最多打开的数据库连接数。最小值为 `4`。 |
 | `store.event_poll_interval`<br />`CMA_STORE__EVENT_POLL_INTERVAL` | `25ms` | 每个服务器向数据库查询其客户端正在流式传输的会话中最新事件的频率。另一个服务器记录的事件最多等待大约这么长时间就会到达该流。 |
 | `store.credentials_encryption_key`<br />`CMA_STORE__CREDENTIALS_ENCRYPTION_KEY`<br />仅环境变量 | 无 | 加密数据库中存储的凭据的密钥，为 base64 格式的 32 个随机字节。Docker Compose 和 Kubernetes 安装会设置此项。没有此密钥时服务器不会启动，除非 `store.allow_unencrypted_credentials` 为 `true`。 |
-| `store.allow_unencrypted_credentials`<br />`CMA_STORE__ALLOW_UNENCRYPTED_CREDENTIALS` | `false` | 服务器是否可以在没有 `store.credentials_encryption_key` 的情况下启动。没有该密钥时，服务器会以明文将凭据存储在数据库中。如果 `git.allowed_hostnames` 列出了主机，或者您使用 Docker Compose 或服务器 Helm chart 进行安装，`true` 不起作用。 |
+| `store.allow_unencrypted_credentials`<br />`CMA_STORE__ALLOW_UNENCRYPTED_CREDENTIALS` | `false` | 服务器是否可以在没有 `store.credentials_encryption_key` 的情况下启动。没有该密钥时，服务器会以明文将凭据存储在数据库中。某些部署[始终需要该密钥](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#encryption-key)。 |
 | `store.credentials_encryption_keys_retiring`<br />`CMA_STORE__CREDENTIALS_ENCRYPTION_KEYS_RETIRING`<br />仅环境变量 | 无 | 密钥轮换期间服务器仍可用于解密的早期加密密钥。此设置需要 `store.credentials_encryption_key`。 |
+
+### 加密密钥
+
+如果您丢失或覆盖了加密密钥的唯一副本，您将丢失它所加密的凭据。即使设置了 `store.allow_unencrypted_credentials`，在以下情况下您仍需要密钥：
+
+* 数据库曾经拥有过密钥。
+* 您使用 Docker Compose。
+* 您设置了 `git.allowed_hostnames`。
+* 您在没有密钥管理器的情况下存储 [OAuth 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/mcp-servers#oauth)。
+
+在 Kubernetes 上，保存服务器密钥的 Secret 必须包含 `CMA_STORE__CREDENTIALS_ENCRYPTION_KEY` 条目，即使该条目为空。
 
 ## 推理提供商
 
@@ -104,9 +117,39 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | 设置<br />环境变量 | 默认值 | 描述 |
 | ----- | ----- | ----- |
 | `inference.provider`<br />`CMA_INFERENCE__PROVIDER` | `anthropic` | 服务器发送模型调用的目标。可选值为 `anthropic`、`bedrock`、`vertex`、`foundry` 和 `gateway`。 |
-| `inference.headers`<br />仅文件 | 无 | 服务器添加到每次模型调用的请求头，格式为请求头名称到值的映射。请为每个值加引号。如果某个未加引号的值不会被 YAML 读取为文本（例如 `true` 或 `0042`），服务器将拒绝启动。使用 `gateway` 时，值也可以是 `{ from: request_id }` 或 `{ from: session_id }`。 |
-| `inference.model_fallback`<br />`CMA_INFERENCE__MODEL_FALLBACK` | `true` | 仅限 `anthropic`。模型调用是否请求[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)。这些调用携带 `fallbacks` 字段和请求头 `anthropic-beta: server-side-fallback-2026-07-01`。您在 `ANTHROPIC_BASE_URL` 中指定的代理可能会拒绝该字段或该请求头。如果代理以 `400` 或 `422` 响应，服务器会在不带它们的情况下再次发送该调用。 |
+| `inference.headers`<br />仅文件 | 无 | 服务器添加到每次模型调用的请求头，格式为请求头名称到值的映射。请为每个固定值加引号。如果某个未加引号的值不会被 YAML 读取为文本（例如 `true` 或 `0042`），服务器将拒绝启动。值也可以[标识调用或其会话](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#request-headers)。 |
+| `inference.model_fallback`<br />`CMA_INFERENCE__MODEL_FALLBACK` | `true` | 仅限 `anthropic`。模型调用是否请求[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)。这些调用携带 `fallbacks` 字段和请求头 `anthropic-beta: server-side-fallback-2026-07-01`。您在 `ANTHROPIC_BASE_URL` 中指定的代理可能会拒绝该字段或该请求头。如果代理以 `400` 或 `422` 响应，服务器会在不带它们的情况下再次发送该调用。 |
 | `inference.metadata.user_id`<br />`CMA_INFERENCE__METADATA__USER_ID` | 无 | 仅限 `anthropic` 和 `foundry`，或使用 `format: anthropic-messages` 的 `gateway`。服务器在每次模型调用中作为 `metadata.user_id` 发送的一个标识符。启动日志会打印该值。如果未设置此项，服务器会发送标签 `cma-server`。您无法关闭 `metadata.user_id`。如果提供商或代理拒绝它，每次模型调用都会失败。请参阅[哪些内容会离开您的网络](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#what-leaves-your-network)。 |
+
+### 请求头
+
+要按智能体或人员计量用量，请在 `inference.headers` 中将值写为 `{ from: <source> }`。来源包括以下各项：
+
+| 来源 | 值 |
+| ----- | ----- |
+| `request_id` | 模型调用的 ID |
+| `session_id` | 会话的 ID |
+| `agent_id` | 会话智能体的 ID，即使在子智能体的调用中也是如此 |
+| `environment_id` | 会话环境的 ID |
+| `creator_subject` | 会话创建者的单点登录主体（对于服务器 API 密钥为 `server`） |
+| `creator_issuer` | 创建者身份提供商的 `issuer_url`（对于服务器 API 密钥为 `cma`） |
+
+这两个创建者来源用于在您自己的模型网关处进行计量，而不是用于授予访问权限。服务器在发往推理提供商自身主机名的调用中会省略它们。主体可能是电子邮件地址，因此请让您的模型网关在转发调用之前移除这两个请求头。
+
+### 早期思考
+
+服务器可以在每次调用时将模型的早期思考发回，以便模型[保留其推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)。
+
+| 设置<br />环境变量 | 默认值 | 描述 |
+| ----- | ----- | ----- |
+| `inference.thinking_binding`<br />`CMA_INFERENCE__THINKING_BINDING` | `true`（使用 `gateway` 时为 `false`） | 仅限 `anthropic` 和 `bedrock`，或使用 `format: anthropic-messages` 的 `gateway`。服务器是否发送 `thinking.block_binding` 字段和 `thinking-binding-controls-2026-08-01` beta。 |
+
+在该设置关闭或不可用的情况下，[默认省略思考文本的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#display-defaults-by-model)会在不报错的情况下丢失其早期推理。
+
+在以下情况下更改默认值：
+
+* **您的模型网关[转发该字段和该 beta](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#model-gateway)：** 为 `gateway` 提供商开启该设置。
+* **由于您的提供商或模型网关拒绝该字段或该 beta 而导致轮次失败：** 关闭该设置。某些拒绝不会导致轮次失败，因为服务器会在不带该字段和该 beta 的情况下重新发送调用。
 
 ### 云提供商
 
@@ -153,6 +196,11 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | `inference.credentials.assertion.forward_metadata`<br />`CMA_INFERENCE__CREDENTIALS__ASSERTION__FORWARD_METADATA` | 无 | 服务器将其值发送给回调的会话元数据键。它们作为请求正文中的 `session.metadata` 到达。这些值是 API 调用者写入的任意内容，因此请对照您自己的记录进行核对。 |
 | `inference.credentials.exchange.token_url`<br />`CMA_INFERENCE__CREDENTIALS__EXCHANGE__TOKEN_URL` | 无 | 进行交换时必需。服务器用断言交换令牌的 OAuth 令牌端点。 |
 | `inference.credentials.exchange.grant_type`<br />`CMA_INFERENCE__CREDENTIALS__EXCHANGE__GRANT_TYPE` | 无 | 进行交换时必需。服务器发送的 `grant_type`，例如 `urn:ietf:params:oauth:grant-type:jwt-bearer`。 |
+| `inference.credentials.exchange.client_id`<br />`CMA_INFERENCE__CREDENTIALS__EXCHANGE__CLIENT_ID` | 无 | 使用 `exchange.auth` 时必需。服务器的 OAuth 客户端 ID。 |
+| `inference.credentials.exchange.scope`<br />`CMA_INFERENCE__CREDENTIALS__EXCHANGE__SCOPE` | 无 | 服务器请求的作用域，以空格分隔。 |
+| `inference.credentials.exchange.params`<br />仅文件 | 无 | 最多 16 个额外请求参数，格式为参数名称到值的映射。 |
+| `inference.credentials.exchange.auth.type`<br />`CMA_INFERENCE__CREDENTIALS__EXCHANGE__AUTH__TYPE` | 无 | 服务器向令牌端点进行身份验证的方式。对于客户端密钥，请使用 `client_secret_basic` 或 `client_secret_post`。 |
+| `inference.credentials.exchange.auth.secret_file`<br />`CMA_INFERENCE__CREDENTIALS__EXCHANGE__AUTH__SECRET_FILE` | 无 | 使用 `client_secret_basic` 或 `client_secret_post` 时必需。保存客户端密钥的文件路径。 |
 | `inference.credentials.exchange.encoding`<br />`CMA_INFERENCE__CREDENTIALS__EXCHANGE__ENCODING` | `form` | 服务器对交换请求的编码方式，`form` 或 `multipart`。 |
 | `inference.credentials.exchange.expiry`<br />`CMA_INFERENCE__CREDENTIALS__EXCHANGE__EXPIRY` | `expires_in` | 服务器读取令牌有效期的位置。`expires_in` 表示取响应的 `expires_in` 与令牌 `exp` 声明中较早的一个。`jwt_exp` 表示仅使用 `exp` 声明。 |
 | `inference.credentials.exchange.headers`<br />仅文件 | 无 | 发往令牌端点的额外请求头，格式为请求头名称到值的映射。请为每个值加引号，与 `inference.headers` 相同。 |
@@ -175,7 +223,7 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | ----- | ----- | ----- |
 | `name` | 无 | 必需。日志行中颁发者的标签。服务器还会将其记录为每个资源创建者的一部分。 |
 | `issuer_url` | 无 | 必需。颁发者的 URL，与其令牌 `iss` 声明中的值完全一致。服务器从此主机以及颁发者的发现文档中指定的 `jwks_uri` 主机获取签名密钥。如果您的网络限制出站连接，请允许这两个主机。 |
-| `audiences` | 无 | 必需。令牌的 `aud` 声明可以携带的值。如果应用程序转发其已持有的令牌，请列出每个应用程序的客户端 ID。 |
+| `audiences` | 无 | 必需。令牌的 `aud` 声明可以携带的值。要接受某个应用程序已持有的令牌，请列出其客户端 ID。仅当其令牌不会发往其他任何地方时才这样做，因为服务器会接受任何持有此类令牌的人出示的令牌。 |
 | `roles` | 无 | `group` 和 `role` 对的列表。组可以精确匹配，也可以作为模式匹配，其中 `*` 代表任意字符序列，`?` 代表一个字符。角色为 `admin`、`developer` 或 `user`。匹配的最高角色生效。设置 `roles`、`default_role` 或两者。 |
 | `default_role` | 无 | 其所属组与任何 `roles` 条目都不匹配的调用者的角色。仅当所有能为此受众获取令牌的人都应具有访问权限时才设置此项。 |
 | `subject_claim` | `sub` | 标识调用者的声明。以 `/` 开头的名称是指向嵌套声明的 JSON Pointer。 |
@@ -199,7 +247,7 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 
 ### HashiCorp Vault
 
-这些设置仅在 `secret_store.type: hashicorp_vault` 时适用。只能设置一种登录方法：`token_file`、`kubernetes` 或 `approle`。
+这些设置仅在 `secret_store.type: hashicorp_vault` 时适用。必须设置且只能设置一种登录方法：`token_file`、`kubernetes` 或 `approle`。
 
 | 设置<br />环境变量 | 默认值 | 描述 |
 | ----- | ----- | ----- |
@@ -252,7 +300,7 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 
 | 设置<br />环境变量 | 默认值 | 描述 |
 | ----- | ----- | ----- |
-| `mcp.allowed_hostnames`<br />`CMA_MCP__ALLOWED_HOSTNAMES` | 无 | 服务器可以连接的 MCP 服务器的确切主机名。如果未设置，服务器不连接任何 MCP 服务器。 |
+| `mcp.allowed_hostnames`<br />`CMA_MCP__ALLOWED_HOSTNAMES` | 无 | 服务器可以连接的 MCP 服务器的确切主机名。如果未设置，服务器不连接任何 MCP 服务器。可以单独列出主机（允许所有端口），也可以为每个端口列出一个 `host:port` 条目。如果您以两种方式列出同一主机，服务器将不会启动。 |
 | `mcp.private_hostnames`<br />仅文件 | 无 | `mcp.allowed_hostnames` 中可以解析为私有地址的主机名。 |
 | `mcp.max_result_bytes`<br />`CMA_MCP__MAX_RESULT_BYTES` | `8388608` (8 MiB) | 会话保留的单个 MCP 工具结果的最大字节数。服务器会丢弃其余部分。最小值为 `1024`。即使设置了更高的值，服务器也会拒绝超过 8 MiB 的响应。 |
 
@@ -345,12 +393,49 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | ----- | ----- | ----- |
 | `limits.max_active_sessions`<br />`CMA_LIMITS__MAX_ACTIVE_SESSIONS` | `64` | 仅限 `store.backend: memory`。同时运行轮次的最大会话数。`0` 表示无限制。 |
 | `limits.max_live_subagent_threads`<br />`CMA_LIMITS__MAX_LIVE_SUBAGENT_THREADS` | `25` | 单个会话同时可持有的最大子智能体线程数。线程在被归档或终止之前都会计入，因此空闲线程也会计入。达到上限时，智能体无法再启动其他子智能体。最小值为 `1`，最大值为 `4000`。 |
+| `limits.max_streams_per_session`<br />`CMA_LIMITS__MAX_STREAMS_PER_SESSION` | `64` | 客户端在每个服务器上可以为一个会话及其线程同时打开的最大事件流数。达到上限时，再打开一个事件流会返回 `429` 错误。`0` 表示无限制。 |
 | `scheduler.max_concurrent_turns`<br />`CMA_SCHEDULER__MAX_CONCURRENT_TURNS` | `128` | 仅限 `store.backend: postgres`。单个服务器同时运行的最大轮次数。最小值为 `1`。服务器会额外保留仅供子智能体轮次使用的槽位。其数量为此值的四分之一，且至少为 `4`。使用默认值时，单个服务器可以运行 128 个轮次外加 32 个子智能体轮次。工作流智能体有一个单独的限制，其大小与此设置相同。 |
 | `scheduler.claim_poll_interval`<br />`CMA_SCHEDULER__CLAIM_POLL_INTERVAL` | `1s` | 仅限 `store.backend: postgres`。有空闲轮次槽位的服务器在数据库中查找等待中工作的频率。最小值为 `50ms`。 |
 | `scheduler.sandbox_claim`<br />`CMA_SCHEDULER__SANDBOX_CLAIM` | `immediate` | worker 可以启动会话沙箱的时机。`immediate` 表示会话一经创建即可启动，因此首次工具调用的等待时间最短。`tool_call` 表示在会话首次进行需要沙箱的工具调用时启动，因此不进行此类调用的会话不会使用沙箱。 |
+| `limits.event_stream_idle_timeout`<br />`CMA_LIMITS__EVENT_STREAM_IDLE_TIMEOUT` | `10m` | 客户端的事件流在服务器将其关闭之前可以没有任何事件的时长。该值必须大于零。 |
 | `limits.model_call_timeout`<br />`CMA_LIMITS__MODEL_CALL_TIMEOUT` | `20m` | 单次模型调用（包括重试）在服务器取消之前可以运行的时长。 |
 | `limits.stream_idle_timeout`<br />`CMA_LIMITS__STREAM_IDLE_TIMEOUT` | `5m` | 模型调用的响应在服务器放弃该次尝试之前可以不传递任何内容的时长。 |
 | `limits.mcp_call_timeout`<br />`CMA_LIMITS__MCP_CALL_TIMEOUT` | `4m` | 单次 MCP 工具调用在服务器放弃之前可以运行的时长。 |
+
+### 会话大小
+
+有两项限制可能会永久结束非常长或非常大的会话。如果您将其中任何一项从默认值更改，请至少使用 1 MiB。
+
+| 设置<br />环境变量 | 默认值 | 描述 |
+| ----- | ----- | ----- |
+| `limits.max_event_read_bytes`<br />`CMA_LIMITS__MAX_EVENT_READ_BYTES` | `0`（基于内存） | 服务器为单个线程读入内存的事件的最大字节数。如果某个轮次读取了更大的线程，会话将结束。 |
+| `limits.max_model_request_bytes`<br />`CMA_LIMITS__MAX_MODEL_REQUEST_BYTES` | `67108864` (64 MiB) | 单次模型调用可以容纳的消息最大字节数。如果丢弃图像和 PDF 并进行摘要之后消息仍无法容纳，会话将结束。仅当模型网关接受更大的调用时才提高此限制。 |
+
+默认情况下，`limits.max_event_read_bytes` 取决于容器的内存限制。启动日志中的 `event read limit` 行会显示生效的值。
+
+仅提高该设置可能会导致服务器内存耗尽。对于更长的会话，请改为提高内存限制。6 GiB 的内存限制对应 1 GiB 的读取限制，10 GiB 对应 2 GiB。
+
+<Tabs>
+  <Tab title="Docker Compose">
+    默认情况下，`cma-server` 容器没有内存限制，对应 512 MiB 的读取限制。要提高读取限制：
+
+    1. 在 `docker-compose.yml` 中，为 `cma-server` 服务设置 6 GiB 或更高的内存限制。
+
+    2. 等待会话进入空闲状态且其[沙箱停止](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/sandbox-files#how-long-files-last)，以免中断会话或丢失未保存的记忆。
+
+    3. 在未设置任何 `ANTHROPIC_`、`CMA_`、`SSL_CERT_` 或代理变量的终端中，运行以下命令。请使用启动该栈时所用的相同 `COMPOSE_FILE` 值或 `-f` 选项：
+
+       ```bash
+       docker compose up -d --force-recreate cma-server
+       ```
+
+    4. 检查 `docker compose ps cma-server` 是否显示 `healthy`。
+  </Tab>
+
+  <Tab title="Kubernetes">
+    将 chart 的 `server.resources.limits.memory` 从其默认值 6 GiB 调高。如果您设置了 `server.goMemLimit`，也请将其调高。然后，[应用更改](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。
+  </Tab>
+</Tabs>
 
 ## 模型和压缩
 
@@ -374,7 +459,26 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | `effort_default` | 其智能体未指定努力级别的会话所用的努力级别。它必须是 `effort_levels` 之一。在没有内置默认值的模型上使用 `effort_supported: true` 时必需。 |
 | `thinking` | 服务器请求的思考模式，`enabled` 或 `adaptive`。 |
 | `thinking_budget` | 服务器在 `thinking: enabled` 时发送的思考预算（以令牌计）。 |
-| `max_tokens` | 每次模型调用的 `max_tokens` 值。 |
+| `max_tokens` | 每次模型调用的 `max_tokens` 值，不能超过模型的输出上限。对于您添加的模型，默认值为 `64000`，除非其 ID 是某个已知模型的 ID 后跟连字符和更多文本。 |
+
+### 价格
+
+服务器使用这些价格为[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)计算会话的成本。在设置文件中，请为每个价格加引号。
+
+| 设置<br />环境变量 | 默认值 | 描述 |
+| ----- | ----- | ----- |
+| `pricing.models`<br />仅文件 | 截至您的服务器版本发布时 Anthropic 的标价 | 模型 ID 到其 `input` 和 `output` 价格的映射，单位为美元/百万令牌。您省略的模型保留其默认值。 |
+| `pricing.session_runtime_per_hour`<br />`CMA_PRICING__SESSION_RUNTIME_PER_HOUR` | `"0"` | 会话每运行一小时的价格（美元）。 |
+
+如果会话的任何模型没有价格，您就无法为该会话设置预算。如果您添加或映射的某个 ID 不以已知模型的 ID 开头，请为其设置价格：
+
+```yaml
+pricing:
+  models:
+    acme-sonnet:
+      input: "3"
+      output: "15"
+```
 
 ## 服务器上的控制台
 

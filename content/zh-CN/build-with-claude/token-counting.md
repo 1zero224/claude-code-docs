@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -83,7 +85,7 @@ featureMetadata:
     -H "content-type: application/json" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "system": "You are a scientist",
       "messages": [{
         "role": "user",
@@ -94,7 +96,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages count-tokens \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --system "You are a scientist" \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -103,7 +105,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       system="You are a scientist",
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -115,7 +117,7 @@ featureMetadata:
   const client = new Anthropic();
 
   const response = await client.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     system: "You are a scientist",
     messages: [
       {
@@ -138,7 +140,7 @@ featureMetadata:
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       System = "You are a scientist",
       Messages = [new UserMessageParam { Content = "Hello, Claude" }]
   };
@@ -151,7 +153,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Messages.CountTokens(context.TODO(), anthropic.MessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	System: anthropic.MessageCountTokensParamsSystemUnion{
   		OfString: anthropic.String("You are a scientist"),
   	},
@@ -177,7 +179,7 @@ featureMetadata:
           AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
           MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .system("You are a scientist")
               .addUserMessage("Hello, Claude")
               .build();
@@ -195,7 +197,7 @@ featureMetadata:
       messages: [
           ['role' => 'user', 'content' => 'Hello, Claude']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       system: 'You are a scientist',
   );
 
@@ -206,7 +208,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   response = client.messages.count_tokens(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     system: "You are a scientist",
     messages: [
       { role: "user", content: "Hello, Claude" }
@@ -227,7 +229,7 @@ featureMetadata:
       let client = Client::from_env()?;
 
       let params = MessageCountTokensParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .system("You are a scientist")
           .messages([MessageParam::user("Hello, Claude")])
           .build();
@@ -255,7 +257,7 @@ featureMetadata:
     -H "content-type: application/json" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "tools": [
         {
           "name": "get_weather",
@@ -283,7 +285,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages count-tokens <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   tools:
     - name: get_weather
       description: Get the current weather in a given location
@@ -305,7 +307,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       tools=[
           {
               "name": "get_weather",
@@ -332,7 +334,7 @@ featureMetadata:
   const client = new Anthropic();
 
   const response = await client.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     tools: [
       {
         name: "get_weather",
@@ -367,7 +369,7 @@ featureMetadata:
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       Tools =
       [
           new MessageCountTokensTool(new Tool()
@@ -395,7 +397,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Messages.CountTokens(context.TODO(), anthropic.MessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	Tools: []anthropic.MessageCountTokensToolUnionParam{
   		{OfTool: &anthropic.ToolParam{
   			Name:        "get_weather",
@@ -447,7 +449,7 @@ featureMetadata:
               .build();
 
           MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .addTool(
                   Tool.builder()
                       .name("get_weather")
@@ -469,7 +471,7 @@ featureMetadata:
       messages: [
           ['role' => 'user', 'content' => "What's the weather like in San Francisco?"]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [
           [
               'name' => 'get_weather',
@@ -495,7 +497,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   response = client.messages.count_tokens(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     tools: [
       {
         name: "get_weather",
@@ -543,7 +545,7 @@ featureMetadata:
 
       let question = MessageParam::user("What's the weather like in San Francisco?");
       let params = MessageCountTokensParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .add_tool(tool)
           .messages([question])
           .build();
@@ -570,7 +572,7 @@ featureMetadata:
     -H "content-type: application/json" \
     -d @- <<EOF
   {
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "messages": [
       {"role": "user", "content": [
         {"type": "image", "source": {
@@ -590,7 +592,7 @@ featureMetadata:
     -o ./vision-example.jpg
 
   ant messages count-tokens <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   messages:
     - role: user
       content:
@@ -615,7 +617,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       messages=[
           {
               "role": "user",
@@ -645,7 +647,7 @@ featureMetadata:
   const imageData = Buffer.from(imageArrayBuffer).toString("base64");
 
   const response = await anthropic.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     messages: [
       {
         role: "user",
@@ -687,7 +689,7 @@ featureMetadata:
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       Messages =
       [
           new UserMessageParam
@@ -735,7 +737,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Messages.CountTokens(context.TODO(), anthropic.MessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
   			anthropic.NewImageBlockBase64("image/jpeg", imageData),
@@ -789,7 +791,7 @@ featureMetadata:
           );
 
           MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .addUserMessageOfContentBlockParams(List.of(imageBlock, textBlock))
               .build();
 
@@ -821,7 +823,7 @@ featureMetadata:
               ]
           ]
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
   print_r($response);
   ```
@@ -839,7 +841,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   response = client.messages.count_tokens(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     messages: [
       {
         role: "user",
@@ -881,7 +883,7 @@ featureMetadata:
           ContentBlockParam::text("Describe this image"),
       ]);
       let params = MessageCountTokensParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .messages([question])
           .build();
       let response = client.messages().count_tokens(params).await?;
@@ -900,9 +902,9 @@ featureMetadata:
 ### 计算包含思考的消息中的令牌数
 
 <Note>
-  有关更多详细信息，请参阅[思考与上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-the-context-window)。
+  有关更多详细信息，请参阅[思考上下文与缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching#context-window)。
 
-  * 在[保留所有先前轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)的模型上，来自**先前** assistant 轮次的思考块会计入您的输入令牌；在仅保留最后一个轮次的模型上，API 会将其移除，它们**不会**被计入。
+  * 在[保留所有先前轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching#blocks-kept-by-model)的模型上，来自**先前** assistant 轮次的思考块会计入您的输入令牌；在仅保留最后一个轮次的模型上，API 会将其移除，它们**不会**被计入。
   * **当前** assistant 轮次的思考**会**计入您的输入令牌。
 </Note>
 
@@ -913,7 +915,7 @@ featureMetadata:
     -H "content-type: application/json" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "thinking": {
         "type": "adaptive"
       },
@@ -946,7 +948,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages count-tokens <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   thinking:
     type: adaptive
   messages:
@@ -970,7 +972,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       thinking={"type": "adaptive"},
       messages=[
           {
@@ -1002,7 +1004,7 @@ featureMetadata:
   const client = new Anthropic();
 
   const response = await client.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     thinking: { type: "adaptive" },
     messages: [
       {
@@ -1046,7 +1048,7 @@ featureMetadata:
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       Thinking = new ThinkingConfigAdaptive(),
       Messages =
       [
@@ -1087,7 +1089,7 @@ featureMetadata:
   )
 
   response, err := client.Messages.CountTokens(context.TODO(), anthropic.MessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	Thinking: anthropic.ThinkingConfigParamUnion{
   		OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{},
   	},
@@ -1132,7 +1134,7 @@ featureMetadata:
           );
 
           MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .thinking(ThinkingConfigAdaptive.builder().build())
               .addUserMessage("Are there an infinite number of prime numbers such that n mod 4 == 3?")
               .addAssistantMessageOfContentBlockParams(assistantBlocks)
@@ -1171,7 +1173,7 @@ featureMetadata:
               'content' => 'Can you write a formal proof?'
           ]
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       thinking: ['type' => 'adaptive'],
   );
 
@@ -1182,7 +1184,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   response = client.messages.count_tokens(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     thinking: {
       type: "adaptive"
     },
@@ -1240,7 +1242,7 @@ featureMetadata:
       ];
 
       let params = MessageCountTokensParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .thinking(ThinkingConfigAdaptive::new())
           .messages(messages)
           .build();
@@ -1269,7 +1271,7 @@ featureMetadata:
     -H "anthropic-version: 2026-10-21" \
     -d @- <<EOF
   {
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "messages": [{
       "role": "user",
       "content": [
@@ -1293,7 +1295,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages count-tokens <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   messages:
     - role: user
       content:
@@ -1317,7 +1319,7 @@ featureMetadata:
       pdf_base64 = base64.standard_b64encode(pdf_file.read()).decode("utf-8")
 
   response = client.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       messages=[
           {
               "role": "user",
@@ -1347,7 +1349,7 @@ featureMetadata:
   const pdfBase64 = await readFile("/path/to/document.pdf", { encoding: "base64" });
 
   const response = await client.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     messages: [
       {
         role: "user",
@@ -1387,7 +1389,7 @@ featureMetadata:
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       Messages =
       [
           new UserMessageParam
@@ -1420,7 +1422,7 @@ featureMetadata:
   pdfBase64 := base64.StdEncoding.EncodeToString(pdfBytes)
 
   response, err := client.Messages.CountTokens(context.TODO(), anthropic.MessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
   			anthropic.NewDocumentBlock(anthropic.Base64PDFSourceParam{
@@ -1464,7 +1466,7 @@ featureMetadata:
           );
 
           MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .addUserMessageOfContentBlockParams(List.of(documentBlock, textBlock))
               .build();
 
@@ -1497,7 +1499,7 @@ featureMetadata:
               ]
           ]
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
 
   echo json_encode($response);
@@ -1511,7 +1513,7 @@ featureMetadata:
   pdf_base64 = Base64.strict_encode64(File.binread("/path/to/document.pdf"))
 
   response = client.messages.count_tokens(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     messages: [
       {
         role: "user",
@@ -1555,7 +1557,7 @@ featureMetadata:
           ContentBlockParam::text("Please summarize this document."),
       ]);
       let params = MessageCountTokensParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .messages([question])
           .build();
       let response = client.messages().count_tokens(params).await?;

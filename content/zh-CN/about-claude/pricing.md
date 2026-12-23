@@ -20,6 +20,7 @@ description: 了解 Anthropic 模型和功能的定价结构
 | Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | $10 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok<sup>1</sup> | $50 / MTok |
 | Claude Fable 5 | $10 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok | $50 / MTok |
 | Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | $10 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok | $50 / MTok |
+| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |
 | Claude Opus 5.5 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |
 | Claude Opus 5 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
 | Claude Opus 4.8 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
@@ -28,6 +29,7 @@ description: 了解 Anthropic 模型和功能的定价结构
 | Claude Opus 4.5 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
 | Claude Opus 4.1 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $15 / MTok | $18.75 / MTok | $30 / MTok | $1.50 / MTok | $75 / MTok |
 | Claude Opus 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $15 / MTok | $18.75 / MTok | $30 / MTok | $1.50 / MTok | $75 / MTok |
+| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |
 | Claude Sonnet 5.5 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |
 | Claude Sonnet 5 | $2 / MTok<sup>3</sup> | $2.50 / MTok | $4 / MTok | $0.20 / MTok | $10 / MTok<sup>3</sup> |
 | Claude Sonnet 4.6 | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
@@ -39,7 +41,7 @@ description: 了解 Anthropic 模型和功能的定价结构
 
 *<sup>1 Cache hits and refreshes on Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1 are priced at 0.025x the base input price.</sup>*
 
-*<sup>2 Cache hits and refreshes on Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x the base input price.</sup>*
+*<sup>2 Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price.</sup>*
 
 *<sup>All other models use the standard 0.1x multiplier.</sup>*
 
@@ -149,8 +151,8 @@ Claude 4.7 and later models and Claude Mythos Preview use a newer tokenizer that
 | ----- | ----- | ----- |
 | Claude Fable 5.2 和 Claude Mythos 5.2 | 0.025 倍 | 0.20 美元 |
 | Claude Fable 5.1 和 Claude Mythos 5.1 | 0.025 倍 | 0.25 美元 |
-| Claude Opus 5.5 | 0.05 倍 | 0.20 美元 |
-| Claude Sonnet 5.5 | 0.05 倍 | 0.10 美元 |
+| Claude Opus 5.6 和 Claude Opus 5.5 | 0.05 倍 | 0.20 美元 |
+| Claude Sonnet 5.6 和 Claude Sonnet 5.5 | 0.05 倍 | 0.10 美元 |
 | 所有其他模型 | 0.1 倍 | 请参阅[模型定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#model-pricing) |
 
 5 分钟缓存在一次读取后即可节省成本，1 小时缓存在两次读取后即可节省成本。缓存乘数会与其他定价调整因素叠加，包括 Batch API 折扣和数据驻留。
@@ -179,14 +181,15 @@ Claude 4.6 之前的模型不支持 `inference_geo` 参数，始终使用标准�
 | ----- | ----- | ----- |
 | Claude Fable 5.2 | 16 美元 / MTok | 80 美元 / MTok |
 | Claude Mythos 5.2 | 16 美元 / MTok | 80 美元 / MTok |
+| Claude Opus 5.6 | 8 美元 / MTok | 40 美元 / MTok |
 | Claude Opus 5.5 | 8 美元 / MTok | 40 美元 / MTok |
 | Claude Opus 5 | 10 美元 / MTok | 50 美元 / MTok |
 
-[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出了每个模型支持的平台。Claude Opus 5 的快速模式处于研究预览阶段。
+[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出了每个模型支持的平台。对于 Claude Opus 5.6，这些价格适用于 Claude Models on Google Cloud (Anthropic managed)。Claude Opus 5 的快速模式处于研究预览阶段。
 
 [提示缓存乘数](https://platform.claude.com/docs/zh-CN/about-claude/pricing#prompt-caching)和[数据驻留乘数](https://platform.claude.com/docs/zh-CN/about-claude/pricing#data-residency-pricing)在快速模式价格的基础上应用。快速模式不适用于 [Batch API](https://platform.claude.com/docs/zh-CN/about-claude/pricing#batch-processing)。
 
-在 Claude Models on Google Cloud (Google managed) 上，快速模式价格由 Google Cloud 设定。有关这些价格以及其他云平台的计费方式，请参阅[云平台定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing)。
+在 Claude Models on Google Cloud (Google managed) 上，快速模式价格由 Google Cloud 设定，包括 Claude Opus 5.6 的价格。有关这些价格以及其他云平台的计费方式，请参阅[云平台定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing)。
 
 ### 批处理
 
@@ -200,6 +203,7 @@ Batch API 允许异步处理大量请求，输入和输出令牌均可享受 50%
 | Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | $5 / MTok | $25 / MTok |
 | Claude Fable 5 | $5 / MTok | $25 / MTok |
 | Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | $5 / MTok | $25 / MTok |
+| Claude Opus 5.6 | $2 / MTok | $10 / MTok |
 | Claude Opus 5.5 | $2 / MTok | $10 / MTok |
 | Claude Opus 5 | $2.50 / MTok | $12.50 / MTok |
 | Claude Opus 4.8 | $2.50 / MTok | $12.50 / MTok |
@@ -208,6 +212,7 @@ Batch API 允许异步处理大量请求，输入和输出令牌均可享受 50%
 | Claude Opus 4.5 | $2.50 / MTok | $12.50 / MTok |
 | Claude Opus 4.1 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $7.50 / MTok | $37.50 / MTok |
 | Claude Opus 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $7.50 / MTok | $37.50 / MTok |
+| Claude Sonnet 5.6 | $1 / MTok | $5 / MTok |
 | Claude Sonnet 5.5 | $1 / MTok | $5 / MTok |
 | Claude Sonnet 5 | $1 / MTok | $5 / MTok |
 | Claude Sonnet 4.6 | $1.50 / MTok | $7.50 / MTok |
@@ -249,6 +254,7 @@ Claude Haiku 5.5 按提示长度定价：提示超过 100,000 个令牌的请求
 
 | Model | Tool use system prompt tokens: auto, none | Tool use system prompt tokens: any, tool |
 | :---- | :---- | :---- |
+| Claude Opus 5.6 | 285 tokens |  |
 | Claude Opus 5.5 | 286 tokens |  |
 | Claude Opus 5 | 286 tokens | 406 tokens |
 | Claude Opus 4.8 | 290 tokens | 410 tokens |
@@ -257,6 +263,7 @@ Claude Haiku 5.5 按提示长度定价：提示超过 100,000 个令牌的请求
 | Claude Opus 4.5 | 496 tokens | 588 tokens |
 | Claude Opus 4.1 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | 313 tokens | 315 tokens |
 | Claude Opus 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | 313 tokens | 315 tokens |
+| Claude Sonnet 5.6 | 285 tokens |  |
 | Claude Sonnet 5.5 | 286 tokens |  |
 | Claude Sonnet 5 | 354 tokens | 474 tokens |
 | Claude Sonnet 4.6 | 497 tokens | 589 tokens |
@@ -458,7 +465,7 @@ Claude Managed Agents 会话消耗的所有令牌均按[模型定价](https://pl
 
 ### 计算示例
 
-一个使用 Claude Opus 5.5 的 1 小时编码会话，消耗 50,000 个输入令牌和 15,000 个输出令牌：
+在此示例中，一个使用 Claude Opus 5.6 的 1 小时编码会话消耗 50,000 个输入令牌和 15,000 个输出令牌：
 
 | 明细项目 | 计算 | 费用 |
 | ----- | ----- | ----- |
@@ -483,7 +490,7 @@ Claude Managed Agents 会话消耗的所有令牌均按[模型定价](https://pl
 
 使用 Claude 构建代理时：
 
-1. **使用合适的模型：** 大多数工作负载从 Claude Opus 5.5 开始。然后，尝试较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）级别或成本较低的模型（Claude Sonnet 5.5 或 Claude Haiku 5.5）。按照[优化成本与智能](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence)中的说明，比较每个已完成任务的成本。
+1. **使用合适的模型：** 大多数工作负载从 Claude Opus 5.6 开始。然后，尝试较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）级别或成本较低的模型（Claude Sonnet 5.6 或 Claude Haiku 5.5）。按照[优化成本与智能](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence)中的说明，比较每个已完成任务的成本。
 2. **实施提示缓存：** 降低重复上下文的成本。
 3. **批量操作：** 对非时间敏感的任务使用 Batch API。
 4. **监控使用模式：** 跟踪令牌消耗以发现优化机会。

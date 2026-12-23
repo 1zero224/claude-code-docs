@@ -671,6 +671,8 @@ export SESSION_ID=sesn_011CZkZAtmR3yMPDzynEDxu7
 * **自定义工具调用，或确认工具调用的请求：** 只有您的代码可以回答它。如果您的智能体使用了其中任何一种，请参阅[回答使会话暂停的工具调用](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#answer-tool-calls-that-pause-the-session)。
 * **对由 worker 运行的工具（例如 `bash`）的调用：** 该调用通常不会暂停会话。如果大约 3 分钟内没有 worker 接手该调用，会话会暂停，直到某个 worker 返回结果。此时您的代码无需回答任何内容。请保持事件流处于打开状态，当 worker 运行该调用时，该轮次会继续。
 
+即使智能体仍在工作，您的服务器也可能在连续 10 分钟没有任何事件后关闭事件流。示例循环不会重新连接。
+
 有关会话发送的其他事件，以及如何在不遗漏任何事件的情况下重新连接，请参阅[会话事件流](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)。
 
 ## 在会话中传入和传出数据
@@ -723,7 +725,9 @@ echo "$ANTHROPIC_API_KEY" | ./cma-server-admin bootstrap \
 export ANTHROPIC_BASE_URL='http://127.0.0.1:8400'
 export ANTHROPIC_ENVIRONMENT_ID='env_...'
 export ANTHROPIC_ENVIRONMENT_KEY='sk-ant-oat01-...'
-# then: histchars= HISTFILE=/dev/null ant beta:worker poll --workdir /workspace
+# the agent gets an unrestricted shell that runs as you and can reach anything you can
+# in a new shell, make an empty directory, cd into it, paste the three export lines, then run the next line without its #
+# mkdir -p cma-workspace && histchars= HISTFILE=/dev/null ant beta:worker poll --workdir "$PWD/cma-workspace"
 # key id: 'etok_...'  expires: '...'
 ```
 
@@ -733,7 +737,9 @@ export ANTHROPIC_ENVIRONMENT_KEY='sk-ant-oat01-...'
 
 ### 运行本地实验
 
-在您启动 worker 的 shell 中运行这三行 `export`。然后使用以下命令（而不是打印出的命令）启动 worker。第一条命令会创建 worker 的工作目录，因为 worker 不会创建它：
+智能体的命令可以读取您能读取的所有内容。在运行快速入门栈的机器上，这包括 `.env` 中的密钥，因此最好使用一台可随时丢弃的机器。
+
+为了让服务器 API 密钥不出现在 worker 的变量中，请打开一个未设置 `ANTHROPIC_API_KEY` 的新 shell，并在其中运行这三行 `export`。然后使用以下命令（而不是打印出的命令）启动 worker。第一条命令会创建 worker 的工作目录，因为 worker 不会创建它：
 
 ```bash
 mkdir -p "$HOME/cma-workspace" "$HOME/.config/cma"
@@ -771,6 +777,8 @@ histchars= HISTFILE=/dev/null INPUTRC="$HOME/.config/cma/worker.inputrc" \
 您自己的镜像需要以下软件包和设置：
 
 * **软件包：** Git 2.38 或更高版本、`curl`、`jq` 和 ripgrep（worker 的 `grep` 工具使用它进行搜索）。
+
+* **Kubernetes 上的额外软件包：** 一个支持 `-z`、`-w` 和 IPv6 的 `nc`。沙箱的[启动检查](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#startup-checks)会使用它。
 
 * **Shell 设置：** 与本地实验中相同的 `histchars`、`HISTFILE` 和 `INPUTRC`，以及 `TERMINFO`。请在 Dockerfile 中任何 `USER` 行之前加入以下几行：
 

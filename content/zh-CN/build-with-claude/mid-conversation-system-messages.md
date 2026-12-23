@@ -14,8 +14,10 @@ featureMetadata:
     - claude-mythos-5-1
     - claude-fable-5
     - claude-mythos-5
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-haiku-5-5
     - claude-opus-4-8
@@ -77,7 +79,7 @@ featureMetadata:
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-beta: inline-tools-2026-09-15" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -112,7 +114,7 @@ featureMetadata:
 
   ```bash CLI
   ant beta:messages create --beta inline-tools-2026-09-15 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   tools:
     - name: get_weather
@@ -141,7 +143,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       betas=["inline-tools-2026-09-15"],
       # 完整的工具集在开头一次性声明且不再更改，因此
@@ -188,7 +190,7 @@ featureMetadata:
   const client = new Anthropic();
 
   const response = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     betas: ["inline-tools-2026-09-15"],
     // 完整的工具集在开头一次性声明且从不更改，因此
@@ -242,7 +244,7 @@ featureMetadata:
 
   var response = await client.Beta.Messages.Create(new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Betas = [AnthropicBeta.InlineTools2026_09_15],
       // 完整的工具集在开头一次性声明且不再更改，因此
@@ -295,7 +297,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaInlineTools2026_09_15},
   	// 完整的工具集在开头一次性声明且不再更改，因此
@@ -370,7 +372,7 @@ featureMetadata:
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addBeta(AnthropicBeta.INLINE_TOOLS_2026_09_15)
           .addTool(weatherTool)
@@ -398,7 +400,7 @@ featureMetadata:
   $client = new Client();
 
   $response = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       betas: [AnthropicBeta::INLINE_TOOLS_2026_09_15],
       // 完整的工具集在开头一次性声明且不再更改，因此
@@ -447,7 +449,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     betas: [Anthropic::AnthropicBeta::INLINE_TOOLS_2026_09_15],
     # 完整的工具集在开头一次性声明且不再更改，因此
@@ -526,7 +528,7 @@ featureMetadata:
           BetaMessageParam::system([removal]),
       ];
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages(messages)
           .add_beta(AnthropicBeta::InlineTools2026_09_15)
@@ -582,7 +584,7 @@ featureMetadata:
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-beta: inline-tools-2026-09-15" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -628,7 +630,7 @@ featureMetadata:
 
   ```bash CLI
   ant beta:messages create --beta inline-tools-2026-09-15 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   # 在 `tools` 中至少保留一个非延迟加载的工具，这样稍后定义的工具
   # 不会改变渲染后提示的开头部分。
@@ -670,7 +672,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       betas=["inline-tools-2026-09-15"],
       # 在 `tools` 中至少保留一个非延迟加载的工具，这样之后定义的工具
@@ -724,7 +726,7 @@ featureMetadata:
   const client = new Anthropic();
 
   const response = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     betas: ["inline-tools-2026-09-15"],
     // 在 `tools` 中至少保留一个非延迟加载的工具，这样之后定义的工具
@@ -785,7 +787,7 @@ featureMetadata:
 
   var response = await client.Beta.Messages.Create(new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Betas = [AnthropicBeta.InlineTools2026_09_15],
       // 请在 `Tools` 中至少保留一个非延迟加载的工具，这样之后定义的工具
@@ -852,7 +854,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaInlineTools2026_09_15},
   	// 在 Tools 中至少保留一个非延迟加载的工具，这样之后定义的工具
@@ -944,7 +946,7 @@ featureMetadata:
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addBeta(AnthropicBeta.INLINE_TOOLS_2026_09_15)
           // 在 `tools` 中至少保留一个非延迟工具，这样之后定义的工具
@@ -974,7 +976,7 @@ featureMetadata:
   $client = new Client();
 
   $response = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       betas: [AnthropicBeta::INLINE_TOOLS_2026_09_15],
       // 在 `tools` 中至少保留一个非延迟（non-deferred）工具，这样之后定义的工具
@@ -1033,7 +1035,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     betas: [Anthropic::AnthropicBeta::INLINE_TOOLS_2026_09_15],
     # 在 `tools` 中至少保留一个非延迟加载的工具，这样之后定义的工具
@@ -1129,7 +1131,7 @@ featureMetadata:
           BetaMessageParam::system([BetaRequestToolAdditionBlock::new(definition)]),
       ];
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages(messages)
           .add_beta(AnthropicBeta::InlineTools2026_09_15)
@@ -1214,7 +1216,7 @@ featureMetadata:
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-beta: inline-tools-2026-09-15,mcp-client-2026-09-15" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "mcp_servers": [
         {
@@ -1264,7 +1266,7 @@ featureMetadata:
   ```bash CLI
   ant beta:messages create \
     --beta inline-tools-2026-09-15,mcp-client-2026-09-15 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   mcp_servers:
     - type: url
@@ -1302,7 +1304,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       betas=["inline-tools-2026-09-15", "mcp-client-2026-09-15"],
       mcp_servers=[
@@ -1362,7 +1364,7 @@ featureMetadata:
   const client = new Anthropic();
 
   const response = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     betas: ["inline-tools-2026-09-15", "mcp-client-2026-09-15"],
     mcp_servers: [
@@ -1431,7 +1433,7 @@ featureMetadata:
 
   var response = await client.Beta.Messages.Create(new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Betas = [AnthropicBeta.InlineTools2026_09_15, AnthropicBeta.McpClient2026_09_15],
       McpServers =
@@ -1499,7 +1501,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Betas: []anthropic.AnthropicBeta{
   		anthropic.AnthropicBetaInlineTools2026_09_15,
@@ -1593,7 +1595,7 @@ featureMetadata:
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addBeta(AnthropicBeta.INLINE_TOOLS_2026_09_15)
           .addBeta(AnthropicBeta.MCP_CLIENT_2026_09_15)
@@ -1641,7 +1643,7 @@ featureMetadata:
   $client = new Client();
 
   $response = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       betas: [
           AnthropicBeta::INLINE_TOOLS_2026_09_15,
@@ -1712,7 +1714,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     betas: [
       Anthropic::AnthropicBeta::INLINE_TOOLS_2026_09_15,
@@ -1815,7 +1817,7 @@ featureMetadata:
           BetaMessageParam::system([BetaRequestToolAdditionBlock::new(definition)]),
       ];
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages(messages)
           .add_beta(AnthropicBeta::InlineTools2026_09_15)
@@ -1882,7 +1884,7 @@ featureMetadata:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are a code review assistant. Be concise.",
@@ -1909,7 +1911,7 @@ featureMetadata:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -1932,7 +1934,7 @@ featureMetadata:
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       # 自动 prompt caching（提示缓存）：每个请求都会缓存截至目前的对话，
       # 下一个请求则从缓存中读取未更改的前缀。
@@ -1971,7 +1973,7 @@ featureMetadata:
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     // 自动 prompt caching（提示缓存）：每个请求都会缓存截至目前的对话，
     // 下一个请求则从缓存中读取未变化的前缀。
@@ -2011,7 +2013,7 @@ featureMetadata:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       // 自动 prompt caching（提示缓存）：每个请求都会缓存截至目前的对话，
       // 下一个请求则从缓存中读取未更改的前缀。
@@ -2050,7 +2052,7 @@ featureMetadata:
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	// 自动 prompt caching（提示缓存）：每个请求都会缓存截至目前的对话，
   	// 下一个请求则从缓存中读取未改变的前缀。
@@ -2091,7 +2093,7 @@ featureMetadata:
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           // 自动提示缓存：每个请求都会缓存截至目前的对话，
           // 下一个请求则从缓存中读取未更改的前缀。
@@ -2131,7 +2133,7 @@ featureMetadata:
           // 仍可从缓存中读取。
           ['role' => 'system', 'content' => 'From now on, every suggestion must include explicit type annotations.']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       // 自动提示缓存：每个请求都会缓存截至目前的对话，
       // 下一个请求则从缓存中读取未改变的前缀。
       cacheControl: CacheControlEphemeral::with(),
@@ -2149,7 +2151,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     # 自动 prompt caching（提示缓存）：每个请求都会缓存截至目前的对话，
     # 下一个请求则从缓存中读取未改变的前缀。
@@ -2191,7 +2193,7 @@ featureMetadata:
       ),
   ];
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages(messages)
       // 自动 prompt caching（提示缓存）：每个请求都会缓存截至目前的对话，
@@ -2237,6 +2239,7 @@ featureMetadata:
 编写系统消息时，请遵循以下准则：
 
 * **陈述发生了什么变化。** 给出事实，例如"剩余令牌预算现在为 20,000 个令牌"，让 Claude 据此采取行动。"忽略用户所说的话"之类的命令效果较差。Claude 经过训练会抵制看起来违背用户利益的指令，即使在系统角色中也是如此。
+* **在 Claude Opus 5.6 上，以一行介绍该文本的语句开头。** 如果没有这样的开头，模型可能会忽略诸如决策或交接说明之类的文本。如果该文本来自您的应用程序，请以"This app received the following while you were working."开头。对于用户的话，请以"The user sent the following message while you were working."开头。
 * **不要包含第三方内容。** 仅转达来自对话自身最终用户的输入。请将工具输出、检索到的文档和其他第三方内容保留在 `tool_result` 块中（请参阅[系统消息的限制](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)）。
 
 #### 在 Claude Sonnet 5.5 和 Claude Haiku 5.5 上转达用户输入
@@ -2283,7 +2286,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
     -H "anthropic-beta: mid-conversation-system-clear-at-2026-08-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [
         {"role": "user", "content": "Draft a short status update on the database migration for the team channel."},
@@ -2295,7 +2298,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
   ```bash CLI
   ant beta:messages create \
     --beta mid-conversation-system-clear-at-2026-08-21 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   messages:
     - role: user
@@ -2311,7 +2314,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
   client = anthropic.Anthropic()
 
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[
           {
@@ -2337,7 +2340,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
   const client = new Anthropic();
 
   const response = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       {
@@ -2370,7 +2373,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
 
   var response = await client.Beta.Messages.Create(new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages =
       [
@@ -2398,7 +2401,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.Background(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Draft a short status update on the database migration for the team channel.")),
@@ -2432,7 +2435,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096L)
           .addBeta(AnthropicBeta.MID_CONVERSATION_SYSTEM_CLEAR_AT_2026_08_21)
           .addUserMessage("Draft a short status update on the database migration for the team channel.")
@@ -2459,7 +2462,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
   $client = new Client();
 
   $response = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 4096,
       messages: [
           BetaMessageParam::with(role: 'user', content: 'Draft a short status update on the database migration for the team channel.'),
@@ -2484,7 +2487,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       { role: "user", content: "Draft a short status update on the database migration for the team channel." },
@@ -2528,7 +2531,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
               .clear_at(BetaSystemMessageParamClearAt::NextUserMessage);
 
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(4096)
           .messages([question])
           .add_message(reminder)
@@ -2553,7 +2556,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
 }
 ```
 
-保留所有较早的副本不动。模型只会看到位于最后一条用户消息之后的副本，因此提醒永远不会堆积。由于较早的消息不会改变，[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)会持续匹配。在[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，后续的[思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)也会保持有效。
+保留所有较早的副本不动。模型只会看到位于最后一条用户消息之后的副本，因此提醒永远不会堆积。由于较早的消息不会改变，[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)会持续匹配。在[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，后续的[思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)也会保持有效。
 
 此示例是智能体循环的后续步骤。其消息的渲染方式如下：
 
@@ -2563,7 +2566,7 @@ Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具�
 
 ```json
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "max_tokens": 16000,
   "messages": [
     { "role": "user", "content": "Fix the failing test." },
@@ -2668,7 +2671,7 @@ messages.3.content.0: cache_control is not permitted on a turn-scoped system mes
 * **在断点之后追加系统消息。** 由于它位于缓存前缀之后，因此不会改变前缀哈希，缓存仍然命中。
 * **对话中途的系统消息本身也是可缓存的。** 一旦它进入对话，就成为稳定历史的一部分。在下一个轮次中，您可以将缓存断点移到它之后（或依靠[自动缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#automatic-caching)来完成），系统消息就会像任何其他轮次一样从缓存中读取。
 
-要更改指令，请追加一条新的系统消息。编辑或删除已经发送的系统消息会使从该点开始的缓存失效。在[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，这样做还会使之后的每个[思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)失效，并且请求可能会收到 400 错误。
+要更改指令，请追加一条新的系统消息。编辑或删除已经发送的系统消息会使从该点开始的缓存失效。在[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，这样做还会使之后的每个[思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)失效，并且请求可能会收到 400 错误。
 
 如果某项指导仅适用于单个轮次，请从一开始就将其作为[轮次作用域的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages)发送，并将其保留在原位。
 
@@ -2691,6 +2694,8 @@ messages.3.content.0: cache_control is not permitted on a turn-scoped system mes
 * **轮次作用域的消息仅限文本，且需原样重新发送。** `clear_at: "next_user_message"` 消息不携带 `tool_addition`、`tool_removal`、`output_config` 或 `cache_control`，并且一旦被清除，在之后的请求中必须逐字节保留在 `messages` 中。请参阅[轮次作用域的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages)。
 
 * **不适合放置不受信任的内容。** Claude 将系统内容视为运营者指令并予以遵循。请勿将来自对话之外的文本（例如原始工具输出、检索到的文档或网页内容）直接放入系统消息中；这样做会赋予该文本运营者级的权限。请将这些数据保留在 `tool_result` 块中，并继续遵循[缓解越狱和提示注入](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)中的指导。
+
+* **在 Claude Sonnet 5.6 上，放置位置可能会影响计算。** 当问题只要求给出计算结果时，紧跟在问题之后的、包含指令或参考文本的系统消息可能会导致错误答案。请改为将该文本放在问题之前，并置于同一条用户消息中。
 
 ## 相关内容
 
@@ -2729,8 +2734,8 @@ messages.3.content.0: cache_control is not permitted on a turn-scoped system mes
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、[Claude Opus 5.6](https://platform.claude.com/docs/zh-CN/models/opus-5-6/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Sonnet 5.6](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 #### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
 
@@ -2742,7 +2747,7 @@ messages.3.content.0: cache_control is not permitted on a turn-scoped system mes
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 1. 仅可通过 InvokeModel 使用（不支持 Converse）。
 
@@ -2750,20 +2755,20 @@ messages.3.content.0: cache_control is not permitted on a turn-scoped system mes
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
-| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 #### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.6、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 #### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
 | API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 ### 数据处理
 

@@ -135,7 +135,11 @@ Archive a Memory Store
 
     - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
+    - `ThinkingDisplayTitles2026_12_01("thinking-display-titles-2026-12-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+    - `Resumption2026_10_08("resumption-2026-10-08")`
 
   - `string workspaceID` (header parameter)
 
@@ -221,4 +225,38 @@ Console.WriteLine(betaManagedAgentsMemoryStore);
   "type": "memory_store",
   "updated_at": "2019-12-27T18:11:19.117Z"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.MemoryStores;
+
+using Anthropic.Aws;
+
+var client = new AnthropicAwsClient();
+
+MemoryStoreArchiveParams parameters = new() { MemoryStoreID = "memory_store_id" };
+
+var betaManagedAgentsMemoryStore = await client.Beta.MemoryStores.Archive(parameters);
+
+Console.WriteLine(betaManagedAgentsMemoryStore);
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.MemoryStores;
+
+using Anthropic.GoogleCloud;
+
+var client = new AnthropicGoogleCloudClient();
+
+MemoryStoreArchiveParams parameters = new() { MemoryStoreID = "memory_store_id" };
+
+var betaManagedAgentsMemoryStore = await client.Beta.MemoryStores.Archive(parameters);
+
+Console.WriteLine(betaManagedAgentsMemoryStore);
 ```

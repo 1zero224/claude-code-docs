@@ -135,7 +135,11 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `:"platform-efs-attestation-2026-11-05"`
 
+  - `:"thinking-display-titles-2026-12-01"`
+
   - `:"user-profiles-billing-2026-10-01"`
+
+  - `:"resumption-2026-10-08"`
 
 - `workspace_id: optional String` (header parameter)
 
@@ -195,4 +199,28 @@ puts(beta_deleted_message_batch)
   "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::AWSClient.new
+
+beta_deleted_message_batch = anthropic.beta.messages.batches.delete("message_batch_id")
+
+puts(beta_deleted_message_batch)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```ruby
+require "anthropic"
+
+anthropic = Anthropic::GoogleCloudClient.new
+
+beta_deleted_message_batch = anthropic.beta.messages.batches.delete("message_batch_id")
+
+puts(beta_deleted_message_batch)
 ```

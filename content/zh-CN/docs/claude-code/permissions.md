@@ -73,7 +73,7 @@ Deny 规则的行为取决于它们是命名工具还是在工具内范围化模
 >
 > 权限规则由 Claude Code 强制执行，而不是由模型强制执行。您的提示词或 `CLAUDE.md` 中的说明会影响 Claude 尝试执行的操作，但它们不会改变这些规则。要授予或撤销访问权限，请使用 `/permissions`、此处描述的规则、[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md) 或 [PreToolUse hook](#extend-permissions-with-hooks)。
 
-当[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)对您的会话可用时，此对话框还包括 [auto mode 分类器规则](https://code.claude.com/docs/zh-CN/auto-mode-config.md#edit-rules-from-permissions)。选择 **Auto mode** 选项卡以查看它们。
+当[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)对您的会话可用时，此对话框还包括 [自动模式分类器规则](https://code.claude.com/docs/zh-CN/auto-mode-config.md#edit-rules-from-permissions)。选择 **Auto mode** 选项卡以查看它们。
 
 ## 权限模式
 
@@ -136,11 +136,9 @@ Claude Code 支持多种权限模式来控制工具调用的批准方式。请�
 
 ### 按输入参数匹配
 
-拒绝和询问规则可以使用 `Tool(param:value)` 匹配任何内置工具上的顶级输入参数。
+要根据工具调用的某个输入参数来阻止该调用或为其显示权限提示，请将拒绝或询问规则写为 `Tool(param:value)`。对于来自 MCP 服务器的工具，另请参阅[匹配 MCP 工具上的参数](#match-a-parameter-on-an-mcp-tool)。
 
-要匹配 MCP 工具上的参数，请使用 [`--disallowedTools`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 传递拒绝规则。当 Claude Code 加载设置文件时，它会跳过任何具有括号的 `mcp__` 规则。Claude Code 在交互式会话启动时在无效设置对话框中列出跳过的规则，以及在 [`claude doctor`](https://code.claude.com/docs/zh-CN/debug-your-config#check-resolved-settings) 输出中列出。
-
-当 Claude 使用该参数设置为该确切值调用工具时，参数规则匹配。一个参数值的允许规则不会确立该调用总体上是安全的，因此允许规则继续使用每个工具自己的说明符语法。这适用于工具接受的任何标量参数：
+以下示例规则各匹配一个标量参数：
 
 | 规则 | 匹配 |
 | :- | :- |
@@ -148,17 +146,43 @@ Claude Code 支持多种权限模式来控制工具调用的批准方式。请�
 | `Agent(isolation:worktree)` | 请求 git worktree 的 Agent 调用 |
 | `Bash(run_in_background:true)` | 在后台运行的 Bash 调用 |
 
+在内置工具上，仅当参数值为字符串、数字或布尔值时，才能匹配该参数。一个参数值的允许规则不会确立该调用总体上是安全的，因此允许规则继续使用每个工具的说明符语法。
+
 参数匹配遵循以下规则：
 
-* 参数名称必须是工具输入的直接字段，例如 Agent 工具上的 `model`。嵌套在对象或数组内的字段不可匹配
+* 参数名称必须是工具输入的直接字段，例如 Agent 工具上的 `model`。不能指定嵌套在对象或数组内的字段
 * 每个规则命名一个参数。要对 `model` 和 `isolation` 进行门控，请编写两个规则 `Agent(model:opus)` 和 `Agent(isolation:worktree)`，而不是在一个规则中组合它们
-* 该值支持 `*` 作为通配符，匹配任何字符序列，因此 `Agent(isolation:*)` 匹配任何显式隔离值。没有 `*` 时匹配是精确的
+* 在大多数工具上，该值支持 `*` 作为通配符，匹配任何字符序列，因此 `Agent(isolation:*)` 匹配任何显式隔离值。没有 `*` 时，规则必须匹配参数的完整值
 * 模型省略的参数永远不会被匹配，因此 `Agent(model:*)` 不匹配留下 `model` 未设置的调用
 * 该值与 Claude 发送的文字输入进行比较，在任何规范化之前。`Agent(model:opus)` 匹配别名 `opus` 但不匹配完整模型 ID
 * 一个 `Skill(skill:<name>)` 拒绝规则改为[在其任何名称下匹配技能](https://code.claude.com/docs/zh-CN/skills.md#restrict-claude%E2%80%99s-skill-access)，例如其别名或显示名称
 * 冒号周围的空格被忽略
 
 您不能以这种方式匹配工具的主要内容字段：Bash 和 PowerShell 的 `command`、Read、Edit 和 Write 的 `file_path`、Grep 和 Glob 的 `path`、NotebookEdit 的 `notebook_path` 和 WebFetch 的 `url`。像 `Bash(command:rm *)` 这样的规则可以通过复合命令绕过，因此 Claude Code 会忽略它并在启动时发出警告。改用 `Bash(rm *)`、`Read(./path)` 或 `WebFetch(domain:host)`。
+
+#### 匹配 MCP 工具上的参数
+
+要根据某个参数的值阻止对 MCP 工具的调用，请在设置文件中添加 `mcp__<server>__<tool>(param:value)` 形式的拒绝规则。设置文件中针对 MCP 工具的参数规则需要 Claude Code v2.1.352 或更高版本。
+
+例如，在您命名为 `github` 的服务器上，以下设置会在 `create_pull_request` 工具的 `repo` 参数以 `acme-private` 开头时阻止对该工具的调用：
+
+```json theme={null}
+{
+  "permissions": {
+    "deny": ["mcp__github__create_pull_request(repo:acme-private*)"]
+  }
+}
+```
+
+要找到规则中应使用的工具名称、参数名称和值，请[检查 Claude 发送的参数](#check-the-parameters-claude-sends)。
+
+针对 MCP 工具参数的拒绝或询问规则在以下情况下也会匹配调用：
+
+* **大小写不同**：Claude Code 会忽略参数名称和值中的大小写
+* **列表**：如果 Claude 将该参数设置为字符串、数字或布尔值的列表，则只要任一元素匹配，您的规则就会生效
+* **对象**：如果 Claude 将该参数设置为对象，或设置为包含对象的列表，您的规则会生效，而不检查您编写的值
+
+MCP 工具的参数规则必须指定一个工具和一个参数。当 Claude Code 加载设置文件时，它会跳过诸如针对整个服务器的 `mcp__github(repo:x)`、针对工具模式的 `mcp__github__*(repo:x)` 以及带括号的 MCP 允许规则等规则。Claude Code 在交互式会话启动时在无效设置对话框中列出跳过的规则，以及在 [`claude doctor`](https://code.claude.com/docs/zh-CN/debug-your-config#check-resolved-settings) 输出中列出。
 
 #### 检查 Claude 发送的参数
 
@@ -589,8 +613,8 @@ WebFetch 规则使用 `domain:` 前缀并针对请求的 URL 的主机名进行�
 
 | 规则 | 在 `allow` 中 | 在 `deny` 中 |
 | :- | :- | :- |
-| `WebFetch` | Claude 无需提示您即可获取。不改变沙箱命令可以到达的主机。 | Claude Code 移除 `WebFetch` 工具。不改变沙箱命令可以到达的主机。 |
-| `WebFetch(domain:*)` | Claude 无需提示您即可获取，沙箱命令可以到达任何主机。 | Claude Code 保留工具并拒绝每次获取，沙箱命令无法到达任何主机。 |
+| `WebFetch` | Claude 获取内容时不显示权限提示。不会改变沙箱命令可以访问的主机。 | Claude Code 移除 `WebFetch` 工具。不改变沙箱命令可以到达的主机。 |
+| `WebFetch(domain:*)` | Claude 无需提示您即可获取，沙箱命令可以到达您的[沙箱设置](https://code.claude.com/docs/zh-CN/sandbox-reference.md#hosts-outside-your-allowed-domains)未拒绝的任何主机。 | Claude Code 保留工具并拒绝每次获取，沙箱命令无法到达任何主机。 |
 
 两种形式也在 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 的读取上有所不同，即 Artifact 工具在 claude.ai 上发布的页面。裸 `WebFetch` deny 或 ask 规则不适用于 Artifact 工具的读取。覆盖 `claude.ai` 或 `*.claudeusercontent.com` 内容主机的 `domain:` 规则，如 `WebFetch(domain:claude.ai)` 或 `WebFetch(domain:*)`，拒绝每次读取或在读取前提示。
 
@@ -829,9 +853,9 @@ Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://cod
 
 ## 托管设置
 
-对于需要集中控制的组织，管理员部署托管设置，其优先级高于用户和项目设置。开发者仍然可以[更改或添加部分值](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)。服务器托管设置是一种客户端控制：[安全注意事项](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)列出了会话不应用这些设置的情况。[部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)涵盖传递机制、托管层内的优先级以及[仅托管设置可以设置的键](https://code.claude.com/docs/zh-CN/managed-settings.md#managed-only-settings)。
+对于需要集中控制的组织，管理员部署托管设置，其优先级高于用户和项目设置。开发者仍然可以[更改部分值或向其中追加内容](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)。服务器托管设置是一种客户端控制：[安全注意事项](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)列出了会话不应用这些设置的一些情况。[部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)涵盖传递机制、托管层内的优先级以及[仅托管设置可以设置的键](https://code.claude.com/docs/zh-CN/managed-settings.md#managed-only-settings)。
 
-其中一个键[`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)使托管设置成为权限规则的唯一设置来源。其条目列出了 Claude Code 随后忽略的每个来源。
+管理员可以设置仅限托管设置使用的 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 键，以限制开发者设置中的哪些权限规则生效。
 
 `disableBypassPermissionsMode`通常放在托管设置中以强制执行组织策略，但它可以从任何作用域工作。用户可以在自己的设置中设置它以将自己锁定在绕过模式之外。
 
@@ -893,7 +917,7 @@ Claude Code 运行 git 来区分两者，并且仅在您信任该文件夹后才
 
 对于需要此确切文件夹被信任的行，手动信任它：在 `~/.claude.json` 中设置 `projects["<path>"].hasTrustDialogAccepted` 为 `true`，其中 `<path>` 是仓库根目录，或仓库外的文件夹本身。Claude Code 在跳过的子代理 hook 或内联 MCP 服务器的调试日志行中打印确切的键，在跳过的允许规则的 stderr 警告中，以及在跳过的辅助程序的 `headersHelper not run` 行中。
 
-在您未编写的仓库中运行 `claude -p` 之前，决定它可能在您的机器上运行什么：
+在您未编写的仓库中运行 `claude -p` 之前，决定允许它在您的机器上运行什么：
 
 * 传递 `--setting-sources user`，或设置 SDK 的 `settingSources` 而不包括项目设置，以便 Claude Code 既不读取项目的设置文件也不读取其 `.mcp.json`
 * 使用 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 启动，以便 Claude Code 跳过项目中的 hook、skill、自定义命令、子代理和 `.mcp.json` 服务器。项目的 `env` 块和 `awsAuthRefresh` 等辅助程序在其设置文件中仍然适用，Claude Code 仅从 `--settings` 读取 `apiKeyHelper`

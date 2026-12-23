@@ -16,8 +16,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -60,7 +62,7 @@ featureMetadata:
 
 * 一种让您的栈向 Tunnels API 进行身份验证的方式。选择其一：
 
-  * **[编程式访问](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#credential-provisioning)（推荐）。** 在创建隧道时设置 [Workload Identity Federation](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)（工作负载身份联合）。您的栈从您的身份提供商签发短期 API 令牌，获取隧道令牌，并自动生成和注册 CA 证书。需要管理联合规则的权限、一个已注册的 OIDC 颁发者，以及一条具有 `workspace:manage_tunnels` 作用域的联合规则。
+  * **[程序化访问](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#credential-provisioning)（推荐）。** 在创建隧道时设置 [Workload Identity Federation](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)（工作负载身份联合）。您的栈从您的身份提供商签发短期 API 令牌，获取隧道令牌，并自动生成和注册 CA 证书。需要管理联合规则的权限、一个已注册的 OIDC 颁发者，以及一条具有 `workspace:manage_tunnels` 作用域的联合规则。
   * **[手动](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#credential-provisioning)。** 自行提供静态凭据：来自 Console 的隧道令牌，以及由您在其中注册的 CA 签名的服务器证书。请参阅[获取连接详情](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#get-the-connection-details)和[添加 CA 证书](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#add-a-ca-certificate)。
 
 * 一个或多个运行在您私有网络中的 MCP 服务器。示例请参阅[远程 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/remote-mcp-servers)。
@@ -187,7 +189,7 @@ URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上�
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-beta: mcp-client-2025-11-20" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1000,
       "messages": [{"role": "user", "content": "Use the hello tool to greet tunnel."}],
       "mcp_servers": [
@@ -203,7 +205,7 @@ URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上�
 
   ```bash CLI
   ant beta:messages create --beta mcp-client-2025-11-20 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1000
   messages:
     - role: user
@@ -222,7 +224,7 @@ URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上�
   client = anthropic.Anthropic()
 
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1000,
       messages=[{"role": "user", "content": "Use the hello tool to greet tunnel."}],
       mcp_servers=[
@@ -243,7 +245,7 @@ URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上�
   const anthropic = new Anthropic();
 
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1000,
     messages: [
       {
@@ -275,7 +277,7 @@ URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上�
 
   var parameters = new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 1000,
       Messages = new List<BetaMessageParam>
       {
@@ -304,7 +306,7 @@ URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上�
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1000,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Use the hello tool to greet tunnel.")),
@@ -340,7 +342,7 @@ URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上�
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1000L)
           .addUserMessage("Use the hello tool to greet tunnel.")
           .addMcpServer(BetaRequestMcpServerUrlDefinition.builder()
@@ -366,7 +368,7 @@ URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上�
       messages: [
           ['role' => 'user', 'content' => 'Use the hello tool to greet tunnel.']
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       mcpServers: [
           [
               'type' => 'url',
@@ -390,7 +392,7 @@ URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上�
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1000,
     messages: [
       { role: "user", content: "Use the hello tool to greet tunnel." }
@@ -415,17 +417,21 @@ URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let server = BetaRequestMcpServerUrlDefinition::builder()
       .name("echo")
       .url("https://echo.YOUR_TUNNEL_DOMAIN_HERE/mcp")
       .build();
   let question = BetaMessageParam::user("Use the hello tool to greet tunnel.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1000)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1000)
+      .messages([question])
       .add_mcp_server(server)
       .add_tool(BetaMcpToolset::new("echo"))
-      .add_beta(AnthropicBeta::McpClient2025_11_20);
+      .add_beta(AnthropicBeta::McpClient2025_11_20)
+      .build();
   let response = client.beta().messages().create(params).await?;
   println!("{response:#?}");
   ```

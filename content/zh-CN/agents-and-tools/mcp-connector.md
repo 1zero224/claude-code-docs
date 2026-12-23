@@ -16,8 +16,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -87,7 +89,7 @@ MCP 连接器使用两个组件：
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-beta: mcp-client-2025-11-20" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1000,
       "messages": [{"role": "user", "content": "What tools do you have available?"}],
       "mcp_servers": [
@@ -109,7 +111,7 @@ MCP 连接器使用两个组件：
 
   ```bash CLI
   ant beta:messages create --beta mcp-client-2025-11-20 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1000
   messages:
     - role: user
@@ -129,7 +131,7 @@ MCP 连接器使用两个组件：
   client = anthropic.Anthropic()
 
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1000,
       messages=[{"role": "user", "content": "What tools do you have available?"}],
       mcp_servers=[
@@ -151,7 +153,7 @@ MCP 连接器使用两个组件：
   const anthropic = new Anthropic();
 
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1000,
     messages: [
       {
@@ -186,7 +188,7 @@ MCP 连接器使用两个组件：
 
   var parameters = new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 1000,
       Messages = new List<BetaMessageParam>
       {
@@ -216,7 +218,7 @@ MCP 连接器使用两个组件：
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1000,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("What tools do you have available?")),
@@ -253,7 +255,7 @@ MCP 连接器使用两个组件：
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1000L)
           .addUserMessage("What tools do you have available?")
           .addMcpServer(BetaRequestMcpServerUrlDefinition.builder()
@@ -280,7 +282,7 @@ MCP 连接器使用两个组件：
       messages: [
           ['role' => 'user', 'content' => 'What tools do you have available?']
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       mcpServers: [
           [
               'type' => 'url',
@@ -305,7 +307,7 @@ MCP 连接器使用两个组件：
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1000,
     messages: [
       { role: "user", content: "What tools do you have available?" }
@@ -356,7 +358,7 @@ MCP 连接器使用两个组件：
           .build();
       let question = BetaMessageParam::user("What tools do you have available?");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1000)
           .messages([question])
           .add_mcp_server(server)
@@ -559,6 +561,10 @@ API 强制执行以下验证规则：
 * **服务器必须有一个工具集：** `mcp_servers` 中定义的每个 MCP 服务器都必须被恰好一个 MCPToolset 引用。
 * **允许未知的工具名称：** 如果 `configs` 中的工具名称在 MCP 服务器上不存在，API 仍会接受，因为服务器的工具可能会发生变化。
 
+在 Claude Opus 5.6 和 Claude Sonnet 5.6 上，API 还会检查服务器名称，包括您发回的 `mcp_tool_use` 块中的名称。它会拒绝为空、过长或包含不受支持字符（例如 `localhost:8080` 中的冒号）的名称。400 响应的[错误代码](https://platform.claude.com/docs/zh-CN/api/errors#error-codes)为 `mcp_server_name_invalid`，其消息会说明相关限制。
+
+为避免此错误，请使用由 ASCII 字母、数字、连字符和下划线组成的简短名称，例如 `example-mcp`。要在进行中的对话里重命名服务器，请按照 [Claude Opus 5.6 迁移指南](https://platform.claude.com/docs/zh-CN/models/opus-5-6/migration-guide#mcp-server-names)或 [Claude Sonnet 5.6 迁移指南](https://platform.claude.com/docs/zh-CN/models/sonnet-5-6/migration-guide#mcp-server-names)操作。
+
 ## 响应内容类型
 
 当 Claude 使用 MCP 工具时，响应中会包含以下内容块类型：
@@ -671,7 +677,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-beta: mcp-client-2026-09-15" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "mcp_servers": [
         {
@@ -704,7 +710,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-beta: mcp-client-2026-09-15" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "mcp_servers": [
         {
@@ -744,7 +750,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   # 第一次请求：工具集未固定，因此 API 会向服务器请求
   # 其工具列表，响应以 mcp_tool_listing 块开头。
   ant beta:messages create --beta mcp-client-2026-09-15 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   mcp_servers:
     - type: url
@@ -763,7 +769,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   # API 将仅使用这些条目，不会再次向服务器请求其工具，
   # 因此响应中不包含 mcp_tool_listing 块。
   ant beta:messages create --beta mcp-client-2026-09-15 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   mcp_servers:
     - type: url
@@ -812,7 +818,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   # 第一个请求：工具集未固定，因此 API 会向服务器请求
   # 其工具列表，响应以 mcp_tool_listing 块开头。
   first = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       betas=["mcp-client-2026-09-15"],
       mcp_servers=mcp_servers,
@@ -826,7 +832,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   # 固定列表：将该块中的工具复制到工具集中。API 会严格使用
   # 这些条目，不会再次询问服务器。
   second = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       betas=["mcp-client-2026-09-15"],
       mcp_servers=mcp_servers,
@@ -869,7 +875,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   // 第一个请求：工具集未固定，因此 API 会向服务器请求
   // 其工具列表，响应以 mcp_tool_listing 块开头。
   const first = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     betas: ["mcp-client-2026-09-15"],
     mcp_servers: mcpServers,
@@ -886,7 +892,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   // 固定列表：将该块中的工具复制到工具集中。API 将完全使用
   // 这些条目，不会再次向服务器请求。
   const second = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     betas: ["mcp-client-2026-09-15"],
     mcp_servers: mcpServers,
@@ -929,7 +935,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   // 其工具，响应以 mcp_tool_listing 块开头。
   var first = await client.Beta.Messages.Create(new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Betas = [AnthropicBeta.McpClient2026_09_15],
       McpServers = mcpServers,
@@ -947,7 +953,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   // 这些条目，不会再次向服务器请求。
   var second = await client.Beta.Messages.Create(new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Betas = [AnthropicBeta.McpClient2026_09_15],
       McpServers = mcpServers,
@@ -990,7 +996,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   // 第一个请求：工具集未固定，因此 API 会向服务器请求
   // 其工具列表，响应以 mcp_tool_listing 块开头。
   first, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:      anthropic.ModelClaudeOpus5_5,
+  	Model:      anthropic.ModelClaudeOpus5_6,
   	MaxTokens:  1024,
   	Betas:      []anthropic.AnthropicBeta{anthropic.AnthropicBetaMCPClient2026_09_15},
   	MCPServers: mcpServers,
@@ -1026,7 +1032,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   fmt.Println(toolNames)
 
   second, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:      anthropic.ModelClaudeOpus5_5,
+  	Model:      anthropic.ModelClaudeOpus5_6,
   	MaxTokens:  1024,
   	Betas:      []anthropic.AnthropicBeta{anthropic.AnthropicBetaMCPClient2026_09_15},
   	MCPServers: mcpServers,
@@ -1072,7 +1078,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
       // 第一次请求：工具集未固定，因此 API 会向服务器请求
       // 其工具，响应以 mcp_tool_listing 块开头。
       BetaMessage first = client.beta().messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addBeta(AnthropicBeta.MCP_CLIENT_2026_09_15)
           .addMcpServer(mcpServer)
@@ -1091,7 +1097,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
       // 固定列表：将该块中的工具复制到工具集中。API 将严格使用
       // 这些条目，不会再次向服务器请求。
       BetaMessage second = client.beta().messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addBeta(AnthropicBeta.MCP_CLIENT_2026_09_15)
           .addMcpServer(mcpServer)
@@ -1130,7 +1136,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   // 第一个请求：工具集未固定，因此 API 会向服务器请求
   // 其工具，响应以 mcp_tool_listing 块开头。
   $first = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       betas: [AnthropicBeta::MCP_CLIENT_2026_09_15],
       mcpServers: $mcpServers,
@@ -1144,7 +1150,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   // 固定列表：将该块中的工具复制到工具集中。API 将完全使用
   // 这些条目，不会再次向服务器请求。
   $second = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       betas: [AnthropicBeta::MCP_CLIENT_2026_09_15],
       mcpServers: $mcpServers,
@@ -1185,7 +1191,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   # 第一次请求：工具集未固定，因此 API 会向服务器请求
   # 其工具，响应以 mcp_tool_listing 块开头。
   first = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     betas: [Anthropic::AnthropicBeta::MCP_CLIENT_2026_09_15],
     mcp_servers:,
@@ -1199,7 +1205,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   # 固定列表：将该块中的工具复制到工具集中。API 将只使用
   # 这些条目，不会再次向服务器请求。
   second = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     betas: [Anthropic::AnthropicBeta::MCP_CLIENT_2026_09_15],
     mcp_servers:,
@@ -1243,7 +1249,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
           .build();
       let question = BetaMessageParam::user("What tools do you have available?");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .add_beta(AnthropicBeta::McpClient2026_09_15)
@@ -1300,7 +1306,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
     -H "anthropic-beta: mcp-client-2026-11-21" \
     -d @- <<'JSON'
   {
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "max_tokens": 4096,
     "messages": [{"role": "user", "content": "Chart our revenue by quarter."}],
     "mcp_servers": [
@@ -1323,7 +1329,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
 
   ```bash CLI
   ant beta:messages create --beta mcp-client-2026-11-21 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   messages:
     - role: user
@@ -1343,7 +1349,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   client = anthropic.Anthropic()
 
   response = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[{"role": "user", "content": "Chart our revenue by quarter."}],
       mcp_servers=[
@@ -1365,7 +1371,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   const client = new Anthropic();
 
   const response = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [
       {
@@ -1402,7 +1408,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
 
   var response = await client.Beta.Messages.Create(new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [new BetaUserMessageParam { Content = "Chart our revenue by quarter." }],
       McpServers =
@@ -1425,7 +1431,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   client := anthropic.NewClient()
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Chart our revenue by quarter.")),
@@ -1461,7 +1467,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(4096)
           .addUserMessage("Chart our revenue by quarter.")
           .addMcpServer(BetaRequestMcpServerUrlDefinition.builder()
@@ -1491,7 +1497,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
       messages: [
           ['role' => 'user', 'content' => 'Chart our revenue by quarter.']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       mcpServers: [
           [
               'type' => 'url',
@@ -1516,7 +1522,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
   client = Anthropic::Client.new
 
   response = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       { role: "user", content: "Chart our revenue by quarter." }
@@ -1567,7 +1573,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
           .build();
       let question = BetaMessageParam::user("Chart our revenue by quarter.");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(4096)
           .messages([question])
           .add_mcp_server(server)
@@ -1626,7 +1632,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
 
 * 图像是动画、非常小，或采用 JPEG、PNG、GIF 或 WebP 以外的格式。
 * 图像过大或数量过多。
-* 工具在[后备模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)接管之后返回图像。
+* 工具在[回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)接管之后返回图像。
 * 请求启用了[工具结果清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#tool-result-clearing)。
 * 请求包含 API 识别为健康或金融服务的工具或 MCP 服务器。
 * 您的组织或工作区使用了[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)、[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency) 或[零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
@@ -1637,7 +1643,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `m
 
 ```json
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "max_tokens": 1000,
   "messages": [
     {
@@ -1774,8 +1780,8 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.25.0")
-        implementation("com.anthropic:anthropic-java-mcp:3.25.0")
+        implementation("com.anthropic:anthropic-java:3.27.0")
+        implementation("com.anthropic:anthropic-java-mcp:3.27.0")
         ```
       </Tab>
 
@@ -1784,12 +1790,12 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-mcp</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         ```
       </Tab>
@@ -1901,7 +1907,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
               # 列出工具并将其转换为 Claude API 格式
               tools_result = await mcp_client.list_tools()
               runner = client.beta.messages.tool_runner(
-                  model="claude-opus-5-5",
+                  model="claude-opus-5-6",
                   max_tokens=1024,
                   messages=[
                       {"role": "user", "content": "What tools do you have available?"},
@@ -1942,7 +1948,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   };
 
   const finalMessage = await anthropic.beta.messages.toolRunner({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "What tools do you have available?" }],
     tools: mcpTools(tools, mcpClientForTools)
@@ -1970,7 +1976,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   var runner = anthropic.Beta.Messages.ToolRunner(
       new MessageCreateParams
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = [new BetaUserMessageParam { Content = "What tools do you have available?" }],
       },
@@ -2014,7 +2020,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
 
   	runner := client.Beta.Messages.NewToolRunner(betaTools, anthropic.BetaToolRunnerParams{
   		BetaMessageNewParams: anthropic.BetaMessageNewParams{
-  			Model:     anthropic.ModelClaudeOpus5_5,
+  			Model:     anthropic.ModelClaudeOpus5_6,
   			MaxTokens: 1024,
   			Messages: []anthropic.BetaMessageParam{
   				anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("What tools do you have available?")),
@@ -2062,7 +2068,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
           List<McpBetaTool> betaTools = BetaMcp.mcpTools(mcpClient.listTools().tools(), mcpClient);
 
           MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage("What tools do you have available?")
               .addTools(betaTools)
@@ -2095,7 +2101,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   $runner = $anthropic->beta->messages->toolRunner(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'What tools do you have available?']],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       tools: BetaMcp::tools($mcp->listTools()->tools, $mcp),
   );
 
@@ -2114,7 +2120,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
 
   # 列出工具并将其转换为 Claude API 格式
   runner = anthropic.beta.messages.tool_runner(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "What tools do you have available?" }],
     tools: Anthropic::Mcp.tools(mcp_client.tools, mcp_client)
@@ -2139,7 +2145,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
 
   prompt = await mcp_client.get_prompt(name="my-prompt")
   response = await client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[mcp_message(message) for message in prompt.messages],
   )
@@ -2152,7 +2158,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
 
   const { messages } = await mcpClient.getPrompt({ name: "my-prompt" });
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: mcpMessages(messages)
   });
@@ -2165,7 +2171,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   var response = await anthropic.Beta.Messages.Create(
       new MessageCreateParams
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = BetaMcp.Messages(prompt.Messages),
       }
@@ -2190,7 +2196,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   }
 
   response, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages:  messages,
   })
@@ -2205,7 +2211,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
       new McpSchema.GetPromptRequest("my-prompt", Map.of()));
 
   BetaMessage response = anthropic.beta().messages().create(MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .messages(BetaMcp.mcpMessages(prompt.messages()))
       .build());
@@ -2219,7 +2225,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   $response = $anthropic->beta->messages->create(
       maxTokens: 1024,
       messages: array_map(BetaMcp::message(...), $prompt->messages),
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
 
   echo $response, "\n";
@@ -2229,7 +2235,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   prompt = mcp_client.get_prompt(name: "my-prompt")
 
   response = anthropic.beta.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: prompt["messages"].map { |message| Anthropic::Mcp.message(message) }
   )
@@ -2256,7 +2262,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   # 作为消息中的内容块
   resource = await mcp_client.read_resource(uri="file:///path/to/doc.txt")
   response = await client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -2286,7 +2292,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   // 作为消息中的内容块
   const resource = await mcpClient.readResource({ uri: "file:///path/to/doc.txt" });
   const response = await anthropic.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -2312,7 +2318,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   var response = await anthropic.Beta.Messages.Create(
       new MessageCreateParams
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages =
           [
@@ -2359,7 +2365,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   }
 
   response, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(
@@ -2409,7 +2415,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
           .build()));
 
   BetaMessage response = anthropic.beta().messages().create(MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .addUserMessageOfContentBlockParams(content)
       .build());
@@ -2451,7 +2457,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
               ],
           ],
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
 
   echo $response, "\n";
@@ -2467,7 +2473,7 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   resource = mcp_client.read_resource(uri: "file:///path/to/doc.txt")
 
   response = anthropic.beta.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -2534,7 +2540,7 @@ MCP 连接器不在 ZDR 安排的覆盖范围内。与 MCP 服务器交换的数
 
 ```json
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "max_tokens": 1000,
   "messages": [
     // ...
@@ -2558,7 +2564,7 @@ MCP 连接器不在 ZDR 安排的覆盖范围内。与 MCP 服务器交换的数
 
 ```json
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "max_tokens": 1000,
   "messages": [
     // ...

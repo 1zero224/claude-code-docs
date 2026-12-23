@@ -40,6 +40,10 @@ description: 了解 Enterprise Admin API 密钥的各作用域允许执行的操
 
 [IP 允许列表端点](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)目前处于 beta 阶段。
 
+### Admin API Claude Academy 注册记录
+
+拥有 `read:academy` 作用域时，密钥可以[读取 Claude Academy 注册记录](https://platform.claude.com/docs/zh-CN/manage-claude/academy-enrollments)，包括成员的电子邮件地址。
+
 ### 插件 API
 
 * `read:plugins`：读取插件及其设置，并下载插件文件。
@@ -56,10 +60,10 @@ description: 了解 Enterprise Admin API 密钥的各作用域允许执行的操
 
 ### Claude Tag API
 
-Claude Tag 是在 Slack 中作为团队成员工作的 Claude。“Access bundle”（访问包）是一组已命名的访问权限（例如连接器和代码仓库），Claude 可以在 Slack 频道或工作区中使用这些权限。
+Claude Tag 是在 Slack 中作为团队成员工作的 Claude。[Claude Tag Bundle](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api/bundles) 是一组已命名的访问权限（例如连接器和代码仓库），Claude 可以在 Slack 频道或工作区中使用这些权限。
 
-* `read:claude_tag`：读取 Claude Tag 的 Slack 设置和访问包。
-* `write:claude_tag`：设置和移除频道；更改设置；更改访问包的指令、代码仓库、插件和凭据；以及附加和分离访问包。
+* `read:claude_tag`：读取 Claude Tag 的 Slack 设置和 Bundle。
+* `write:claude_tag`：设置和移除频道；更改设置；更改 Bundle 的指令、代码仓库、插件、凭据和域名；以及附加和分离 Bundle。
 
 有关这些作用域涵盖的端点，请参阅 [Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api)。
 

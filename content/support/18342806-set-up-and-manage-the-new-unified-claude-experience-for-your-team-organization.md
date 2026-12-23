@@ -117,7 +117,7 @@ The new unified Claude experience gets its own line in your reports. When a memb
 
 **A page of its own.** Admins who can view analytics will find a Chat and Cowork unified page under Apps. It shows daily active users.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2806001895/531860da20ab38cc20552671aa8a/60d7f385-93e4-44cb-a767-3c68bb033f2e?expires=1797859800&amp;signature=344fb9d77c2a9f2af7ba64d634c1aa9473a72ec7d5f5513d6071f41695b756c3&amp;req=dignEMl%2BnIlWXPMW1HO4zX%2FArvfeyZuWu58a%2FWgvbyzC%2B1cX4JK8CZtGygsY%0AUJwQzHSVriUT%2Fc7ju8k%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2806001895/531860da20ab38cc20552671aa8a/60d7f385-93e4-44cb-a767-3c68bb033f2e?expires=1798029900&amp;signature=21d167b7571bdd2a8abf76d8d56861cdb05ebd16e7670eadf839c980d900604c&amp;req=dignEMl%2BnIlWXPMW1HO4zX%2FArvjWzpuXu58a%2FWgvbyySK7Ugo1P0UgbJ2FsC%0AJi8UqGl5WjTWspS2sHk%3D%0A)
 
 **Across the dashboard.** You can pick "Chat and Cowork unified" in the **Active members** and **Spend by model** charts, and **Total spend** shows it as its own line. Spend charts appear only if usage credits are on.
 

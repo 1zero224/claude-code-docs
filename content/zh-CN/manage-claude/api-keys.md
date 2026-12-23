@@ -93,7 +93,7 @@ content-type: application/json
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello, Claude"}]
     }'
@@ -187,7 +187,7 @@ content-type: application/json
     -H "anthropic-workspace-id: wrkspc_01AbCdEfGhJkLmNpQrStUvWx" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello, Claude"}]
     }'
@@ -198,7 +198,7 @@ content-type: application/json
   # 对于作用域为单个工作区的密钥，请省略 --workspace-id。
   ant messages create \
     --workspace-id wrkspc_01AbCdEfGhJkLmNpQrStUvWx \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -209,7 +209,7 @@ content-type: application/json
   # 对于作用域为组织的密钥，每个 Claude API 请求都必须包含此项。
   # 对于作用域为单个工作区的密钥，请省略 extra_headers。
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
       extra_headers={"anthropic-workspace-id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"},
@@ -229,7 +229,7 @@ content-type: application/json
   // 对于作用域为单个工作区的密钥，请省略第二个参数。
   const message = await client.messages.create(
     {
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     },
@@ -248,7 +248,7 @@ content-type: application/json
 
   MessageCreateParams parameters = new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }],
   };
@@ -284,7 +284,7 @@ content-type: application/json
   // 对于作用域为组织的密钥，每个 Claude API 请求都必须提供此项。
   // 对于作用域为单个工作区的密钥，请省略此选项。
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -307,7 +307,7 @@ content-type: application/json
   // 对于作用域为组织的密钥，每个 Claude API 请求都必须包含此项。
   // 对于作用域为单个工作区的密钥，请省略 putAdditionalHeader。
   Message message = client.messages().create(MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessage("Hello, Claude")
       .putAdditionalHeader("anthropic-workspace-id", "wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
@@ -331,7 +331,7 @@ content-type: application/json
   // 对于作用域为组织的密钥，每个 Claude API 请求都必须提供。
   // 对于作用域为单个工作区的密钥，请省略 workspaceID。
   $message = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
       workspaceID: 'wrkspc_01AbCdEfGhJkLmNpQrStUvWx',
@@ -357,7 +357,7 @@ content-type: application/json
   # 对于作用域为组织的密钥，每个 Claude API 请求都必须提供此项。
   # 对于作用域为单个工作区的密钥，请省略 workspace_id。
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }],
     workspace_id: "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
@@ -379,7 +379,7 @@ content-type: application/json
 
   let question = MessageParam::user("Hello, Claude");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .build();

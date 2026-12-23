@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering
 description: 与 Claude Opus 5 的行为差异，以及应对这些差异的提示和工具框架模式：effort 校准、API 集成和聊天中的思考行为、进度更新、无人值守和多智能体任务、安全防护拒绝、前端设计、复杂视觉输入、多应用工作流，以及用户消息中粘贴的文本。
 ---
 
-本指南介绍 Claude Opus 5.5 特有的提示模式。有关该模型的能力和 API 变更，请参阅 [Claude Opus 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5)。有关适用于所有当前 Claude 模型的技巧，请参阅[提示最佳实践](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices)。
+本指南介绍 Claude Opus 5.5 特有的提示模式。有关该模型的规格，请参阅 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)。有关适用于所有当前 Claude 模型的技巧，请参阅[提示最佳实践](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices)。
 
 Claude Opus 5.5 生成输出令牌的速度比 Claude Opus 5 快 30% 以上，并且往往能用更少的令牌完成相同的任务。现有的 Claude Opus 5 提示无需更改即可表现良好，[为 Claude Opus 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5)中的模式仍然是合理的起点。请从与您观察到的情况相符的部分开始：
 
@@ -19,10 +19,6 @@ Claude Opus 5.5 生成输出令牌的速度比 Claude Opus 5 快 30% 以上，�
 * 模型遵循了用户粘贴的文本中包含的指令：[标记用户消息中的粘贴文本](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#mark-pasted-text-in-user-messages)
 * 关于密集图表、示意图或屏幕截图的回答遗漏了细节：[用于复杂视觉输入的工具](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#tools-for-complex-visual-inputs)
 * 前端输出看起来千篇一律：[前端设计默认风格](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#frontend-design-defaults)
-
-<Note>
-  有关从 Claude Opus 5 迁移时的四项破坏性 API 变更，请参阅 [Claude Opus 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-5)。
-</Note>
 
 ## 与提示相关的能力
 
@@ -47,10 +43,10 @@ Claude Opus 5.5 生成输出令牌的速度比 Claude Opus 5 快 30% 以上，�
 
 ## 为禁用思考而编写的提示
 
-Claude Opus 5 在 `high` 或更低的 effort 下接受 `thinking: {"type": "disabled"}`。Claude Opus 5.5 对此会返回 400 错误（请参阅[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)）。如果您的 Claude Opus 5 集成在禁用思考的情况下运行，还需要进行以下四项相应更改：
+Claude Opus 5 在 `high` 或更低的 effort 下接受 `thinking: {"type": "disabled"}`。Claude Opus 5.5 对此会返回 400 错误（请参阅[各模型支持的思考类型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#thinking-types-by-model)）。如果您的 Claude Opus 5 集成在禁用思考的情况下运行，还需要进行以下四项相应更改：
 
 * **从 `low` effort 开始并进行测量。** 在 `low` 下，模型会保持简短的思考。它完全跳过思考的频率取决于您的提示，因此请在您自己的流量上测量延迟和质量，如果质量下降，则改用 `medium`。如果在此之后首个令牌的响应时间仍然很重要，可以在系统提示中加入诸如"Answer directly without deliberating."这样的语句来进一步减少思考；添加时请测量质量，因为减少思考可能会降低质量。
-* **删除用于替代思考的指令。** 如果您的提示要求模型在回复中写出其推理过程以替代思考，请删除该指令。改为从[摘要思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)块（`display: "summarized"`）中读取推理。促使模型在回复文本中复现其推理过程的提示可能会以 `reasoning_extraction` [拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)被拒绝。
+* **删除用于替代思考的指令。** 如果您的提示要求模型在回复中写出其推理过程以替代思考，请删除该指令。改为从[摘要思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/blocks#summaries)块（`display: "summarized"`）中读取推理。促使模型在回复文本中复现其推理过程的提示可能会以 `reasoning_extraction` [拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories)被拒绝。
 * **重新测试针对禁用思考的缓解措施。** [在禁用思考的情况下运行](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#running-with-thinking-disabled)建议使用一条组合指令（允许在工具调用前发言、说明没有合适工具时该怎么做、不使用内部标签），并删除任何告诉模型不要思考的规则。这两项措施针对的都是仅在 Claude Opus 5 禁用思考时才会出现的异常现象。由于思考始终开启，请检查您是否仍需要该指令，并且无论如何都要删除禁止思考的规则。
 * **按块类型读取响应。** 检查每个块的类型，而不要假设第一个内容块就是文本：响应可能以 `thinking` 块开头，也可能不以其开头；在默认的 `display: "omitted"` 下，该块的 `thinking` 字段为空。
 
@@ -78,18 +74,18 @@ A standing instruction from the user, the person you are working for. It is abou
 
 Claude Opus 5.5 运行安全分类器，涵盖生物学、网络安全、密码学和推理提取等领域。
 
-* **生物学：** 生物学安全防护可能会拒绝 Claude Opus 5 会回答的请求。日常健康和教育类问题不受影响。如果生物学分类器阻止了您组织的生命科学工作，请申请[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。
+* **生物学：** 生物学安全防护可能会拒绝 Claude Opus 5 会回答的请求。日常健康和教育类问题不受影响。如果生物学分类器阻止了您组织在 Claude API 上的生命科学工作，请申请[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。
 * **网络安全：** 允许在源代码中查找漏洞。不允许高风险的军民两用网络安全活动。如果网络安全分类器阻止了您组织的合法安全工作，请申请 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)。
 * **密码学：** 对于旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究，一项范围较窄的安全防护可能会返回 `cryptanalysis` 拒绝。一些良性的数学研究也可能收到此类拒绝。此安全防护并非旨在拒绝在软件中使用密码技术，但其他安全防护可能仍然适用。Cyber Verification Program 不会解除此安全防护。
-* **推理提取：** 促使模型在回复文本中复现其内部推理的请求可能会以 `reasoning_extraction` 类别被拒绝。如果您的提示要求模型在回复中写出其推理过程，请删除这些指令，设置 `display: "summarized"`，并改为从思考块中读取摘要推理；请参阅[为禁用思考而编写的提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#prompts-written-for-thinking-disabled)。您仍然可以要求模型对答案进行简短解释或总结所执行的操作；请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
+* **推理提取：** 促使模型在回复文本中复现其内部推理的请求可能会以 `reasoning_extraction` 类别被拒绝。如果您的提示要求模型在回复中写出其推理过程，请删除这些指令，设置 `display: "summarized"`，并改为从思考块中读取摘要推理；请参阅[为禁用思考而编写的提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#prompts-written-for-thinking-disabled)。您仍然可以要求模型对答案进行简短解释或总结所执行的操作；请参阅[推理提取](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction)。
 
-分类器拒绝会以正常响应的形式返回，其中包含 `stop_reason: "refusal"` 以及一个指明类别的 `stop_details` 对象。服务器端回退可以替您在另一个模型上重试该请求。该功能在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段。使用 `fallbacks: "default"` 时，它不会重试 `reasoning_extraction` 拒绝，而是将其返回给您。请参阅[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)。
+分类器拒绝会以正常响应的形式返回，其中包含 `stop_reason: "refusal"` 以及一个指明类别的 `stop_details` 对象。服务器端回退可以替您在另一个模型上重试该请求。该功能在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段。使用 `fallbacks: "default"` 时，它不会重试 `reasoning_extraction` 拒绝，而是将其返回给您。请参阅[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)。
 
 ## 面向用户的进度更新
 
 在工具调用之间，Claude Opus 5.5 会编写简短的面向用户的进度更新：说明它刚刚发现了什么以及接下来要做什么。有四种手段可以控制用户看到的内容。
 
-第一，检查您的客户端是否能接收到这些更新。在 Claude Opus 5.5 上，这些说明可能以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)而非 `text` 块的形式返回，并且在默认的 `thinking.display` 下其文本为空。因此，仅渲染 `text` 块的客户端在长时间的智能体轮次中可能看起来没有任何输出。设置 `display: "updates"` 即可接收每条说明的简短摘要。该值处于 beta 阶段，需要使用 `thinking-display-updates-2026-08-18` 标头。有关如何渲染它们，请参阅[工具调用之间的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)。
+第一，检查您的客户端是否能接收到这些更新。在 Claude Opus 5.5 上，这些说明可能以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates)而非 `text` 块的形式返回，并且在默认的 `thinking.display` 下其文本为空。因此，仅渲染 `text` 块的客户端在长时间的智能体轮次中可能看起来没有任何输出。设置 `display: "updates"` 即可接收每条说明的简短摘要。该值处于 beta 阶段，需要使用 `thinking-display-updates-2026-08-18` 标头。有关如何渲染它们，请参阅[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates)。
 
 第二，如果模型可能需要在长轮次中途向用户逐字提供某些内容（例如代码片段），请为其提供一个用于向用户发送消息的工具，并告诉它仅将该工具用于此类内容。请从会话的第一个请求开始就在 `tools` 中声明该工具：之后再将其添加到 `tools` 会编辑对话的前缀，并使较早的思考块失效（请参阅[添加、移除或关闭工具](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#tool-changes)）。
 

@@ -45,7 +45,7 @@ description: 构建一个会话级模式，为多智能体扇出授予持续同�
 
   client = anthropic.Anthropic()
 
-  MODEL = "claude-opus-5-5"
+  MODEL = "claude-opus-5-6"
   EFFORT = "xhigh"
 
   SYSTEM_PROMPT = (
@@ -75,7 +75,7 @@ description: 构建一个会话级模式，为多智能体扇出授予持续同�
 
   const client = new Anthropic();
 
-  const MODEL = "claude-opus-5-5";
+  const MODEL = "claude-opus-5-6";
   const EFFORT = "xhigh";
 
   const SYSTEM_PROMPT =
@@ -103,7 +103,7 @@ description: 构建一个会话级模式，为多智能体扇出授予持续同�
 
   AnthropicClient client = new();
 
-  const Model model = Model.ClaudeOpus5_5;
+  const Model model = Model.ClaudeOpus5_6;
   var effort = Effort.Xhigh;
 
   const string systemPrompt = "You are a helpful general-purpose agent. Answer the user's request directly.";
@@ -146,7 +146,7 @@ description: 构建一个会话级模式，为多智能体扇出授予持续同�
   var client = anthropic.NewClient()
 
   const (
-  	modelID = anthropic.ModelClaudeOpus5_5
+  	modelID = anthropic.ModelClaudeOpus5_6
   	effort  = anthropic.OutputConfigEffortXhigh
 
   	systemPrompt = "You are a helpful general-purpose agent. Answer the user's request directly."
@@ -205,7 +205,7 @@ description: 构建一个会话级模式，为多智能体扇出授予持续同�
 
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-  static final Model MODEL = Model.CLAUDE_OPUS_5_5;
+  static final Model MODEL = Model.CLAUDE_OPUS_5_6;
   static final boolean DOC_TEST_MODE =
       !Objects.requireNonNullElse(System.getenv("DOC_TEST_MODE"), "").isEmpty();
   static final OutputConfig.Effort EFFORT = OutputConfig.Effort.XHIGH;
@@ -236,7 +236,7 @@ description: 构建一个会话级模式，为多智能体扇出授予持续同�
 
   $client = new Client();
 
-  const MODEL = 'claude-opus-5-5';
+  const MODEL = 'claude-opus-5-6';
   define('DOC_TEST_MODE', (string) getenv('DOC_TEST_MODE') !== '');
   const EFFORT = 'xhigh';
 
@@ -263,7 +263,7 @@ description: 构建一个会话级模式，为多智能体扇出授予持续同�
 
   CLIENT = Anthropic::Client.new
 
-  MODEL = "claude-opus-5-5"
+  MODEL = "claude-opus-5-6"
   EFFORT = :xhigh
 
   SYSTEM_PROMPT = "You are a helpful general-purpose agent. Answer the user's request directly."
@@ -300,7 +300,7 @@ description: 构建一个会话级模式，为多智能体扇出授予持续同�
   use tempfile::TempDir;
   use tokio::{process::Command, time::timeout};
 
-  const MODEL: Model = Model::ClaudeOpus5_5;
+  const MODEL: Model = Model::ClaudeOpus5_6;
   const EFFORT: EffortLevel = EffortLevel::XHigh;
 
   const SYSTEM_PROMPT: &str =
@@ -3316,7 +3316,7 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 64000,
       "system": "You are a helpful general-purpose agent. Answer the request from the user directly.",
       "output_config": {"effort": "xhigh"},
@@ -3356,7 +3356,7 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
   # 缩短了 Workflow 描述，并省略了执行工具调用
   # 和分发子智能体的智能体循环。要运行完整示例，请使用 Anthropic SDK。
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 64000
   system: You are a helpful general-purpose agent. Answer the user's request directly.
   output_config: {effort: xhigh}

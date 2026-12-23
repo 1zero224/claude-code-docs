@@ -12,7 +12,7 @@ description: 连接由您的客户持有的存储桶和密钥，并将已开启 
 
 * **平台：** Claude Platform。对于其他平台，请从 [EFS 可用性](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms#availability)开始。
 * **已获批准的用户配置文件：** 您已[为客户完成接入](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-onboard)，并且 Anthropic 已批准客户的用户配置文件。
-* **设置：** [Anthropic 的设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)，如果您要注册客户的密钥，还需包括客户管理密钥。
+* **访问权限：** 您已[检查您的组织对 EFS 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)；如果您要注册客户的密钥，还需检查对客户管理密钥的访问权限。
 * **角色：** 组织管理员。
 * **存储桶详细信息：** 来自您客户的新存储桶名称、其区域，以及客户的 <Where bucket="s3" label="Amazon S3">AWS 账户 ID</Where> <Where bucket="gcs" label="Google Cloud Storage">Google Cloud 项目编号和项目 ID</Where>。
 
@@ -376,7 +376,7 @@ Anthropic 不会检查密钥的所有者，而密钥的所有者控制着您客�
 
 ## 4. 创建已关联的工作区
 
-[EFS 带来的变化以及关于受保护的健康信息的规则](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#set-up-key-and-bucket)同样适用于此处。另外还需注意三点：
+在创建工作区之前，请阅读[EFS 带来的变化以及禁止受保护的健康信息的规则](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#set-up-key-and-bucket)。其中一项变化是，该工作区的[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)会永久开启。另外还需注意三点：
 
 * 您无法更改或移除工作区的客户。切勿将该工作区及其用户配置文件复用于其他客户，否则新客户的安全数据将归入第一个客户的存储桶和密钥。
 * 该存储桶自首次成功附加起<Where bucket="s3" label="Amazon S3">[即与您的 Anthropic 组织绑定](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage?cloud=claude#before-you-begin)</Where> <Where bucket="gcs" label="Google Cloud Storage">[即与您的组织绑定](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage?cloud=claude\&bucket=gcs#gcs-use-your-bucket-in-a-workspace)</Where>。

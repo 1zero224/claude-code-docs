@@ -20,7 +20,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
 
   try:
       client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[{"role": "user", "content": "Hello, Claude"}],
       )
@@ -48,7 +48,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
 
   try {
     await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     });
@@ -87,7 +87,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
   {
       await client.Messages.Create(new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = [new UserMessageParam { Content = "Hello, Claude" }]
       });
@@ -123,7 +123,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
   client := anthropic.NewClient()
 
   _, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -169,7 +169,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessage("Hello, Claude")
           .build();
@@ -208,7 +208,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
 
   try {
       $client->messages->create(
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           maxTokens: 1024,
           messages: [['role' => 'user', 'content' => 'Hello, Claude']],
       );
@@ -237,7 +237,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
 
   begin
     client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     )
@@ -274,7 +274,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
 
       let question = MessageParam::user("Hello, Claude");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();
@@ -340,7 +340,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
 
   try:
       with client.messages.stream(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[{"role": "user", "content": "Hello, Claude"}],
       ) as stream:
@@ -360,7 +360,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
   try {
     await client.messages
       .stream({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [{ role: "user", content: "Hello, Claude" }]
       })
@@ -386,7 +386,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }]
   };
@@ -417,7 +417,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
   client := anthropic.NewClient()
 
   stream := client.Messages.NewStreaming(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -457,7 +457,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessage("Hello, Claude")
           .build();
@@ -492,7 +492,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
 
   try {
       $stream = $client->messages->createStream(
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           maxTokens: 1024,
           messages: [['role' => 'user', 'content' => 'Hello, Claude']],
       );
@@ -520,7 +520,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
 
   begin
     stream = client.messages.stream(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     )
@@ -550,7 +550,7 @@ description: 使用 SDK 按错误代码、HTTP 状态或连接失败捕获 Claud
 
       let question = MessageParam::user("Hello, Claude");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();

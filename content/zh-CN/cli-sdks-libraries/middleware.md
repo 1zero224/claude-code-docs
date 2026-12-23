@@ -11,8 +11,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -280,7 +282,7 @@ sequenceDiagram
   # 在副本中，客户端的中间件排在前面，添加的中间件排在末尾。
   # 副本共享客户端的 HTTP 客户端，因此请勿关闭副本。
   message = client.with_middleware(timing_middleware).messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -293,7 +295,7 @@ sequenceDiagram
   // 中间件列表末尾。SDK 不会替换客户端的中间件。
   const message = await client.messages.create(
     {
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     },
@@ -313,7 +315,7 @@ sequenceDiagram
         )
         .Messages.Create(new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1024,
             Messages = [new UserMessageParam { Content = "Hello, Claude" }],
         });
@@ -331,7 +333,7 @@ sequenceDiagram
     // 对于此请求，SDK 会将 timingMiddleware 添加到客户端的
     // 中间件列表末尾。SDK 不会替换客户端的中间件。
     message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-    	Model:     anthropic.ModelClaudeOpus5_5,
+    	Model:     anthropic.ModelClaudeOpus5_6,
     	MaxTokens: 1024,
     	Messages: []anthropic.MessageParam{
     		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -358,7 +360,7 @@ sequenceDiagram
       .build();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessage("Hello, Claude")
       .build();
@@ -380,7 +382,7 @@ sequenceDiagram
   $message = $client->messages->create(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       requestOptions: ['middleware' => [$timingMiddleware]],
   );
   ```
@@ -391,7 +393,7 @@ sequenceDiagram
   # 对于此请求，SDK 会将 timing_middleware 添加到客户端的
   # 中间件列表末尾。SDK 不会替换客户端的中间件。
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }],
     request_options: { middleware: [timing_middleware] }
@@ -403,7 +405,7 @@ sequenceDiagram
 
   let question = MessageParam::user("Hello, Claude");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .build();
@@ -439,7 +441,7 @@ sequenceDiagram
 
 SDK 包含一个拒绝回退中间件。当 Claude 拒绝通过 `client.beta.messages` (csharp, go: `client.Beta.Messages`; java: `client.beta().messages()`; php: `$client->beta->messages`) 发送的请求（`stop_reason: "refusal"`）时，该中间件会自动将该请求再次发送到回退模型。第二次请求只会经过注册在拒绝回退中间件之后的中间件。对于流式传输请求，即使仍有回退模型，拒绝回退中间件也可能向您的代码返回拒绝，而不再次发送该请求。只有在您注册拒绝回退中间件后，它才会运行。
 
-[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)列出了其安全分类器可能拒绝请求的模型。[配合 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)介绍了设置方法，并为每种语言提供了示例。
+[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)列出了其安全分类器可能拒绝请求的模型。[客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/client-side-fallback)介绍了设置方法，并为每种语言提供了示例。
 
 ## 可用性
 

@@ -1100,7 +1100,7 @@ aws bedrock put-trusted-access-program-project-enrollment \
 
 不使用 EFS 的终端客户不需要项目。在不附带该声明的情况下[创建其用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#send-the-create-request)，并仅发送其[用户配置文件 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)。如果其请求被保留，将由 Amazon 存储并审查。
 
-要为他们提供 Claude Fable 模型，请在您使用的每个区域中设置账户的保留模式：
+要为他们提供 Claude Fable 模型或 Claude Opus 5.6，请在您使用的每个区域中设置账户的保留模式：
 
 ```bash
 aws bedrock put-account-data-retention --mode aws_review --region us-east-1

@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -99,7 +101,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.25.0")
+        implementation("com.anthropic:anthropic-java:3.27.0")
         ```
       </Tab>
 
@@ -108,7 +110,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.25.0</version>
+            <version>3.27.0</version>
         </dependency>
         ```
       </Tab>
@@ -183,7 +185,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   client = Anthropic()
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -223,7 +225,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   const client = new Anthropic();
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }]
   });
@@ -246,7 +248,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
 
   var message = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }],
   });
@@ -285,7 +287,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   	client := anthropic.NewClient()
 
   	message, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -327,7 +329,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
       var client = AnthropicOkHttpClient.fromEnv();
 
       var message = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessage("Hello, Claude")
           .build());
@@ -367,7 +369,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   $message = $client->messages->create(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
   echo $message;
   ```
@@ -388,7 +390,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{role: "user", content: "Hello, Claude"}]
   )
@@ -416,7 +418,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
 
       let question = MessageParam::user("Hello, Claude");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();
@@ -468,7 +470,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   message = client.with_options(
       open_telemetry={**client.open_telemetry, "conversation_id": "conv_42"}
   ).messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -487,7 +489,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   // 在单次调用的请求选项中设置会话 ID。
   const message = await client.messages.create(
     {
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     },
@@ -519,7 +521,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   });
   var message = await conversation.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }],
   });
@@ -537,7 +539,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
 
   // 在单次调用的请求选项中设置会话 ID。
   message, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -572,7 +574,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
 
   // 在单次调用的请求选项中设置会话 ID。
   var params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessage("Hello, Claude")
       .build();
@@ -597,7 +599,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   $message = $client->messages->create(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       requestOptions: ['openTelemetry' => ['conversationId' => 'conv_42']],
   );
   ```
@@ -617,7 +619,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
 
   # 在单次调用的请求选项中设置会话 ID。
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{role: "user", content: "Hello, Claude"}],
     request_options: {open_telemetry: {conversation_id: "conv_42"}}
@@ -638,7 +640,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   // 为单个请求设置会话 ID。
   let question = MessageParam::user("Hello, Claude");
   let params = MessageCreateParams::builder()
-      .model(Model::ClaudeOpus5_5)
+      .model(Model::ClaudeOpus5_6)
       .max_tokens(1024)
       .messages([question])
       .build();
@@ -757,7 +759,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
     -H "content-type: application/json" \
     -H "baggage: user.id=4f2a" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "Hello, Claude"}
@@ -767,7 +769,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
 
   ```bash CLI
   ANTHROPIC_CUSTOM_HEADERS="baggage: user.id=4f2a" ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -780,7 +782,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
   token = context.attach(baggage.set_baggage("user.id", "4f2a"))
   try:
       message = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[{"role": "user", "content": "Hello, Claude"}],
       )
@@ -796,7 +798,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
   const userBaggage = propagation.createBaggage({ "user.id": { value: "4f2a" } });
   const message = await context.with(propagation.setBaggage(context.active(), userBaggage), () =>
     client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     })
@@ -815,7 +817,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
   activity?.SetBaggage("user.id", "4f2a");
   var message = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }],
   });
@@ -828,7 +830,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
   userBaggage, _ := baggage.New(member)
   ctx := baggage.ContextWithBaggage(context.Background(), userBaggage)
   message, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -844,7 +846,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
 
       try (var scope = Baggage.current().toBuilder().put("user.id", "4f2a").build().makeCurrent()) {
           var message = client.messages().create(MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .addUserMessage("Hello, Claude")
               .build());
@@ -862,7 +864,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
       $message = $client->messages->create(
           maxTokens: 1024,
           messages: [['role' => 'user', 'content' => 'Hello, Claude']],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
       );
   } finally {
       $scope->detach();
@@ -876,7 +878,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
 
   OpenTelemetry::Context.with_current(OpenTelemetry::Baggage.set_value("user.id", "4f2a")) do
     client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       messages: [{role: "user", content: "Hello, Claude"}]
     )
@@ -906,7 +908,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
 
       let question = MessageParam::user("Hello, Claude");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .build();

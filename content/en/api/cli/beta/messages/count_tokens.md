@@ -2982,11 +2982,19 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
                     - `type: "advisor_20260301"`
 
-                    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+                    - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
                       The model that will complete your prompt.
 
                       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
+
+                      - `"claude-opus-5-6"`
+
+                        Powerful intelligence for coding, knowledge work, and long-running agents
+
+                      - `"claude-sonnet-5-6"`
+
+                        Efficient model for coding and agents
 
                       - `"claude-fable-5-2"`
 
@@ -3384,7 +3392,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
           Identifies one hop of a fallback transition.
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
+          - `model: "claude-opus-5-6" or "claude-sonnet-5-6" or "claude-fable-5-2" or 18 more or string`
 
             The model that will complete your prompt.
 
@@ -3684,6 +3692,26 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=cli)
 
+- `--resumption: optional BetaResumptionParam`
+
+  Accepted here so that you can count the request that continues a paused turn. The request must match the paused request in the fields that this endpoint accepts. The block that the token stands for is counted. Counting does not use the token up.
+
+  - `beta_resumption_enabled: object`
+
+    Pause the turn at a limit.
+
+    - `type: "enabled"`
+
+    - `token: optional string`
+
+      The token in `stop_details.resumption` of the response that this request continues.
+
+  - `beta_resumption_disabled: object`
+
+    End the response at a limit.
+
+    - `type: "disabled"`
+
 - `--speed: optional "standard" or "fast"`
 
   The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
@@ -3750,7 +3778,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
         - `"drop_block"`
 
-    - `display: optional "summarized" or "omitted" or "updates"`
+    - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
       Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -3759,6 +3787,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
       - `"omitted"`
 
       - `"updates"`
+
+      - `"titles"`
 
   - `beta_thinking_config_disabled: object`
 
@@ -3776,7 +3806,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
       Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-    - `display: optional "summarized" or "omitted" or "updates"`
+    - `display: optional "summarized" or "omitted" or "updates" or "titles"`
 
       Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display).
 
@@ -3785,6 +3815,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
       - `"omitted"`
 
       - `"updates"`
+
+      - `"titles"`
 
 - `--tool-choice: optional BetaToolChoice`
 
@@ -4112,7 +4144,11 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `--user-profile-id: optional string` (header parameter)
 
@@ -4258,5 +4294,36 @@ ant beta:messages count-tokens \
 ```
 
 ## Example (Amazon Bedrock)
+
+There's no CLI example for this platform. This method's HTTP page has a cURL one.
+
+## Example (Claude Platform on AWS)
+
+```bash
+# Uses your AWS credentials, AWS_REGION and ANTHROPIC_AWS_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages count-tokens \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```bash
+# Uses your Google Cloud credentials, ANTHROPIC_GOOGLE_CLOUD_PROJECT and ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages count-tokens \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+## Example (Microsoft Foundry)
+
+```bash
+# Uses ANTHROPIC_FOUNDRY_RESOURCE and ANTHROPIC_FOUNDRY_API_KEY. Unset ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN, which would take precedence.
+ant beta:messages count-tokens \
+  --message '{content: [{text: x, type: text}], role: user}' \
+  --model claude-opus-5-5
+```
+
+## Example (Google Cloud, Google managed)
 
 There's no CLI example for this platform. This method's HTTP page has a cURL one.

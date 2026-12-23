@@ -133,10 +133,10 @@ ITPM 速率限制在每个请求开始时进行估算，并在请求过程中调
     | ----- | ----- | ----- | ----- |
     | Claude Fable 5.2 | 4,000 | 500,000 | 100,000 |
     | Claude Fable 5.1 和 Claude Fable 5<sup>1</sup> | 4,000 | 500,000 | 100,000 |
-    | Claude Opus 5.5 | 4,000 | 2,000,000 | 400,000 |
+    | Claude Opus 5.6 和 Claude Opus 5.5 | 4,000 | 2,000,000 | 400,000 |
     | Claude Opus 5 | 1,000 | 2,000,000 | 400,000 |
     | Claude Opus 4.x<sup>2</sup> | 1,000 | 2,000,000 | 400,000 |
-    | Claude Sonnet 5.5 | 4,000 | 2,000,000 | 400,000 |
+    | Claude Sonnet 5.6 和 Claude Sonnet 5.5 | 4,000 | 2,000,000 | 400,000 |
     | Claude Sonnet 5 | 1,000 | 2,000,000 | 400,000 |
     | Claude Sonnet 4.6 | 1,000 | 2,000,000 | 400,000 |
     | Claude Haiku 5.5 | 4,000 | 2,000,000 | 400,000 |
@@ -148,10 +148,10 @@ ITPM 速率限制在每个请求开始时进行估算，并在请求过程中调
     | ----- | ----- | ----- | ----- |
     | Claude Fable 5.2 | 10,000 | 1,500,000 | 300,000 |
     | Claude Fable 5.1 和 Claude Fable 5<sup>1</sup> | 10,000 | 1,500,000 | 300,000 |
-    | Claude Opus 5.5 | 10,000 | 5,000,000 | 1,000,000 |
+    | Claude Opus 5.6 和 Claude Opus 5.5 | 10,000 | 5,000,000 | 1,000,000 |
     | Claude Opus 5 | 5,000 | 5,000,000 | 1,000,000 |
     | Claude Opus 4.x<sup>2</sup> | 5,000 | 5,000,000 | 1,000,000 |
-    | Claude Sonnet 5.5 | 10,000 | 5,000,000 | 1,000,000 |
+    | Claude Sonnet 5.6 和 Claude Sonnet 5.5 | 10,000 | 5,000,000 | 1,000,000 |
     | Claude Sonnet 5 | 5,000 | 5,000,000 | 1,000,000 |
     | Claude Sonnet 4.6 | 5,000 | 5,000,000 | 1,000,000 |
     | Claude Haiku 5.5 | 10,000 | 5,000,000 | 1,000,000 |
@@ -163,10 +163,10 @@ ITPM 速率限制在每个请求开始时进行估算，并在请求过程中调
     | ----- | ----- | ----- | ----- |
     | Claude Fable 5.2 | 13,000 | 4,000,000 | 800,000 |
     | Claude Fable 5.1 和 Claude Fable 5<sup>1</sup> | 13,000 | 4,000,000 | 800,000 |
-    | Claude Opus 5.5 | 13,000 | 10,000,000 | 2,000,000 |
+    | Claude Opus 5.6 和 Claude Opus 5.5 | 13,000 | 10,000,000 | 2,000,000 |
     | Claude Opus 5 | 10,000 | 10,000,000 | 2,000,000 |
     | Claude Opus 4.x<sup>2</sup> | 10,000 | 10,000,000 | 2,000,000 |
-    | Claude Sonnet 5.5 | 13,000 | 10,000,000 | 2,000,000 |
+    | Claude Sonnet 5.6 和 Claude Sonnet 5.5 | 13,000 | 10,000,000 | 2,000,000 |
     | Claude Sonnet 5 | 10,000 | 10,000,000 | 2,000,000 |
     | Claude Sonnet 4.6 | 10,000 | 10,000,000 | 2,000,000 |
     | Claude Haiku 5.5 | 13,000 | 10,000,000 | 2,000,000 |
@@ -249,9 +249,11 @@ Message Batches API 有自己的一组速率限制，在所有模型之间共享
 
 ### 快速模式速率限制
 
-[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)请求（`speed: "fast"`）有其自己的速率限制，独立于标准速率限制。这些限制适用于 Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5 和 Claude Opus 5。快速模式在 Claude Opus 5 上处于研究预览阶段。当超出快速模式速率限制时，API 会返回带有 `retry-after` 标头的 429 错误。
+[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)请求（`speed: "fast"`）有其自己的速率限制，独立于标准速率限制。这些限制适用于每个[支持快速模式的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。快速模式在 Claude Opus 5 上处于研究预览阶段。当超出快速模式速率限制时，API 会返回带有 `retry-after` 标头的 429 错误。
 
 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 有默认的快速模式速率限制。该默认限制适用于 Start、Build 和 Scale 层级。您无需为这些模型申请快速模式访问权限。处于评估层级的组织在升级到 Start、Build 或 Scale 层级后，即可在这些模型上使用快速模式。
+
+在[两者都支持快速模式的平台](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)上，Claude Opus 5.6 和 Claude Opus 5.5 共享同一个快速模式速率限制。
 
 要查看您的限制，请前往 Claude Console 中的[速率限制](https://platform.claude.com/spending/rate-limits)页面。要跟踪您相对于这些限制的使用情况，请读取 [`anthropic-fast-*` 响应标头](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#rate-limits)。
 

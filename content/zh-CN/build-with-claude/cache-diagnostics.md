@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -55,7 +57,7 @@ featureMetadata:
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are an AI assistant analyzing a large document. <document>...</document>",
@@ -70,7 +72,7 @@ featureMetadata:
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are an AI assistant analyzing a large document. <document>...</document>",
@@ -86,7 +88,7 @@ featureMetadata:
   ```bash CLI
   # 第 1 轮：建立缓存并启用诊断
   ant beta:messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -100,7 +102,7 @@ featureMetadata:
 
   # 第 2 轮：将第 1 轮响应中的 id 作为 previous_message_id 传入
   ant beta:messages create <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -124,7 +126,7 @@ featureMetadata:
 
   # 第 1 轮：通过 previous_message_id=None 选择启用
   r1 = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system=SYSTEM,
@@ -134,7 +136,7 @@ featureMetadata:
 
   # 第 2 轮：引用上一个响应的 id
   r2 = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system=SYSTEM,
@@ -162,7 +164,7 @@ featureMetadata:
 
   // 第 1 轮：通过 previous_message_id: null 选择启用
   const r1 = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: SYSTEM,
@@ -172,7 +174,7 @@ featureMetadata:
 
   // 第 2 轮：引用上一个响应的 id
   const r2 = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: SYSTEM,
@@ -205,7 +207,7 @@ featureMetadata:
   var r1 = await client.Beta.Messages.Create(
       new()
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           CacheControl = new(),
           System = system,
@@ -217,7 +219,7 @@ featureMetadata:
   var r2 = await client.Beta.Messages.Create(
       new()
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           CacheControl = new(),
           System = system,
@@ -251,7 +253,7 @@ featureMetadata:
   }
 
   r1, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.BetaCacheControlEphemeralParam{},
   	System:       system,
@@ -267,7 +269,7 @@ featureMetadata:
   }
 
   r2, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.BetaCacheControlEphemeralParam{},
   	System:       system,
@@ -307,7 +309,7 @@ featureMetadata:
 
       var r1 = client.beta().messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .cacheControl(BetaCacheControlEphemeral.builder().build())
               .system(system)
@@ -319,7 +321,7 @@ featureMetadata:
 
       var r2 = client.beta().messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .cacheControl(BetaCacheControlEphemeral.builder().build())
               .system(system)
@@ -351,7 +353,7 @@ featureMetadata:
   $system = 'You are an AI assistant analyzing a large document. <document>...</document>';
 
   $r1 = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       cacheControl: new BetaCacheControlEphemeral,
       system: $system,
@@ -362,7 +364,7 @@ featureMetadata:
   );
 
   $r2 = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       cacheControl: new BetaCacheControlEphemeral,
       system: $system,
@@ -387,7 +389,7 @@ featureMetadata:
   SYSTEM = "You are an AI assistant analyzing a large document. <document>...</document>"
 
   r1 = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: SYSTEM,
@@ -398,7 +400,7 @@ featureMetadata:
   )
 
   r2 = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: SYSTEM,
@@ -440,7 +442,7 @@ featureMetadata:
       // 第 1 轮：将 previous_message_id 设为 null 以选择启用
       let question = BetaMessageParam::user("Summarize section 1.");
       let params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([question])
           .cache_control(BetaCacheControl::ephemeral())
@@ -481,7 +483,7 @@ featureMetadata:
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "stream": true,
       "cache_control": {"type": "ephemeral"},
@@ -499,7 +501,7 @@ featureMetadata:
   # 第 2 轮：流式传输。使用 --stream 时，CLI 会将每个 SSE 事件输出为一个 JSON 对象。
   # diagnostics 随 message_start 事件一同到达。
   ant beta:messages create --stream <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -519,7 +521,7 @@ featureMetadata:
   ```python Python
   # 第 2 轮：流式传输，并引用上一个响应的 id
   with client.beta.messages.stream(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system=SYSTEM,
@@ -546,7 +548,7 @@ featureMetadata:
 
   ```typescript TypeScript
   const stream = client.beta.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: SYSTEM,
@@ -584,7 +586,7 @@ featureMetadata:
   var stream = client.Beta.Messages.CreateStreaming(
       new()
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           CacheControl = new(),
           System = system,
@@ -626,7 +628,7 @@ featureMetadata:
   ```go Go
   // 第 2 轮：流式传输，并引用上一个响应的 id
   stream := client.Beta.Messages.NewStreaming(ctx, anthropic.BetaMessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.BetaCacheControlEphemeralParam{},
   	System:       system,
@@ -665,7 +667,7 @@ featureMetadata:
   ```java Java
   // 第 2 轮：流式传输，并引用上一个响应的 id
   var params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .cacheControl(BetaCacheControlEphemeral.builder().build())
       .system(system)
@@ -700,7 +702,7 @@ featureMetadata:
   ```php PHP
   // 第 2 轮：流式传输，并引用上一个响应的 id
   $stream = $client->beta->messages->createStream(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       cacheControl: new BetaCacheControlEphemeral,
       system: $system,
@@ -738,7 +740,7 @@ featureMetadata:
   ```ruby Ruby
   # 第 2 轮：流式传输，并引用上一个响应的 id
   stream = client.beta.messages.stream(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: SYSTEM,
@@ -824,7 +826,7 @@ featureMetadata:
       messages.append({"role": "user", "content": user_message})
 
       response = client.beta.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           cache_control={"type": "ephemeral"},
           system=SYSTEM,
@@ -860,7 +862,7 @@ featureMetadata:
     messages.push({ role: "user", content: prompt });
 
     const response: BetaMessage = await client.beta.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       cache_control: { type: "ephemeral" },
       system: SYSTEM,
@@ -899,7 +901,7 @@ featureMetadata:
       var response = await client.Beta.Messages.Create(
           new()
           {
-              Model = Messages::Model.ClaudeOpus5_5,
+              Model = Messages::Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               CacheControl = new(),
               System = system,
@@ -940,7 +942,7 @@ featureMetadata:
   	messages = append(messages, anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(prompt)))
 
   	response, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  		Model:        anthropic.ModelClaudeOpus5_5,
+  		Model:        anthropic.ModelClaudeOpus5_6,
   		MaxTokens:    1024,
   		CacheControl: anthropic.BetaCacheControlEphemeralParam{},
   		System:       system,
@@ -983,7 +985,7 @@ featureMetadata:
 
           var response = client.beta().messages().create(
               MessageCreateParams.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
+                  .model(Model.CLAUDE_OPUS_5_6)
                   .maxTokens(1024)
                   .cacheControl(BetaCacheControlEphemeral.builder().build())
                   .system(system)
@@ -1020,7 +1022,7 @@ featureMetadata:
       $messages[] = ['role' => 'user', 'content' => $userMsg];
 
       $response = $client->beta->messages->create(
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           maxTokens: 1024,
           cacheControl: new BetaCacheControlEphemeral,
           system: $system,
@@ -1049,7 +1051,7 @@ featureMetadata:
     messages << {role: "user", content: user_msg}
 
     response = client.beta.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       cache_control: {type: "ephemeral"},
       system_: SYSTEM,
@@ -1085,7 +1087,7 @@ featureMetadata:
       let questions = ["Summarize section 1.", "Now section 2.", "Now section 3."];
 
       let mut params = MessageCreateParams::builder()
-          .model(Model::ClaudeOpus5_5)
+          .model(Model::ClaudeOpus5_6)
           .max_tokens(1024)
           .messages([])
           .cache_control(BetaCacheControl::ephemeral())

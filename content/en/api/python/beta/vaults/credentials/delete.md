@@ -135,7 +135,11 @@ Delete a Credential
 
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
+
+  - `"resumption-2026-10-08"`
 
 - `workspace_id: Optional[str]` (header parameter)
 
@@ -187,4 +191,30 @@ print(beta_managed_agents_deleted_credential.id)
   "type": "vault_credential_deleted",
   "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```python
+from anthropic import AnthropicAWS
+
+client = AnthropicAWS()
+beta_managed_agents_deleted_credential = client.beta.vaults.credentials.delete(
+    credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_deleted_credential.id)
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```python
+from anthropic import AnthropicGoogleCloud
+
+client = AnthropicGoogleCloud()
+beta_managed_agents_deleted_credential = client.beta.vaults.credentials.delete(
+    credential_id="vcrd_011CZkZEMt8gZan2iYPQfSkw",
+    vault_id="vlt_011CZkZDLs7fYzm1hXNPeRjv",
+)
+print(beta_managed_agents_deleted_credential.id)
 ```

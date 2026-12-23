@@ -181,7 +181,7 @@ pip install anthropic streamlit python-dotenv
 
 ### 选择合适的 Claude 模型
 
-模型的选择取决于成本、准确性和响应时间之间的权衡。若要在三者之间取得平衡，请从 Claude Opus 5.5 开始。它甚至适用于最复杂的支持场景，这些场景需要在长时间、多步骤对话中进行深度推理。
+模型的选择取决于成本、准确性和响应时间之间的权衡。若要在三者之间取得平衡，请从 Claude Opus 5.6 开始。它甚至适用于最复杂的支持场景，这些场景需要在长时间、多步骤对话中进行深度推理。
 
 如需更快的回复，请降低 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别。如果"retrieval-augmented generation"（检索增强生成，即 RAG）、工具使用或长提示仍然导致回复过慢，请尝试 Claude Haiku 5.5。该模型在 `low` effort 下速度最快，适合聊天和简短的工具任务。
 
@@ -380,7 +380,7 @@ Claude 能够使用客户端"tool use"（工具使用）功能动态地采取行
 ```python
 import time
 
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-6"
 
 TOOLS = [
     {

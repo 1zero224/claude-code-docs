@@ -12,7 +12,7 @@ description: 接受条款、连接您的存储桶，并创建承载您客户流�
 
 请以组织管理员身份，在承载您客户流量的组织中完成每个步骤。您需要：
 
-* **批准：** Anthropic 已批准您的公司[提供 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms#become-a-platform-provider)。
+* **批准：** Anthropic 已批准您的公司[提供 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms#become-a-platform-provider)。并非每家获批的公司都能为 [promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms#who-must-be-eligible)提供 EFS。
 * **您的路径：** 您已[选择路径](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms#choose-your-path)，因为步骤 3 和 4 取决于由谁持有密钥和存储桶。
 
 <Where method="api" label="Admin API">
@@ -35,22 +35,21 @@ description: 接受条款、连接您的存储桶，并创建承载您客户流�
 * **内部组织：** 该卡片的设置步骤可以[创建或关联您的内部组织](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-internal-organization#create-or-link-the-internal-organization)，并且该关联无法撤消。
 * **PHI：** 确认某个组织不处理受保护的健康信息（PHI），将使该组织[无法实现 HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#phi)。处理 PHI 的组织无法获得 EFS。如果门户创建或关联了另一个客户用途的组织，请在该组织中完成其余步骤。如果您的组织处理 PHI，且门户未提供其他组织，请停止操作并咨询您的 Anthropic 客户团队。
 
-接受该卡片当前的条款即涵盖您自己对 EFS 的使用以及您客户的使用。任何其他条款卡片则对应单独的条款。请按照该卡片的设置步骤操作，但在 **Configure in the Claude Console** 之前停下，直到您的 Anthropic 客户团队确认 [Anthropic 已完成设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)。
+如果您尚未接受，请在门户的 **Enterprise Frontier Safeguards** 卡片上接受当前条款。这些条款涵盖您自己对 EFS 的使用以及您客户的使用。任何其他条款卡片则对应单独的条款。请按照 EFS 卡片的设置步骤操作，直到这些步骤将您引导至 Claude Console。
 
-## 2. 等待 Anthropic 完成设置
+## 2. 检查您的访问权限
 
-在 beta 期间，请等待 Anthropic 为您的组织完成设置。Anthropic Human Review 是 Anthropic 团队对安全监控发现内容进行的审查。访问透明度会记录 Anthropic 人员何时访问受涵盖的数据。
+在 Claude Console 中，选择承载您客户流量的组织。在[计划](https://platform.claude.com/settings/programs)页面上，查看 **Enterprise Frontier Safeguards** 上是否有 **配置** 按钮。该按钮表示该组织拥有 EFS 的访问权限。如果没有该按钮，请在几分钟后重新加载页面。
 
-<Warning>
-  在 Anthropic 确认设置完成之前，任何组织管理员都不应注册存储桶、附加密钥、开启 EFS 或关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。Anthropic 可能会拒绝这些更改，其中某些更改可能会为工作区开启[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)。您无法关闭访问透明度。
-</Warning>
+[客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys)是可选的，获取其访问权限可能需要多花一天时间。如需使用您的密钥或客户的密钥，请在[数据保留](https://platform.claude.com/data-controls/retention)页面上选择 **组织**。请等待 **加密密钥** 在该页面上出现后，再注册密钥或创建工作区。
 
-请让您的 Anthropic 客户团队确认您所需的每项设置均已完成：
+在继续之前，请检查以下情况：
 
-* 开启 EFS，这会关闭 Human Review
-* [客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys)（您的或客户的），这可能需要多花一天时间
-
-如果 Claude Console 的[计划](https://platform.claude.com/settings/programs)页面上的 **Enterprise Frontier Safeguards** 卡片显示 **待审批**，请联系您的 Anthropic 客户团队。
+| 情况 | 处理方法 |
+| ----- | ----- |
+| 仍然没有 **配置**。 | 请查看[需要额外步骤的情况](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#accept-the-terms-steps)。 |
+| 该组织当前或曾经仅为您自己的使用而拥有 EFS。 | 请让您的 Anthropic 客户团队确认您可以向您的客户提供 EFS。<br />如果没有客户团队，请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。 |
+| 您想使用密钥，但一天后仍然没有 **加密密钥**。 | 请询问您的客户团队或[联系支持](https://support.claude.com/en/articles/9015913-how-to-get-support)。 |
 
 ## 3. 连接您的存储桶
 
@@ -75,14 +74,14 @@ description: 接受条款、连接您的存储桶，并创建承载您客户流�
 
 ## 4. 创建已开启 EFS 的工作区
 
-在开启 EFS 的情况下创建此工作区会关闭 Human Review，并产生以下影响：
+为新的或现有的工作区开启 EFS 会关闭 Anthropic Human Review，即 Anthropic 团队对安全监控发现内容进行的审查。它还会产生以下影响：
 
 | 领域 | 影响 |
 | ----- | ----- |
 | 批处理和智能体 | 在[关闭 Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review) 后，该工作区会拒绝某些功能，例如新的消息批处理和 Claude Managed Agents 会话。<br />现有会话将停止接受新消息。 |
-| 访问透明度 | 在 Anthropic 完成设置后，为工作区开启 EFS 或关闭 Human Review 会永久开启[该工作区的访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)。<br />访问透明度开启后，最长 2 小时内可能不会记录任何访问。 |
-| Claude Code 数据共享 | 同一更改会终止您整个组织在 [Development Partner Program](https://code.claude.com/docs/zh-CN/data-usage#development-partner-program) 中的 Claude Code 数据共享。 |
-| 密钥 | 附加客户管理密钥是永久性的。 |
+| 访问透明度 | 该工作区的[访问透明度会被永久开启](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)。<br />它会记录 Anthropic 人员何时访问[受涵盖的数据](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-covers)。开启后，最长 2 小时内可能不会记录任何内容。 |
+| Claude Code 数据共享 | 关闭 Human Review 会终止您整个组织在 [Development Partner Program](https://code.claude.com/docs/zh-CN/data-usage#development-partner-program) 中的 Claude Code 数据共享。 |
+| 存储桶和密钥 | 附加您的存储桶后，其他任何 Anthropic 组织都无法将其用于客户自有存储。<br />附加客户管理密钥是永久性的。 |
 
 ### 创建工作区
 
@@ -104,7 +103,9 @@ description: 接受条款、连接您的存储桶，并创建承载您客户流�
 
 <Where method="api" label="Admin API">
 
-[创建工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage?cloud=claude\&method=api#api-create-workspace-attached)，并将 `safeguards_storage` (java, php: `safeguardsStorage`; csharp, go: `SafeguardsStorage`) 和 `transcripts_storage` (java, php: `transcriptsStorage`; csharp, go: `TranscriptsStorage`) 都设置为您的存储桶。如果您使用密钥，还需设置 `external_key_id` (java: `externalKeyId`; php: `externalKeyID`; csharp, go: `ExternalKeyID`)。如果请求返回 `baa_confirmation_required`，请改为[在 Claude Console 中创建工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#console-workspace)。
+Claude Console 可以请求批准[用于您整个应用程序的用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-whole-application)。如果您需要该批准，请[在 Console 中创建工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#console-workspace)。
+
+否则，请[使用 Admin API 创建工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage?cloud=claude\&method=api#api-create-workspace-attached)，并将 `safeguards_storage` (java, php: `safeguardsStorage`; csharp, go: `SafeguardsStorage`) 和 `transcripts_storage` (java, php: `transcriptsStorage`; csharp, go: `TranscriptsStorage`) 都设置为您的存储桶。如果您使用密钥，还需设置 `external_key_id` (java: `externalKeyId`; php: `externalKeyID`; csharp, go: `ExternalKeyID`)。如果请求返回 `baa_confirmation_required`，请改为[在 Claude Console 中创建工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#console-workspace)。
 
 如果这两个存储字段指定了不同的存储桶，对话记录和 Safety Case 可能无法送达，因此请[使用同一个存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage?cloud=claude\&method=api#api-attach-transcripts)。
 
@@ -112,7 +113,7 @@ description: 接受条款、连接您的存储桶，并创建承载您客户流�
 
 ## 5. 可选：为不使用 EFS 的客户创建工作区
 
-在为[不符合条件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms#confirm-eligibility)的客户提供服务之前，请创建一个单独的工作区，关闭 EFS 并开启 Human Review。在该工作区中，[要求 30 天数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)的模型需要使用 **由 Anthropic 管理**（Anthropic managed）卡片，即 Console 中由 Anthropic 运行存储的选项。
+在为[不符合 EFS 条件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms#confirm-eligibility)的客户提供服务之前，请创建一个单独的工作区，关闭 EFS 并开启 [Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency)。在该工作区中，[要求 30 天数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)的模型需要使用 **由 Anthropic 管理**（Anthropic managed）卡片，即 Console 中由 Anthropic 运行存储的选项。
 
 ## 验证
 

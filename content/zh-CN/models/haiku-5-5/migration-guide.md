@@ -119,11 +119,11 @@ Claude Haiku 5.5 配置思考的方式与 Claude Haiku 4.5 不同。`thinking` �
 
 请省略 `thinking` 字段或发送 `thinking: {"type": "adaptive"}`，并使用 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 作为控制手段。在 Claude Haiku 4.5 不使用思考或使用较小预算以节省令牌的场景中，请选择较低的 effort 级别。在较低级别下，模型思考更少，并且对于较简单的请求可以完全跳过思考。有关提示指导，请参阅[使用 effort 控制思考](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#use-effort-to-control-thinking)。
 
-除非您使用 `thinking: {"type": "disabled"}` [关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#turning-thinking-off)，否则自适应思考处于开启状态。即使您的请求未设置 `thinking`，也请为以下行为做好准备：
+除非您使用 `thinking: {"type": "disabled"}` [关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off)，否则自适应思考处于开启状态。即使您的请求未设置 `thinking`，也请为以下行为做好准备：
 
 * **响应可能以思考块开头。** 请按内容块的 `type` 字段而非位置来选择内容块。将 `thinking` 块原样连同工具结果一起传回。
 * **思考计入 `max_tokens`。** 限制较小的请求可能会在任何文本之前以 `stop_reason: "max_tokens"` 停止。请提高该限制以为思考留出空间，或选择较低的 effort 级别。
-* **较早的思考会增加输入令牌。** Claude Haiku 5.5 会在上下文中[保留来自较早轮次的思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)，而 Claude Haiku 4.5 只保留最新轮次的思考块。要移除较旧的思考块，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。
+* **较早的思考会增加输入令牌。** Claude Haiku 5.5 会在上下文中[保留来自较早轮次的思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/context-and-caching#blocks-kept-by-model)，而 Claude Haiku 4.5 只保留最新轮次的思考块。要移除较旧的思考块，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。
 * **思考文本默认为空。** 每个块的 `thinking` 字段为空，仅包含 `signature`。要像在 Claude Haiku 4.5 上那样接收摘要形式的思考，请设置 `thinking: {"type": "adaptive", "display": "summarized"}`。
 * **强制工具调用会跳过思考。** 当 `tool_choice` 设置为 `any` 或指定名称的工具时，响应会以工具调用开头。要让模型先进行思考，请使用 `tool_choice: {"type": "auto"}`，并在提示中说明何时使用该工具。
 

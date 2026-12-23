@@ -16,7 +16,7 @@ Model access and effort limits are determined at two levels:
 
 - **Custom role level:** for members on custom roles, each role grants access to a subset of the models enabled at the organization level. A role can also cap the maximum effort level members can select on each model, at or below the organization's cap for that model.
 
-The organization setting is the ceiling. A role can't grant access to a model that's disabled for the organization, and a role can't allow an effort level higher than the organization's cap. When the feature first becomes available, every model is enabled and set to its highest effort level at both levels, so nothing changes for your members until you adjust these settings. If you turn on the **[model router (beta)](https://support.claude.com/en/articles/18415222)**, it overrides model access and effort limits for Haiku 5.5, Sonnet 5.5, and Opus 5.5 in the unified Claude experience for members who have Auto.
+The organization setting is the ceiling. A role can't grant access to a model that's disabled for the organization, and a role can't allow an effort level higher than the organization's cap. When the feature first becomes available, every model is enabled and set to its highest effort level at both levels, so nothing changes for your members until you adjust these settings. If you turn on the **[model router (beta)](https://support.claude.com/en/articles/18415222)**, it overrides model access and effort limits for the Opus, Sonnet, and Haiku models that it chooses from in the unified Claude experience for members who have Auto.
 
 The automated safety check that reviews Claude's actions before they run can use a model that Anthropic chooses, even if that model is disabled for your organization or a member's role. This doesn't make the model available to members. Claude Tag is an exception in some cases: if a model its safety check uses is disabled for your organization or a member's role, some tasks may not run.
 
@@ -44,7 +44,9 @@ The automated safety check that reviews Claude's actions before they run can use
 
 If any custom role uses the model you’re disabling as its default, you’ll be prompted to change that role’s default before the change can be saved.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693922/bfc5de6626eb19dca1d7caf818ca/c3cd8bb6-f86c-4d01-92da-6ae4ca966662?expires=1797859800&amp;signature=a0d57c33ece7f20c78669cef6d7ddec5f57295c3f4b5d30ab24999bf999be859&amp;req=diUmEs93nohdW%2FMW1HO4zTqNsI7NQ1FfAod9uc510lyOL41RyXtXgZ3BtcEl%0ACU0N6uOm6rUkfpLfEs8%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693922/bfc5de6626eb19dca1d7caf818ca/c3cd8bb6-f86c-4d01-92da-6ae4ca966662?expires=1798070400&amp;signature=675a6f3a8fa2620cf2af493be9b822c4fbc6ce8b70b30b9d8a09f6d3ed48f071&amp;req=diUmEs93nohdW%2FMW3nq%2BgdxbSC3F0fhN537NVA%2FChTQ7B8R7l3t21Esblcfk%0AWuDVtSXyyS4SJFhMSKFpWXBcUrg%3D%0A)
+
+**Note:** A new model can be off when it launches, then take on the settings of your existing models in the same family, such as Opus, on a date shown on the Models page. Leaving the new model off doesn't prevent this. To keep it off, go to **[Organization settings > Models](https://claude.ai/admin-settings/models)** and click "Opt out" for that model before that date. You need to opt out of each new model separately. If your organization uses the model router (beta), it can still use new models after you opt out, so turn it off as well.
 
 ---
 
@@ -78,7 +80,7 @@ If any custom role has an effort cap higher than the new organization cap for th
 
 Only models the role grants access to can be selected as that role’s default model.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693923/880665a87dbd4776cf19d6063a37/29d30c6d-f9fc-408c-8c72-4320c6d88d14?expires=1797859800&amp;signature=7a9c97c1fe212a678e2394aa09ff79366589df63a5de8fd6c95cc6e4c5744514&amp;req=diUmEs93nohdWvMW1HO4zYj9SPIL6Ii1XsqpNqvyFRIsrQ5lIOw115L3S6kh%0AzJMvC9sgtg%2F3yZyBy30%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693923/880665a87dbd4776cf19d6063a37/29d30c6d-f9fc-408c-8c72-4320c6d88d14?expires=1798070400&amp;signature=5f2e77796039e2a820b359dabcf0ec530da7736a0f775e6dbcbd8a0583e98436&amp;req=diUmEs93nohdWvMW3nq%2BgXC%2FpuFSVl0p%2FL%2FjFSFH8bEnPQwa3d9OuVLxa0fG%0Aw633SjqbF9IF6GF8DjLbAHfgKE4%3D%0A)
 
 ---
 
@@ -96,7 +98,7 @@ Effort limits determine how much computation members on a role can apply per res
 
 5. Click "Save" to save your changes.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693927/7a25673b3b075d72adb3cdc371e3/d2d7cd8d-a713-4e91-a706-f589ac46a9fe?expires=1797859800&amp;signature=7f6299e6802601b6641c34e1b7e997195255b871c378211c24e310f51dca049f&amp;req=diUmEs93nohdXvMW1HO4ze1xBzS0drARDeA1RkowXUG1DIRel2Yfm1%2FI%2FPOf%0ARMcAQHuUQWLltWcwPxo%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693927/7a25673b3b075d72adb3cdc371e3/d2d7cd8d-a713-4e91-a706-f589ac46a9fe?expires=1798070400&amp;signature=2ba1e563674e83af051f7df6d22cd2f26b0a279affe77aa7c31e566242f2a6a2&amp;req=diUmEs93nohdXvMW3nq%2BgebDzDuQivLQ%2F3NtKcQFB8or1jQmPZ%2FybHW4vjQn%0AXAYMOY9v3P9VCexqBRnMoENZGJg%3D%0A)
 
 Members on the role see only effort levels at or below the cap in their model menu. Note that available effort levels differ depending on the model, and some models don’t support effort level settings at all. For an explanation of each level, see **[Change the model, effort, and thinking settings](https://support.claude.com/en/articles/8664678)**.
 
@@ -149,4 +151,4 @@ Model access settings are enforced across these products:
 
 If your organization also configures Claude Code through `managed-settings.json`, the `availableModels` setting and model access work together. In Claude Code CLI and IDE, members see only models that appear in `availableModels` *and* are enabled by their model access settings—a model removed by either one is unavailable.
 
-Managed settings for models apply only to local Claude Code sessions in your terminal or IDE, not to cloud sessions or to Claude Code in Claude Desktop. For consistent behavior across all Claude Code surfaces, we recommend using model access settings alone. For more on managed settings, see **[Claude Code settings](https://code.claude.com/docs/en/settings#settings-files)**.
+A `managed-settings.json` file applies only to sessions that run on the device that has the file, including local Cowork tasks. An `availableModels` list that you set in **[Organization settings > Claude Code > Managed settings](https://claude.ai/admin-settings/claude-code)** also applies to Claude Code cloud sessions, but not to Cowork or the unified Claude experience. To control which models are available there, use **[Organization settings > Models](https://claude.ai/admin-settings/models)**. For details on each surface, see **[Surface coverage](https://code.claude.com/docs/en/model-config#surface-coverage)** in the Claude Code docs. For consistent behavior across all Claude Code surfaces, we recommend using model access settings alone. For more on managed settings, see **[Claude Code settings](https://code.claude.com/docs/en/settings#settings-files)**.

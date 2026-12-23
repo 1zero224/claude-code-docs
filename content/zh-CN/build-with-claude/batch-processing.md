@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -87,6 +89,8 @@ Message Batches API 是一种强大且经济高效的方式，用于异步处理
 * “Extended thinking”（扩展思考）
 * 大多数 beta 功能
 
+Resumable Messages（目前处于 beta 阶段）不适用于批处理请求。请参阅 Resumable Messages 与其他功能中的 [Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-special-cases#message-batches)。
+
 由于批次中的每个请求都是独立处理的，您可以在单个批次中混合不同类型的请求。
 
 少数 Messages API 参数在批处理请求中**不**受支持。包含其中任何一个都会返回验证错误：
@@ -95,9 +99,10 @@ Message Batches API 是一种强大且经济高效的方式，用于异步处理
 | ----- | ----- |
 | `stream: true` | 批次结果以单个文件形式返回，而不是流。 |
 | `speed`（[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)） | 快速模式针对同步延迟进行调优，不适用于异步批处理。 |
-| `fallbacks`（[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)） | 服务器端回退不适用于批次。要重试被拒绝的请求，请参阅 [Message Batches 中的拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusals-in-message-batches)。 |
+| `fallbacks`（[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback)） | 服务器端回退不适用于批次。要重试被拒绝的请求，请参阅[重试被拒绝的批处理请求](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/examples/retrying-refused-batch-requests)。 |
 | `max_tokens: 0` | 请参阅[批处理限制](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#batch-limitations)。 |
 | `tool_result` 块上的 `status` 以及 `wait_20261101` 工具（[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)） | 异步工具在批处理请求中不可用。 |
+| `server_timeout_minutes`（[服务器超时](https://platform.claude.com/docs/zh-CN/build-with-claude/resumption-requests#server-timeout)，beta） | 批处理请求无法设置自己的服务器超时。 |
 
 由于批次处理可能需要超过 5 分钟，在处理具有共享上下文的批次时，请考虑将 [1 小时缓存时长](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#1-hour-cache-duration)与"prompt caching"（提示缓存）结合使用，以获得更好的缓存命中率。
 
@@ -113,6 +118,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
 | Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | $5 / MTok | $25 / MTok |
 | Claude Fable 5 | $5 / MTok | $25 / MTok |
 | Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | $5 / MTok | $25 / MTok |
+| Claude Opus 5.6 | $2 / MTok | $10 / MTok |
 | Claude Opus 5.5 | $2 / MTok | $10 / MTok |
 | Claude Opus 5 | $2.50 / MTok | $12.50 / MTok |
 | Claude Opus 4.8 | $2.50 / MTok | $12.50 / MTok |
@@ -121,6 +127,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
 | Claude Opus 4.5 | $2.50 / MTok | $12.50 / MTok |
 | Claude Opus 4.1 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $7.50 / MTok | $37.50 / MTok |
 | Claude Opus 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $7.50 / MTok | $37.50 / MTok |
+| Claude Sonnet 5.6 | $1 / MTok | $5 / MTok |
 | Claude Sonnet 5.5 | $1 / MTok | $5 / MTok |
 | Claude Sonnet 5 | $1 / MTok | $5 / MTok |
 | Claude Sonnet 4.6 | $1.50 / MTok | $7.50 / MTok |
@@ -156,7 +163,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
         {
           "custom_id": "my-first-request",
           "params": {
-            "model": "claude-opus-5-5",
+            "model": "claude-opus-5-6",
             "max_tokens": 1024,
             "messages": [
               {"role": "user", "content": "Hello, world"}
@@ -166,7 +173,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
         {
           "custom_id": "my-second-request",
           "params": {
-            "model": "claude-opus-5-5",
+            "model": "claude-opus-5-6",
             "max_tokens": 1024,
             "messages": [
               {"role": "user", "content": "Hi again, friend"}
@@ -182,14 +189,14 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
   requests:
     - custom_id: my-first-request
       params:
-        model: claude-opus-5-5
+        model: claude-opus-5-6
         max_tokens: 1024
         messages:
           - role: user
             content: Hello, world
     - custom_id: my-second-request
       params:
-        model: claude-opus-5-5
+        model: claude-opus-5-6
         max_tokens: 1024
         messages:
           - role: user
@@ -208,7 +215,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
           Request(
               custom_id="my-first-request",
               params=MessageCreateParamsNonStreaming(
-                  model="claude-opus-5-5",
+                  model="claude-opus-5-6",
                   max_tokens=1024,
                   messages=[
                       {
@@ -221,7 +228,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
           Request(
               custom_id="my-second-request",
               params=MessageCreateParamsNonStreaming(
-                  model="claude-opus-5-5",
+                  model="claude-opus-5-6",
                   max_tokens=1024,
                   messages=[
                       {
@@ -245,7 +252,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
       {
         custom_id: "my-first-request",
         params: {
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: "Hello, world" }]
         }
@@ -253,7 +260,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
       {
         custom_id: "my-second-request",
         params: {
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: "Hi again, friend" }]
         }
@@ -280,7 +287,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
               CustomID = "my-first-request",
               Params = new()
               {
-                  Model = Model.ClaudeOpus5_5,
+                  Model = Model.ClaudeOpus5_6,
                   MaxTokens = 1024,
                   Messages = [new UserMessageParam { Content = "Hello, world" }]
               }
@@ -290,7 +297,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
               CustomID = "my-second-request",
               Params = new()
               {
-                  Model = Model.ClaudeOpus5_5,
+                  Model = Model.ClaudeOpus5_6,
                   MaxTokens = 1024,
                   Messages = [new UserMessageParam { Content = "Hi again, friend" }]
               }
@@ -310,7 +317,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
   			{
   				CustomID: "my-first-request",
   				Params: anthropic.MessageBatchNewParamsRequestParams{
-  					Model:     anthropic.ModelClaudeOpus5_5,
+  					Model:     anthropic.ModelClaudeOpus5_6,
   					MaxTokens: 1024,
   					Messages: []anthropic.MessageParam{
   						anthropic.NewUserMessage(
@@ -322,7 +329,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
   			{
   				CustomID: "my-second-request",
   				Params: anthropic.MessageBatchNewParamsRequestParams{
-  					Model:     anthropic.ModelClaudeOpus5_5,
+  					Model:     anthropic.ModelClaudeOpus5_6,
   					MaxTokens: 1024,
   					Messages: []anthropic.MessageParam{
   						anthropic.NewUserMessage(
@@ -346,7 +353,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
               .customId("my-first-request")
               .params(
                   BatchCreateParams.Request.Params.builder()
-                      .model(Model.CLAUDE_OPUS_5_5)
+                      .model(Model.CLAUDE_OPUS_5_6)
                       .maxTokens(1024)
                       .addUserMessage("Hello, world")
                       .build()
@@ -358,7 +365,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
               .customId("my-second-request")
               .params(
                   BatchCreateParams.Request.Params.builder()
-                      .model(Model.CLAUDE_OPUS_5_5)
+                      .model(Model.CLAUDE_OPUS_5_6)
                       .maxTokens(1024)
                       .addUserMessage("Hi again, friend")
                       .build()
@@ -380,7 +387,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
           [
               'custom_id' => 'my-first-request',
               'params' => [
-                  'model' => 'claude-opus-5-5',
+                  'model' => 'claude-opus-5-6',
                   'max_tokens' => 1024,
                   'messages' => [
                       ['role' => 'user', 'content' => 'Hello, world']
@@ -390,7 +397,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
           [
               'custom_id' => 'my-second-request',
               'params' => [
-                  'model' => 'claude-opus-5-5',
+                  'model' => 'claude-opus-5-6',
                   'max_tokens' => 1024,
                   'messages' => [
                       ['role' => 'user', 'content' => 'Hi again, friend']
@@ -411,7 +418,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
       {
         custom_id: "my-first-request",
         params: {
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             { role: "user", content: "Hello, world" }
@@ -421,7 +428,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
       {
         custom_id: "my-second-request",
         params: {
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             { role: "user", content: "Hi again, friend" }
@@ -448,7 +455,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
   ];
   let requests = prompts.map(|(custom_id, prompt)| {
       let question = MessageParam::user(prompt);
-      let params = BatchCreateRequestParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = BatchCreateRequestParams::new(Model::ClaudeOpus5_6, [question], 1024);
       BatchCreateRequest::builder()
           .custom_id(custom_id)
           .params(params)
@@ -788,6 +795,8 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
 | `canceled` | 用户在此请求发送到模型之前取消了批次。这些请求不会向您收费。 |
 | `expired` | 批次在此请求发送到模型之前达到了 24 小时过期时限。这些请求不会向您收费。 |
 
+如果您使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，请在使用 `succeeded` 结果之前检查停止原因。在极少数情况下，结果可能与您的 schema 不匹配。在晚于 Claude 5.5 的模型上，停止原因可以告诉您何时发生这种情况。要了解更多信息，请参阅[结构化输出故障排除](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed)。
+
 批次的 `request_counts` 对象统计仍在处理中的请求以及每种结果类型的请求数量。
 
 (See `message_batch.request_counts` on `messages/batches/retrieve` in [the API reference](https://platform.claude.com/docs/zh-CN/api/messages/batches/retrieve#message_batch.request_counts).)
@@ -1023,8 +1032,8 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
 结果采用 `.jsonl` 格式，其中每一行都是一个有效的 JSON 对象，表示消息批次中单个请求的结果。对于每个流式传输的结果，您可以根据其 `custom_id` 和结果类型执行不同的操作。以下是一组示例结果：
 
 ```jsonl .jsonl file
-{"custom_id":"my-second-request","result":{"type":"succeeded","message":{"id":"msg_014VwiXbi91y3JMjcpyGBHX5","type":"message","role":"assistant","model":"claude-opus-5-5","content":[{"type":"text","text":"Hello again! It's nice to see you. How can I assist you today? Is there anything specific you'd like to chat about or any questions you have?"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":36}}}}
-{"custom_id":"my-first-request","result":{"type":"succeeded","message":{"id":"msg_01FqfsLoHwgeFbguDgpz48m7","type":"message","role":"assistant","model":"claude-opus-5-5","content":[{"type":"text","text":"Hello! How can I assist you today? Feel free to ask me any questions or let me know if there's anything you'd like to chat about."}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":10,"output_tokens":34}}}}
+{"custom_id":"my-second-request","result":{"type":"succeeded","message":{"id":"msg_014VwiXbi91y3JMjcpyGBHX5","type":"message","role":"assistant","model":"claude-opus-5-6","content":[{"type":"text","text":"Hello again! It's nice to see you. How can I assist you today? Is there anything specific you'd like to chat about or any questions you have?"}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":36}}}}
+{"custom_id":"my-first-request","result":{"type":"succeeded","message":{"id":"msg_01FqfsLoHwgeFbguDgpz48m7","type":"message","role":"assistant","model":"claude-opus-5-6","content":[{"type":"text","text":"Hello! How can I assist you today? Feel free to ask me any questions or let me know if there's anything you'd like to chat about."}],"stop_reason":"end_turn","stop_sequence":null,"usage":{"input_tokens":10,"output_tokens":34}}}}
 ```
 
 如果您的结果包含错误，其 `result.error` 将被设置为标准的[错误结构](https://platform.claude.com/docs/zh-CN/api/errors#error-shapes)。
@@ -1173,7 +1182,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
         {
           "custom_id": "my-first-request",
           "params": {
-            "model": "claude-opus-5-5",
+            "model": "claude-opus-5-6",
             "max_tokens": 1024,
             "system": [
               {
@@ -1194,7 +1203,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
         {
           "custom_id": "my-second-request",
           "params": {
-            "model": "claude-opus-5-5",
+            "model": "claude-opus-5-6",
             "max_tokens": 1024,
             "system": [
               {
@@ -1221,7 +1230,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
   requests:
     - custom_id: my-first-request
       params:
-        model: claude-opus-5-5
+        model: claude-opus-5-6
         max_tokens: 1024
         system:
           - type: text
@@ -1238,7 +1247,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
             content: Analyze the major themes in Pride and Prejudice.
     - custom_id: my-second-request
       params:
-        model: claude-opus-5-5
+        model: claude-opus-5-6
         max_tokens: 1024
         system:
           - type: text
@@ -1267,7 +1276,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
           Request(
               custom_id="my-first-request",
               params=MessageCreateParamsNonStreaming(
-                  model="claude-opus-5-5",
+                  model="claude-opus-5-6",
                   max_tokens=1024,
                   system=[
                       {
@@ -1291,7 +1300,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
           Request(
               custom_id="my-second-request",
               params=MessageCreateParamsNonStreaming(
-                  model="claude-opus-5-5",
+                  model="claude-opus-5-6",
                   max_tokens=1024,
                   system=[
                       {
@@ -1324,7 +1333,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
       {
         custom_id: "my-first-request",
         params: {
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           system: [
             {
@@ -1345,7 +1354,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
       {
         custom_id: "my-second-request",
         params: {
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           system: [
             {
@@ -1381,7 +1390,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
               CustomID = "my-first-request",
               Params = new()
               {
-                  Model = Model.ClaudeOpus5_5,
+                  Model = Model.ClaudeOpus5_6,
                   MaxTokens = 1024,
                   System = new List<TextBlockParam>
                   {
@@ -1406,7 +1415,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
               CustomID = "my-second-request",
               Params = new()
               {
-                  Model = Model.ClaudeOpus5_5,
+                  Model = Model.ClaudeOpus5_6,
                   MaxTokens = 1024,
                   System = new List<TextBlockParam>
                   {
@@ -1438,7 +1447,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
   		{
   			CustomID: "my-first-request",
   			Params: anthropic.MessageBatchNewParamsRequestParams{
-  				Model:     anthropic.ModelClaudeOpus5_5,
+  				Model:     anthropic.ModelClaudeOpus5_6,
   				MaxTokens: 1024,
   				System: []anthropic.TextBlockParam{
   					{
@@ -1457,7 +1466,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
   		{
   			CustomID: "my-second-request",
   			Params: anthropic.MessageBatchNewParamsRequestParams{
-  				Model:     anthropic.ModelClaudeOpus5_5,
+  				Model:     anthropic.ModelClaudeOpus5_6,
   				MaxTokens: 1024,
   				System: []anthropic.TextBlockParam{
   					{
@@ -1494,7 +1503,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
                       .customId("my-first-request")
                       .params(
                           BatchCreateParams.Request.Params.builder()
-                              .model(Model.CLAUDE_OPUS_5_5)
+                              .model(Model.CLAUDE_OPUS_5_6)
                               .maxTokens(1024)
                               .systemOfTextBlockParams(
                                   List.of(
@@ -1519,7 +1528,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
                       .customId("my-second-request")
                       .params(
                           BatchCreateParams.Request.Params.builder()
-                              .model(Model.CLAUDE_OPUS_5_5)
+                              .model(Model.CLAUDE_OPUS_5_6)
                               .maxTokens(1024)
                               .systemOfTextBlockParams(
                                   List.of(
@@ -1552,7 +1561,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
           [
               'custom_id' => 'my-first-request',
               'params' => [
-                  'model' => 'claude-opus-5-5',
+                  'model' => 'claude-opus-5-6',
                   'max_tokens' => 1024,
                   'system' => [
                       [
@@ -1573,7 +1582,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
           [
               'custom_id' => 'my-second-request',
               'params' => [
-                  'model' => 'claude-opus-5-5',
+                  'model' => 'claude-opus-5-6',
                   'max_tokens' => 1024,
                   'system' => [
                       [
@@ -1603,7 +1612,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
       {
         custom_id: "my-first-request",
         params: {
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           system: [
             {
@@ -1624,7 +1633,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
       {
         custom_id: "my-second-request",
         params: {
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           system: [
             {
@@ -1674,7 +1683,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
   ];
   let requests = prompts.map(|(custom_id, prompt)| {
       let question = MessageParam::user(prompt);
-      let params = BatchCreateRequestParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      let params = BatchCreateRequestParams::new(Model::ClaudeOpus5_6, [question], 1024)
           .system(system.clone());
       BatchCreateRequest::builder()
           .custom_id(custom_id)
@@ -1700,7 +1709,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
 
 扩展输出适用于较长的单轮响应，例如书籍篇幅的草稿、技术文档、详尽的数据提取、大型代码脚手架以及长推理链。发送 `output-300k-2026-03-24` beta 标头，即可将批处理请求的 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 上限从 128,000 提高到 300,000。
 
-扩展输出仅在 Message Batches API 上可用。请使用在[输出限制表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#output-limits)中具有批处理上限的模型。
+扩展输出仅在 Message Batches API 上可用。请使用在[输出限制表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/reference/configuration#output-limit)中具有批处理上限的模型。在 Claude Opus 5.6 和 Claude Sonnet 5.6 上，即使包含该标头，请求超过 128,000 个输出令牌也会失败。您可能要到批次结束时才会看到该错误。
 
 以下示例从 Claude Opus 5.5 请求扩展输出：
 
@@ -2000,7 +2009,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
   </Accordion>
 
   <Accordion title="我可以将 Message Batches API 与其他 API 功能一起使用吗？">
-    可以，Message Batches API 支持 Messages API 中几乎所有可用的功能，包括大多数 beta 功能。少数参数（`stream`、`speed`、`fallbacks` 和 `max_tokens: 0`）不受支持。[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)同样不可用。完整列表请参阅[可以批处理的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#what-can-be-batched)。
+    可以，Message Batches API 支持 Messages API 中几乎所有可用的功能，包括大多数 beta 功能。少数参数（`stream`、`speed`、`fallbacks`、`server_timeout_minutes` 和 `max_tokens: 0`）不受支持。[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)同样不可用。完整列表请参阅[可以批处理的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#what-can-be-batched)。
   </Accordion>
 
   <Accordion title="Message Batches API 如何影响定价？">

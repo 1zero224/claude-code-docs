@@ -54,7 +54,7 @@ To counter this type of attack, list every third-party application with access t
 If you suspect one has been misused, disable it immediately, but don’t delete it until you’ve preserved its configuration and logs. Remove standing administrator rights that aren’t used daily, rotate your oldest keys, and begin replacing long-lived secrets with short-lived tokens.
 ### 5. Install and properly configure endpoint detection and response (EDR) on every host that can run it, and decide in advance who can act
 In one campaign, attackers directed [AI agents](https://www.csoonline.com/article/4243816/armed-with-ai-hackers-target-endpoint-security-blind-spots-raising-stakes-for-cisos.html) to look for machines without endpoint protection. Some intrusions have gone from first targeting to privileged cloud access in under [three hours](https://www.tomshardware.com/tech-industry/cyber-security/microsoft-says-china-aligned-hackers-used-ai-agents-in-connectwise-supply-chain-attack-agents-attempted-sign-ins-at-more-than-2-250-microsoft-365-tenants-with-some-of-the-groups-attacks-reaching-privileged-access-in-under-three-hours). A properly configured EDR can take responsive actions fast and limit the blast radius of a compromise. Teams that have to meet to decide whether to isolate a system will often act too late.
-Compare your EDR coverage with your asset inventory, and close the gaps on mission-critical servers first. Collect and watch your cloud and identity logs too, because an attacker who signs in as an application may never touch an endpoint.
+Compare your EDR coverage with your [asset inventory](https://claude.com/resources/articles/seven-security-projects-defenders-start-now), and close the gaps on mission-critical servers first. Collect and watch your cloud and identity logs too, because an attacker who signs in as an application may never touch an endpoint.
 Set your tools to block and isolate, rather than only alert, where you can do so safely. Name the people who may take a system offline, or disable an account or application, and rehearse the process more than once.
 ### 6. Record enough to investigate, and let agents read the logs
 In 87% of the incidents that Palo Alto Networks’ [Unit 42](https://www.paloaltonetworks.com/resources/research/unit-42-incident-response-report) investigated in 2025, responders needed evidence from at least two separate sources to establish what had happened, and the lack of a unified view slowed detection. Agents can work across those sources quickly if they can reach them.
@@ -66,6 +66,12 @@ Then rehearse: give an agent the logs from a past incident and see how long it t
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 21, 2026
+### Getting the most out of Opus 5.6
+How to hand Opus 5.6 bigger jobs, work from drawings and screenshots, and keep long runs in check.
+Claude Code
+1 more: Claude PlatformClaude Platform
+(opens in new tab)](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/)[
 Article Dec 18, 2026
 ### Seven security projects for defenders to start now
 Anthropic Cybersecurity Lead Michael Moore shares seven longer-term projects that security teams should start now to keep hardening against AI-enabled attacks.
@@ -89,10 +95,5 @@ Article Dec 16, 2026
 Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
 Claude Code
 
-(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
-Article Dec 14, 2026
-### Don't let infrastructure slow down your agent build
-Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
-Claude Platform
-](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)
+(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)
 View more
