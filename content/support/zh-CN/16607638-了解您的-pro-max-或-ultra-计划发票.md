@@ -40,7 +40,7 @@
 
 **应付金额。**发票总额减去任何已应用余额。这是您的付款方式被收费的金额。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2629072970/c514f489b65072ccad08e803864f/e8c7a7de-905f-4a40-815f-c9c66edcdbf6?expires=1798135200&amp;signature=c1fd07e4fb7c218ad855fed5018c375e5bdfa2164a4cf3088069345e93a7a6dc&amp;req=diYlH8l5n4hYWfMW3nq%2BgfC4Hr1DazTM4UwuWyZaPcMPbsSrfpIohAOyG8Ne%0AunUOvjI6NB4B4WLaQ5Mda%2BLaShM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2629072970/c514f489b65072ccad08e803864f/e8c7a7de-905f-4a40-815f-c9c66edcdbf6?expires=1798202700&amp;signature=f4a8cc0902cef5e0a99ee539adb9955dd7ac8d906a07e4a67719040b2b74df65&amp;req=diYlH8l5n4hYWfMW1HO4zdWraRk97lYZPZYKVlMiWEWm8osjte2bATsX7%2Fta%0Afs6ISHSniuiGCMXnpVE%3D%0A)
 
 ## 发票上的账单详情
 

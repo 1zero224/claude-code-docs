@@ -1258,119 +1258,119 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
   <Tab title="Terraform 文件">
     <File filename="customer-bucket-setup.tf">
       ```hcl
-      # A copy for reading, from Anthropic's documentation. Don't deploy it: o-xxxxxxxxxx stands in for Anthropic's AWS organization ID. Use the file that the Claude Console gives you.
-      # Anthropic storage setup (Terraform): one bucket for retained data, transcripts
-      # and review files.
-      # Documentation:
+      # 供阅读的副本，取自 Anthropic 文档。请勿部署：o-xxxxxxxxxx 代替 Anthropic 的 AWS 组织 ID。请使用 Claude Console 提供给您的文件。
+      # Anthropic 存储设置（Terraform）：一个存储桶，用于保留的数据、对话记录
+      # 和审查文件。
+      # 文档：
       # https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/external-storage
       #
-      # The commands below are for bash or zsh. In PowerShell, first run
-      # $env:AWS_REGION = "us-east-1", with your region in place of us-east-1, leave
-      # AWS_REGION=... off each terraform command, and make each backslash a backtick.
+      # 以下命令适用于 bash 或 zsh。在 PowerShell 中，请先运行
+      # $env:AWS_REGION = "us-east-1"（将 us-east-1 替换为您的区域），去掉
+      # 每条 terraform 命令中的 AWS_REGION=...，并将每个反斜杠改为反引号。
       #
-      # Apply it with Terraform 1.5 or later and AWS provider 5.x or 6.x, with
-      # credentials for the AWS account that will own the bucket, from a directory
-      # that holds only this file, one directory for each bucket. Apply the file as it
-      # is. The bucket and key are created in the region that AWS_REGION sets. This
-      # command sets us-east-1, which Anthropic recommends; if the Console's command
-      # names another region, use that one:
+      # 请使用 Terraform 1.5 或更高版本以及 AWS provider 5.x 或 6.x 应用此文件，
+      # 使用将拥有该存储桶的 AWS 账户的凭据，在一个
+      # 仅包含此文件的目录中执行，每个存储桶一个目录。请按原样应用
+      # 此文件。存储桶和密钥将在 AWS_REGION 设置的区域中创建。此
+      # 命令设置为 Anthropic 推荐的 us-east-1；如果 Console 中的命令
+      # 指定了其他区域，请使用该区域：
       #   terraform init
       #   AWS_REGION=us-east-1 terraform apply -var "bucket_name=<bucket name>" \
       #     -var "organization_id=<organization id>" -var "region=us-east-1"
-      # Apply it in the AWS region shown in the Console's command. A bucket in any
-      # region but the one entered in the Console fails "Test setup". The apply stops
-      # without creating anything if your region is in AWS GovCloud (US), China or
-      # another separate part of AWS, or if the bucket name is already taken, in your
-      # AWS account or anyone else's.
-      # Read every plan before you apply it.
-      # When the apply finishes, press "Test setup" in the Console.
+      # 请在 Console 命令所示的 AWS 区域中应用。存储桶若位于
+      # Console 中所填区域以外的任何区域，将无法通过 "Test setup"。如果
+      # 您的区域位于 AWS GovCloud (US)、中国或
+      # AWS 的其他独立分区，或存储桶名称已被占用（无论在您的
+      # AWS 账户还是他人账户中），apply 将停止且不创建任何内容。
+      # 应用前请阅读每个计划。
+      # apply 完成后，在 Console 中点击 "Test setup"。
       #
-      # If another company gave you the organization id, add
-      # -var "user_profile_id=<your user profile ID, which that company has>" every
-      # time, unless your copy has that value written in. A later apply with neither
-      # stops before it changes anything.
-      # Before you apply, give that company your AWS account's ID, the bucket's name
-      # and the AWS region. Afterwards, tell it that you have applied: it, not you,
-      # presses "Test setup". Where this file speaks of the Console or sends you to
-      # Anthropic, turn to that company.
-      # If you apply this for one of your own customers, pass that customer's
-      # user_profile_id in the same way.
+      # 如果组织 id 是由另一家公司提供给您的，请每次添加
+      # -var "user_profile_id=<您的用户配置文件 ID，由该公司持有>"，
+      # 除非您的副本中已写入该值。之后的 apply 若两者皆无，
+      # 将在做出任何更改前停止。
+      # 应用前，请向该公司提供您的 AWS 账户 ID、存储桶名称
+      # 和 AWS 区域。之后告知该公司您已应用：由该公司而非您
+      # 点击 "Test setup"。本文件中提到 Console 或让您联系
+      # Anthropic 之处，请改为联系该公司。
+      # 如果您为自己的某位客户应用此文件，请以相同方式传入该客户的
+      # user_profile_id。
       #
-      # "Test setup", and later checks, read the bucket's configuration, try the
-      # roles (some tries are meant to be refused), and write, read and delete one
-      # small test object under verify/ or safeguards-data/verify/.
-      # The check for transcripts writes and deletes one under transcripts/test-setup/.
+      # "Test setup" 及后续检查会读取存储桶配置、试用
+      # 各角色（部分尝试预期会被拒绝），并在 verify/ 或 safeguards-data/verify/ 下
+      # 写入、读取和删除一个小测试对象。
+      # 对话记录检查会在 transcripts/test-setup/ 下写入并删除一个对象。
       #
-      # transcripts_expiry_days and review_expiry_days have defaults. To set the
-      # second, see its description and add -var "review_expiry_days=<days>".
-      # When you apply again, use the same region and the same values. Only
-      # review_expiry_days may change, and transcripts_expiry_days if Anthropic gives
-      # you another number. The role names hold 20 characters made from
-      # organization_id, user_profile_id and bucket_name. If either id changes, the
-      # apply stops and says why. Forcing the change replaces the roles: once "Test
-      # setup" has passed, Anthropic can then no longer reach your bucket.
-      # Do not apply this file in a directory where you applied an older file. If the
-      # role names in your Terraform outputs lack those 20 characters, as
-      # anthropic-efs-ingest does, the apply would delete those roles and cut off
-      # Anthropic's access to that bucket. Leave those roles as they are and contact
-      # Anthropic.
-      # Do not edit the bucket configuration, the bucket policy, the key's policy, the
-      # roles or their policies after applying, except to set review_expiry_days.
+      # transcripts_expiry_days 和 review_expiry_days 有默认值。要设置
+      # 后者，请参阅其说明并添加 -var "review_expiry_days=<days>"。
+      # 再次应用时，请使用相同的区域和相同的值。只有
+      # review_expiry_days 可以更改；若 Anthropic 给出
+      # 其他数值，transcripts_expiry_days 也可更改。角色名称包含由
+      # organization_id、user_profile_id 和 bucket_name 生成的 20 个字符。若任一 id 更改，
+      # apply 将停止并说明原因。强制更改会替换角色：如果 "Test
+      # setup" 此前已通过，Anthropic 将因此无法再访问您的存储桶。
+      # 请勿在应用过旧版文件的目录中应用此文件。如果
+      # 您 Terraform 输出中的角色名称缺少这 20 个字符（如
+      # anthropic-efs-ingest），apply 会删除这些角色并切断
+      # Anthropic 对该存储桶的访问。请保持这些角色不变并联系
+      # Anthropic。
+      # 应用后，请勿编辑存储桶配置、存储桶策略、密钥策略、
+      # 角色或其策略，设置 review_expiry_days 除外。
       #
-      # To let your own users read transcripts and review files, allow them, in their
-      # own IAM policies, s3:GetObject under transcripts/ and the review folders,
-      # s3:ListBucket limited to those folders by an s3:prefix condition, and
-      # kms:Decrypt on the key. The key also encrypts the files of retained data, so
-      # give them no S3 grant on other folders. Nothing this file creates needs to
-      # change for that. To read a file's earlier versions, they also need
-      # s3:GetObjectVersion and s3:ListBucketVersions, with the same limits. To write
-      # responses, they also need s3:PutObject on review-responses/* and
-      # kms:GenerateDataKey and kms:Decrypt on the key. Write responses under
-      # review-responses/ with the bucket's default encryption: Anthropic cannot read
-      # one under another KMS key.
+      # 要让您自己的用户读取对话记录和审查文件，请在其
+      # 自身 IAM 策略中允许：transcripts/ 和审查文件夹下的 s3:GetObject、
+      # 通过 s3:prefix 条件限定于这些文件夹的 s3:ListBucket，以及
+      # 对该密钥的 kms:Decrypt。该密钥也加密保留的数据文件，因此
+      # 不要授予他们对其他文件夹的 S3 权限。此文件创建的任何资源均无需
+      # 为此更改。要读取文件的早期版本，他们还需要
+      # 具有相同限制的 s3:GetObjectVersion 和 s3:ListBucketVersions。要写入
+      # 回复，他们还需要对 review-responses/* 的 s3:PutObject 以及
+      # 对该密钥的 kms:GenerateDataKey 和 kms:Decrypt。请在 review-responses/ 下
+      # 使用存储桶默认加密写入回复：Anthropic 无法读取
+      # 使用其他 KMS 密钥加密的回复。
       #
-      # Anyone in this AWS account who can create IAM roles, or has wide S3 and KMS
-      # rights, can read transcripts, review files and file metadata, delete files and
-      # cut off Anthropic's access. Weigh that before you share the account.
+      # 此 AWS 账户中任何可以创建 IAM 角色或拥有广泛 S3 和 KMS
+      # 权限的人，都可以读取对话记录、审查文件和文件元数据，删除文件并
+      # 切断 Anthropic 的访问。共享该账户前请权衡这一点。
       #
-      # To record each delete that a role makes, turn on CloudTrail data events for
-      # this bucket: an event names the role and its source identity. Lifecycle
-      # expiry is not in those events.
+      # 要记录角色执行的每次删除，请为此存储桶开启 CloudTrail 数据事件：
+      # 事件会列出角色及其源身份。生命周期
+      # 过期不包含在这些事件中。
       #
-      # The bucket policy refuses every IAM role whose name starts with
-      # anthropic-efs-, except roles in this AWS account with no path whose names
-      # start with anthropic-efs-, those 20 characters and a hyphen. If a role of
-      # yours needs the bucket, such as the role that runs Terraform, keep
-      # anthropic-efs- out of its name and path.
+      # 存储桶策略拒绝所有名称以
+      # anthropic-efs- 开头的 IAM 角色，但此 AWS 账户中无路径且名称
+      # 以 anthropic-efs-、这 20 个字符和一个连字符开头的角色除外。如果您的
+      # 某个角色需要访问存储桶（例如运行 Terraform 的角色），请确保
+      # 其名称和路径中不含 anthropic-efs-。
       #
-      # The key, the bucket, its settings and its policy are marked
-      # prevent_destroy: Terraform refuses any plan that deletes or replaces them,
-      # terraform destroy included, as long as their blocks are in this file. If
-      # you delete one of those blocks, the next apply destroys what it describes.
-      # To stop managing them with Terraform but keep them, first run terraform
-      # state rm on each of them.
+      # 密钥、存储桶及其设置和策略均标记为
+      # prevent_destroy：只要它们的块仍在此文件中，Terraform 就会拒绝
+      # 任何删除或替换它们的计划（包括 terraform destroy）。如果
+      # 您删除其中某个块，下一次 apply 将销毁其描述的资源。
+      # 如要停止用 Terraform 管理但保留它们，请先对每个资源运行 terraform
+      # state rm。
       #
-      # To end Anthropic's access to this bucket, first read "Stop using your bucket"
-      # in the documentation, then remove only the seven roles and their policies.
-      # The bucket, its lifecycle rules and the key stay, so transcripts and review
-      # files still expire. Retained data stays until you delete it. Use the same
-      # values and the region you applied in (change us-east-1 here if you applied
-      # elsewhere):
+      # 要终止 Anthropic 对此存储桶的访问，请先阅读文档中的 "停止使用您的存储桶"，
+      # 然后仅移除这七个角色及其策略。
+      # 存储桶、其生命周期规则和密钥会保留，因此对话记录和审查
+      # 文件仍会过期。保留的数据将一直保留，直到您删除。请使用相同的
+      # 值以及您应用时的区域（如果您在其他区域应用，
+      # 请修改此处的 us-east-1）：
       #   AWS_REGION=us-east-1 terraform destroy "-target=aws_iam_role.anthropic" \
       #     "-target=aws_iam_role.transcripts_and_review" \
       #     -var "bucket_name=<bucket name>" -var "organization_id=<organization id>" \
       #     -var "region=us-east-1"
-      # If you applied with user_profile_id, pass it here too.
-      # Terraform's warnings about -target are expected here.
-      # A later terraform apply with the same values creates them again.
+      # 如果您应用时使用了 user_profile_id，此处也请传入。
+      # 此处出现 Terraform 关于 -target 的警告属正常现象。
+      # 之后使用相同值运行 terraform apply 会重新创建它们。
       #
-      # The role descriptions below name the folders at the top of the bucket; each
-      # grant and rule for retained data holds under safeguards-data/ too.
-      # Transcripts are under transcripts/. Review files are under review-cases/,
-      # review-responses/, review-summaries/ and review-notices/.
+      # 以下角色说明列出的是存储桶顶层的文件夹；每项关于
+      # 保留的数据的授权和规则同样适用于 safeguards-data/ 下。
+      # 对话记录位于 transcripts/ 下。审查文件位于 review-cases/、
+      # review-responses/、review-summaries/ 和 review-notices/ 下。
       #
-      # Every setup has all seven roles, used or not, so that a later choice of what
-      # to keep in this bucket needs no update to the setup.
+      # 每个设置都包含全部七个角色（无论是否使用），这样以后选择
+      # 在此存储桶中保存哪些内容时无需更新设置。
 
       terraform {
         required_version = ">= 1.5.0"
@@ -1378,7 +1378,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
           aws = {
             source = "hashicorp/aws"
 
-            # Test any provider version outside this range first.
+            # 使用此范围之外的 provider 版本前，请先进行测试。
             version = ">= 5.0, <= 6.75.0"
           }
         }
@@ -1461,7 +1461,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
 
         bucket_arn  = "arn:${local.partition}:s3:::${var.bucket_name}"
         external_id = var.user_profile_id == "" ? "anthropic-efs:${var.organization_id}" : "anthropic-efs:${var.organization_id}:${var.user_profile_id}"
-        # Makes the role names this bucket's own. Do not change this line.
+        # 使角色名称专属于此存储桶。请勿更改此行。
         role_digest = substr(sha256("${local.external_id}/${var.bucket_name}"), 0, 20)
 
         anthropic_root  = "arn:aws:iam::${local.anthropic_account_id}:root"
@@ -1505,11 +1505,11 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
             removal_identity  = "anthropic-efs-transcripts-removal"
             removal_callers   = ["${local.anthropic_role}/anthropic-storage-broker-transcripts"]
           }
-          # One role writes cases and reads your responses. Anthropic names each
-          # session's job in its source identity, which CloudTrail records. Only the
-          # identity anthropic-efs-review-removal can delete, and its only S3 actions
-          # are to list versions and delete. Each of the other two identities holds
-          # all the role's other grants.
+          # 一个角色负责写入案例并读取您的回复。Anthropic 在每个
+          # 会话的源身份中标明其任务，CloudTrail 会记录该身份。只有
+          # 身份 anthropic-efs-review-removal 可以删除，且其仅有的 S3 操作
+          # 是列出版本和删除。其他两个身份各自拥有
+          # 该角色的所有其他授权。
           "review" = {
             description       = "Anthropic writes, reads and lists review cases, writes summaries and notices, and reads and lists your responses through this role. A session with source identity anthropic-efs-review-removal can only list and permanently delete review cases, summaries and notices. This role cannot read a transcript, or write, change or delete your responses."
             source_identities = ["anthropic-efs-review-cases", "anthropic-efs-review-responses", "anthropic-efs-review-removal"]
@@ -1535,7 +1535,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         ]
       }
 
-      # The KMS key that encrypts the bucket.
+      # 加密该存储桶的 KMS 密钥。
       resource "aws_kms_key" "retention" {
         depends_on = [aws_s3_bucket.retention]
 
@@ -1575,7 +1575,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # The bucket.
+      # 存储桶。
       resource "aws_s3_bucket" "retention" {
         bucket              = var.bucket_name
         force_destroy       = false
@@ -1596,7 +1596,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # The bucket's object ownership.
+      # 存储桶的对象所有权。
       resource "aws_s3_bucket_ownership_controls" "retention" {
         bucket = aws_s3_bucket.retention.id
         rule {
@@ -1608,7 +1608,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # The bucket's block on public access.
+      # 存储桶的公共访问阻止设置。
       resource "aws_s3_bucket_public_access_block" "retention" {
         bucket                  = aws_s3_bucket.retention.id
         block_public_acls       = true
@@ -1623,7 +1623,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # The bucket's versioning.
+      # 存储桶的版本控制。
       resource "aws_s3_bucket_versioning" "retention" {
         bucket = aws_s3_bucket.retention.id
         versioning_configuration {
@@ -1637,7 +1637,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # The bucket's default encryption.
+      # 存储桶的默认加密。
       resource "aws_s3_bucket_server_side_encryption_configuration" "retention" {
         bucket = aws_s3_bucket.retention.id
         rule {
@@ -1655,8 +1655,8 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # The bucket's lifecycle rules. Keep them as written: a bucket that lacks one of
-      # the required rules, or adds an expiry rule, fails "Test setup" or a later check.
+      # 存储桶的生命周期规则。请保持原样：缺少任一
+      # 必需规则或添加了过期规则的存储桶，将无法通过 "Test setup" 或后续检查。
       resource "aws_s3_bucket_lifecycle_configuration" "retention" {
         bucket = aws_s3_bucket.retention.id
 
@@ -1799,7 +1799,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # S3 Inventory of slab/.
+      # slab/ 的 S3 Inventory。
       resource "aws_s3_bucket_inventory" "slab" {
         bucket                   = aws_s3_bucket.retention.id
         name                     = "anthropic-slab"
@@ -1828,7 +1828,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # S3 Inventory of media/.
+      # media/ 的 S3 Inventory。
       resource "aws_s3_bucket_inventory" "media" {
         bucket                   = aws_s3_bucket.retention.id
         name                     = "anthropic-media"
@@ -1857,7 +1857,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # S3 Inventory of safeguards-data/slab/.
+      # safeguards-data/slab/ 的 S3 Inventory。
       resource "aws_s3_bucket_inventory" "safeguards_slab" {
         bucket                   = aws_s3_bucket.retention.id
         name                     = "anthropic-safeguards-slab"
@@ -1886,7 +1886,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # S3 Inventory of safeguards-data/media/.
+      # safeguards-data/media/ 的 S3 Inventory。
       resource "aws_s3_bucket_inventory" "safeguards_media" {
         bucket                   = aws_s3_bucket.retention.id
         name                     = "anthropic-safeguards-media"
@@ -1915,8 +1915,8 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # Creates nothing in AWS. It keeps the first apply's ids in the Terraform state,
-      # for the check at the end of the bucket policy.
+      # 不在 AWS 中创建任何内容。它将首次 apply 的 id 保存在 Terraform 状态中，
+      # 供存储桶策略末尾的检查使用。
       resource "terraform_data" "first_external_id" {
         depends_on = [aws_s3_bucket.retention]
 
@@ -1926,10 +1926,10 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # The bucket policy. While NobodyHardDeletesSlabVersions stands, no request can
-      # permanently delete a version under slab/ or safeguards-data/slab/; the
-      # lifecycle rules still remove versions. To empty the bucket, remove that
-      # statement first.
+      # 存储桶策略。只要 NobodyHardDeletesSlabVersions 存在，任何请求都无法
+      # 永久删除 slab/ 或 safeguards-data/slab/ 下的版本；
+      # 生命周期规则仍会移除版本。要清空存储桶，请先移除该
+      # 语句。
       resource "aws_s3_bucket_policy" "retention" {
         bucket = aws_s3_bucket.retention.id
         policy = jsonencode({
@@ -1942,8 +1942,8 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
               Action    = "s3:DeleteObjectVersion"
               Resource  = ["${local.bucket_arn}/slab/*", "${local.bucket_arn}/safeguards-data/slab/*"]
             },
-            # The next two statements refuse IAM roles named anthropic-efs-*, except roles
-            # in this AWS account with no path that fit the pattern under ArnNotLike.
+            # 接下来的两条语句拒绝名为 anthropic-efs-* 的 IAM 角色，但此 AWS 账户中
+            # 无路径且符合 ArnNotLike 下模式的角色除外。
             {
               Sid       = "OnlyThisStacksAnthropicRoles"
               Effect    = "Deny"
@@ -2004,7 +2004,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         }
       }
 
-      # The five roles for retained data.
+      # 用于保留的数据的五个角色。
       resource "aws_iam_role" "anthropic" {
         for_each   = local.roles
         depends_on = [aws_s3_bucket_policy.retention]
@@ -2049,7 +2049,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         })
       }
 
-      # The policy of the role for writing.
+      # 用于写入的角色的策略。
       resource "aws_iam_role_policy" "ingest" {
         name = "anthropic-ingest"
         role = aws_iam_role.anthropic["ingest"].id
@@ -2073,7 +2073,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         })
       }
 
-      # The policy of the role for reading.
+      # 用于读取的角色的策略。
       resource "aws_iam_role_policy" "read" {
         name = "anthropic-read"
         role = aws_iam_role.anthropic["read"].id
@@ -2111,7 +2111,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         })
       }
 
-      # The policy of the role for maintenance.
+      # 用于维护的角色的策略。
       resource "aws_iam_role_policy" "maintenance" {
         name = "anthropic-maintenance"
         role = aws_iam_role.anthropic["maintenance"].id
@@ -2157,8 +2157,8 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
               Action   = local.bucket_configuration_reads
               Resource = local.bucket_arn
             },
-            # When this file was written, Anthropic did not make this call. It is
-            # granted so that a later use needs no update.
+            # 编写此文件时，Anthropic 并未进行此调用。授予该权限
+            # 是为了以后使用时无需更新。
             {
               Sid      = "ListUnfinishedMultipartUploads"
               Effect   = "Allow"
@@ -2176,7 +2176,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         })
       }
 
-      # The policy of the role for erasing media.
+      # 用于擦除媒体的角色的策略。
       resource "aws_iam_role_policy" "media_erasure" {
         name = "anthropic-media-erasure"
         role = aws_iam_role.anthropic["media-erasure"].id
@@ -2200,7 +2200,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         })
       }
 
-      # The policy of the role for "Test setup" and later checks.
+      # 用于 "Test setup" 及后续检查的角色的策略。
       resource "aws_iam_role_policy" "verify" {
         name = "anthropic-verify"
         role = aws_iam_role.anthropic["verify"].id
@@ -2226,8 +2226,8 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
               Resource  = local.bucket_arn
               Condition = { StringLike = { "s3:prefix" = ["verify/*", "safeguards-data/verify/*"] } }
             },
-            # When this file was written, Anthropic did not make this call. It is
-            # granted so that a later use needs no update.
+            # 编写此文件时，Anthropic 并未进行此调用。授予该权限
+            # 是为了以后使用时无需更新。
             {
               Sid    = "ReadInventoryManifests"
               Effect = "Allow"
@@ -2239,8 +2239,8 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
                 "${local.bucket_arn}/safeguards-data/inventory/*/manifest.checksum",
               ]
             },
-            # When this file was written, Anthropic did not make this call. It is
-            # granted so that a later use needs no update.
+            # 编写此文件时，Anthropic 并未进行此调用。授予该权限
+            # 是为了以后使用时无需更新。
             {
               Sid       = "ListInventoryReports"
               Effect    = "Allow"
@@ -2254,16 +2254,16 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
               Action   = local.bucket_configuration_reads
               Resource = local.bucket_arn
             },
-            # When this file was written, Anthropic did not make this call. It is
-            # granted so that a later use needs no update.
+            # 编写此文件时，Anthropic 并未进行此调用。授予该权限
+            # 是为了以后使用时无需更新。
             {
               Sid      = "ReadBucketTags"
               Effect   = "Allow"
               Action   = "s3:GetBucketTagging"
               Resource = local.bucket_arn
             },
-            # When this file was written, Anthropic did not make this call. It is
-            # granted so that a later use needs no update.
+            # 编写此文件时，Anthropic 并未进行此调用。授予该权限
+            # 是为了以后使用时无需更新。
             {
               Sid      = "ReadIntelligentTieringConfiguration"
               Effect   = "Allow"
@@ -2277,8 +2277,8 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
               Resource  = aws_kms_key.retention.arn
               Condition = { StringEquals = { "kms:ViaService" = local.s3_via_service } }
             },
-            # When this file was written, Anthropic did not make this call. It is
-            # granted so that a later use needs no update.
+            # 编写此文件时，Anthropic 并未进行此调用。授予该权限
+            # 是为了以后使用时无需更新。
             {
               Sid      = "DescribeBucketKey"
               Effect   = "Allow"
@@ -2289,7 +2289,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         })
       }
 
-      # The transcripts and review roles. A destroy of the other five removes them too.
+      # 对话记录和审查角色。对其他五个角色执行 destroy 时也会移除它们。
       resource "aws_iam_role" "transcripts_and_review" {
         for_each   = local.transcripts_and_review_roles
         depends_on = [aws_s3_bucket_policy.retention, aws_iam_role.anthropic]
@@ -2354,9 +2354,9 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         })
       }
 
-      # The policy of the role for transcripts. A write must ask for SSE-KMS, name this
-      # bucket's key by its full ARN and carry If-None-Match, so S3 refuses a write
-      # onto a name that is taken.
+      # 对话记录角色的策略。写入必须请求 SSE-KMS，以完整 ARN 指定此
+      # 存储桶的密钥并携带 If-None-Match，因此 S3 会拒绝写入
+      # 已被占用的名称。
       resource "aws_iam_role_policy" "transcripts" {
         name = "anthropic-efs-transcripts-${var.bucket_name}"
         role = aws_iam_role.transcripts_and_review["transcripts"].id
@@ -2436,7 +2436,7 @@ description: 查找客户已注册的存储桶，在已关联到客户的工作�
         })
       }
 
-      # The policy of the role for review files.
+      # 对应审查文件的角色的策略。
       resource "aws_iam_role_policy" "review" {
         name = "anthropic-efs-review-${var.bucket_name}"
         role = aws_iam_role.transcripts_and_review["review"].id

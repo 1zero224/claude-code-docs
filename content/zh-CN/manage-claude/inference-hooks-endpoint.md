@@ -186,8 +186,8 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 | `type` | string | 钩子事件：`"prompt"`、`"tool_call"`（请参阅[工具调用帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-tool-call-frame)）或 `"file"`（请参阅[文件帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)）。请妥善处理无法识别的值（请参阅[向前兼容性](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#forward-compatibility)）。 |
 | `request_id` | string | 每个帧的不透明标识符，用于关联。等于 `webhook-id` 标头。 |
 | `tenant_id` | string 或 null | 请求所属组织的不透明标识符。 |
-| `actor` | object | 请求所归属的主体，按 `type` 区分（`"user"` 是目前发送的唯一值）：`id`（带标签的标识符，对于同一账户在各请求之间保持稳定）和 `email_address`（如可用）。`id` 和 `email_address` 都可以为 null。 |
-| `source` | object | 发起请求的应用程序：`application`（请参阅 [Source 值](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#source-values)）。 |
+| `actor` | object | 请求所归属的主体，按 `type` 区分（`"user"`；关于新值，请参阅[向前兼容性](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#forward-compatibility)）。它包含用户的 `id`、`email_address` 和 `groups`（请参阅[用户群组](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#user-groups)），其中每一项都可以为 null。`id` 是一个带标签的标识符，例如 `user_01AbCd...`，对于同一账户在各请求之间保持稳定。 |
+| `source` | object | 请求的来源：Claude 产品（`application`）和应用程序类型（`client`）。请参阅 [Source 值](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#source-values)。 |
 | `messages` | array | 截至当前模型调用的对话记录。请参阅[内容块](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#content-blocks)。 |
 | `session_id` | string 或 null | 不透明的对话标识符（如存在）。不要解析它。对于 Claude Code，它是一个尽力而为的、由客户端声明的会话标识符。 |
 | `model` | string 或 null | 此请求的公开模型标识符（如可用）。 |
@@ -203,10 +203,12 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
   "actor": {
     "type": "user",
     "id": "user_01AbCdEfGhIjKlMnOpQrStUv",
-    "email_address": "alice@example.com"
+    "email_address": "alice@example.com",
+    "groups": [{ "name": "Finance" }]
   },
   "source": {
-    "application": "claude-ai"
+    "application": "claude-ai",
+    "client": "web"
   },
   "session_id": "22222222-2222-2222-2222-222222222222",
   "model": "claude-sonnet-4-5",
@@ -231,6 +233,16 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
   "metadata": {}
 }
 ```
+
+### 用户群组
+
+`actor.groups` 列出用户所属的[群组](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#groups-and-roles)，无论这些群组是在 claude.ai 中创建的，还是由您的身份提供商预配的。请处理以下每种情况：
+
+* **对象列表：** 每个对象给出一个群组的 `name`。
+* **空列表：** 用户不属于任何群组。
+* **Null 或缺失：** 群组未知。对于每个 `actor.id` 为 null 的请求（例如连接测试以及许多来自 Claude Tag 的请求），都应预料到这种情况。当 Anthropic 无法查找群组时也会发生这种情况。不要将其视为空列表，并为此情况给您的服务器设定默认策略。
+
+两个群组可以具有相同的名称，并且名称可以更改。匹配某个名称的规则适用于具有该名称的每个群组，并且在群组被重命名后不再适用于该群组。
 
 ### 内容块
 
@@ -261,9 +273,28 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 
 ### Source 值
 
+`source.application` 指明 Claude 产品，`source.client` 指明使用该产品的应用程序类型。例如，Claude Code 可以在命令行工具或桌面应用中使用。
+
 `source.application` 是一个开放字符串，而不是封闭枚举。常见值包括 `claude-ai`、`claude-code` 和 `cowork`；[连接测试](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration)和自动熔断器[恢复检查](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#circuit-breaker)使用 `config-test`。可能会出现新的值，您的服务器不得因为无法识别某个值而拒绝请求。
 
-请将 `source.application` 视为建议性的路由元数据，而不是信任边界：不要仅凭它做出安全关键的策略决定。
+在提示帧和工具调用帧中，`source.client` 通常描述在对话中发送用户最新消息的应用程序。在文件帧中，它描述上传该文件的应用程序。它具有以下值之一：
+
+| `source.client` | 含义 |
+| ----- | ----- |
+| `"mobile"` | 手机或平板电脑上的应用程序。 |
+| `"desktop"` | 桌面应用程序。 |
+| `"web"` | 浏览器中的页面，包括手机浏览器。 |
+| `"cli"` | 命令行工具。 |
+| `"ide"` | 代码编辑器扩展。 |
+| `null` 或缺失 | 应用程序未知或不属于上述任何一种。 |
+
+在针对 `source.client` 编写规则时，请考虑以下情况：
+
+* **对于任何应用程序（包括移动应用），该值都可能为 `null` 或缺失。** 对于连接测试、脚本和定时运行，该值也可能为 `null` 或缺失。请为 `null` 或缺失的值给您的服务器设定默认策略。
+* **可能会出现新的值。** 请将您无法识别的值视为 `null`。
+* **用户可以通过手机控制其计算机上的会话。** 此时该值可能是计算机的值，例如 `"cli"`。
+
+请将 `source.application` 和 `source.client` 视为建议性的路由元数据，而不是信任边界。两者都可能取决于应用程序对自身的报告，而 Anthropic 不会对此进行验证。不要仅凭它们做出安全关键的策略决定。
 
 ## 工具调用帧
 
@@ -362,10 +393,12 @@ MCP 服务器上某个工具的 `tool_use` 块示例：
   "actor": {
     "type": "user",
     "id": "user_01AbCdEfGhIjKlMnOpQrStUv",
-    "email_address": "alice@example.com"
+    "email_address": "alice@example.com",
+    "groups": [{ "name": "Finance" }]
   },
   "source": {
-    "application": "claude-ai"
+    "application": "claude-ai",
+    "client": "web"
   },
   "metadata": {},
   "file": {
@@ -968,7 +1001,7 @@ Anthropic 仅在连接尝试失败时重试，且恰好重试一次，延迟 100
 
 可归因于您的 AI 安全服务器的持续 webhook 失败会触发 “circuit breaker”（熔断器），从而停止强制执行：Anthropic 停止联系您的服务器，并对每个请求应用失败处理。
 
-从触发后 3 分钟开始，Anthropic 会检查您的服务器是否已恢复。大约每分钟最多一次，它会向您的服务器发送与**测试连接**相同的合成测试提示（`source.application` 为 `config-test`）。该提示与其他请求一样经过签名，且不包含任何用户内容。请正常响应它。有效的裁决（允许或拒绝）会重置熔断器并恢复强制执行；webhook 失败则会使熔断器保持触发状态，检查将继续进行。即使您的服务器只处理文件，也要响应该提示。所有者可以随时重新开启**强制执行裁定**。所有者的配置更改会停止自动检查；请参阅[配置推理钩子中的断路器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
+从触发后 3 分钟开始，Anthropic 会检查您的服务器是否已恢复。大约每分钟最多一次，它会向您的服务器发送与**测试连接**相同的合成测试提示（`source.application` 为 `config-test`）。该提示与其他请求一样经过签名，且不包含任何用户内容。请正常响应它。有效的裁决（允许或拒绝）会重置熔断器并恢复强制执行；webhook 失败则会使熔断器保持触发状态，检查将继续进行。即使您的服务器只处理文件，也要响应该提示。所有者可以随时重新开启**强制执行裁定**。所有者的配置更改会停止自动检查；请参阅[配置推理钩子中的熔断器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
 
 提示帧、工具调用帧和文件帧共享一个熔断器，其中任一方的失败都会计入其中。因此，失败的文件帧可能会停止所有检查，包括对提示和工具调用的检查。来自**测试连接**的测试提示不计入其中。
 
@@ -989,6 +1022,7 @@ Anthropic 仅在连接尝试失败时重试，且恰好重试一次，延迟 100
 * 帧中任何位置的未知字段。`input` 中的工具参数不是协议字段，因此扫描时不要跳过它们。
 * `metadata` 中未知的键。
 * 新的 `source.application` 值。
+* 新的 `source.client` 值。请将其视为 `null`。
 * 新的 `actor.type` 值。`actor` 是按 `type` 区分的联合类型，`"user"` 是目前发送的唯一种类；未来的种类仅保证 `type` 存在。
 * `type` 无法识别的内容块。
 * `type` 无法识别的 `sensitivity_labels` 或 `content` 对象。请将前者视为 `not_checked`，将后者视为 `not_sent`。

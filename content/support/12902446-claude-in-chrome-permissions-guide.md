@@ -30,7 +30,7 @@ In "Manually approve," Claude checks with you before it acts. What that looks li
 
 Claude creates a plan from your prompt, which you can approve before Claude starts. The plan specifies which websites you're allowing Claude to access, as well as the approach it will follow:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1798029900&amp;signature=b038819ee80703fb65864d1e74e73a545d0b27a387a8bbd398f1397a2a5a29f4&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMpN%2Fou%2BgN0ADj5oqFATTOvB5Y%2FWqPgGz0%2Fm%0ACUEsSmNfTicioswTpQQ%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1798201800&amp;signature=991a756030b94e4a43be1219f97623896e5c09a3c85d986419f1d7c12b1c8730&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMpP%2FIO%2FgN0ADj5oqFAygrnWLACOc%2BHjsIZy%0AEMV15NDOlrOGxT7g5yw%3D%0A)
 
 Note that Claude will only use the websites listed in the plan, so you’ll need to manually approve any additional access requests.
 
@@ -66,7 +66,7 @@ Only use Skip when you completely trust every action, connector, file, app, etc.
 
 There are some websites on which Claude requires approval for every action. If you navigate to one of these sites, a **New permissions required** prompt will appear in the extension side panel, Claude Cowork, or Claude Code where Claude will ask for permission before accessing the page or taking any action.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1798029900&amp;signature=cc69fbe6beaf12114f4fc8a891101192a29255b2350bf3d17c51027cd812524f&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq25wiiXl7A4lHPBihAWFWfqxCNnooK0b2Or9%0A0cKFWOTIAEJqfXaj2xM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1798201800&amp;signature=d88c68339f54bd486ecc8cc788d3ede3e7671537ba14dcce9c8752a29abf2806&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq25yiC3k7A4lHPBihAXWTh5BVRRlAO6iKT9k%0APmQWifr69ydnuder92o%3D%0A)
 
 ### Permission options
 

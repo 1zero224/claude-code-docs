@@ -81,7 +81,7 @@ description: 连接您的 AI 安全服务器，控制强制执行和逐步发布
 
     下拉菜单的第三个选项**影子模式**是一种逐步推出工具，而不是故障策略；请参阅[影子模式](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#shadow-mode)。
 
-    然后在**Check prompts and tool calls**开关下设置**提示词裁定超时（毫秒）**：1 到 10,000 毫秒，默认为 5,000 毫秒。如果页面未显示该开关，则超时设置位于**失败处理**下。该预算涵盖整个交换过程，较慢的裁决会被视为服务器无法访问，因此请设置您的服务器能够可靠满足的最低值。即使**Check prompts and tool calls**处于关闭状态，您也可以更改它，因为**测试连接**和断路器的恢复检查也会使用它。文件检查有其自己的超时；请参阅[选择要检查的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#choose-what-to-check)。
+    然后在**Check prompts and tool calls**开关下设置**提示词裁定超时（毫秒）**：1 到 10,000 毫秒，默认为 5,000 毫秒。如果页面未显示该开关，则超时设置位于**失败处理**下。该预算涵盖整个交换过程，较慢的裁决会被视为服务器无法访问，因此请设置您的服务器能够可靠满足的最低值。即使**Check prompts and tool calls**处于关闭状态，您也可以更改它，因为**测试连接**和熔断器的恢复检查也会使用它。文件检查有其自己的超时；请参阅[选择要检查的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#choose-what-to-check)。
 
     **模式**会在您选择选项时保存。要保存新的超时值，请点击**保存更改**。首次保存端点时，默认值为**允许请求**和 5,000 毫秒。
   </Step>
@@ -91,11 +91,11 @@ description: 连接您的 AI 安全服务器，控制强制执行和逐步发布
       尚未针对文件帧进行更新的服务器通常会对文件帧回答 `allow`，因为协议要求它允许无法识别的帧类型。无论您的**失败处理**设置如何，这样的服务器都会允许所有文件；请参阅[向前兼容性](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#forward-compatibility)。
     </Warning>
 
-    首先，为[文件帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)添加您的规则。即使您的服务器只处理文件，也请让它对提示返回裁决：**测试连接**只发送一个测试提示，而在[断路器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)跳闸后，恢复检查只会发送一个提示。如果您的服务器不响应该提示，断路器将保持跳闸状态，直到您重新开启**强制执行裁定**。
+    首先，为[文件帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)添加您的规则。即使您的服务器只处理文件，也请让它对提示返回裁决：**测试连接**只发送一个测试提示，而在[熔断器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)跳闸后，恢复检查只会发送一个提示。如果您的服务器不响应该提示，熔断器将保持跳闸状态，直到您重新开启**强制执行裁定**。
 
-    若要先试用您的规则，请记下您的**模式**，然后使用[影子模式](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#shadow-mode)。没有仅针对文件的影子模式，因此它也会停止阻止提示和工具调用。若要继续对这些内容强制执行，请对每个文件帧返回 `allow`，并记录您本应返回的裁决。这样，失败的文件帧会计入断路器，并且一次跳闸也会停止提示检查。
+    若要先试用您的规则，请记下您的**模式**，然后使用[影子模式](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#shadow-mode)。没有仅针对文件的影子模式，因此它也会停止阻止提示和工具调用。若要继续对这些内容强制执行，请对每个文件帧返回 `allow`，并记录您本应返回的裁决。这样，失败的文件帧会计入熔断器，并且一次跳闸也会停止提示检查。
 
-    然后，开启**Check files**并确认。如有需要，请更改**Largest file size (MB)** 或**File verdict timeout (ms)**，并点击**保存更改**；请参阅[选择要检查的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#choose-what-to-check)。仅当您的服务器需要文件的字节内容时，才开启**Send file content**。服务器还必须能够接受[最大 64 MiB 的请求体](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#request-size)，否则请降低**Largest file size (MB)** 以使文件帧符合要求。
+    然后，开启**Check files**并确认。如有需要，请更改**Largest file size (MB)** 或**File verdict timeout (ms)**，并点击**保存更改**；请参阅[选择要检查的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#choose-what-to-check)。仅当您的服务器需要文件的字节内容，并且能够接受[最大 64 MiB 的请求体](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#request-size)时，才开启**Send file content**；否则请降低**Largest file size (MB)**，使文件帧符合要求。
   </Step>
 
   <Step title="选择逐步发布百分比">
@@ -206,12 +206,12 @@ Shadow mode（影子模式）会针对实时流量运行您的钩子，以便您
 * **端点状态：** 正常、已熔断、未强制执行，或在保存端点之前显示未配置。
 * **每分钟失败次数：** 过去 2 分钟内 webhook 失败次数的平均值。
 * **拦截率：** 拒绝裁决在您的 AI 安全服务器裁决中所占的比例，在逐步发布百分比低于 100 时显示。
-* **熔断器已触发：** 断路器上次跳闸的时间（如果曾跳闸）。
+* **熔断器已触发：** 熔断器上次跳闸的时间（如果曾跳闸）。
 * **近期错误：** 每个条目显示失败发生的时间、错误类型和类别。对于您的端点或与端点连接的问题，类别为 `webhook_error`；对于 Anthropic 系统内部的故障，类别为 `relay_error`。`DlpWebhookStatusError` 条目还可以显示您的 AI 安全服务器返回的 HTTP 状态以及 Anthropic 发送的请求体大小，例如 `HTTP 413` · `1.3 MB`。条目永远不会包含请求内容或您的端点 URL。该列表保留最近的 10 次失败，并在最后一次失败一小时后清除。
 
 **近期错误**中的错误类型含义如下：
 
-| 显示的错误 | 含义 | 是否计入断路器 |
+| 显示的错误 | 含义 | 是否计入熔断器 |
 | ----- | ----- | ----- |
 | `DlpWebhookTimeoutError` · `webhook_error` | 您的 AI 安全服务器未在您设置的超时时间内返回裁决。 | 是 |
 | `DlpWebhookStatusError` · `webhook_error` | 您的 AI 安全服务器返回了 200 以外的 HTTP 状态，例如重定向。 | 是 |
@@ -221,19 +221,19 @@ Shadow mode（影子模式）会针对实时流量运行您的钩子，以便您
 | `DlpWebhookBlockedError` · `webhook_error` | 端点 URL 不是 443 端口上的 `https://` URL，或无法解析，因此未发送任何请求。 | 否 |
 | `DlpWebhookRelayError` · `relay_error` | 故障发生在 Anthropic 系统内部，通常未联系您的 AI 安全服务器。 | 否 |
 
-在影子模式下，任何错误都不会计入断路器。
+在影子模式下，任何错误都不会计入熔断器。
 
-该面板是尽力而为的：如果 Anthropic 无法读取计数器，它会显示零失败和无错误，而不是显示其自身的错误，因此看起来健康的面板本身并不能证明您的 AI 安全服务器是健康的。**每分钟失败次数**统计每一次失败，包括永远不会触发断路器的网络和 DNS 错误，因此它可能很高而**熔断器已触发**仍为空。
+该面板是尽力而为的：如果 Anthropic 无法读取计数器，它会显示零失败和无错误，而不是显示其自身的错误，因此看起来健康的面板本身并不能证明您的 AI 安全服务器是健康的。**每分钟失败次数**统计每一次失败，包括永远不会触发熔断器的网络和 DNS 错误，因此它可能很高而**熔断器已触发**仍为空。
 
-## 断路器
+## 熔断器
 
-可归因于您的 AI 安全服务器的持续 webhook 失败会触发 circuit breaker（断路器）跳闸，从而停止强制执行：不再联系您的服务器，并且您的**失败处理**选择将应用于每个被检查的请求。如果选择了**阻止该请求**，您组织中的用户将被阻止，直到断路器重置。当断路器跳闸时，管理员也会在 claude.ai 通知中心收到通知。
+可归因于您的 AI 安全服务器的持续 webhook 失败会触发 circuit breaker（熔断器）跳闸，从而停止强制执行：不再联系您的服务器，并且您的**失败处理**选择将应用于每个被检查的请求。如果选择了**阻止该请求**，您组织中的用户将被阻止，直到熔断器重置。当熔断器跳闸时，管理员也会在 claude.ai 通知中心收到通知。
 
-失败的文件检查与失败的提示和工具调用检查计入同一个断路器，并且一次跳闸会停止所有类型的检查。来自您服务器的 HTTP `413` 属于失败。因此，如果**Send file content**已开启，而您的服务器拒绝较大的请求体，那么重复上传大文件可能会使断路器跳闸。此后，提示和文件将根据您的**失败处理**设置而失败或未经检查。请让您的服务器[接受完整请求大小](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#request-size)。如果做不到，请降低**Largest file size (MB)**，使文件帧保持在服务器可接受的范围内。
+失败的文件检查与失败的提示和工具调用检查计入同一个熔断器，并且一次跳闸会停止所有类型的检查。来自您服务器的 HTTP `413` 属于失败。因此，如果**Send file content**已开启，而您的服务器拒绝较大的请求体，那么重复上传大文件可能会使熔断器跳闸。此后，提示和文件将根据您的**失败处理**设置而失败或未经检查。请让您的服务器[接受完整请求大小](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#request-size)。如果做不到，请降低**Largest file size (MB)**，使文件帧保持在服务器可接受的范围内。
 
 每次触发还会作为 `inference_hooks_circuit_breaker_tripped` 活动记录在您组织的[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)中，以便您的安全团队或供应商可以通过他们已有的监控（例如接入该动态的 SIEM）针对触发事件发出警报。每次触发只记录一条活动，而不是每个受影响的请求各记录一条。记录功能要求为您的组织启用 Compliance API；请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
 
-要恢复，请修复服务器，然后重新开启**强制执行裁定**以重置断路器。
+要恢复，请修复服务器，然后重新开启**强制执行裁定**以重置熔断器。
 
 熔断器也可以自行重置。从触发后 3 分钟开始，Anthropic 会检查您的服务器是否已恢复。它会在后台向您的服务器发送测试请求，频率最多约为每分钟一次。此过程不涉及任何用户请求。如果您的服务器返回有效的裁决（允许或拒绝均可），熔断器将重置，强制执行将恢复。否则，熔断器保持触发状态，检查将继续进行。该请求是一个提示，因此只处理文件的服务器也必须对其作出响应；请参阅[设置推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#set-up-inference-hooks)中的**开启文件检查（beta）** 步骤。
 
@@ -247,14 +247,14 @@ Shadow mode（影子模式）会针对实时流量运行您的钩子，以便您
 
 ## 审计跟踪
 
-推理钩子活动会记录在您组织的[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)中：配置更改、拒绝、断路器跳闸，以及因无法获得裁决而在未经检查的情况下继续处理的请求。最后一类仅在**强制执行裁定**开启且**模式**为**允许请求**时记录。其原因为 `endpoint_timeout`、调用您的 AI 安全服务器时出现任何其他问题时的 `endpoint_error`，或 Anthropic 一侧故障时的 `internal_error`。在**阻止该请求**或**影子模式**下，失败的请求不会被单独记录。断路器的自动恢复在任何模式下都不会被记录。断路器处于跳闸状态期间，不会记录任何按请求的推理钩子活动；跳闸活动即是活动源对该时间段的记录。拒绝记录带有标识符，可让您将每次拒绝与您自己系统中的对应记录关联起来。文件检查会为被拒绝的文件以及因无法获得裁决而继续处理的文件添加相同的记录。此类记录会注明其涉及的是文件，但不包含任何其他文件数据。因大小而被拒绝的文件，或在没有裁决的情况下被拒绝的文件，不会添加记录。因 Anthropic 无法读取您的组织是否可以使用推理钩子而继续处理的文件，也不会添加记录。
+推理钩子活动会记录在您组织的[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)中：配置更改、拒绝、熔断器跳闸，以及因无法获得裁决而在未经检查的情况下继续处理的请求。最后一类仅在**强制执行裁定**开启且**模式**为**允许请求**时记录。其原因为 `endpoint_timeout`、调用您的 AI 安全服务器时出现任何其他问题时的 `endpoint_error`，或 Anthropic 一侧故障时的 `internal_error`。在**阻止该请求**或**影子模式**下，失败的请求不会被单独记录。熔断器的自动恢复在任何模式下都不会被记录。熔断器处于跳闸状态期间，不会记录任何按请求的推理钩子活动；跳闸活动即是活动源对该时间段的记录。拒绝记录带有标识符，可让您将每次拒绝与您自己系统中的对应记录关联起来。文件检查会为被拒绝的文件以及因无法获得裁决而继续处理的文件添加相同的记录。此类记录会注明其涉及的是文件，但不包含任何其他文件数据。因大小而被拒绝的文件，或在没有裁决的情况下被拒绝的文件，不会添加记录。因 Anthropic 无法读取您的组织是否可以使用推理钩子而继续处理的文件，也不会添加记录。
 
 ## 关闭推理钩子
 
 关闭有两个级别：
 
 * 在推理钩子设置页面上关闭**强制执行裁定**：在大约一分钟内，所有检查都会停止，不再有任何内容发送到您的 AI 安全服务器；已在处理中的请求将按照旧设置完成。设置页面仍然可用，因此您可以在处理 AI 安全服务器期间使用此方式暂停强制执行。
-* 在**数据与隐私**设置中关闭**在您的组织中允许**：所有检查都会停止，并且推理钩子设置将变为不可用，直到您重新开启它。无论哪种方式，您的端点配置、自定义标头和签名密钥都会被保留；重新开启它会强制将**强制执行裁定**置于关闭状态并清除已跳闸的断路器，因此请在准备就绪时再次开启强制执行。
+* 在**数据与隐私**设置中关闭**在您的组织中允许**：所有检查都会停止，并且推理钩子设置将变为不可用，直到您重新开启它。无论哪种方式，您的端点配置、自定义标头和签名密钥都会被保留；重新开启它会强制将**强制执行裁定**置于关闭状态并清除已跳闸的熔断器，因此请在准备就绪时再次开启强制执行。
 
 ## 后续步骤
 

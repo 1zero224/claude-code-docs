@@ -46,7 +46,7 @@ Claude Code 使用分析可供以下人员访问：
 
 - **热门命令**：整个组织中最常使用的 Claude Code 命令。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1717579277/46c512f4b3ed05c359cecd78ed5c/e0ce2c19-39e2-411f-9a1f-cb1d46439a42?expires=1798029900&amp;signature=2d7fe5a146a9eb6679b8df3ab607a185a89fa5c4a827f011123ea208036b91ca&amp;req=dScmEcx5lINYXvMW1HO4zfiEPq5QjXDHCX9h5MbdDjMgSLdI6KiTU9v%2Fhe4A%0A1rwMQL7JqH5EkvG1hYo%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1717579277/46c512f4b3ed05c359cecd78ed5c/e0ce2c19-39e2-411f-9a1f-cb1d46439a42?expires=1798202700&amp;signature=1efff5cca8baeecf3516230e8c11216c51b559c8ef090bec303e60594050c46d&amp;req=dScmEcx5lINYXvMW1HO4zfiEPq5Sj3vJCX9h5MbdDjOyRsM6itbLVN8pGgEs%0AjMeOksyXPj%2BuNtOiZUo%3D%0A)
 
 ### 用户级指标
 

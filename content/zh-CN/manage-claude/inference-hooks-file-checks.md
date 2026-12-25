@@ -4,7 +4,11 @@ url: https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-c
 description: 在成员于 claude.ai 上传的文件被存储之前，使用您的 AI 安全服务器对其进行检查。
 ---
 
-文件检查会将成员在 claude.ai 上传的文件的详细信息发送到您的 AI 安全服务器。它会在文件被存储或到达 Claude 之前执行此操作。该请求称为文件帧，包含文件的元数据和敏感度标签。它还包含成员的 ID，以及（如有）电子邮件地址、成员所使用的应用，以及应用发送的对话 ID。
+文件检查会将成员在 claude.ai 上传的文件的详细信息发送到您的 AI 安全服务器。您的服务器可以在文件被存储或到达 Claude 之前允许或拒绝该上传。该请求称为文件帧，包含以下内容：
+
+* 文件的元数据和敏感度标签，以及仅在 **Send file content** 开启时包含的文件内容
+* 成员的 ID、电子邮件地址和[群组名称](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#user-groups)（均在可用时提供）
+* 成员所使用的应用，以及应用发送的对话 ID（如有）
 
 文件检查面向 Claude Enterprise 组织提供 beta 版，部分组织（例如使用支持 HIPAA 的 Enterprise 计划的组织）无法使用；请参阅[选择要检查的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#choose-what-to-check)。
 

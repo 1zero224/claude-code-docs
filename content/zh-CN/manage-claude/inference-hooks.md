@@ -67,7 +67,7 @@ description: 在 Claude 对其采取行动之前，将受管控的提示和工�
 
 文件检查遵循相同的规则。文件检查在给出裁决后不会保留文件或其文件帧的任何副本，文件检查自身的记录也不包含文件名、标签或内容。被检查拒绝的上传不会被存储。
 
-如果您的 AI 安全服务器无法访问、返回错误或未在超时时间内响应，则由您组织的故障处理设置决定结果：阻止请求，或允许请求在不经检查的情况下继续。由您的服务器导致的持续故障会触发"circuit breaker"（断路器）。随后 Anthropic 会停止联系您的服务器，并将您的故障处理设置应用于每个请求。当您的服务器再次返回裁决时，断路器可以自动重置；请参阅[断路器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
+如果您的 AI 安全服务器无法访问、返回错误或未在超时时间内响应，则由您组织的故障处理设置决定结果：阻止请求，或允许请求在不经检查的情况下继续。由您的服务器导致的持续故障会触发"circuit breaker"（熔断器）。随后 Anthropic 会停止联系您的服务器，并将您的故障处理设置应用于每个请求。当您的服务器再次返回裁决时，熔断器可以自动重置；请参阅[熔断器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
 
 执行可以按照您的节奏逐步推出，因此没有人需要在第一天就被阻止：影子模式在实时流量上观察裁决而不据此采取行动，推出百分比检查所选比例的请求，而排除项仅豁免被设置为**自定义角色**且被分配了所选角色的成员。请参阅[配置推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration)。
 
@@ -131,7 +131,7 @@ description: 在 Claude 对其采取行动之前，将受管控的提示和工�
 
 Anthropic 为您的组织运行的某些功能会自行进行模型调用。您的组织可以看到这些调用的结果，但看不到其对话记录。这些调用不是受管控的请求，也不会发送到您的端点。它们包括以下内容：
 
-* **Claude Approvals（beta）。** [Claude Approvals](https://code.claude.com/docs/en/approvals) 会进行模型调用来评估您的 GitHub 拉取请求，包括运行您的代码仓库所定义的[自定义分类器](https://code.claude.com/docs/en/approvals-classifiers)。这些调用中的拉取请求内容、分类器提示和工具调用不会发送到您的端点。
+* **Claude Approvals（beta）。** [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals) 会进行模型调用来评估您的 GitHub 拉取请求，包括运行您的代码仓库所定义的[自定义分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers)。这些调用中的拉取请求内容、分类器提示和工具调用不会发送到您的端点。
 * **Claude Security 扫描（beta）。** [Claude Security](https://claude.com/product/claude-security) 会对您连接的代码仓库运行托管扫描。用户为修复某项发现而打开的会话，以及 Claude Code 中的 Claude Security 插件，均受管控。
 * **Code Review（研究预览）。** [Code Review](https://code.claude.com/docs/zh-CN/code-review) 会对您的 GitHub 拉取请求运行审查。用户在 Claude Code 中使用 `/code-review` 在本地运行的审查受管控。
 * **智能报告。** Anthropic 会进行模型调用来构建您组织的[智能报告](https://support.claude.com/en/articles/16893491-get-started-with-smart-reports)。用户在创建报告时输入或上传的内容受管控。

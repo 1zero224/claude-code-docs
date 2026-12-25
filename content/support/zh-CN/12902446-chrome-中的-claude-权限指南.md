@@ -30,7 +30,7 @@ Claude in Chrome 使用多层权限系统，让您可以控制 Claude 可以访�
 
 Claude 根据您的提示创建一个计划，您可以在 Claude 开始前批准该计划。该计划指定您允许 Claude 访问的网站以及它将遵循的方法：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1798029900&amp;signature=b038819ee80703fb65864d1e74e73a545d0b27a387a8bbd398f1397a2a5a29f4&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMpN%2Fou%2BgN0ADj5oqFATTOvB5Y%2FWqPgGz0%2Fm%0ACUEsSmNfTicioswTpQQ%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1798202700&amp;signature=16fc2469528cec648e983ee75b1d0ae8f1d2a696a2b3d850bceab0005ab7f0eb&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMpP%2FICwgN0ADj5oqFB0UXtDeLwZX1tNCggh%0Asbp8BhfJacl0Cozu5F8%3D%0A)
 
 请注意，Claude 只会使用计划中列出的网站，因此您需要手动批准任何额外的访问请求。
 
@@ -66,7 +66,7 @@ Claude 仍会在执行敏感操作（如下载文件或在页面上输入敏感�
 
 某些网站上 Claude 需要为每项操作获得批准。如果您导航到其中一个网站，扩展侧边栏、Claude Cowork 或 Claude Code 中会出现 **需要新权限** 提示，Claude 会在访问页面或执行任何操作前请求许可。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1798029900&amp;signature=cc69fbe6beaf12114f4fc8a891101192a29255b2350bf3d17c51027cd812524f&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq25wiiXl7A4lHPBihAWFWfqxCNnooK0b2Or9%0A0cKFWOTIAEJqfXaj2xM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1798202700&amp;signature=6f1993144287bc1a1f44492c586ec033314a9eee6b5e415b4a46dd9f027172dd&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq25yiC7r7A4lHPBihAW65Nrdl3sJnTfnIrXz%0Ap04lhX%2BAZ2kovbmbF9s%3D%0A)
 
 ### 权限选项
 
