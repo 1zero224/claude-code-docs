@@ -48,7 +48,7 @@ These capabilities make it easy to produce professional documents by simply chat
 
 To give Claude access to external data sources, toggle **Allow network egress** on:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2054774005/25bcfffba6c249cd128d6c3f6d52/CleanShot+2026-02-11+at+16_34_47%402x.png?expires=1798201800&amp;signature=eacd9f587225033e3c429ad2b4f6a971c61b8b7baced1ba18a8acd7345ec6492&amp;req=diAiEs55mYFfXPMW1HO4zYFJygVHDJjGPQVowIiib2nvFMJXOEAarH%2B95T4q%0Az8DXRCdkaqUjQNVCDOs%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2054774005/25bcfffba6c249cd128d6c3f6d52/CleanShot+2026-02-11+at+16_34_47%402x.png?expires=1798373700&amp;signature=7360231d799a62d58e60511c63b72828347978ac045cd01a9419955437a541e5&amp;req=diAiEs55mYFfXPMW1HO4zYFJygVGC5rJPQVowIiib2meJFavbMLSGEsfYxXz%0ATW%2BgLyKfC45aW2e5J3w%3D%0A)
 
 ### Enabling on Claude Mobile
 
@@ -66,11 +66,11 @@ Team and Enterprise organization owners can control network access settings in *
 
 - **Allow network egress to package managers and specific domains:** Claude can access package managers plus additional domains you specify. Add domains individually to whitelist specific resources your organization needs:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1789945362/ad72504d5429960f369b8b91b43c/86f06c0e-6eaa-4574-a4cb-2c38b273613a?expires=1798201800&amp;signature=1ead2c99225fe637f877678df610edab2e361d8229b3aa9cb7fe832b5c5ae283&amp;req=dScvH8B6mIJZW%2FMW1HO4zXJcB2VBlShDpMW6Iph6YZfgoj5K9Db0xJqHIqr3%0AhY9oDPg6ygeUCm1HUq0%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1789945362/ad72504d5429960f369b8b91b43c/86f06c0e-6eaa-4574-a4cb-2c38b273613a?expires=1798373700&amp;signature=18e6500759d41b63cf94ff229d8d0a98fe4c2f97809f0e5eea40bf87ddafc85e&amp;req=dScvH8B6mIJZW%2FMW1HO4zXJcB2VAkipMpMW6Iph6YZd9MPt7qIuITc9hMrOB%0AWQKiXJKB6eljAxRJoTM%3D%0A)
 
 **All domains:** Claude has full internet access except for domains on Anthropic's legal blocklist. While this provides maximum flexibility for file creation and analysis tasks, it’s also the riskiest option. Please review the **[security considerations below](#h_0ee9d698a1)** before enabling “All domains”:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1789945361/e3188cb8edb9ca7c303615da6378/f1c99a7d-5956-48d5-9ec7-b7ae6c8c3d28?expires=1798201800&amp;signature=abd20f1b51d5a95686efb57f9764b92a3f7ddbaf1c390bc8ff01fd9a070977da&amp;req=dScvH8B6mIJZWPMW1HO4zdnseRyQ7j6qqgKIA6CM1ton%2FukaNxrrK5KuDuUK%0ACDvtYfrYr68PLP15ZD0%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1789945361/e3188cb8edb9ca7c303615da6378/f1c99a7d-5956-48d5-9ec7-b7ae6c8c3d28?expires=1798373700&amp;signature=1c91a459650c33c8c1d030faf143c5c020bf3e934fbe71d91528ef69b24aad14&amp;req=dScvH8B6mIJZWPMW1HO4zdnseRyR6TylqgKIA6CM1tpvrr%2F8yN9NmC6nbn%2BQ%0AdFRHd9Cwh5i0A%2FVfGnI%3D%0A)
 
 ---
 
