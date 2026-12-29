@@ -18,7 +18,7 @@ Claude can show current weather conditions and forecasts when you ask about the 
 
 On web and desktop, Claude automatically displays temperatures in Fahrenheit for US locations and Celsius for everywhere else. On mobile, weather cards use your phone's temperature setting. Mobile weather cards don't appear in voice mode.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2040544927/3a9c695b24df387ecdd766ad308c/8be9f393-dcb0-4ff8-89e8-5fa47bedaa38?expires=1798373700&amp;signature=a065005c39f2e7f4d31bfa84fff98c52f36fd4816b979da80846aa1392d13c88&amp;req=diAjFsx6mYhdXvMW1HO4zXlB7Da50huPdgndksVD5R3BhaTmsGM0DE9m1z8r%0A6JrAgv3Zu6htXUpUIFY%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2040544927/3a9c695b24df387ecdd766ad308c/8be9f393-dcb0-4ff8-89e8-5fa47bedaa38?expires=1798552800&amp;signature=5b0dc139f1573511612c5da675b2e098c84f1f25e910e7d2887cda2bfc37fa2d&amp;req=diAjFsx6mYhdXvMW1HO4zXlB7Da%2F0BqAdgndksVD5R0X6o4%2FsTQIOCdKClHe%0AYd57qqtTMJBYUdJcAqw%3D%0A)
 
 Weather is powered by Google Maps (<https://policies.google.com/privacy>).
 
@@ -28,7 +28,7 @@ When you ask about recipes, Claude can display formatted recipe cards that are e
 
 **Note:** Visual recipe cards are available on web, desktop, and mobile. On mobile, they don't appear in voice mode.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2040544929/12f4c51eda7779d65d3ea2c7ab16/d0f4a314-cff8-421a-b401-10c2bf50374e?expires=1798373700&amp;signature=3cb83e52278a1ce53cbd8735fac9da665ff2087ad42daaf421a300287f6e66cc&amp;req=diAjFsx6mYhdUPMW1HO4zUQpergW1VeQrIPm%2FImZVg2cNgwRYcZE8fnfGF9X%0ANmegCwlxOEl1AEJvYK4%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2040544929/12f4c51eda7779d65d3ea2c7ab16/d0f4a314-cff8-421a-b401-10c2bf50374e?expires=1798552800&amp;signature=6433aa6aa03e013acaadcbf873c0581cac367bdaa7eae4ca1e1beba53ff8f6f5&amp;req=diAjFsx6mYhdUPMW1HO4zUQpergQ11afrIPm%2FImZVg1w%2BhcRflcTxVxO86iv%0AcpMqZdn4GwUQHGyicag%3D%0A)
 
 ### Custom visuals
 
@@ -76,7 +76,7 @@ For example, if you ask Claude to help you plan a trip, it might ask you to:
 
 This content appears at the bottom of the chat. You can still type a response if you prefer.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2040544930/9ad066e137d11e4b559b0217e12d/9bf30d2d-1715-42b3-9da5-2a9298f41f08?expires=1798373700&amp;signature=02fff7ea4a09da1c6f8a61fbe37fff7a30ce1c7efaa374916e126cf54b287206&amp;req=diAjFsx6mYhcWfMW1HO4zWmF5v29bh2lx4wz0C7CTAJ51SMNhwOh%2F0Iq59SY%0AFLJPNfGZUaTDi7zUiDY%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2040544930/9ad066e137d11e4b559b0217e12d/9bf30d2d-1715-42b3-9da5-2a9298f41f08?expires=1798552800&amp;signature=169123235b416fd7e05f40bdfc8995c0f6ab1da2e4dcdd94fe2c3502e191314d&amp;req=diAjFsx6mYhcWfMW1HO4zWmF5v27bByqx4wz0C7CTAJ%2B8U7RApKcX8lshg9T%0At45UXvrO4c%2FGLsVQHy8%3D%0A)
 
 ---
 

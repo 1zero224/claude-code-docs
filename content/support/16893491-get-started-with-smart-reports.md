@@ -28,13 +28,13 @@ Each report includes the following sections:
 
 Workstreams shows what the group used Claude for most, by sessions and by spend, side by side.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671030907/7b62b605189fe8e9474a20c1eaf2/image.png?expires=1798373700&amp;signature=ea2d520912a816794d46fc0b9888b92be327a0e8b3f50384423ef247e5bcdf59&amp;req=diYgF8l9nYhfXvMW1HO4zZse%2BmqfTAsLVa%2FWhnGS4GmwIrEMyJEgCP62Zkzh%0Asy1AleADNi4qh0L1g4g%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671030907/7b62b605189fe8e9474a20c1eaf2/image.png?expires=1798552800&amp;signature=db18b8a6d6a48f5b194ad6c35b6c5e9a4ecbb9e91607b3786123d500c685a82f&amp;req=diYgF8l9nYhfXvMW1HO4zZse%2BmqZTgoEVa%2FWhnGS4Gn%2Ba5hErQ5xhyAEgJxB%0An01BXw4OXuZdr2wkIOQ%3D%0A)
 
 ### Deliverables produced
 
 Deliverables produced groups sessions by the type of output that was produced. For example, analysis, documentation, content drafts, and code.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671035220/2a582bc047a6ba46e7dbd6f05d9f/e17881ac-874c-4747-94ca-8679e0301455?expires=1798373700&amp;signature=34b31f64df615055839721ab9655347eeadec45521f0aab42ae1d2cfd744bf2b&amp;req=diYgF8l9mINdWfMW1HO4zelj069YlN71YDEFlKbF9Y%2BxpOFc03ZAJJsphy7%2F%0AUUazuZ2i2j9LlK9HWdc%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671035220/2a582bc047a6ba46e7dbd6f05d9f/e17881ac-874c-4747-94ca-8679e0301455?expires=1798552800&amp;signature=2f444263b865fd6f72090046fdcbb5e0842adee52d07ca6d95ed491b30227a7a&amp;req=diYgF8l9mINdWfMW1HO4zelj069elt%2F6YDEFlKbF9Y%2BbJxUiEvv2hiTWWf%2FN%0ACD7irlHed%2B4JVk%2FVSGk%3D%0A)
 
 ### Cost per session by type of output
 
@@ -48,23 +48,23 @@ Task outcomes  shows what each session produced.
 
 Most common pain points shows what got in the way, by category. For example, a connector that wasn’t set up, output that didn’t match the ask, approval or sign-in gating, tool failures, or rework loops.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671052365/b69f22b75729e5587563e7ab6830/b1647659-a7ea-403b-89fc-0b150ee97675?expires=1798373700&amp;signature=65e471468b9bec36c55dd06fb9061cc4d077ec9b47856780003ef6008453c20e&amp;req=diYgF8l7n4JZXPMW1HO4zdDitrI2U95WjFK5P3Uf7Rg1lEF%2F4YTkTVJbhbnn%0AchtEb9flWFKqgW91aQk%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671052365/b69f22b75729e5587563e7ab6830/b1647659-a7ea-403b-89fc-0b150ee97675?expires=1798552800&amp;signature=43cf20b6d895b6778eb3252d4efbb8fff2fe1b62ee7c6bfd3e9ad33af6fc1e47&amp;req=diYgF8l7n4JZXPMW1HO4zdDitrIwUd9ZjFK5P3Uf7RiSlwHaDnc0bfo6045F%0ASz1yMQlKXfo8bHXAyvk%3D%0A)
 
 Click into a category to see more information:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671053199/b68936dd5d590c5fbcbbc092b332/5ec247b2-cd67-4f3f-97b5-23479b87a5c6?expires=1798373700&amp;signature=a7f1c6c13e6e3e64eacb4bcb8abe900c4981fee684aa2f8d0d7e414f290abb44&amp;req=diYgF8l7noBWUPMW1HO4zbuGO4MrIbobodOVMLl17PVIB7ldcp6DyWX6rsbI%0ANE4rWiXvMw2xUYS6HoM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671053199/b68936dd5d590c5fbcbbc092b332/5ec247b2-cd67-4f3f-97b5-23479b87a5c6?expires=1798552800&amp;signature=2b3998867eef40f3b6045fe60d4b85f5d2f9520477091111d417ea2236c059a0&amp;req=diYgF8l7noBWUPMW1HO4zbuGO4MtI7sUodOVMLl17PUPAHKUJvUjA6UJnUMF%0A%2BQR8bKGwWvQ3eQ%2B3JM8%3D%0A)
 
 ### Inefficiencies
 
 Inefficiencies counts sessions that produced nothing usable and sessions that were personal or off-topic, with their cost (shown only as an aggregate count and cost, with no summaries or drilldown).
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671036122/90dc848a7adf371a872bd89a2f5e/de86945b-ccfe-4e0f-892d-abacc475c5c4?expires=1798373700&amp;signature=6beebc7a4f8187e4158df070802885e79fc5ff5a8b11456dc9aa23f647520048&amp;req=diYgF8l9m4BdW%2FMW1HO4zcYfhgeVCvcdBas8rgXn%2Fb0jH5yUsqRThY7n1MCk%0Aw%2FAdZUiCFUA1MfcoRzA%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671036122/90dc848a7adf371a872bd89a2f5e/de86945b-ccfe-4e0f-892d-abacc475c5c4?expires=1798552800&amp;signature=068ffe6f3a90852c1c0859c5b24fe0fa1acc98e9a54574416de68decbdd0fba7&amp;req=diYgF8l9m4BdW%2FMW1HO4zcYfhgeTCPYSBas8rgXn%2Fb2754X3Zg%2FTt5f1llVf%0A0yV9LZjpXe%2Fb8JttlJU%3D%0A)
 
 ### Complex, autonomous work
 
 Complex, autonomous work shows  sessions scoring highest on task complexity, time saved, how long Claude worked on its own, and the expertise required.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2771304819/746adaaa5ae3196304f0af43cbdd/image.png?expires=1798373700&amp;signature=897e660a91eca387d8a53d66e8e150fe36dc1824c6145be1faf70865a057306a&amp;req=dicgF8p%2BmYleUPMW1HO4zRKi0H6Aik1hhdMrWDTaChUihfJD%2BsDV%2FvWdrhRo%0AdVoE2Dr91op%2Ft1CZBNA%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2771304819/746adaaa5ae3196304f0af43cbdd/image.png?expires=1798552800&amp;signature=44f89f66b50a9d55728f82351ba789401c1c2a7120ffe9f2d7f2e5adbf89cc61&amp;req=dicgF8p%2BmYleUPMW1HO4zRKi0H6GiExuhdMrWDTaChXYQFGk9RaZtP06bUEE%0A31vbUKJdT72%2FTzkZEm8%3D%0A)
 
 ### New to the organization
 
@@ -78,7 +78,7 @@ This section shows work that people have automated for themselves.
 
 Most expensive sessions lists where spend concentrates.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671032083/2b075387a4a3473f884a8ba26436/image.png?expires=1798373700&amp;signature=cf194573011c36650b0dcbe4cf0cc2b7b5bc56853d417a7c57127f53a3ab96d2&amp;req=diYgF8l9n4FXWvMW1HO4zdLkImem7UUunUoxuhUXEhjTT0LT6kRllYNiXh2u%0AAwHvGMWyM4Gk9CgpvhI%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2671032083/2b075387a4a3473f884a8ba26436/image.png?expires=1798552800&amp;signature=9f74131222faa406191ac2a851bbfed2870315586100040893ce4a95aba3cd61&amp;req=diYgF8l9n4FXWvMW1HO4zdLkImeg70QhnUoxuhUXEhjwt2H5mJm1t9NoJlga%0Ao%2B3UMXC9TqLaMysTRx4%3D%0A)
 
 ### Answers to custom questions
 

@@ -54,7 +54,7 @@ Google Cloud 的 Agent Platform 是 Google Cloud 的 Claude 端点，原名为 V
 
 ### Foundry 和 Claude Platform on AWS
 
-Microsoft Foundry 和 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 实现了 Anthropic Messages 格式。Claude Code 通过它们自己的变量 `ANTHROPIC_FOUNDRY_BASE_URL` 和 `ANTHROPIC_AWS_BASE_URL` 路由到它们，但位于其中任一平台前面的网关实现的是 [API 格式](#api-formats)中的 Anthropic Messages 行。在 Claude Platform on AWS 前面的网关还必须转发 `anthropic-workspace-id` 头，[该平台在每个请求上都需要](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。
+Microsoft Foundry 和 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 实现了 Anthropic Messages 格式。Claude Code 通过它们自己的变量 `ANTHROPIC_FOUNDRY_BASE_URL` 和 `ANTHROPIC_AWS_BASE_URL` 路由到它们，但位于其中任一平台前面的网关实现的是 [API 格式](#api-formats)中的 Anthropic Messages 行。在 Claude Platform on AWS 前面的网关还必须转发 `anthropic-workspace-id` 头，[该平台在每个请求上都需要](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md#2-configure-claude-code)。
 
 ### 可选端点和启动流量
 
@@ -413,7 +413,7 @@ Claude Code 发送的功能集随版本增长。有关当前 beta 请求头字�
 * 设置了任何 `CLAUDE_CODE_USE_*` 提供商变量，即使也设置了 `ANTHROPIC_BASE_URL`
 * `ANTHROPIC_BASE_URL` 未设置或指向 `api.anthropic.com`
 
-当[非必要流量被禁用](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#turn-off-traffic-outside-the-gateway-path)时，发现仍然运行，因为请求仅发送到您的 gateway。在 v2.1.257 之前，非必要流量被禁用时发现不运行。
+当[非必要流量被禁用](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#turn-off-traffic-outside-the-gateway-path)时，发现仍然运行，因为请求仅发送到您的 gateway。
 
 ### 请求和响应
 

@@ -506,7 +506,7 @@ function resolveSettings(
 | 参数 | 类型 | 默认值 | 描述 |
 | :- | :- | :- | :- |
 | `options.cwd` | `string` | `process.cwd()` | 解析项目设置和本地设置时所相对的目录 |
-| `options.settingSources` | [`SettingSource`](#settingsource)`[]` | 所有来源 | 要加载哪些文件系统来源。传入 `[]` 可跳过用户设置、项目设置和本地设置。[端点托管策略](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 在所有情况下都会加载。仅当您传入 `options.serverManagedSettings` 时，`resolveSettings()` 才会包含服务器托管设置 |
+| `options.settingSources` | [`SettingSource`](#settingsource)`[]` | 所有来源 | 要加载哪些文件系统来源。传入 `[]` 可跳过用户设置、项目设置和本地设置。[端点托管策略](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 的加载不受此选项影响 |
 | `options.managedSettings` | `Settings` | `undefined` | 由嵌入宿主提供的策略层级设置。遵循与 [`Options` 中的 `managedSettings`](#options) 相同的规则，不同之处在于 `resolveSettings()` 不会执行已配置的 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper)，因此快照中可能包含实时会话会丢弃的设置 |
 | `options.serverManagedSettings` | `Settings` | `undefined` | 来自 `/api/claude_code/settings` 的服务器托管设置负载。非限制性键将不经过滤直接传递 |
 | `options.readRegistryPolicy` | `() => { hklm: string \| null; hkcu: string \| null } \| undefined` | `undefined` | 在原生 Windows 上使用的一个同步函数，返回每个配置单元中名为 `Settings` 的 [策略注册表值](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 中的字符串，这样 SDK 就不会启动 `reg.exe`。对于没有该值的配置单元，请返回 `null`。如果该函数返回 `undefined` 或抛出错误，SDK 会启动 `reg.exe`。需要 Agent SDK v0.3.345 或更高版本 |
@@ -557,7 +557,7 @@ function matchDeniedModels(
 | `copyTranscriptForFork()` | 将会话的会话记录复制到应用程序传入的可写流中，用于[分叉](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md#fork-to-explore-alternatives)。使用它代替 [`forkSession()`](#forksession) 可保留每条消息的 UUID |
 | `copySubagentsForFork()` | 将子代理会话记录从会话复制到其分叉 |
 | `loadRemoteControlHost()` | 返回用于从应用程序通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 提供本地文件夹的函数 |
-| `readUsageStats()` | 按照 [`/stats`](https://code.claude.com/docs/zh-CN/commands) 命令的方式，从本地会话记录中统计会话、消息和 token 数量 |
+| `readUsageStats()` | 按照 [`/stats`](https://code.claude.com/docs/zh-CN/commands#all-commands) 命令的方式，从本地会话记录中统计会话、消息和 token 数量 |
 
 ## 类型
 
@@ -595,7 +595,7 @@ function matchDeniedModels(
 | `includeHookEvents` | `boolean` | `false` | 在消息流中以 [`SDKHookStartedMessage`](#sdkhookstartedmessage)、[`SDKHookProgressMessage`](#sdkhookprogressmessage) 和 [`SDKHookResponseMessage`](#sdkhookresponsemessage) 的形式包含 hook 生命周期事件。`SessionStart` 和 `Setup` hook 的生命周期事件始终会包含，无需此选项。某些 hook 事件（例如 `Notification`、`SessionEnd`、`PreCompact` 和 `PostCompact`）即使启用此选项也永远不会产生 `SDKHookStartedMessage`。对于这些事件，当运行超过一秒的命令 hook 产生输出时，Claude Code 仍会发出 `SDKHookProgressMessage`，并且仅在[在后台运行的](https://code.claude.com/docs/zh-CN/hooks.md#run-hooks-in-the-background) hook 完成时才发出 `SDKHookResponseMessage` |
 | `includePartialMessages` | `boolean` | `false` | 包含部分消息事件 |
 | `loadTimeoutMs` | `number` | `60000` | *Alpha。* 在恢复物化期间，每次 `sessionStore.load()` 和 `sessionStore.listSubkeys()` 调用的超时时间（毫秒）。如果适配器在此时间窗口内未完成，查询将失败而不是挂起。未设置 `sessionStore` 时忽略 |
-| `managedSettings` | `Settings` | `undefined` | 由您的宿主进程提供给所生成会话的策略层级设置。在部署了管理员托管设置的机器上，除非管理员优先级最高的托管源设置了 `parentSettingsBehavior: 'merge'`，否则 Claude Code 会忽略这些设置；并且当 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 提供托管设置时，永远不会合并它们。合并的值会经过一个仅限收紧的过滤器；[限制父级设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway#restrict-parent-settings)介绍了过滤器允许的内容以及 `allowManaged*Only` 锁定。设置了 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 的宿主会改为直接从此负载中读取三个键：在 Claude Code v2.1.222 或更高版本中读取其[模型配置](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection)；在 v2.1.246 或更高版本中，当没有托管源设置 [`modelPricing`](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing) 时读取该键；在 v2.1.247 或更高版本中读取其 `ENABLE_TOOL_SEARCH` env 条目 |
+| `managedSettings` | `Settings` | `undefined` | 由您的宿主进程提供给所生成会话的策略层级设置。在部署了管理员托管设置的机器上，除非管理员优先级最高的托管源设置了 `parentSettingsBehavior: 'merge'`，否则 Claude Code 会忽略这些设置；并且当 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 提供托管设置时，永远不会合并它们。合并的值会经过一个仅限收紧的过滤器；[限制父级设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway#restrict-parent-settings)介绍了过滤器允许的内容以及 `allowManaged*Only` 锁定。对于设置了 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 的宿主，Claude Code 会改为直接从此负载中读取三个键：在 Claude Code v2.1.222 或更高版本中读取其[模型配置](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection)；在 v2.1.246 或更高版本中，当没有托管源设置 [`modelPricing`](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing) 时读取该键；在 v2.1.247 或更高版本中读取其 `ENABLE_TOOL_SEARCH` env 条目 |
 | `maxBudgetUsd` | `number` | `undefined` | 当客户端成本估算达到此美元值时停止查询。估算值可能超过此值，因此请[留出余量](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#budget-headroom)。仅计算本次调用自身的花费；从恢复的会话中还原的总计不计入。有关准确性注意事项和重置行为，请参阅[跟踪成本和用量](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md) |
 | `maxThinkingTokens` | `number` | `undefined` | *已弃用：* 请改用 `thinking`。思考过程的最大 token 数 |
 | `maxTurns` | `number` | `undefined` | 最大 Agent [轮次](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#turns-and-messages) |
@@ -608,7 +608,7 @@ function matchDeniedModels(
 | `permissionMode` | [`PermissionMode`](#permissionmode) | `undefined` | 会话的权限模式。如果省略它且没有其他内容设置权限模式（例如 [`permissions.defaultMode`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-defaultmode) 设置），会话将以 `default` 启动。请参阅[权限模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#permission-modes) |
 | `permissionPromptToolName` | `string` | `undefined` | 用于权限提示的 MCP 工具名称 |
 | `permissionPrompts` | `'host' \| 'none'` | `'host'` | 由谁回答权限提示：`'host'` 将其路由到您的 [`canUseTool`](#canusetool) 回调或 `permissionPromptToolName` 工具，`'none'` 则[拒绝本应触发提示的调用](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)。需要 Claude Code v2.1.259 或更高版本 |
-| `persistSession` | `boolean` | `true` | 为 `false` 时，禁用会话持久化到磁盘。会话之后将无法恢复 |
+| `persistSession` | `boolean` | `true` | 为 `false` 时，Claude Code 会跳过将会话记录写入磁盘，因此您之后无法恢复该会话。某些会话文件[仍会保存到磁盘](https://code.claude.com/docs/zh-CN/claude-directory.md#plaintext-storage) |
 | `planModeInstructions` | `string` | `undefined` | 计划模式的自定义工作流指令。当 `permissionMode` 为 `'plan'` 时，此字符串会替换默认的计划模式工作流正文。CLI 会添加其计划模式前言，以及一段告诉 Claude 如何移交计划的尾注 |
 | `plugins` | [`SdkPluginConfig`](#sdkpluginconfig)`[]` | `[]` | 从本地路径加载自定义插件。详情请参阅[插件](https://code.claude.com/docs/zh-CN/agent-sdk/plugins.md) |
 | `projectConfigRoot` | `string` | `undefined` | `cwd` 作为其 worktree 的受信任检出目录的绝对路径。Claude Code 会从此目录而不是 `cwd` 读取项目设置、`.mcp.json` 以及项目 `.claude/` 中的命令、Agent、skill、工作流、Routine 和输出样式，并将 `CLAUDE_PROJECT_DIR` 设置为此目录。hook、`apiKeyHelper` 等辅助脚本以及 stdio MCP 服务器会以此目录作为工作目录启动。`CLAUDE.md` 文件和 `.claude/rules/` 仍从 `cwd` 加载。需要 Claude Code v2.1.275 或更高版本 |
@@ -805,7 +805,8 @@ interface Query extends AsyncGenerator<SDKMessage, void> {
 
 只有部分键会在会话中途生效：
 
-* **在下一轮生效**：`ultracode`、`permissions` 规则、`permissions.additionalDirectories`、`hooks`、`skillOverrides`、`fastMode`、`agent`。切换 `agent` 还会在下一轮应用该 Agent 的模型覆盖和 hook。其系统提示词在下一轮生效。在[复用已记录系统提示词](https://code.claude.com/docs/zh-CN/agent-sdk/modifying-system-prompts.md#change-the-prompt-of-an-existing-session)的会话中，它会在会话被压缩后生效。
+* **在下一轮生效**：`ultracode`、`permissions` 规则、`permissions.additionalDirectories`、`hooks`、`skillOverrides`、`agent`。切换 `agent` 还会在下一轮应用该 Agent 的模型覆盖和 hook。其系统提示词在下一轮生效。在[复用已记录系统提示词](https://code.claude.com/docs/zh-CN/agent-sdk/modifying-system-prompts.md#change-the-prompt-of-an-existing-session)的会话中，它会在会话被压缩后生效。
+* **最迟在下一轮生效，关闭时可能更早生效**：`fastMode`
 * **在当前轮次生效**：`model`。如果您在 Claude 处理某一轮时切换 `model`，Claude 正在生成的回复会使用旧模型完成，而该轮的其余部分（从 Claude Code 对模型发起的下一次调用开始）会使用新模型。子代理保留各自的模型。在 v2.1.212 之前，轮次中途的切换会等到下一轮才生效。
 * **最迟在下一轮生效**：`effortLevel`。该级别从 Claude Code 对模型的下一次调用开始生效。如果[更改 effort 会保留提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#changing-effort-level)（例如在使用 API 密钥或 Claude 订阅的 Claude Opus 5.5 上），则预计会在下一轮生效。
 * **会话中途无效**：系统提示词选项。这些选项在启动时解析一次，因此即使调用成功，正在运行的会话也会保留原始值。要更改它们，请启动新会话。
@@ -1412,11 +1413,13 @@ const result = query({
 
 ### `PermissionMode`
 
+用于控制工具执行的权限模式。关于在 `bypassPermissions` 模式下仍然适用的控制措施，请参阅[绕过权限模式](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#bypass-permissions-mode-bypasspermissions)。
+
 ```typescript theme={null}
 type PermissionMode =
   | "default" // 标准权限行为
   | "acceptEdits" // 自动接受文件编辑
-  | "bypassPermissions" // 绕过权限检查；显式的询问规则仍会提示
+  | "bypassPermissions" // 绕过大多数权限检查
   | "plan" // 规划模式 - Claude 进行探索和规划
   | "dontAsk" // 拒绝原本会提示的调用
   | "auto"; // 由模型分类器审查 shell 命令和网络请求等操作
@@ -6349,7 +6352,14 @@ type SandboxSettings = {
 
 > [!NOTE]
 >
-> 沙箱依赖于平台支持，在 Linux 上还依赖 `bubblewrap` 和 `socat` 等工具。当 `enabled` 为 `true` 且沙箱无法启动时，`query()` 会报告一条 `subtype: "error_during_execution"` 的 `result` 消息，并在 `errors` 中给出原因。对于单消息 `query()` 调用，SDK 会在产出该错误结果后抛出异常，因此请将循环包裹在 try 块中以便继续执行。有关错误约定，请参阅[处理结果](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#handle-the-result)。
+> 沙箱依赖于平台支持。在 Linux 上，它还需要 `bubblewrap` 和 `socat` 等工具。
+>
+> 当已启用的沙箱未通过其[启动检查](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-failifunavailable)时，`query()` 会报告一条包含以下字段的 `result` 消息：
+>
+> * **`subtype`**：`"error_during_execution"`
+> * **`errors`**：原因
+>
+> 单消息 `query()` 调用会[在产出错误结果后抛出异常](https://code.claude.com/docs/zh-CN/agent-sdk/agent-loop.md#handle-the-result)，因此请将循环包裹在 try 块中，以便在失败后继续执行。
 >
 > 如需改为在沙箱外运行，请设置 `failIfUnavailable: false`。
 

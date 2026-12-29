@@ -39,7 +39,7 @@ description: 将您的 Google Cloud 项目设置为 Enterprise Frontier Safeguar
   您无法自行取消关联项目，因此请在 Verification Portal 上确认您登录的是哪个 Anthropic 组织。
 </Warning>
 
-不要使用已经承载生产流量的项目，因为在设置过程中其请求可能会被拒绝。如果您的另一个 Anthropic 组织正在使用该项目，请先询问您的客户团队。
+不要使用已经承载生产流量的项目，因为在设置过程中其请求可能会被拒绝。如果您的另一个 Anthropic 组织正在使用该项目，请先询问负责您账户的客户团队。
 
 您的存储桶和加密密钥可以位于调用 Claude 的项目中，也可以位于其他项目中。关联您将使用的每个项目：
 
@@ -78,7 +78,7 @@ mkdir module && tar -xf download.tar -C module
 | `eu` | 欧盟多区域 | `europe-west4` |
 | `global` | 全局 | `us-east4` |
 
-如需使用区域端点，请先询问您的客户团队。EFS 不涵盖批量预测，并且[其他 EFS 限制](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-google-cloud-agent-platform)同样适用。Google 列出了 [EFS 涵盖的模型](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/enterprise-frontier-safeguards)。
+如需使用区域端点，请先询问负责您账户的客户团队。EFS 不涵盖批量预测，并且[其他 EFS 限制](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-google-cloud-agent-platform)同样适用。Google 列出了 [EFS 涵盖的模型](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/enterprise-frontier-safeguards)。
 
 ### 创建您的存储桶
 
@@ -753,7 +753,7 @@ gcloud kms keys add-iam-policy-binding KEY \
 
 如果您的项目是新建的，请跳过本节，因为这两项设置默认都是关闭的。
 
-如果您使用 [Cyber Verification Program](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#agent-platform)，请在更改任一设置之前询问您的客户团队。
+如果您使用 [Cyber Verification Program](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#agent-platform)，请在更改任一设置之前询问负责您账户的客户团队。
 
 以下命令会针对一个模型关闭这两项设置。对于任一设置处于开启状态的每个项目、模型和端点，使用该端点的 `HOST` 和 `LOCATION`（例如 `aiplatform.us.rep.googleapis.com` 和 `us`）运行此命令：
 
@@ -774,7 +774,7 @@ curl "https://HOST/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/ant
 
 对于调用 Claude 的项目，先在 Anthropic 处开启 EFS，然后在 Google 处开启：
 
-1. 在 Verification Portal 中，打开 **Programs** 下的 **Enterprise Frontier Safeguards**。在 **Google Cloud projects** 下，开启您的项目。如果项目未列出，请询问您的客户团队。
+1. 在 Verification Portal 中，打开 **Programs** 下的 **Enterprise Frontier Safeguards**。在 **Google Cloud projects** 下，开启您的项目。如果项目未列出，请询问负责您账户的客户团队。
 2. 请您的 Anthropic 客户团队让 Google 将您的项目注册到 EFS。
 3. 该团队确认后，启用 `aiplatform.googleapis.com` 服务，并在 Model Garden 中启用您将使用的模型。
 4. 等待 15 分钟后再发送请求。
@@ -787,7 +787,7 @@ curl "https://HOST/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/ant
 
 ### 检查其资格
 
-[下载 Anthropic 的资格列表](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-with-the-api)，并[将终端客户与该列表进行匹配](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#match-your-end-customers)。保留该列表以 `elst_` 开头的 ID。如果客户不在列表中，请询问您的客户团队。
+[下载 Anthropic 的资格列表](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-with-the-api)，并[将终端客户与该列表进行匹配](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#match-your-end-customers)。保留该列表以 `elst_` 开头的 ID。如果客户不在列表中，请询问负责您账户的客户团队。
 
 大多数链接页面是针对 Claude Platform 编写的，在那里由工作区将 EFS 流量与其他流量分开。而在这里，由您的 Google Cloud 项目将它们分开。
 
@@ -1333,7 +1333,7 @@ Claude Models on Google Cloud (Google managed) 与链接页面有三点不同：
 
 项目中的所有终端客户在每个区域共享该项目的存储桶和密钥。如果其中任何一个不可用，会影响使用它的每个终端客户，但不会影响其他人。
 
-* **存储桶不可用：** 恢复访问并立即告知您的客户团队。在最长 24 小时的宽限期之后，这些终端客户对 [EFS 涵盖的模型](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/enterprise-frontier-safeguards)的请求将被拒绝。72 小时内无法写入的记录将会丢失。
+* **存储桶不可用：** 恢复访问并立即告知负责您账户的客户团队。在最长 24 小时的宽限期之后，这些终端客户对 [EFS 涵盖的模型](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude/enterprise-frontier-safeguards)的请求将被拒绝。72 小时内无法写入的记录将会丢失。
 * **密钥不可用：** 在大约一小时内，这些终端客户对任何 Claude 模型的请求都可能开始被拒绝，直到密钥恢复正常。
 
 ### 替换存储桶或密钥
@@ -1375,19 +1375,19 @@ VPC Service Controls 边界必须允许 EFS 服务账号。这些账号列在 [T
 
 ### 如果终端客户持有密钥和存储桶
 
-请先向您的客户团队索取完整步骤。您需要通过数据控制 API（目前处于 beta 阶段）在终端客户的用户配置文件上设置密钥和存储桶。他们的 Safety Case 会发送到他们的存储桶。
+请先向负责您账户的客户团队索取完整步骤。您需要通过数据控制 API（目前处于 beta 阶段）在终端客户的用户配置文件上设置密钥和存储桶。他们的 Safety Case 会发送到他们的存储桶。
 
 当终端客户持有自己的密钥和存储桶时，适用以下规则：
 
 * **设置密钥或存储桶之前：** 终端客户需证明其拥有存放该密钥或存储桶的 Google Cloud 项目，并且 Anthropic 批准该终端客户。在此之前，设置操作会返回 400 错误。
-* **发送请求的项目：** 不要使用您已为其保存自己的存储桶设置的项目。请您的客户团队设置用于发送该终端客户 Messages API 请求的项目。这些项目不得设置任何 EFS 存储桶，且其他组织不能将其用于 EFS。否则，请求可能会失败，或者终端客户的数据可能永远无法到达其存储桶。
+* **发送请求的项目：** 不要使用您已为其保存自己的存储桶设置的项目。请让负责您账户的客户团队设置用于发送该终端客户 Messages API 请求的项目。这些项目不得设置任何 EFS 存储桶，且其他组织不能将其用于 EFS。否则，请求可能会失败，或者终端客户的数据可能永远无法到达其存储桶。
 * **存放存储桶的项目：** 一个项目只能为一个组织存放 EFS 存储桶，而您在配置文件上设置的存储桶算作您的。如果在过去 33 天内另一个组织曾在该项目中拥有 EFS 存储桶，请让终端客户使用单独的项目。该组织可能是终端客户自己的组织，也可能是另一个平台的组织。
 
 <Warning>
   通过此 API 替换、移除或关闭密钥或存储桶后，其持有者必须在 Google Cloud 中保持其可用。Anthropic 仍需要它来处理已存储的数据。[保持旧密钥或存储桶可用](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-google-cloud-agent-platform#keep-an-old-key-or-bucket-working)说明了需要保持多长时间。
 </Warning>
 
-要更新设置，请使用在您的 Anthropic 组织中拥有管理员角色的用户或服务账户的凭据。[API 参考](https://platform.claude.com/docs/zh-CN/api/beta/user_profiles/providers/google/data_controls)中列出了相关调用。如果调用返回 404 错误，请询问您的客户团队。
+要更新设置，请使用在您的 Anthropic 组织中拥有管理员角色的用户或服务账户的凭据。[API 参考](https://platform.claude.com/docs/zh-CN/api/beta/user_profiles/providers/google/data_controls)中列出了相关调用。如果调用返回 404 错误，请询问负责您账户的客户团队。
 
 ## 关于为您的客户提供 EFS 的更多信息
 

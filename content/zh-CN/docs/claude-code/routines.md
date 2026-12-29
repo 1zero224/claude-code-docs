@@ -20,7 +20,7 @@ agent:
 >
 > 在 Team 和 Enterprise 套餐中，无论使用哪一类任务，都必须打开 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) 中的同一个定时任务开关。Owner 无法通过该开关只允许正式发布的那一类而阻止预览的那一类。
 
-云端定时任务（原名 Routine）是一个已保存的 Claude Code 配置：包含一个提示词、一个或多个仓库以及一组[连接器](https://code.claude.com/docs/zh-CN/mcp.md)，一次打包后即可自动运行。定时任务在 Anthropic 管理的云基础设施上执行，或在路由到您组织的[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)时在该环境中执行，因此即使您的笔记本电脑已合上，它们也能继续工作。
+云端定时任务（原名 Routine）是一个已保存的 Claude Code 配置：包含一个提示词、一个或多个仓库以及一组[连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)，一次打包后即可自动运行。定时任务在 Anthropic 管理的云基础设施上执行，或在路由到您组织的[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)时在该环境中执行，因此即使您的笔记本电脑已合上，它们也能继续工作。
 
 每个定时任务可以附加一个或多个触发器：
 
@@ -58,7 +58,7 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 
 ## 创建定时任务
 
-您可以在 Web 端的 [claude.ai/code/routines](https://claude.ai/code/routines)、Desktop 应用或 CLI 中创建定时任务。这三个使用入口都写入同一个云端账户，因此您在其中一处创建的定时任务会立即显示在其他位置。在 Desktop 应用的 **Code** 标签页中，点击侧边栏中或侧边栏 **More** 菜单中的 **Scheduled**，然后点击 **New task** 或 **New**，并继续按照[从 Web 创建](#create-from-the-web)进行操作。
+您可以[从 Web 或 Desktop 应用](#create-from-the-web)创建定时任务，也可以[从 CLI](#create-from-the-cli) 创建。您在其中一处创建的任务会显示在全部三个位置。
 
 定时任务作为完整的 Claude Code 云端会话自主运行。会话会运行 shell 命令、使用 [skill](https://code.claude.com/docs/zh-CN/skills.md)，并调用您包含的任何连接器。这些 skill 包括提交到所克隆仓库中的 skill。对于项目中的任务，请查看[哪些线程会加载它们](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)。创建任务时无需选择权限模式：有关运行何时会停下来等待您，请参阅[运行期间的权限提示](#permission-prompts-during-a-run)。
 
@@ -76,7 +76,7 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 
 **1. 打开创建对话框**
 
-访问 [claude.ai/code/routines](https://claude.ai/code/routines)，或点击 Desktop 应用 **Code** 标签页侧边栏中或侧边栏 **More** 菜单中的 **Scheduled**。
+在浏览器中访问 [claude.ai/code/routines](https://claude.ai/code/routines)。在 Desktop 应用的 **Code** 标签页中，点击侧边栏中、其 **More** 菜单中或 **Your library** 中各标签页里的 **Scheduled**。
 
 点击 **New task** 或 **New**，以打开 **New scheduled task** 对话框。继续之前，请留意以下界面：
 

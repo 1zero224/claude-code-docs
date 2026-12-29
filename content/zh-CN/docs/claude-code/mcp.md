@@ -45,20 +45,21 @@ Claude Code 可以通过 [Model Context Protocol (MCP)](https://modelcontextprot
 
 **1. 安装插件**
 
-在 VS Code 扩展或桌面应用中，请按照 [安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin) 操作，而不是执行此步骤。在终端中，运行 `claude` 启动 Claude Code，然后在其提示符处输入以下内容：
+要在 VS Code 扩展或桌面应用中安装，请按照 [安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin) 操作。
+
+在终端中，运行 `claude`，然后将以下命令粘贴到 Claude Code 输入框中：
 
 ```
 /plugin install mcp-server-dev@claude-plugins-official
 ```
 
-如果安装失败，请匹配 Claude Code 报告的消息：
+在打开的面板中，选择 **Install for you (user scope)** 以便为您的所有项目安装。当您看到 `Plugin is now active.` 时，安装即完成。
 
-* `Marketplace "claude-plugins-official" not found`：使用 `/plugin marketplace add anthropics/claude-plugins-official` 添加该市场，然后重试安装。
-* `Plugin "<name>" not found in marketplace "claude-plugins-official"`：您本地的市场目录副本可能已过期。使用 `/plugin marketplace update claude-plugins-official` 刷新它，然后重试安装。如果重试后显示相同的消息，请参阅 [Plugin not found in marketplace](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#plugin-not-found-in-marketplace)。
-
-如果安装摘要报告 `Run /reload-plugins to apply.`，Claude Code 会为您运行该重新加载。如果重新加载警告您的下一条消息会重新读取对话，请运行 `/reload-plugins --force`。
+要修复安装错误，请在 [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md) 中搜索相应的错误消息。
 
 **2. 运行构建 skill**
+
+要开始构建您的服务器，请在 Claude Code 输入框中运行该插件的 build skill：
 
 ```
 /mcp-server-dev:build-mcp-server
@@ -1081,45 +1082,39 @@ claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \
 
 ## 使用远程 MCP 服务器进行身份验证
 
-许多基于云的 MCP 服务器需要身份验证。Claude Code 支持 OAuth 2.0 以实现安全连接。
+要登录使用 OAuth 2.0 的 HTTP 或 SSE 服务器，请[在交互式会话中](#sign-in-to-an-mcp-server-from-a-session)运行 `/mcp`，或[在 shell 中](#authenticate-from-the-command-line)运行 `claude mcp login <name>`。对于 `claude -p` 或 Agent SDK 运行，请在开始运行之前在同一台机器上登录。某些服务器需要先设置[预配置的凭据](#use-pre-configured-oauth-credentials)，而[某些由 Anthropic 托管的连接器](#use-mcp-servers-from-claude-ai)则需要改为在 claude.ai 上连接。
 
 当服务器响应 `401 Unauthorized` 或 `403 Forbidden` 时，Claude Code 会将远程服务器标记为需要身份验证。Claude Code 显示的内容取决于服务器：
 
 * 对于您尚未登录的服务器，任一状态代码都会在 `/mcp` 中标记它，以便您可以完成 OAuth 流程。
 * 对于 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)，由 claude.ai 拒绝您的会话令牌导致的 `401` 不会标记连接器，因为重新授权连接器无法修复您的登录。Claude Code 改为显示 [会话令牌被拒绝状态](https://code.claude.com/docs/zh-CN/errors.md#claude-ai-rejected-the-session-token)。
-* 对于您在 `headers` 中配置了 `Authorization` 标头的服务器，或通过 [`headersHelper`](#use-dynamic-headers-for-custom-authentication) 配置的服务器，连接时的 `401` 或 `403` 不会标记服务器，因为要修复的凭据是您配置的凭据。Claude Code 改为报告连接失败。如果您从 `${VAR}` 引用设置该标头，请检查该变量是否是 Claude Code [读取为空](#credential-variables-that-read-as-empty) 的变量之一。
-* 对于 [传递到云端会话的连接器](#how-connectors-reach-claude-code)，Claude Code 不运行登录流程，因为会话的代理使用您在 claude.ai 中授予的授权向连接器进行身份验证。当那里的连接器需要再次授权时，请在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 重新连接它，而不是从会话中连接。
-
-当您已登录的 OAuth 服务器以 `401 Unauthorized` 拒绝您存储的令牌时，无论是否获得新令牌，Claude Code 都会重新连接：
-
-* **您存储的登录信息包含刷新令牌**：它会刷新令牌、重新连接并重试请求一次。只有在该重试也失败时，服务器才会在 `/mcp` 中被标记。
-* **您存储的登录信息不包含刷新令牌**：它会在不带令牌的情况下连接一次。如果服务器作出响应，其工具在您未登录的状态下也能正常工作，并且被拒绝的令牌会被删除。如果服务器也拒绝了该连接，`/mcp` 会显示该服务器需要身份验证。
-
-要再次登录，请运行 `/mcp`，选择该服务器，然后从其菜单中登录。
-
-在 macOS 上的 `claude -p` 或 Agent SDK 运行中，Claude Code 在无法读取您存储的令牌时发送的请求会以 [存储凭据错误](https://code.claude.com/docs/zh-CN/errors.md#couldnt-read-the-stored-credentials-for-mcp-server) 失败。
-
-返回指向其授权服务器的 `WWW-Authenticate` 标头的自定义服务器会获得与任何其他远程服务器相同的自动发现。
+* 对于在连接时拒绝您所配置的 `Authorization` 标头的服务器，您会看到连接失败，且不会回退到 OAuth。请在您的 `headers` 或 [`headersHelper`](#use-dynamic-headers-for-custom-authentication) 配置中尝试以下修复方法：
+  * 检查该令牌对 MCP 端点是否有效
+  * 如果您从 `${VAR}` 引用设置该标头，请检查 Claude Code 是否[将该变量读取为空](#credential-variables-that-read-as-empty)
+  * 移除该标头以使用 OAuth 流程
+* 对于 [传递到云端会话的连接器](#how-connectors-reach-claude-code)，当它需要再次授权时，请在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 重新连接它。会话使用您在 claude.ai 中授予的授权。
 
 当一个或多个配置的服务器需要身份验证时，Claude Code 也会显示启动通知，因此您不必打开 `/mcp` 来发现哪些服务器需要登录。该通知仅计算您可以从 Claude Code 登录的服务器。在 v2.1.218 之前，它还计算了在 claude.ai 中未连接的 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)，您只能从 claude.ai 设置中连接这些连接器。
 
 该通知对每个服务器只提示一次，并在后续启动时将其排除在计数之外，直到该服务器已连接并再次需要登录。`/mcp` 仍然列出每个需要登录的服务器。
 
-`claude -p` 或 Agent SDK 运行没有 `/mcp` 面板，因此 Claude Code 无法在其中运行 OAuth 流程。要使用需要身份验证的服务器，请先在交互式会话中完成登录：在会话中运行 `/mcp`，或在 shell 中运行 `claude mcp login <name>`。当配置的服务器在启用了 [工具搜索](#scale-with-mcp-tool-search) 的 `claude -p` 或 Agent SDK 运行期间需要身份验证时，Claude Code 会告诉 Claude 该服务器的工具在您授权之前不可用。
+### 在会话中登录 MCP 服务器
 
-如果您为服务器配置了 `headers.Authorization`，而服务器拒绝了该标头，Claude Code 会报告连接失败，而不是回退到 OAuth。检查令牌对 MCP 端点是否有效，或删除标头以使用 OAuth 流程。
+要添加 Sentry 的 MCP 服务器并使用 OAuth 登录，请按照以下步骤操作：
 
 **1. 添加需要身份验证的服务器**
 
-如果您已在 [MCP 快速入门](https://code.claude.com/docs/zh-CN/mcp-quickstart.md#connect-a-server-that-requires-sign-in) 中添加了 `sentry` 服务器，请跳过此步骤：使用相同的服务器名称在相同的作用域内再次运行 `claude mcp add` 会失败，并显示 `MCP server sentry already exists in local config`。否则，运行：
+如果您已在 [MCP 快速入门](https://code.claude.com/docs/zh-CN/mcp-quickstart.md#connect-a-server-that-requires-sign-in) 中添加了 `sentry` 服务器，请跳过此步骤。在相同的作用域内再次添加相同的名称会失败，并显示 `MCP server sentry already exists in local config`。
+
+在您的 shell 中添加该服务器：
 
 ```bash theme={null}
 claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 ```
 
-**2. 在 Claude Code 中使用 /mcp 命令**
+**2. 从 /mcp 菜单登录**
 
-在 Claude Code 中，使用命令：
+在 Claude Code 输入框中，打开您的服务器列表：
 
 ```text wrap theme={null}
 /mcp
@@ -1132,10 +1127,8 @@ claude mcp add --transport http sentry https://mcp.sentry.dev/mcp
 > 提示：
 >
 > * 身份验证令牌存储安全且自动刷新
-> * 使用 `/mcp` 菜单中的"Clear authentication"撤销访问权限
 > * 如果浏览器未自动打开，请复制提供的 URL 并手动打开
 > * 如果浏览器重定向在身份验证后失败并出现连接错误，请将浏览器地址栏中的完整回调 URL 粘贴到 Claude Code 中出现的 URL 提示中
-> * OAuth 身份验证适用于 HTTP 服务器
 
 ### 从命令行进行身份验证
 
@@ -1152,6 +1145,23 @@ claude mcp login sentry
 ```bash theme={null}
 claude mcp login sentry --no-browser
 ```
+
+### 在服务器拒绝您的令牌后重新登录
+
+要重新登录 OAuth 服务器，请运行 `/mcp`，选择该服务器，然后从其菜单中登录。
+
+当服务器以 `401 Unauthorized` 拒绝您存储的令牌时，Claude Code 会再尝试一次：
+
+* **您存储的登录信息包含刷新令牌**：Claude Code 会刷新令牌、重新连接，并重试请求一次。
+* **您存储的登录信息不包含刷新令牌**：Claude Code 会在不使用令牌的情况下连接一次。如果服务器响应，则在您处于未登录状态时其工具仍可正常使用，并且被拒绝的令牌会被删除。
+
+如果服务器也拒绝了该次尝试，`/mcp` 会显示该服务器需要身份验证。
+
+### 退出 MCP 服务器的登录
+
+要退出某个服务器的登录，请在 `/mcp` 中选择该服务器，然后选择 **Clear authentication** 选项。Claude Code 会删除为该服务器存储的令牌。如果授权服务器支持撤销，Claude Code 还会请求其撤销这些令牌。如果您登录的服务列出了与您账户关联的应用，也请在那里移除 Claude Code。
+
+要退出 claude.ai 连接器的登录，请在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 断开其连接。
 
 ### 使用固定的 OAuth 回调端口
 
@@ -1259,6 +1269,8 @@ claude mcp add --transport http \
 ```
 
 URL 必须使用 `https://`。元数据 URL 的 `scopes_supported` 覆盖上游服务器宣传的作用域。
+
+返回指向其授权服务器的 `WWW-Authenticate` 标头的自定义服务器，与任何其他远程服务器一样获得相同的自动发现功能。
 
 ### 限制 OAuth 作用域
 
@@ -2119,7 +2131,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 [按工具控制](#organization-controls-on-connector-tools)不适用于 skill。
 
-在您管理的设备上，开发者也可以使用个人计划、API 密钥或长期令牌登录，此时您组织的默认设置不适用。要在这些设备上关闭 skill，请在[托管设置文件或 MDM 策略](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)中将以下键设置为 `true`：
+在您管理的设备上，开发者也可以使用个人计划、API 密钥或长期令牌登录，此时您组织的默认设置不适用。要在这些设备上关闭 skill，请在[托管设置文件或 MDM 策略](https://code.claude.com/docs/zh-CN/managed-settings.md#choose-a-delivery-mechanism)中将以下键设置为 `true`：
 
 * **`disableDirectMcpSkills`**：关闭来自连接器以外服务器的 skill
 * **[`disableClaudeAiConnectors`](#disable-claude-ai-connectors)**：关闭 Claude Code 获取的连接器，包括其 skill 和工具

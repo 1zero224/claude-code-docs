@@ -117,7 +117,7 @@
 
 **自己的页面。**可以查看分析的管理员会在“应用”下找到“聊天和 Cowork 统一”页面。它显示每日活跃用户。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2806001895/531860da20ab38cc20552671aa8a/60d7f385-93e4-44cb-a767-3c68bb033f2e?expires=1798373700&amp;signature=7cbc27a81b5149986bda5a343c27e9a741ee08a170fdf338d475d9ca344916e9&amp;req=dignEMl%2BnIlWXPMW1HO4zX%2FArvjVy5GZu58a%2FWgvbyyzYRL64ZJ3L40mAeL9%0Am61Y%2FTNziolVSzQgtvE%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2806001895/531860da20ab38cc20552671aa8a/60d7f385-93e4-44cb-a767-3c68bb033f2e?expires=1798552800&amp;signature=76db741f894021a2856c9c33a4b2cf60a1da40763555e6065f72e32b0bc654f0&amp;req=dignEMl%2BnIlWXPMW1HO4zX%2FArvjTyZCWu58a%2FWgvbyxnL8mheZR2QI7dKvcK%0AzDqB64bZU2fR13mhDvQ%3D%0A)
 
 **跨仪表板。**您可以在**活跃成员**和**按模型支出**图表中选择“聊天和 Cowork 统一”，**总支出**将其显示为自己的行。支出图表仅在启用使用额度时显示。
 

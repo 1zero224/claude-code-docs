@@ -86,7 +86,7 @@ If a user belongs to more than one group with a pooled budget, the largest poole
 
 With a custom order, the first pooled budget in your list with budget remaining pays.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2719736736/a4ec8e92af4975a87891357e5dbd/6f58b496-432d-4069-ba18-72a6390ab2ea?expires=1798373700&amp;signature=a1bca69d24d2dba6f252c77bb7ef9cf22f0e8be62994444254b86a5d40e17e0d&amp;req=dicmH859m4ZcX%2FMW1HO4zU9wBwwbVos0TLR6JppsyjQsi7HhPdhO2as2Y7KK%0A%2B4QkoDdp5U17SSpNHGs%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2719736736/a4ec8e92af4975a87891357e5dbd/6f58b496-432d-4069-ba18-72a6390ab2ea?expires=1798552800&amp;signature=53a8e11107687f0f26231f31fa82557ab437b31b811390c99b6e22d1e7242995&amp;req=dicmH859m4ZcX%2FMW1HO4zU9wBwwdVIo7TLR6JppsyjRnUn5UnA515ihznt9T%0ABtUSCQrCmyz0dbdbxQQ%3D%0A)
 
 **Note:** Budget priority only decides the order in which pooled budgets pay. To choose which group's member monthly limit applies to a user in more than one group, use the **When members have more than one limit** setting (previously **Member limit from groups**) under **Spending defaults**.
 

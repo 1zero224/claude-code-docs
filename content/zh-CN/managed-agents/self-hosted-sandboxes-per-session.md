@@ -120,9 +120,13 @@ helm install cma \
 
 默认情况下，chart 的网络策略允许沙箱访问公共 IPv4 互联网。它们会阻止私有地址范围、云元数据服务器以及 `egress.clusterCIDRs` 中的地址。遭受"prompt injection"（提示注入）的智能体可以将其读取的内容发送到其沙箱能够访问的任何地址。安装指南中的 [Network egress](https://github.com/anthropics/anthropic-cli/blob/main/sandboxes/kubernetes/README.md#network-egress) 提供了详细信息。
 
-* **启用 Dataplane V2 的 GKE：** 将 `egress.mode` 设置为 `fqdnGke`，将连接限制为 `egress.fqdnGke.hosts` 中主机的 443 端口。请在该列表中保留 `api.anthropic.com`，并添加您的智能体命令所需的每个主机。与默认模式不同，此模式没有阻止范围列表。它允许所列主机名称解析到的任何地址，因此只列出您信任其 DNS 的主机。沙箱仍然可以通过 DNS 查询向外发送数据。
+* **启用 Dataplane V2 的 GKE：** 将 `egress.mode` 设置为 `fqdnGke`，将连接限制为 `egress.fqdnGke.hosts` 中主机的 443 端口。除非沙箱通过代理调用 API，否则请在该列表中保留 `api.anthropic.com`，并添加您的智能体命令所需的每个主机。与默认模式不同，此模式没有阻止范围列表。它允许所列主机名称解析到的任何地址，因此只列出您信任其 DNS 的主机。沙箱仍然可以通过 DNS 查询向外发送数据。
 * **其他集群和未启用 Dataplane V2 的 GKE：** 默认模式是唯一的模式。
 * **所有集群：** 网络策略不涵盖集群自身节点监听的端口。请参阅安装指南中的 [Node isolation you own](https://github.com/anthropics/anthropic-cli/blob/main/sandboxes/kubernetes/README.md#node-isolation-you-own)。
+
+沙箱还可以通过 `api.anthropic.com` 向外发送数据。沙箱中的代码可以使用其自己的开发者 API 密钥调用 API。然后，它可以使用会联系其他服务器的功能，例如 [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)。chart 限制的是沙箱可以访问哪些主机，而不是它向这些主机发送什么内容，因此无法阻止这种情况。
+
+要阻止这种情况，请在每个沙箱外部放置一个代理，仅将该会话的调用转发到 API。阻止通往 API 的所有其他路由。有关使用启动脚本的示例，请参阅 [NVIDIA OpenShell 沙箱示例](https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/self-hosted-sandboxes/openshell)。
 
 ## 使用启动脚本启动沙箱
 

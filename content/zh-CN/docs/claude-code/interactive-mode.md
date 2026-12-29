@@ -35,14 +35,14 @@ agent:
 | `Ctrl+R` | 反向搜索命令历史 | 交互式搜索以前的命令 |
 | `Ctrl+V` 或 `Cmd+V`（iTerm2）或 `Alt+V`（Windows 和 WSL） | 从剪贴板粘贴图像 | 在光标处插入 `[Image #N]` 芯片，以便您可以在提示中按位置引用它。在 WSL 上，`Ctrl+V` 和 `Alt+V` 都被绑定；如果您的终端拦截 `Ctrl+V`，请使用 `Alt+V` |
 | `Ctrl+B` | 后台运行任务 | 后台运行 Bash 命令和代理。Tmux 用户按两次 |
-| `Ctrl+T` | 切换 Claude 的任务清单 | 在状态区域中显示或隐藏 [Claude 的待办事项清单](#task-list)。这不是后台任务视图；使用 [`/tasks`](https://code.claude.com/docs/zh-CN/commands) 查看运行的 shell 和子代理 |
+| `Ctrl+T` | 切换 Claude 的任务清单 | 在状态区域中显示或隐藏 [Claude 的待办事项清单](#task-list)。这不是后台任务视图；使用 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands) 查看运行的 shell 和子代理 |
 | `Ctrl+S` | 隐藏或恢复提示 | 输入中有文本时，隐藏它并清除提示。在空提示上再次按下时，恢复隐藏的文本、光标位置、粘贴的内容和输入模式，因此隐藏的 `!` [shell 命令](#shell-mode-with-prefix)会以 shell 模式返回 |
 | `Ctrl+Z` | 暂停 Claude Code | 仅限 Unix。将进程暂停到您的 shell；运行 `fg` 以恢复 |
 | `Left/Right arrows` | 在对话框选项卡之间循环 | 在权限对话框和菜单中的选项卡之间导航。在选项卡式对话框中，当选项卡行获得焦点时，这些键会切换选项卡。请参阅[选项卡操作](https://code.claude.com/docs/zh-CN/keybindings.md#tabs-actions)了解焦点如何移动 |
 | `Tab` | 接受自动完成建议，或向权限答案添加注释 | 当自动完成建议在提示输入中显示时，接受选定的建议。在大多数权限提示上，当 **Yes** 或 **No** 获得焦点时，在该选项上打开注释字段，再次按下会关闭该字段。请参阅[在回答权限提示时添加注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt) |
 | `Up/Down arrows` 或 `Ctrl+P`/`Ctrl+N` | 移动光标或导航命令历史 | 当输入跨越多个可视行时，无论是换行还是多行，首先在提示中移动光标。一旦光标在第一行或最后一行，再次按下会导航命令历史。当您有排队的消息时，从第一行按 `Up` 会[取回它们](#take-back-what-you-queued) |
 | `Esc` | 中断 Claude 或关闭对话框 | 停止当前响应或工具调用中途，以便您可以重定向。Claude 保留迄今为止所做的工作。如果您有[排队的消息](#queue-messages-while-claude-works)，Claude Code 会在下一步发送它们。当对话框打开时，`Esc` 会关闭对话框。当选中页脚项目时，例如提示下方的[子代理面板](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)中的一行，`Esc` 会[取消选择它](https://code.claude.com/docs/zh-CN/keybindings.md#footer-actions)而不是中断。在权限提示上，`Esc` 会拒绝该操作，与[**No** 不带注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)相同 |
-| `Esc` + `Esc` | 清除输入草稿或回退 | 在 [vim 模式](#vim-editor-mode)之外，当提示输入包含文本时，双 `Esc` 会清除它并将草稿保存到历史记录，以便 `Up` 可以调用它。当输入为空时，双 `Esc` 会打开[回退菜单](https://code.claude.com/docs/zh-CN/checkpointing.md)以从之前的某个点恢复或总结代码和对话。在 vim 模式下，该菜单从 NORMAL 模式打开 |
+| `Esc` + `Esc` | 清除输入草稿或回退 | 在 [vim 模式](#vim-editor-mode)之外，当提示输入包含文本时，双 `Esc` 会清除它并将草稿保存到历史记录，以便 `Up` 可以调用它。当输入为空时，双 `Esc` 会打开[回退菜单](https://code.claude.com/docs/zh-CN/checkpointing.md#rewind-and-summarize)以从之前的某个点恢复或总结代码和对话。在 vim 模式下，该菜单从 NORMAL 模式打开 |
 | `Ctrl+Enter` 或 `Ctrl+X Ctrl+S` | 立即发送排队的消息 | 发送您的[排队的消息](#queue-messages-while-claude-works)和您的草稿与它们一起立即发出。[Claude Code 何时发送您排队的内容](#when-claude-code-sends-what-you-queued)涵盖了 Claude 正在处理的轮次会发生什么。在[shell 模式](#shell-mode-with-prefix)中，该键仅排队您的命令。在不报告扩展键的终端中，`Ctrl+Enter` 作为普通 `Enter` 到达；`Ctrl+X Ctrl+S` 在任何终端中都有效。需要 Claude Code v2.1.275 或更高版本 |
 | `Shift+Tab` 或在 Node 或 Bun 运行时不启用 VT 输入模式时在 Windows 上使用 `Alt+M` | 循环权限模式 | 依次循环切换 `default`（在模式指示器中标记为 Manual）和 `acceptEdits`，然后在可用时切换到 `plan`、`bypassPermissions` 和 `auto`。请参阅[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。在文件权限提示中，同一按键会关闭已打开的[评论字段](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)。在没有打开字段时，如果提示提供了在本次会话剩余时间内允许该操作的选项，该按键会选择此选项。在计划批准提示中，该按键会批准计划 |
 | `Option+P`（macOS）或 `Alt+P`（Windows/Linux） | 切换模型 | 在不清除提示的情况下切换模型 |
@@ -138,9 +138,9 @@ agent:
 * **在 [全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md) 中**：匹配项在您输入时以列表形式打开，没有突出显示的行，因此 `Enter` 仍会按输入的方式发送您的提示。按 `Tab` 插入顶部匹配项，或使用箭头键和 `Enter` 选择一行。
 * **在 fullscreen 之外**：顶部匹配项的其余部分在您的光标处显示为幽灵文本，当有更多命令匹配时显示 `+2` 之类的计数。按 `Tab` 插入唯一的匹配项，或在有多个匹配项时打开列表，然后使用箭头键和 `Enter` 选择一行。
 
-在两个渲染器中，在裸露的中途 `/` 上按 `Tab` 可列出每个命令。
+在两个渲染器中，在提示词中途单独的 `/` 上按 `Tab` 可列出每个命令。
 
-插件 skill 也会在其裸露名称上匹配，因此 `/deploy` 会找到名为 `myplugin:deploy-app` 的 skill。当您插入匹配项时，Claude Code 会写入完整的 `/myplugin:deploy-app`。
+插件 skill 也会在其不含前缀的名称上匹配，因此 `/deploy` 会找到名为 `myplugin:deploy-app` 的 skill。当您插入匹配项时，Claude Code 会写入完整的 `/myplugin:deploy-app`。
 
 ## Vim 编辑器模式
 
@@ -218,7 +218,7 @@ Claude Code 从你的用户设置文件、`--settings` 标志和[托管设置](h
 | `df{char}`/`dt{char}` | 删除到当前行中该字符的下一个出现位置（包括或不包括该字符） |
 | `dj`/`dk` | 删除当前行和下方或上方的行 |
 | `dgg`/`dG` | 从当前行删除到第一行或最后一行 |
-| `d0`/`c0`/`y0` | 从光标删除、更改或复制回行首。需要 Claude Code v2.1.281 或更高版本 |
+| `d0`/`c0`/`y0` | 从光标删除、更改或复制回行首 |
 | `d%`/`c%`/`y%` | 从光标删除、更改或复制到 `%` 跳转到的括号（包括该括号）。需要 Claude Code v2.1.301 或更高版本 |
 | `cc` | 更改行 |
 | `C` | 更改到行尾 |
@@ -402,7 +402,7 @@ Claude Code 在您发送某些命令时立即运行它们，而不是排队它�
 
 * [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model)：一旦您确认[缓存警告](https://code.claude.com/docs/zh-CN/prompt-caching.md#switching-models)（如果 Claude Code 显示），Claude Code 会从该轮次中它发出的下一个请求开始使用新模型
 * `/effort`：您发送的下一条消息将以新级别运行。要[在 Claude 已在处理的轮次中启用新级别](https://code.claude.com/docs/zh-CN/model-config.md#when-a-new-effort-level-starts)，请在 Claude 运行工具调用时排队一条消息
-* [`/fast`](https://code.claude.com/docs/zh-CN/fast-mode#toggle-fast-mode)：Claude Code 保持轮次开始时活跃的快速模式设置，因此您的速度更改从您的下一轮次应用。如果打开快速模式也会[切换您的模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#turning-on-fast-mode)，Claude Code 会在该轮次中从其下一个请求开始使用新模型
+* `/fast`：速度最迟会在您的下一轮次更改，并且[在您关闭快速模式时可能更早更改](https://code.claude.com/docs/zh-CN/fast-mode.md#toggle-fast-mode-while-claude-is-working)。如果打开快速模式也会[切换您的模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#turning-on-fast-mode)，Claude Code 会在正在运行的轮次中从其下一个请求开始使用新模型
 
 ### 在有排队消息时将会话转入后台
 
@@ -732,7 +732,7 @@ Claude 可以看到对话中已有的内容：您的消息、它的回复以及�
 
 ## 任务列表
 
-任务列表是 Claude 的待办事项清单：Claude 创建的用于规划多步骤工作的项目，带有指示器显示待处理、进行中或已完成的状态。它与后台任务视图分开。要查看运行中的 shell 和子代理，请改用 [`/tasks`](https://code.claude.com/docs/zh-CN/commands)。
+任务列表是 Claude 的待办事项清单：Claude 创建的用于规划多步骤工作的项目，带有指示器显示待处理、进行中或已完成的状态。它与后台任务视图分开。要查看运行中的 shell 和子代理，请改用 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands)。
 
 该列表仅在具有任务跟踪工具的会话中填充，Claude Code 在 [Opus 4.7、Sonnet 4.6、Haiku 4.5 及更早的模型](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 上默认提供。在任何其他模型上，包括 Claude Code 无法识别的模型 ID，除非您使用 `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` 或 [Task 工具可用性](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability) 下的其他方式选择加入，否则列表保持为空。当会话具有这些工具时，任务列表的工作方式如下：
 

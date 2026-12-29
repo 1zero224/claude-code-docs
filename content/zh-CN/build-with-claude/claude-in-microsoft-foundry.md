@@ -725,7 +725,7 @@ Microsoft Foundry 中的 Claude 支持大多数 Claude 功能。[功能概述](h
 
 ### 需要数据保留的模型
 
-[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（包括 Claude Opus 5.6）需要 30 天的"data retention"（数据保留），除非您有资格在"zero data retention"（零数据保留）条件下使用它们。如果您需要零数据保留，请咨询您的客户团队，确认您是否符合条件。
+[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（包括 Claude Opus 5.6）需要 30 天的"data retention"（数据保留），除非您有资格在"zero data retention"（零数据保留）条件下使用它们。如果您需要零数据保留，请咨询负责您账户的客户团队，确认您是否符合条件。
 
 要从具有旧版 ZDR 的 Azure 订阅使用这些模型，请参阅 [Foundry 上的旧版零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#legacy-zero-data-retention)。
 

@@ -45,7 +45,7 @@ featureMetadata:
 * 该抵扣按 5 分钟写入价格对缓存进行估值。
 * 您发回的部分响应按正常输入计费。
 * 该抵扣不会退还拒绝本身或在拒绝之前运行的服务器工具的费用。[拒绝与回退定价](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/pricing)说明了哪些拒绝会被计费。
-* 被拒绝的重试不会计费。以正常价格提供服务的重试之后永远不会获得抵扣。
+* 被 API 驳回的重试不会计费。以正常价格提供服务的重试之后永远不会获得抵扣。
 
 ## 计算示例
 

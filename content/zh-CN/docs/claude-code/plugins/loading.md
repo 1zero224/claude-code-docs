@@ -83,13 +83,13 @@ agent:
 
 项目范围的插件被检入存储库，并到达克隆它的每个协作者。因为该内容来自存储库而不是来自您，它仅在应用于 `.claude/settings.json` 中项目允许规则的相同信任检查后加载。信任父文件夹或使用 `-p` 运行是不够的。运行代码的组件受到进一步限制：
 
-* 它声明的 MCP 服务器经过[与项目 `.mcp.json` 相同的每服务器批准](https://code.claude.com/docs/zh-CN/mcp)
+* 它声明的 MCP 服务器经过[与项目 `.mcp.json` 相同的每服务器批准](https://code.claude.com/docs/zh-CN/mcp#project-scope)
 * 它声明为[MCP 包](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#mcpservers)、`.mcpb` 或 `.dxt` 文件或来自插件目录外文件的 MCP 服务器被跳过。内联声明它们或在插件目录内的 `.mcp.json` 中声明
 * [后台监视器](https://code.claude.com/docs/zh-CN/plugins/components.md#monitors)不加载
 
 信任检查和这些组件限制均不适用于您自己的 `~/.claude/skills/` 下的插件。
 
-有关如何编写 `--plugin-dir` 和 skill 目录插件，请参阅[创建插件](https://code.claude.com/docs/zh-CN/plugins/create.md)。
+有关如何编写 `--plugin-dir` 和 skill 目录插件，请参阅[创建插件](https://code.claude.com/docs/zh-CN/plugins/create.md#develop-without-a-marketplace)。
 
 #### 检查仓库插件未加载的原因
 
@@ -146,7 +146,7 @@ Claude Code 在这些终端会话中既不下载也不加载同步插件，即�
 
 * 一个会话，其中 `ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN` 或 `apiKeyHelper` 脚本提供凭证来代替该登录
 * 一个不[从 Anthropic 获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话，例如您设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 的会话。如果您只设置了 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK`，插件在 v2.1.341 或更高版本上仍可同步。如果您还将 `ANTHROPIC_BASE_URL` 指向 Anthropic 以外的主机，插件不会同步
-* 一个处于[裸模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)的会话或您使用 `--safe-mode` 启动的会话
+* 一个处于[bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)的会话或您使用 `--safe-mode` 启动的会话
 * 一个您使用[`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)列表启动的会话，该列表遗漏了 `user`
 
 如果您在早期版本的 Claude Code 上登录，该登录不会覆盖插件，直到 Claude Code 在后台续期。要更快获得访问权限，请再次运行 `/login`。插件同步然后在下次启动 Claude Code 时开始。

@@ -237,7 +237,7 @@ agent:
 | 为 Claude 提供项目上下文和约定 | `CLAUDE.md` | 项目或全局 | [记忆](https://code.claude.com/docs/zh-CN/memory.md) |
 | 允许或阻止特定工具调用 | `settings.json` `permissions` 或 `hooks` | 项目或全局 | [权限](https://code.claude.com/docs/zh-CN/permissions.md)、[Hooks](https://code.claude.com/docs/zh-CN/hooks.md) |
 | 在工具调用前后运行脚本 | `settings.json` `hooks` | 项目或全局 | [Hooks](https://code.claude.com/docs/zh-CN/hooks.md) |
-| 为会话设置环境变量 | `settings.json` `env` | 项目或全局 | [设置](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings) |
+| 为会话设置环境变量 | `settings.json` `env` | 项目或全局 | [设置](https://code.claude.com/docs/zh-CN/settings-reference.md#env) |
 | 将个人覆盖保留在 git 之外 | `settings.local.json` | 仅项目 | [设置作用域](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live) |
 | 添加使用 `/name` 调用的提示或功能 | `skills/<name>/SKILL.md` | 项目或全局 | [Skills](https://code.claude.com/docs/zh-CN/skills.md) |
 | 定义具有自己工具的专门 subagent | `agents/*.md` | 项目或全局 | [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) |
@@ -349,12 +349,7 @@ Claude Code 删除下面路径中的文件，一旦它们的存在时间超过 [
   Claude Code 无法通过这些文件判断另一台机器上或另一个容器中的会话是否正在运行。如果您在多台机器或多个容器之间共享 `~/.claude`，正在运行的会话可能不会出现在 [`claude agents --json`](https://code.claude.com/docs/zh-CN/agent-view#list-sessions-as-json) 中。
 * **`seed-admin/`**：Claude Code 在为 [ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) 或[云端会话上传](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#send-local-repositories-without-github)打包您的仓库时创建的临时 git 目录。当上传结束时（如果上传被中断，则在之后的某个会话中），Claude Code 会删除该上传的目录，并保留 `seed-admin/` 本身。
 * **自动记忆**：扫描不删除项目[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)目录中的记忆文件，`projects/<project>/memory/`。Claude Code 仅在整个保留期内该目录为空时才删除该目录。在 v2.1.228 之前，扫描将记忆目录内的文件夹视为会话数据，可能删除其下的旧文件。
-* **Claude Desktop 和 Cowork 会话记录**：Claude Code 保留您在 Claude Desktop 或 Cowork 中启动或最近继续的会话的会话记录，无论其已存在多久。要给这些会话记录设置保留期限，请设置 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays)。需要 Claude Code v2.1.248 或更高版本；早期版本在 `cleanupPeriodDays` 后删除它们。
-
-  在以下情况下，Claude Code 会改为在 `cleanupPeriodDays` 之后删除这些会话记录：
-
-  * [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)设置了 `cleanupPeriodDays`
-  * [HIPAA 配置适用于您的会话](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect)
+* **Claude Desktop 和 Cowork 会话记录**：请参阅 [Code 标签页会话记录保留](#code-tab-transcript-retention)和 [Cowork 会话记录保留](#cowork-transcript-retention)。
 
 Claude Code 在这些情况下跳过基于存在时间的扫描：
 
@@ -364,6 +359,19 @@ Claude Code 在这些情况下跳过基于存在时间的扫描：
 当[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)提供 `cleanupPeriodDays` 时，即使较低优先级的设置文件存在错误，Claude Code 也会以托管值运行扫描。
 
 要检查您组织中的机器是否按您设置的保留期运行扫描，请参阅[检查保留扫描](https://code.claude.com/docs/zh-CN/monitoring-usage.md#check-the-retention-sweep)。
+
+#### Code 标签页会话记录保留
+
+默认情况下，Claude Code 会保留您在 Claude Desktop 的 [Code 标签页](https://code.claude.com/docs/zh-CN/desktop.md)中启动或最近继续的会话的会话记录，无论其已存在多久。要设置期限，请参阅 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) 设置及其版本要求。
+
+当您组织的配置有此要求时，Claude Code 会忽略任何期限，并在 `cleanupPeriodDays` 之后删除这些会话记录，例如：
+
+* 来自[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)的 `cleanupPeriodDays` 生效
+* [HIPAA 配置适用于您的会话](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect)
+
+#### Cowork 会话记录保留
+
+对于已关闭的本地 Cowork 会话，无论其会话记录已存在多久，Claude Code 都不会删除它们。Claude Desktop 可以删除它们，例如在 [HIPAA 配置](https://claude.com/docs/cowork/hipaa-setup#when-claude-desktop-deletes-cowork-tasks)下。在会话打开期间，Claude Code 可以删除该会话不再使用的会话记录，例如当来自[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)的 `cleanupPeriodDays` 在该会话中生效时。
 
 ### 会话暂存目录
 
@@ -411,8 +419,11 @@ Claude Code 在这些情况下跳过基于存在时间的扫描：
 会话记录和历史在静态存储时未加密。操作系统文件权限是唯一的保护。如果工具读取 `.env` 文件或命令打印出凭据，该值将写入 `projects/<project>/<session>.jsonl`。您可以通过以下方式减少暴露：
 
 * 降低 `cleanupPeriodDays` 以缩短 Claude Code 保留会话记录的时间
-* 设置 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) 以便也给 Claude Desktop 和 Cowork 会话记录设置保留期限
-* 设置 [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量以跳过在任何模式下写入会话记录和提示历史。在非交互模式下，您可以改为在 `-p` 旁边传递 `--no-session-persistence`，或在 TypeScript Agent SDK 中设置 `persistSession: false`；Python SDK 没有等效选项。
+* 要同样为 Claude Desktop 的 Code 标签页中的会话记录设置期限，请参阅 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) 设置及其版本要求
+* 使用以下选项之一跳过写入会话记录。无论使用哪个选项，某些会话文件仍会保存到磁盘，例如启用调试日志时的[调试日志](#cleaned-up-automatically)。
+  * **交互式、`-p` 或 Agent SDK 会话**：设置 [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量，这也会跳过提示词历史
+  * **`-p` 会话**：传递 `--no-session-persistence` 标志
+  * **TypeScript Agent SDK**：将 `persistSession` 选项设置为 `false`
 * 使用 [权限规则](https://code.claude.com/docs/zh-CN/permissions.md) 拒绝读取凭证文件
 
 ### 清除本地数据

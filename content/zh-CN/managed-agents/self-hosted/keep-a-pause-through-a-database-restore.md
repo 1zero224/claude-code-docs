@@ -90,7 +90,7 @@ description: 了解在恢复自托管 Claude Managed Agents 服务器的数据�
   </Step>
 
   <Step title="稍后将该值改回">
-    仅在自恢复以来已经过了[您的常用限制](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent#files-in-workspace)之后，才将该值改回。在[某些较旧的版本](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/roll-back#turn-idle-cleanup-back-on)上，还需等到您再次升级之后。空闲时间更长的会话随后会丢失 `/workspace`，因此请先为您取消暂停的会话[重置空闲时间](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent#files-in-workspace)。
+    仅在自恢复以来已经过了[您的常用限制](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent#files-in-workspace)之后，才将该值改回。在[某些较旧的版本](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/roll-back#turn-idle-cleanup-back-on)上，还需等到您再次升级之后。空闲时间超过该限制的会话随后会丢失 `/workspace`，因此请先为您取消暂停的会话[重置空闲时间](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent#files-in-workspace)。
 
     然后，在届时运行的版本的文件中，设置您在第 7 步记下的每个值。如果您没有记下任何值，请从 `.env` 中删除该设置，以便应用默认值。在 Kubernetes 上，`0` 是默认值，因此保持不变即可。
 

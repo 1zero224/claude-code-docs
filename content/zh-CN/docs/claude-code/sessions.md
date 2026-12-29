@@ -228,9 +228,9 @@ Claude Code 将使用 [`claude -p`](https://code.claude.com/docs/zh-CN/headless)
 如果您在选择器的键盘提示中看到 `ctrl+e`，则可以归档会话，将其从[会话选择器](#use-the-session-picker)中隐藏：
 
 * **归档会话**：突出显示该会话并按 `Ctrl+E`。
-* **恢复会话**：按 `Ctrl+S` 显示已归档的会话，然后突出显示该会话并按 `Ctrl+E`。
+* **取消归档会话**：按 `Ctrl+S` 显示已归档的会话，然后突出显示该会话并按 `Ctrl+E`。
 
-启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)后，`claude --continue` 会跳过您从选择器中归档的会话，直到您将其恢复或向其发送消息为止。Claude Code 仍会按照[保留清理规则](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)删除已归档会话的会话记录。
+启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)后，`claude --continue` 会跳过您从选择器中归档的会话，直到您将其取消归档或向其发送消息为止。Claude Code 仍会按照[保留清理规则](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)删除已归档会话的会话记录。
 
 ## 分支会话
 
@@ -271,7 +271,7 @@ claude --continue --fork-session
 * **`/compact [instructions]`**：用摘要替换历史记录，可选地专注于您指定的内容
 * **`/context`**：显示当前消耗的上下文
 
-有关压缩如何与 CLAUDE.md、skill 和规则交互的信息，请参阅[上下文窗口指南](https://code.claude.com/docs/zh-CN/context-window.md)。有关何时清除与压缩的策略，请参阅[最佳实践](https://code.claude.com/docs/zh-CN/best-practices.md#keep-cost-and-context-down)。
+有关压缩如何与 CLAUDE.md、skill 和规则交互的信息，请参阅[上下文窗口指南](https://code.claude.com/docs/zh-CN/context-window.md#what-survives-compaction)。有关何时清除与压缩的策略，请参阅[最佳实践](https://code.claude.com/docs/zh-CN/best-practices.md#keep-cost-and-context-down)。
 
 ## 导出和定位会话数据
 
@@ -296,7 +296,7 @@ claude -p --resume <session-id> --output-format json "summarize what we changed"
 
 默认情况下，Claude Code 将文本记录存储为 JSONL，位置为 `~/.claude/projects/<project>/<session-id>.jsonl`，其中 `<project>` 是您的工作目录路径，非字母数字字符被替换为 `-`。对于转换后的名称超过 200 个字符的工作目录，Claude Code 将名称截断为 200 个字符，并附加完整路径的哈希值，以便目录名称保持在文件系统限制范围内。
 
-每行是一个 JSON 对象：消息、工具使用或结果、Claude Code 向模型发送的请求的记录，或元数据条目。条目格式是 Claude Code 的内部格式，在版本之间会发生变化，因此直接解析这些文件的脚本可能在任何版本上中断。要基于会话数据构建，请改用 `/export` 或 [脚本接口](#access-conversations-from-scripts)。
+每行是一个 JSON 对象：消息、工具使用或结果、Claude Code 向模型发送的请求的记录，或元数据条目。条目格式是 Claude Code 的内部格式，在版本之间会发生变化，因此直接解析这些文件的脚本可能在任何版本中失效。要基于会话数据构建，请改用 `/export` 或 [脚本接口](#access-conversations-from-scripts)。
 
 位置、保留期和写入行为是可配置的：
 
@@ -305,10 +305,10 @@ claude -p --resume <session-id> --output-format json "summarize what we changed"
 | 将存储移出 `~/.claude` | [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
 | [自己命名 `<project>` 目录](#name-the-project-directory-yourself) | [`CLAUDE_CODE_PROJECT_DIR_NAME`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
 | 更改 30 天保留期 | [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) | `settings.json` |
-| 为 [Claude Desktop 和 Cowork 文本记录](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically) 设置保留期限 | [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) | 用户设置、托管设置或 `--settings` |
+| 为 [Claude Desktop 的 Code 标签页中的会话记录](https://code.claude.com/docs/zh-CN/claude-directory.md#code-tab-transcript-retention) 设置保留期限 | [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) | 用户设置、托管设置或 `--settings` |
 | 限制 `-p` 或 Agent SDK 会话的会话记录文件可增长的大小 | [`CLAUDE_CODE_TRANSCRIPT_LOCAL_GC`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
-| 在所有模式下禁止文本记录写入 | [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
-| 禁止一次非交互式运行的写入 | [`--no-session-persistence`](https://code.claude.com/docs/zh-CN/cli-reference) | 与 `claude -p` 一起使用的 CLI 标志 |
+| 在交互式、`-p` 和 Agent SDK 会话中禁止会话记录写入 | [`CLAUDE_CODE_SKIP_PROMPT_HISTORY`](https://code.claude.com/docs/zh-CN/env-vars) | 环境变量 |
+| 禁止一次非交互式运行的会话记录写入 | [`--no-session-persistence`](https://code.claude.com/docs/zh-CN/cli-reference) | 与 `claude -p` 一起使用的 CLI 标志 |
 
 ### 删除会话数据
 

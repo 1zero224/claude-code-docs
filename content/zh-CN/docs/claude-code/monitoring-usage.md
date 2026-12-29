@@ -288,7 +288,7 @@ claude_code.interaction
 | `user_prompt` | 提示文本。除非设置了门控变量，否则值为 `<REDACTED>` | `OTEL_LOG_USER_PROMPTS` |
 | `user_prompt_length` | 提示长度（字符） | |
 | `interaction.sequence` | 交互的 1 基计数器，按 Claude Code 进程而不是按会话计数，如 [`event.sequence`](#event-correlation-attributes) 所述 | |
-| `parent.source` | 跨度如何获得其跟踪父级：当它以入站 `TRACEPARENT` 为父级时为 `env`，当它启动自己的跟踪时为 `none`。需要 Claude Code v2.1.268 或更高版本 | |
+| `parent.source` | 跨度如何获得其跟踪父级：当它以入站 `TRACEPARENT` 为父级时为 `env`，当它启动自己的跟踪时为 `none` | |
 | `interaction.duration_ms` | 轮次的挂钟持续时间 | |
 
 **`claude_code.llm_request`**
@@ -299,7 +299,7 @@ claude_code.interaction
 | `gen_ai.system` | 始终为 `anthropic`。OpenTelemetry GenAI 语义约定 | |
 | `gen_ai.request.model` | 与 `model` 相同的值。OpenTelemetry GenAI 语义约定 | |
 | `query_source` | 发出请求的子系统，例如 `repl_main_thread` 或子代理名称 | `ENABLE_BETA_TRACING_DETAILED` |
-| `query_source_safe` | `query_source` 的有界形式，无论是否启用详细测试版跟踪都会发出，具有 `repl_main_thread` 或 `agent.builtin.general-purpose` 等值。`:` 变为 `.`，用户命名的代理显示为 `agent.custom`。需要 Claude Code v2.1.268 或更高版本 | |
+| `query_source_safe` | `query_source` 的有界形式，无论是否启用详细测试版跟踪都会发出，具有 `repl_main_thread` 或 `agent.builtin.general-purpose` 等值。`:` 变为 `.`，用户命名的 Agent 显示为 `agent.custom` | |
 | `agent_id` | 发出请求的子代理或队友的标识符。在主会话上不存在 | |
 | `parent_agent_id` | 生成此代理的代理的标识符。对于主会话和直接从其生成的代理不存在 | |
 | `workflow.run_id` | 生成此代理的[工作流](https://code.claude.com/docs/zh-CN/workflows.md)工具运行的运行标识符，前缀为 `wf_`。对于不是由工作流生成的代理不存在 | |
@@ -464,12 +464,7 @@ Claude Code 从工具调用的成功返回时写入此事件，因此引发错�
 echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api-key.sh)\"}"
 ```
 
-如果助手失败或打印不符合这些要求的输出，导出失败，您的遥测后端在会话中不会收到任何内容，直到助手再次工作。Claude Code 在以下位置报告失败：
-
-* 交互式会话中的警告通知，[`otelHeadersHelper failed; telemetry is not being exported`](https://code.claude.com/docs/zh-CN/errors#otelheadershelper-failed)，在助手首次失败时每个会话显示一次
-* `/status` 输出
-* 调试日志，当使用 [`--debug`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 运行或在会话中运行 `/debug` 后
-* stderr，在使用 `-p` 启动的非交互式会话中
+如果助手失败或打印不符合这些要求的输出，在助手恢复正常工作之前，您的遥测后端不会从该会话收到任何内容。要查找并修复原因，请参阅 [`otelHeadersHelper failed` 警告](https://code.claude.com/docs/zh-CN/errors#otelheadershelper-failed)。
 
 #### 刷新行为
 
@@ -477,40 +472,53 @@ echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api
 
 ### 多团队组织支持
 
-具有多个团队或部门的组织可以使用 `OTEL_RESOURCE_ATTRIBUTES` 环境变量添加自定义属性以区分不同的组：
+要在遥测中区分不同的团队或部门，请使用 `OTEL_RESOURCE_ATTRIBUTES` 环境变量添加自定义属性：
 
 ```bash theme={null}
 # 添加用于团队识别的自定义属性
 export OTEL_RESOURCE_ATTRIBUTES="department=engineering,team.id=platform,cost_center=eng-123"
 ```
 
-Claude Code 将这些值作为属性附加到每个指标数据点和事件记录，除了在 OTLP 资源块中发送它们。当自定义键与 Claude Code 设置的[标准属性](#standard-attributes)（例如 `user.id` 或 `session.id`）匹配时，数据点和事件保留内置值。自定义值可以替换 `client.platform` 属性和 `vcs.*` [仓库属性](#repository-attributes)。
+默认情况下，Claude Code 会在 OTLP 资源块中以及指标数据点和事件上发送这些属性。数据点上的高基数值会增加指标后端中的存储成本。要仅在资源块中发送自定义属性，请设置 [`OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false`](#metrics-cardinality-control)。
 
-每个自定义键成为每个指标系列上的标签，因此高基数值会增加指标后端中的存储成本。要仅在资源块中发送自定义属性并从数据点标签中省略它们，请设置 `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false`。请参阅[指标基数控制](#metrics-cardinality-control)。
+当自定义键与 Claude Code 设置的[标准属性](#standard-attributes)（例如 `user.id`）匹配时，Claude Code 会在数据点和事件中保留内置值。不过，您可以用自定义值替换 `client.platform` 和[仓库属性](#repository-attributes)。
 
-> [!WARNING]
->
-> `OTEL_RESOURCE_ATTRIBUTES` 环境变量使用逗号分隔的键=值对，具有严格的格式要求：
->
-> * **不允许空格**：值不能包含空格。例如，`user.organizationName=My Company` 无效
-> * **格式**：必须是逗号分隔的键=值对：`key1=value1,key2=value2`
-> * **允许的字符**：仅限 US-ASCII 字符，不包括控制字符、空格、双引号、逗号、分号和反斜杠
-> * **特殊字符**：允许范围之外的字符必须进行百分比编码，值中的 `=` 必须写为 `%3D`
->
-> 对于需要空格的值，请改用下划线或 camelCase。以下示例使用每种形式设置 `org.name`：
->
-> ```bash theme={null}
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=Johns_Organization"
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=JohnsOrganization"
-> ```
->
-> 您可以对任何字符进行百分比编码，而不仅仅是被排除的字符。此示例对空格和撇号进行编码：
->
-> ```bash theme={null}
-> export OTEL_RESOURCE_ATTRIBUTES="org.name=John%27s%20Organization"
-> ```
->
-> 用引号包装值不会转义空格。
+#### 设置自定义属性的格式
+
+将 `OTEL_RESOURCE_ATTRIBUTES` 写成逗号分隔的键=值对，并遵循以下规则：
+
+* **允许的字符**：仅限 US-ASCII 字符，不包括控制字符、空格、双引号、逗号、分号和反斜杠
+* **特殊字符**：在值中，对允许范围之外的字符进行百分比编码，并将 `=` 写为 `%3D`
+
+要在值中包含空格，请将其写为 `%20`：
+
+```bash theme={null}
+export OTEL_RESOURCE_ATTRIBUTES="org.name=Example%20Organization"
+```
+
+### 在 Desktop 本地会话中设置自定义属性
+
+要为本地 [Code 选项卡](https://code.claude.com/docs/zh-CN/desktop.md)会话的遥测添加标签，请在 Claude Code [MDM 策略或托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#choose-a-delivery-mechanism)的 `env` 块中设置自定义属性、服务名称或两者。
+
+例如，要设置部门和服务名称：
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "OTEL_RESOURCE_ATTRIBUTES": "department=engineering",
+    "OTEL_SERVICE_NAME": "engineering-claude-code"
+  }
+}
+```
+
+当以下两个条件都成立时，本地会话会使用该 `env` 块中的这两个变量：
+
+* 该策略或文件未设置 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 键
+* 开发人员使用 Claude 账户登录 Claude Desktop v4.20458.0 或更高版本
+
+要了解在使用多个托管来源时哪些值生效，请阅读[它们如何组合](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)。
+
+如果没有任何托管来源设置这两个变量中的任何一个，Claude Code 会[忽略](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell)用户、项目或本地设置文件中的这两个变量，因为 Desktop 会在本地 Code 选项卡会话中自行设置它们。
 
 ### 将遥测归因到 Desktop SSH 会话
 
@@ -771,7 +779,7 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 
 在 API 请求后递增。如果您使用 API 密钥、[云账户](https://code.claude.com/docs/zh-CN/third-party-integrations.md)或企业版 `/login` 登录等凭据，则在 v2.1.326 及更高版本上，该计数器包括 [Claude Code 自身的自动模式分类器请求](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#find-classifier-requests-in-your-usage-data)。在这种情况下，升级后总数可能会阶跃式上升。
 
-`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name` 和 `mcp_tool.name` 属性可能会将名称替换为 `"custom"` 或 `"third-party"` 占位符。如果您设置 `OTEL_LOG_TOOL_DETAILS=1`，它们将改为携带真实名称。在 v2.1.273 之前，即使设置了 `OTEL_LOG_TOOL_DETAILS=1`，成本和 token 计数器以及 `api_request`、`api_error` 和 `api_refusal` 事件携带的仍是脱敏后的值。
+`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name` 和 `mcp_tool.name` 属性可能会将名称替换为 `"custom"` 或 `"third-party"` 占位符。如果您设置 `OTEL_LOG_TOOL_DETAILS=1`，它们将改为携带真实名称。
 
 **属性**：
 
@@ -1347,7 +1355,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `skill_path_count`：插件声明的 skill 目录数量
 * `command_path_count`：插件声明的命令目录数量
 * `agent_path_count`：插件声明的 Agent 目录数量
-* `safe_mode`：当会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference) 启动时为 `"true"`，否则为 `"false"`。在安全模式下，未加载的插件也会触发此事件。需要 Claude Code v2.1.169 或更高版本
+* `safe_mode`：当会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动时为 `"true"`，否则为 `"false"`。在安全模式下，未加载的插件也会触发此事件。需要 Claude Code v2.1.169 或更高版本
 
 #### Skill 激活事件
 
@@ -1419,7 +1427,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `hook_event`：hook 事件类型，例如 `"PreToolUse"` 或 `"PostToolUse"`
 * `hook_type`：hook 实现类型：`"command"`、`"prompt"`、`"mcp_tool"`、`"http"` 或 `"agent"`
 * `hook_source`：hook 的定义位置：`"userSettings"`、`"projectSettings"`、`"localSettings"`、`"flagSettings"`、`"policySettings"` 或 `"pluginHook"`
-* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
+* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
 * `hook_matcher`（当 `OTEL_LOG_TOOL_DETAILS=1` 时）：hook 配置中的匹配器字符串（如已设置）
 * `plugin.name`（当 `hook_source` 为 `"pluginHook"` 时）：提供该 hook 的插件名称。对于官方市场和内置捆绑包之外的插件，除非设置了 `OTEL_LOG_TOOL_DETAILS=1`，否则该值为 `"third-party"`
 * `plugin_id_hash`（当 `hook_source` 为 `"pluginHook"` 时）：插件名称和市场的确定性哈希值，仅发送到您配置的导出器。可让您在不记录名称的情况下统计提供 hook 的不同插件数量。Claude Code 按照[插件加载事件](#plugin-loaded-event)中所述的方式计算该值
@@ -1441,7 +1449,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `num_hooks`：匹配的 hook 命令数量
 * `managed_only`：仅允许托管策略 hook 时为 `"true"`
 * `hook_source`：`"policySettings"` 或 `"merged"`
-* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
+* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
 * `hook_definitions`：JSON 序列化的 hook 配置。仅当同时启用了详细 beta 追踪和 `OTEL_LOG_TOOL_DETAILS=1` 时才包含
 
 #### Hook 执行完成事件
@@ -1471,7 +1479,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `num_outputs_persisted`：超出 [10,000 字符上限](https://code.claude.com/docs/zh-CN/hooks.md#json-output)、由 Claude Code 保存到文件的 hook 输出数量。需要 Claude Code v2.1.280 或更高版本
 * `managed_only`：仅允许托管策略 hook 时为 `"true"`
 * `hook_source`：`"policySettings"` 或 `"merged"`
-* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
+* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动时为 `"true"`，否则为 `"false"`。需要 Claude Code v2.1.169 或更高版本
 * `hook_definitions`：JSON 序列化的 hook 配置。仅当同时启用了详细 beta 追踪和 `OTEL_LOG_TOOL_DETAILS=1` 时才包含
 
 #### Hook 插件指标事件
@@ -1872,37 +1880,12 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
 
 要确认事件到达，在运行此配置的会话中提交提示词，并在您的 SIEM 中检查 `claude_code.user_prompt` 事件。如果没有任何内容到达，使用 `claude --debug-file <path>` 启动 Claude Code 并在该日志中检查 `[3P telemetry]` 导出错误。
 
-## 后端考虑事项
-
-您选择的指标、日志和跟踪后端决定了您可以执行的分析类型：
-
-### 用于指标的后端
-
-* **时间序列数据库**：速率计算、聚合指标
-* **列式存储**：复杂查询、唯一用户分析
-* **全功能可观测性平台**：高级查询、可视化、警报
-
-### 用于事件和日志的后端
-
-* **日志聚合系统**：全文搜索、日志分析
-* **列式存储**：结构化事件分析
-* **全功能可观测性平台**：指标和事件之间的关联
-
-### 用于跟踪的后端
-
-选择支持分布式跟踪存储和 span 关联的后端：
-
-* **分布式跟踪系统**：Span 可视化、请求瀑布、延迟分析
-* **全功能可观测性平台**：跟踪搜索和与指标和日志的关联
-
-对于需要日活跃用户/周活跃用户/月活跃用户 (DAU/WAU/MAU) 指标的组织，请考虑支持高效唯一值查询的后端。
-
 ## 服务信息
 
-所有指标和事件都使用以下资源属性导出：
+Claude Code 导出的指标和事件带有以下资源属性：
 
-* `service.name`：终端会话为 `claude-code`，从 [Claude Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)中的代码选项卡启动的本地会话为 `claude-code-desktop`
-* `service.version`：当前 Claude Code 版本，或本地代码选项卡会话的 Desktop 应用版本
+* `service.name`：终端会话默认为 `claude-code`。来自 [Claude Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md) 中 Code 选项卡的本地、SSH 和 WSL 会话默认报告 `claude-code-desktop`。
+* `service.version`：Claude Code 版本。本地 Code 选项卡会话默认报告 Desktop 应用的版本。
 * `os.type`：操作系统类型（例如，`linux`、`darwin`、`windows`）
 * `os.version`：操作系统版本字符串
 * `host.arch`：主机架构（例如，`amd64`、`arm64`）
@@ -1910,7 +1893,7 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
 * `wsl.version`：WSL 版本号（仅在 Windows Subsystem for Linux 上运行时出现）
 * 仪表名称：`com.anthropic.claude_code`
 
-如果您的收集器管道或仪表板在 `service.name = claude-code` 上进行过滤，请将 `claude-code-desktop` 添加到过滤器中，以便也捕获来自本地代码选项卡会话的遥测数据。
+如果您的收集器管道或仪表板按 `service.name = claude-code` 进行筛选，请将 `claude-code-desktop` 添加到筛选条件中，以便同时捕获来自 Code 选项卡会话的遥测数据。
 
 ## ROI 测量资源
 

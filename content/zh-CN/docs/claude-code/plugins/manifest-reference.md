@@ -31,7 +31,7 @@ Plugin manifest 是 plugin 的 `.claude-plugin/` 目录中的 `plugin.json` 文�
 * 一个 `userConfig` 选项或一个 `channels` 条目：[用户配置](#user-configuration)和[频道](#channels)模式
 * `${CLAUDE_PLUGIN_ROOT}` 或 plugin 可以引用的另一个变量：[环境变量](#environment-variables)
 * 每个组件的文件位置：[标准布局](#standard-layout)
-* 来自 `claude plugin validate` 命令的消息：[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)
+* 来自 `claude plugin validate` 命令的消息：[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#claude-plugin-validate-reports-errors)
 
 ## Manifest 文件
 
@@ -412,8 +412,6 @@ manifest 中的每个组件路径相对于 plugin 根目录，必须以 `./` 开
 
 * **范围限制**：在插件根目录外解析的路径不加载，`/plugin` **Errors** 选项卡显示 `<component> path escapes plugin directory: <path>`。包含 `..` 的路径是常见情况，`claude plugin validate` 报告错误 `Path contains ".." which could be a path traversal attempt`。对于 `mcpServers` 或 `lspServers` 文件，[`path not read`](https://code.claude.com/docs/zh-CN/errors#server-file-path-not-read) 消息表示该路径是绝对路径或包含 `..`
 * **存在**：不存在的路径不加载，`/plugin` **Errors** 选项卡显示 `<component> path not found: <path>`。`claude plugin validate` 将其报告为 `Path not found`
-
-对于 `outputStyles`、`lspServers`、`monitors` 和 `themes` 路径，`claude plugin validate` 检查需要 Claude Code v2.1.283 或更高版本。
 
 ### 每个键如何与其默认位置结合
 

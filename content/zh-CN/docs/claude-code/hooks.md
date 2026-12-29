@@ -3413,6 +3413,8 @@ exit 0
 }
 ```
 
+当多个 skill、命令或 Agent 文件同时发生更改时（例如切换 Git 分支时），您的 hook 可能会针对所有这些文件只运行一次。此时 `file_path` 字段会指明其中一个文件，或包含这些文件的文件夹。
+
 #### ConfigChange 决策控制
 
 要阻止更改之后的[设置](https://code.claude.com/docs/zh-CN/settings.md#when-edits-take-effect)或 [skill](https://code.claude.com/docs/zh-CN/skills.md#live-change-detection) 重新加载，请让您的 `ConfigChange` hook 以退出码 2 退出，或返回 `"decision": "block"`。要丢弃某项设置更改，请在磁盘上撤销该更改，并重新启动每个正在运行的会话。
@@ -3598,8 +3600,8 @@ Claude Code 从其 JSON 输出中读取 `watchPaths` 和 `systemMessage`，并�
 在 Claude Code 创建 worktree 时运行，例如以下情况：
 
 * 您使用 `claude --worktree` 启动会话
-* Claude 在会话期间创建 worktree，并通过 [`EnterWorktree`](https://code.claude.com/docs/zh-CN/tools-reference) 工具切换到其中
-* [子代理使用 `isolation: "worktree"`](https://code.claude.com/docs/zh-CN/sub-agents#choose-the-subagent-scope)
+* Claude 在会话期间创建 worktree，并通过 [`EnterWorktree`](https://code.claude.com/docs/zh-CN/tools-reference#enterworktree-tool-behavior) 工具切换到其中
+* [子代理使用 `isolation: "worktree"`](https://code.claude.com/docs/zh-CN/worktrees#isolate-subagents-with-worktrees)
 * [工作流](https://code.claude.com/docs/zh-CN/workflows.md#migrate-many-files-in-parallel)在其自己的 worktree 中运行 Agent
 * Claude Code 将[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#how-file-edits-are-isolated)隔离在其自己的 worktree 中
 * `worktree` 模式下的 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) 在其自己的 worktree 中启动会话

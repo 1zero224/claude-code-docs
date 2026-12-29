@@ -154,7 +154,7 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
 
 ### 数据保留
 
-[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（包括 Claude Opus 5.6）需要 30 天的"data retention"（数据保留），除非您有资格在"zero data retention"（零数据保留）条件下使用它们。如果您需要零数据保留，请咨询您的客户团队，确认您是否符合条件。
+[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（包括 Claude Opus 5.6）需要 30 天的"data retention"（数据保留），除非您有资格在"zero data retention"（零数据保留）条件下使用它们。如果您需要零数据保留，请咨询负责您账户的客户团队，确认您是否符合条件。
 
 除非 Anthropic 或 AWS 已确认您的账户可以在 “zero data retention”（零数据保留）下使用 Claude Opus 5.6，否则该模型只能在会保留提示和响应的[数据保留模式](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html)（例如 `aws_review`）下运行：
 

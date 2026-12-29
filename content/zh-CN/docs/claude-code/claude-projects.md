@@ -16,9 +16,9 @@ agent:
 
 > [!NOTE]
 >
-> Projects 目前在 Pro、Max、Ultra、Team 和 Enterprise 计划中处于公开测试版阶段。请在 [claude.ai/code](https://claude.ai/code) 的侧边栏或[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)的 Code 标签页中查找 **Projects** 项。如果在那里没有看到，请打开 **More** 菜单。
+> Projects 目前在 Pro、Max、Ultra、Team 和 Enterprise 计划中处于公开测试版阶段。请在 [claude.ai/code](https://claude.ai/code) 的侧边栏或[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)的 Code 标签页中查找 **Projects** 项。如果在那里没有看到，请查看 **More** 菜单或 **Your library** 中的标签页。
 >
-> * **Pro、Max 和 Ultra**：Projects 正在逐步推出。如果您没有看到 **Projects** 项，请[加入候补名单](https://claude.com/form/projects)。
+> * **Pro、Max 和 Ultra**：如果您没有看到 **Projects** 项，Anthropic 可能尚未为您的账户启用 Projects。
 > * **Team 和 Enterprise**：如果您没有看到 **Projects** 项，请让 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) [启用 Projects](#turn-projects-on-for-your-organization)。如果您看到 "Project coordinator is off for your organization" 或 "Projects aren't available to you right now"，也请同样操作。如果您使用的是自定义角色，请让 Owner 检查[您的角色所需的权限](#give-custom-roles-access-to-projects)。
 > * **Enterprise Standard 和 Chat 席位**：在 [claude.ai](https://claude.ai) 的侧边栏中选择 **Projects**。您的席位不包含 Claude Code，因此您无法使用 Code 标签页。
 >
@@ -94,8 +94,8 @@ agent:
 
 在创建项目之前，检查您的计划、GitHub 设置以及工作需要到达的内容：
 
-* **计划**：您使用的是 Pro、Max、Ultra 或 Team 计划，或者拥有除 **Lite** 以外的 Enterprise 席位。然后确认您能看到 **New project** 按钮：
-  * **Pro、Max 和 Ultra**：在 claude.ai/code 或桌面应用的 Code 标签页中，选择侧边栏中的 **Projects** 并查找该按钮。如果您在侧边栏及其 **More** 菜单中都看不到 **Projects** 项，请[加入候补名单](https://claude.com/form/projects)。
+* **计划**：您使用的是 Pro、Max、Ultra 或 Team 计划，或者拥有除 **Lite** 以外的 Enterprise 席位。然后确认您能看到 **New project** 或 **New** 按钮：
+  * **Pro、Max 和 Ultra**：在浏览器中打开 [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse) 并查找该按钮。如果您看到"Page not found"，则 Anthropic 可能尚未为您的账户启用 Projects。
   * **Team 和 Enterprise**：必须已[为您的组织启用 Projects](#turn-projects-on-for-your-organization)。在 claude.ai 聊天或 Cowork 的 **Projects** 页面上，出现 **New project** 按钮并不代表 Projects 已启用，因为该按钮也会创建[经典项目](#classic-projects)。要进行确认，请在浏览器中打开 [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse)。该页面在 Enterprise 的 **Standard** 和 **Chat** 席位上也可以打开。如果您在该页面上看不到 **New project** 按钮，请联系 Owner。
 * **GitHub（如果项目将处理代码）**：您的代码托管在 github.com 上，而不是 GitHub Enterprise Server、GitLab 或 Bitbucket。您关联的 GitHub 账户对该仓库具有推送权限，并且该仓库已安装 Claude GitHub App。具体步骤请参阅[设置 GitHub 访问权限](#set-up-github-access)。
 * **网络访问、密钥和工具**：对于云端线程，这些来自项目的[云环境](#choose-an-environment-for-threads)。默认环境已经可以访问[常见的包注册表](https://code.claude.com/docs/zh-CN/cloud-environments.md#default-allowed-domains)，因此仅在工作需要其他域、密钥或未预装的工具时检查此项。如果工作需要 MCP 服务器，检查它是否在您的 [claude.ai 连接器](https://claude.ai/customize/connectors)中显示为已连接。
@@ -106,7 +106,9 @@ agent:
 
 **1. 打开 Projects**
 
-在 [claude.ai/code](https://claude.ai/code) 或桌面应用的 Code 标签页中，选择左侧边栏中的 **Projects**。如果在那里看不到，请打开 **More** 菜单并选择 **Projects**。在浏览器中，您也可以直接前往 [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse)。然后选择 **New project**。
+在浏览器中，前往 [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse)。在桌面应用的 Code 标签页中，在左侧边栏、其 **More** 菜单或 **Your library** 的标签页中选择 **Projects**。
+
+在该页面上，选择 **New project** 或 **New**。
 
 **2. 填写 New project 对话框**
 
@@ -344,7 +346,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 ### 向另一个项目发送消息
 
-一个项目中的 Claude 可以向您另一个项目中的 Claude 发送消息，以传达决定、提出问题或移交工作。项目之间的消息功能适用于 Pro、Max 和 Ultra 计划。
+一个项目中的 Claude 可以向您另一个项目中的 Claude 发送消息，以传达决定、提出问题或移交工作。项目之间的消息功能适用于 Pro、Max 和 Ultra 计划。在 Team 和 Enterprise 计划中，需要先由 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 在 [**Organization settings > Projects**](https://claude.ai/admin-settings/projects) 中启用 **Messages between projects** 设置。
 
 在项目对话中，说明要发送的内容并指明接收消息的项目。例如：
 
@@ -362,7 +364,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 #### 停止项目之间的消息
 
-在 claude.ai/code 或桌面应用中，打开 **Project settings > General** 并关闭 **Let this project and other projects message each other**。这也会清除该项目的 **Always allow** 选择。
+在 claude.ai/code 或桌面应用中，打开 **Project settings > General** 并关闭 **Let this project and other projects message each other**。这也会清除该项目针对消息的 **Always allow** 选择。
 
 ### 让 Claude 读取另一个项目
 
@@ -388,7 +390,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 > [!NOTE]
 >
-> 项目记忆与您本地会话的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md)是分开的。其文件显示在 **Project settings > Memory** 中的 **Auto memory** 下。
+> 项目记忆与您本地会话的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)是分开的。其文件显示在 **Project settings > Memory** 中的 **Auto memory** 下。
 
 每个云线程在启动时还会读取项目仓库中的 `CLAUDE.md` 文件。将关于仓库的说明放在其 `CLAUDE.md` 中，将关于项目的笔记放在项目记忆中。
 
@@ -483,12 +485,12 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 | 设置 | 部分 | 它控制什么 |
 | :- | :- | :- |
 | 名称和图标 | General | 侧边栏中项目的名称和图标 |
-| 初始目标 | Memory | 项目的一行目标 |
+| Initial goal | Memory | 项目的一行目标 |
 | Coordinator | General | 项目对话中 Claude 的模型 |
 | Threads | General | 新线程的模型和 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) |
-| 项目说明 | General | 每个新线程都会接收的[常规规则](#give-a-project-standing-context) |
+| Project instructions | General | 每个新线程都会接收的[常规规则](#give-a-project-standing-context) |
 | 每个线程中的仓库 | Environment | 新云端线程克隆的仓库 |
-| 云环境 | Environment | 新的云线程运行所在的[云环境](#choose-an-environment-for-threads) |
+| Cloud environment | Environment | 新的云线程运行所在的[云环境](#choose-an-environment-for-threads) |
 | Usage | Usage | 按线程的 [token 使用](#usage-and-cost) |
 | Memory | Memory | 项目的[记忆文件](#give-a-project-standing-context) |
 | Continue threads automatically when usage limits reset | General | [因用量限制而停止](#usage-limit-reached)的线程或项目对话是否在限制重置时自行继续。默认开启。 |
@@ -625,7 +627,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 ## 限制
 
 * 使用 Claude 账户时，Projects 可在 claude.ai/code、桌面应用和 Claude 移动应用中使用。它们在终端 CLI、VS Code 扩展或 JetBrains 插件中不可用。
-* 项目线程是[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，或通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的您自己机器上的会话。[安全](https://code.claude.com/docs/zh-CN/security.md)和[数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)介绍了云端会话如何隔离以及会保留哪些内容，[连接与安全](https://code.claude.com/docs/zh-CN/remote-control.md#connection-and-security)介绍了您机器上的线程如何连接以及会存储哪些内容。
+* 项目线程是[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，或通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的您自己机器上的会话。[安全](https://code.claude.com/docs/zh-CN/security.md#cloud-execution-security)和[数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)介绍了云端会话如何隔离以及会保留哪些内容，[连接与安全](https://code.claude.com/docs/zh-CN/remote-control.md#connection-and-security)介绍了您机器上的线程如何连接以及会存储哪些内容。
 * 云线程的沙箱在轮之间暂停，并在线程继续时恢复。如果沙箱无法恢复，线程从新克隆继续，因此未提交的更改可能会丢失。在长任务上，要求 Claude 提交和推送进行中的工作。
 * 一个项目归属于一个用户。您无法与其他用户共享项目。
 * 一个线程属于一个项目。您不能将线程移动或复制到另一个项目，或将其移出以独立存在。要将工作带入项目，请为聊天或云端会话选择 [**Move to project**](#move-into-a-project)，或者在会话菜单显示的是 [**Continue in project**](#start-from-an-existing-cloud-session) 时选择该选项。您不能将两个项目合并为一个。

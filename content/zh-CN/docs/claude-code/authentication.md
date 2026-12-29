@@ -178,7 +178,7 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 
 ### 云提供商身份验证
 
-要在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上设置团队，请按照相应提供商的设置页面操作。然后向您的用户提供[环境变量](https://code.claude.com/docs/zh-CN/settings.md)以及生成云凭据的说明，并让他们[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)。
+要在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上设置团队，请按照相应提供商的设置页面操作。然后向您的用户提供[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md#variables)以及生成云凭据的说明，并让他们[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)。
 
 ### 限制登录到您的组织
 
@@ -360,4 +360,4 @@ claude setup-token
 
 此令牌使用您的 Claude 订阅进行身份验证，需要 Pro、Max、Ultra、Team 或 Enterprise 套餐。它无法建立 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话或获取 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。您在本地配置的 MCP 服务器仍然有效。
 
-[裸模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)不读取 `CLAUDE_CODE_OAUTH_TOKEN`。如果您的脚本传递 `--bare`，请改用 `ANTHROPIC_API_KEY` 或 `apiKeyHelper` 进行身份验证。
+[bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)不读取 `CLAUDE_CODE_OAUTH_TOKEN`。如果您的脚本传递 `--bare`，请改用 `ANTHROPIC_API_KEY` 或 `apiKeyHelper` 进行身份验证。

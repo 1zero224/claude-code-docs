@@ -80,7 +80,7 @@ August 3–7, 2026
 
 July 20–24, 2026
 
-**Claude Opus 5**：Claude Code 中的新默认 Opus 模型，具有 1M 令牌上下文窗口和快速模式，每 MTok 费用为 \$10/\$50。
+**Claude Opus 5**：Claude Code 中的新默认 Opus 模型，具有 1M 令牌上下文窗口，以及每 MTok \$10/\$50 的快速模式。
 
 本周还有：**Claude Code Desktop** 在公开测试版中打开 iOS Simulator 窗格，以便 Claude 可以运行您的应用并在您观看时点击浏览它；**Claude Security plugin** 运行您的代码库的多代理漏洞扫描，并将您选择的发现转变为您自己应用的补丁；**`/code-review`** 作为后台子代理运行。
 

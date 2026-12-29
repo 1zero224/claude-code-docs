@@ -109,7 +109,7 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 
 ### HIPAA 就绪入门
 
-设置 HIPAA 就绪的 API 访问有两种方式。符合条件的组织可以使用 Anthropic 的标准 BAA 直接在 Claude Console 中启用；需要协商 BAA 的组织应与其客户团队合作。
+设置 HIPAA 就绪的 API 访问有两种方式。符合条件的组织可以使用 Anthropic 的标准 BAA 直接在 Claude Console 中启用；需要协商 BAA 的组织应与负责其账户的客户团队合作。
 
 如果 Anthropic 有[该组织不处理 PHI 的记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#phi)，则该组织无法通过上述任一方式启用 HIPAA 就绪。当您的公司为获得该组织的 EFS 而作出该确认时，Anthropic 会添加此记录。
 
@@ -145,7 +145,7 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 
 如果您是组织管理员，应采取的操作取决于 **HIPAA 合规**卡片：
 
-* 如果**启用**按钮处于禁用状态，请联系 [Anthropic 支持团队](https://support.claude.com)或您的客户团队。
+* 如果**启用**按钮处于禁用状态，请联系 [Anthropic 支持团队](https://support.claude.com)或负责您账户的客户团队。
 * 如果您的公司已确认该组织不处理 PHI，Claude Console 会隐藏该卡片。请为处理 PHI 的工作负载使用单独的组织。
 * 如果您因其他原因看不到该卡片，请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。Anthropic 会签署 BAA 并为您的组织启用 HIPAA 就绪。
 
@@ -213,7 +213,7 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 }
 ```
 
-对于 Claude Mythos 模型，错误则为 404 `not_found_error`。404 也可能表示您无权访问该模型，因此请在开启保留之前让您的客户团队确认您的访问权限。
+对于 Claude Mythos 模型，错误则为 404 `not_found_error`。404 也可能表示您无权访问该模型，因此请在开启保留之前让负责您账户的客户团队确认您的访问权限。
 
 30 天数据保留要求适用于提供受管控模型的所有平台。在 Claude API（包括 Claude Platform on AWS）上，由 Anthropic 处理保留的数据。在 Amazon Bedrock 和 Google Cloud’s Agent Platform 上，保留的数据会留在您的云提供商环境中；有关启用步骤，请查看各平台的文档。
 
@@ -239,7 +239,7 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 
     选择**标准数据保留**（30 天保留），然后点击**保存**。随后会出现一个确认对话框，要求您审阅并接受适用于该工作区数据保留的条款。只有在您接受这些条款后，该工作区才会开启数据保留。
 
-    要将 PHI 用于要求 30 天保留的模型，请联系 [Anthropic 支持团队](https://support.claude.com)或您的客户团队，申请单独的 [HIPAA 就绪组织](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)。在他们确认该组织已就绪之前，请勿发送 PHI。
+    要将 PHI 用于要求 30 天保留的模型，请联系 [Anthropic 支持团队](https://support.claude.com)或负责您账户的客户团队，申请单独的 [HIPAA 就绪组织](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)。在他们确认该组织已就绪之前，请勿发送 PHI。
   </Step>
 
   <Step title="验证">
@@ -259,10 +259,10 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 
 请按照第一个符合您情况的场景操作：
 
-* **您运营向自己的客户提供 Claude 的平台：** 请让您的客户团队确认您的资格。您还必须接受平台零数据保留（Platform Zero Data Retention）条款，除非您之前签署的条款已涵盖该模型。请参阅[检查哪些终端客户符合条件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility)。如果您的客户团队确认您只有 [non-promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)，则对于这些服务，您无需接受平台零数据保留条款。
-* **您通过云提供商使用 Claude：** 请询问您的客户团队，您是否可以在该平台上以零数据保留方式使用该模型。除非 Anthropic 已确认您符合条件，否则请以 30 天保留方式使用该模型。在 Amazon Bedrock 上，[AWS 也可以确认您的资格](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#data-retention)。如果您的 Anthropic 客户团队确认您符合条件，则对于您自己的内部用途或 [non-promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)，您无需与 Anthropic 签署额外条款。对于 promptable 服务，您必须先接受平台零数据保留条款，除非您已签署的条款已涵盖该模型。
+* **您运营向自己的客户提供 Claude 的平台：** 请让负责您账户的客户团队确认您的资格。您还必须接受平台零数据保留（Platform Zero Data Retention）条款，除非您之前签署的条款已涵盖该模型。请参阅[检查哪些终端客户符合条件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility)。如果负责您账户的客户团队确认您只有 [non-promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)，则对于这些服务，您无需接受平台零数据保留条款。
+* **您通过云提供商使用 Claude：** 请询问负责您账户的客户团队，您是否可以在该平台上以零数据保留方式使用该模型。除非 Anthropic 已确认您符合条件，否则请以 30 天保留方式使用该模型。在 Amazon Bedrock 上，[AWS 也可以确认您的资格](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#data-retention)。如果您的 Anthropic 客户团队确认您符合条件，则对于您自己的内部用途或 [non-promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)，您无需与 Anthropic 签署额外条款。对于 promptable 服务，您必须先接受平台零数据保留条款，除非您已签署的条款已涵盖该模型。
 * **您有 Anthropic 客户团队：** 请让他们确认您的资格。一旦他们确认您符合条件，您就可以在 Legacy ZDR 下将该模型用于您自己的内部用途以及 [non-promptable 服务](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings)。这些用途无需签署额外条款。对于 promptable 服务，您必须先接受平台零数据保留条款，除非您已签署的条款已涵盖该模型。
-* **您没有客户团队：** 除非您已符合 Enterprise Frontier Safeguards 的条件，否则请[在 Verification Portal 中申请](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply)。并非每位申请者都会获得批准。如果您需要申请，则只有在 Anthropic 批准您的申请后，您现有的安排才会涵盖该模型。
+* **没有客户团队负责您的账户：** 除非您已符合 Enterprise Frontier Safeguards 的条件，否则请[在 Verification Portal 中申请](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply)。并非每位申请者都会获得批准。如果您需要申请，则只有在 Anthropic 批准您的申请后，您现有的安排才会涵盖该模型。
 
 您的资格可能不会扩展到您在 Cyber Verification Program 下发出的请求。请参阅[该计划针对 Legacy ZDR 的规则](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#legacy-zdr)。
 
@@ -409,7 +409,7 @@ ZDR 资格并不等同于您 BAA 的涵盖范围。例如，Web fetch 工具在 
     * **API 密钥：** 当商业组织拥有 Claude API 的 Legacy ZDR 安排（即本页所述的安排）时，与该组织的按需付费 API 密钥一起使用的 Claude Code 在涵盖范围内。
     * **Claude Enterprise：** 当 Anthropic 为组织启用了单独的方案——Claude Enterprise 上 Claude Code 的 ZDR——时，通过 Claude Enterprise 使用的 Claude Code 在该方案涵盖范围内。
 
-    ZDR 按组织启用。每个新组织都需要由您的客户团队单独启用 ZDR。ZDR 不会自动应用于在同一账户下创建的新组织。
+    ZDR 按组织启用。每个新组织都需要由负责您账户的客户团队单独启用 ZDR。ZDR 不会自动应用于在同一账户下创建的新组织。
 
     此外，如果您在 Claude Code 中启用了指标日志记录，则生产力数据（例如使用统计）不受 ZDR 约束，可能会被保留。
 

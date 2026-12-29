@@ -563,7 +563,7 @@ Google Cloud 会就 Claude Models on Google Cloud (Google managed) 向您开具�
 
 Google Cloud 负责管理 Claude Models on Google Cloud (Google managed) 的数据处理。有关详细信息，请参阅 [Agent Platform 和零数据保留](https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance)。
 
-[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（包括 Claude Opus 5.6）需要 30 天的"data retention"（数据保留），除非您有资格在"zero data retention"（零数据保留）条件下使用它们。如果您需要零数据保留，请咨询您的客户团队，确认您是否符合条件。
+[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（包括 Claude Opus 5.6）需要 30 天的"data retention"（数据保留），除非您有资格在"zero data retention"（零数据保留）条件下使用它们。如果您需要零数据保留，请咨询负责您账户的客户团队，确认您是否符合条件。
 
 要满足 Claude Opus 5.6 的保留要求，请开启数据共享。对于其他受管控模型，请从 [Google Cloud 上的 Anthropic Claude 模型](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude)中打开该模型的页面，并按照步骤启用该模型。
 
