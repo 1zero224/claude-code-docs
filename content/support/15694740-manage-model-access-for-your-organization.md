@@ -44,7 +44,7 @@ The automated safety check that reviews Claude's actions before they run can use
 
 If any custom role uses the model you’re disabling as its default, you’ll be prompted to change that role’s default before the change can be saved.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693922/bfc5de6626eb19dca1d7caf818ca/c3cd8bb6-f86c-4d01-92da-6ae4ca966662?expires=1798552800&amp;signature=e742ee21bbe25ccfbf2961b19b72e3b441ae9099bd7f9bf00ce48246ff02a598&amp;req=diUmEs93nohdW%2FMW1HO4zTqNsIHAQ1pfAod9uc510lxIFsnB8E6gnbKPLtZP%0AKsi33%2BQ3PKQtvAed1gA%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693922/bfc5de6626eb19dca1d7caf818ca/c3cd8bb6-f86c-4d01-92da-6ae4ca966662?expires=1798723800&amp;signature=c3bb0312892c2df908a33dfe8163e961f82b8c7f7568a727dbedb14bef4bf5a8&amp;req=diUmEs93nohdW%2FMW1HO4zTqNsIHCRFtfAod9uc510ly9ztFoOhBxdW7Kid0c%0AmPc%2B2%2FvC0OteZSwLKzM%3D%0A)
 
 **Note:** A new model can be off when it launches, then take on the settings of your existing models in the same family, such as Opus, on a date shown on the Models page. Leaving the new model off doesn't prevent this. To keep it off, go to **[Organization settings > Models](https://claude.ai/admin-settings/models)** and click "Opt out" for that model before that date. You need to opt out of each new model separately. If your organization uses the model router (beta), it can still use new models after you opt out, so turn it off as well.
 
@@ -80,7 +80,7 @@ If any custom role has an effort cap higher than the new organization cap for th
 
 Only models the role grants access to can be selected as that role’s default model.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693923/880665a87dbd4776cf19d6063a37/29d30c6d-f9fc-408c-8c72-4320c6d88d14?expires=1798552800&amp;signature=a72ea0570a2fab036f838a75afb8edfe5ca8593f2e4acc712e059e74bcba6db1&amp;req=diUmEs93nohdWvMW1HO4zYj9SP0G6IO1XsqpNqvyFRIyOrZ3JDsf7WEl89wL%0AlmpyLdFa0JImCMAyoLk%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693923/880665a87dbd4776cf19d6063a37/29d30c6d-f9fc-408c-8c72-4320c6d88d14?expires=1798723800&amp;signature=4ba608617aed1a2bd7e51750bedd89531b62917c0fa520e0ff82e8000ecf2cbf&amp;req=diUmEs93nohdWvMW1HO4zYj9SP0E74K1XsqpNqvyFRKBz2Iu%2BBXNBo6DbdQs%0AkZb0xsrTFz26euTVYgk%3D%0A)
 
 ---
 
@@ -98,7 +98,7 @@ Effort limits determine how much computation members on a role can apply per res
 
 5. Click "Save" to save your changes.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693927/7a25673b3b075d72adb3cdc371e3/d2d7cd8d-a713-4e91-a706-f589ac46a9fe?expires=1798552800&amp;signature=c5eb2cbebc5da0cc8fb3ced875ed1c4d6c5cdbf01b044265708af488376a0802&amp;req=diUmEs93nohdXvMW1HO4ze1xBzu5drsRDeA1RkowXUF7jRd0iR2CL4qADynZ%0AUodO2KLKSWXqPY%2FCR10%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693927/7a25673b3b075d72adb3cdc371e3/d2d7cd8d-a713-4e91-a706-f589ac46a9fe?expires=1798723800&amp;signature=a8858ee875a2afbf50f9855c7725215b7f6ae3210861f1f0c3acf1ebe3fcd6f6&amp;req=diUmEs93nohdXvMW1HO4ze1xBzu7cboRDeA1RkowXUFS5C3VP2dmDAhfCdKD%0ACKZg0EDIYMyC0Gbd0HA%3D%0A)
 
 Members on the role see only effort levels at or below the cap in their model menu. Note that available effort levels differ depending on the model, and some models don’t support effort level settings at all. For an explanation of each level, see **[Change the model, effort, and thinking settings](https://support.claude.com/en/articles/8664678)**.
 

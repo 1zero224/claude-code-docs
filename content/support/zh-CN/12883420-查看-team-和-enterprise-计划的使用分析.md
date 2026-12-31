@@ -22,7 +22,7 @@
 
 - Cowork 中的会话
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515895966/9f231a620f47d49e0ee648152189/848c1787-4eaa-4809-8fd2-1dbe2722560f?expires=1798552800&amp;signature=107bf8d0fd3947b76f3e6a9fbd23db56643999cd5250cb119ced35bf9688bf83&amp;req=diUmE8F3mIhZX%2FMW1HO4zZL6wK53nod5ExEG4dCAGDaPgxmrbtFndecEuzwn%0AWI%2B1wu8teSl8HFVIPSc%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515895966/9f231a620f47d49e0ee648152189/848c1787-4eaa-4809-8fd2-1dbe2722560f?expires=1798723800&amp;signature=79cb696dbb09a4fef24d15569559ad064abc8020b6be5daf0b9d023f492e7396&amp;req=diUmE8F3mIhZX%2FMW1HO4zZL6wK51mYZ5ExEG4dCAGDYpx4YUnI%2FQbXkod6Ia%0AHyecZaZ93HwLHyWQSOY%3D%0A)
 
 ### 谁在使用 Claude？
 
@@ -34,7 +34,7 @@
 
 使用 **活跃成员和已分配的席位** 图表上的下拉菜单按产品进行筛选，包括 Claude Design。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896351/4d955858e6662c37489cc1470871/457cf159-8c2a-4403-ba22-cb92cb47e459?expires=1798552800&amp;signature=5b7885574c5cd43f73563d19cb60a8dabc80b0e96e5528603be90e547798226a&amp;req=diUmE8F3m4JaWPMW1HO4zYEqez%2BsR5KnYqPRsgaNdTwJPj%2Ba%2Bij%2B5UGBs%2FDe%0ATx%2FffELSL2w1UeZ3nfU%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896351/4d955858e6662c37489cc1470871/457cf159-8c2a-4403-ba22-cb92cb47e459?expires=1798723800&amp;signature=b33c0196326c3f124f979c93829b91df89489d4656fdaa2bd76d0182bc3bfc13&amp;req=diUmE8F3m4JaWPMW1HO4zYEqez%2BuQJOnYqPRsgaNdTyUbTB75h%2F2yrRWSLv9%0A7E2%2FUPScpiqH1xHLzHg%3D%0A)
 
 ### 他们如何使用 Claude？
 
@@ -48,9 +48,9 @@
 
 - 他们的工作有多大的自主性？(测试版)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2583875713/e3cb3c329f3b643cb9a3809876b3/image.png?expires=1798552800&amp;signature=220eebb90891463eac86b924ac850701bf3da81b416bbb62db956e5af1359eaa&amp;req=diUvFcF5mIZeWvMW1HO4zciS3KDsn7xjDFD6TO7tG4i4A5SR4S2KwUS7m85f%0AIzhxhO%2F2H0DXp34%2BVro%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2583875713/e3cb3c329f3b643cb9a3809876b3/image.png?expires=1798723800&amp;signature=de2cd36b93a5263a711e4f3481e5982e769b50e830289746601655fc1849ee01&amp;req=diUvFcF5mIZeWvMW1HO4zciS3KDumL1jDFD6TO7tG4ij5dVvR1eZgDb5hTeN%0A3nK%2Bm7oHFLKVZW%2FMiUc%3D%0A)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896563/abf008596ce5501297a609696362/fce5423c-4769-4b73-9a0a-c50f6407ebea?expires=1798552800&amp;signature=8256a733dadf1f8df5441132bc664a1e646d3cb3b156a89dd572abe95b6ed232&amp;req=diUmE8F3m4RZWvMW1HO4zR%2BID49ruPX%2FLS3kobW3ZgRXtK%2FeHyOaVTvHbx0p%0AJcdYiMwDoy6ouArvjpw%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896563/abf008596ce5501297a609696362/fce5423c-4769-4b73-9a0a-c50f6407ebea?expires=1798723800&amp;signature=85ded66fa15f9cd8cf69cc3161fc1a66bd8a23174e6ec3cc2692e893e2de4f2a&amp;req=diUmE8F3m4RZWvMW1HO4zR%2BID49pv%2FT%2FLS3kobW3ZgT3jvsLhZq6Yd%2FC5xoz%0A2HliPEYRrSZ7qWolyLo%3D%0A)
 
 ### 结果如何？
 
@@ -66,7 +66,7 @@
 
 - 估计节省的时间
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896943/dd415f03afe56ca38308ef987f86/189e8ebc-5594-4f4b-bd84-e3c11c824d5b?expires=1798552800&amp;signature=b513d8c10460e5e647959984a696e2ea2fe1ad8f92f4b5dffdc809f565e8e8e1&amp;req=diUmE8F3m4hbWvMW1HO4zfJThSw6rN5OiovaLYNN7Rk%2BItG7O8W4VeXspz3M%0AIrFgX2LJJyDNYmrwF5A%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896943/dd415f03afe56ca38308ef987f86/189e8ebc-5594-4f4b-bd84-e3c11c824d5b?expires=1798723800&amp;signature=a623353efb9adb8849b4331c6f512e63e6cd5ebc4188f9f71a9c30782e5eaa08&amp;req=diUmE8F3m4hbWvMW1HO4zfJThSw4q99OiovaLYNN7RksJzefxooHg7iKnHG9%0A0vufSyMXER22jI26trg%3D%0A)
 
 ### Claude 的成本是多少？
 
@@ -82,9 +82,9 @@
 
 - 按模型的支出（月至今、季度至今、年至今、1 年）
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896942/b403f2d216fc40b5195911020b8e/446b99f1-3187-4b79-b2be-9f17b1632ff8?expires=1798552800&amp;signature=8be14669e059cf3415f33673c82f58ea9b5fc6137328f8f24c0c52b3d9f1af78&amp;req=diUmE8F3m4hbW%2FMW1HO4zYE%2BQtYH6TPVWbBLGZ4vBJVoAt2wIsLsOWOgZbqM%0Atxd%2BIL0Fo8F1VLuRyNg%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896942/b403f2d216fc40b5195911020b8e/446b99f1-3187-4b79-b2be-9f17b1632ff8?expires=1798723800&amp;signature=397d01d2675cd33db01d4b7cec97bd4cbb3a12f2331fb0461a223e3f246739c9&amp;req=diUmE8F3m4hbW%2FMW1HO4zYE%2BQtYF7jLVWbBLGZ4vBJX%2BBD9E3ISGvUSKQzHp%0ANq%2BFYTEgGkAszZmrYQE%3D%0A)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896941/2239ce38639df339b24d5af1cb50/f829bc2a-ee52-4135-9b13-09ef1b7d66d6?expires=1798552800&amp;signature=99bc6f030865ee37ba2075d02211b2b18ce7cbedf171b844b66121694fcb623d&amp;req=diUmE8F3m4hbWPMW1HO4zTz0N%2BIHIstYC%2BtvTPa1I7HEqQSsRng1Oy8wOnyx%0ALdglKk7dYoVsdzGLhm0%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896941/2239ce38639df339b24d5af1cb50/f829bc2a-ee52-4135-9b13-09ef1b7d66d6?expires=1798723800&amp;signature=5d6aabb373486af0a6a4a611ee1ac95b1b8a92770608ed7d53d67ba0a57e947d&amp;req=diUmE8F3m4hbWPMW1HO4zTz0N%2BIFJcpYC%2BtvTPa1I7GS2O2Jz%2BDL59Awnm5Y%0A5MPI8sPQV3%2F5iYEA5Ag%3D%0A)
 
 **注意：**要了解支出限制如何影响您的组织，您也可以查看 **[组织设置 > 使用](https://claude.ai/admin-settings/usage)** 顶部的 **被支出限制阻止** 部分。**被支出限制阻止** 是为基于使用的 Enterprise 计划构建的。没有基于使用的席位的组织只能看到目前有多少成员被阻止或接近其限制。详细了解 **[在 Enterprise 计划上监控使用和支出](https://support.claude.com/en/articles/11526368-how-am-i-billed-for-my-enterprise-plan#h_ae17ec8236)**。
 
@@ -164,7 +164,7 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 **注意：**这些指标仅涵盖经典项目。新版本中的活动计入其计费的产品，仪表板中没有按项目的细分。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515898793/405db0c492da11886c28a2b82731/71a55afc-1cef-4c50-b7e1-86775cb9a168?expires=1798552800&amp;signature=349e92233166b4e8d5afde1c300ef3c66252ef6db4d8ab3ce4f931280a95033f&amp;req=diUmE8F3lYZWWvMW1HO4zbhc8PWZZOYpTcfMEUwBBiVp9YDT9C3h2jGxfiVi%0AQd6EjHeOfF9nPAC%2BCjM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515898793/405db0c492da11886c28a2b82731/71a55afc-1cef-4c50-b7e1-86775cb9a168?expires=1798723800&amp;signature=efe63b5582ed65f11987f8bd4745ffabe3a6d0c976a83c81da50e688d68ee423&amp;req=diUmE8F3lYZWWvMW1HO4zbhc8PWbY%2BcpTcfMEUwBBiXe0Me815OcW8l8EUGq%0AqTdPvRL7Cf8hgORivdc%3D%0A)
 
 ### 项目
 
@@ -176,7 +176,7 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 - 项目使用最多的顶级成员
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899610/91d93108f0767e795fb9e488e882/71607d6d-dff1-4a13-a445-aa1d79850eed?expires=1798552800&amp;signature=caeb755caa60ef92cbb1a92e00b5b83617b8594d2814c85204a84cc396c5ccd2&amp;req=diUmE8F3lIdeWfMW1HO4zWhGoDScniGqExu5cYiHHN8RhaVwgJiy5tg4mgkc%0AeJE8aTzpDXxv30%2BbDBE%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899610/91d93108f0767e795fb9e488e882/71607d6d-dff1-4a13-a445-aa1d79850eed?expires=1798723800&amp;signature=1537c5994da9ad1bcebea67e0fee44c2db331a2296a60a270a7c766f145dac3b&amp;req=diUmE8F3lIdeWfMW1HO4zWhGoDSemSCqExu5cYiHHN9JMQeORKvvGeHVIf7U%0AzKDbr%2FSeKXonVuj8%2BYg%3D%0A)
 
 ### 工件
 
@@ -188,7 +188,7 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 对于 Explore 上工件的浏览和重用，所有者可以在 **组织设置 > 工件**中查看 **Explore 使用情况**。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899838/33d737f2357d6e485704669962ae/43faadc3-47da-4a93-bbb7-47a7983e7441?expires=1798552800&amp;signature=d471183623a2261ff0214a4560631b1da92e29caec38bfc700fad3b987c88663&amp;req=diUmE8F3lIlcUfMW1HO4zcSk47LXe%2BzIjHDogqK0V%2Byi6NGDeznvr5gjNGLE%0AxnhtL58hhQlKlI%2BQQ4M%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899838/33d737f2357d6e485704669962ae/43faadc3-47da-4a93-bbb7-47a7983e7441?expires=1798723800&amp;signature=23204ef59546e3c50bb8d5dcf096042c96bd88f4307620f8b537f54f26faffc5&amp;req=diUmE8F3lIlcUfMW1HO4zcSk47LVfO3IjHDogqK0V%2Bx7xTPKlnLVFHrMbZ8w%0AW1uE7zFbPz1F6OfcFSI%3D%0A)
 
 ---
 
@@ -284,7 +284,7 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 - 每日、每周和每月活跃 Cowork 用户
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515901489/8005693d55b7fefbfe9233258d39/106c22a0-3f47-47a6-abbd-4788dd70f218?expires=1798552800&amp;signature=3a993f260ae8b5fe3bb48b33fc77602b964bfbe98713066408e65f4c1692dd94&amp;req=diUmE8B%2BnIVXUPMW1HO4zX7WE4C0WEOgFSi1Z3SzLLslWXBrgJP6YkNM5ZI%2B%0ARMBfF2AD4VlqlPyItXY%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515901489/8005693d55b7fefbfe9233258d39/106c22a0-3f47-47a6-abbd-4788dd70f218?expires=1798723800&amp;signature=79043677515e1050998118fd50f1be2e3b11975f41307982c4bdefb4033ae606&amp;req=diUmE8B%2BnIVXUPMW1HO4zX7WE4C2X0KgFSi1Z3SzLLsn902zEtkVereqPbit%0AqXI7SMi%2BrNpwFO739Z8%3D%0A)
 
 **注意：**Cowork 分析与聊天和 Claude Code 数据一起在**[分析 API](https://platform.claude.com/docs/en/manage-claude/analytics-api)** 中提供。
 

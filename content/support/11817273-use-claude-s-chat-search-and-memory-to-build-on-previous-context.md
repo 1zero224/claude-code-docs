@@ -304,7 +304,7 @@ When Claude searches your previous chats, you will see this reflected in your cu
 
 Yes, navigate to **Settings > Your Claude** (or **Settings > Capabilities** in the older Settings layout) and find the **Memory** section. Switch the toggle next to “Search and reference chats” off:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730889/3fafbf5ecaa0ae31d7d84a66229b/c25536c1-7433-4b94-a5e9-cd5acf97a4fd?expires=1798552800&amp;signature=6df18080a178f125974fb7129e901f496c3c0169d6884ba90e35b876f319d7e6&amp;req=dScmH859nYlXUPMW1HO4zRzXHlc1JjPKJG68qZhl782N4UpuTs%2Ftup5oK4XP%0AQ7Ol2ArVy68px%2FafUCg%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730889/3fafbf5ecaa0ae31d7d84a66229b/c25536c1-7433-4b94-a5e9-cd5acf97a4fd?expires=1798723800&amp;signature=1c179faa987de780c7f49f96ab361e3546fc251bf1df36c1ceb2efdeea8e2490&amp;req=dScmH859nYlXUPMW1HO4zRzXHlc3ITLKJG68qZhl781EGP21FckygK7zMAW8%0AfPVJO1L0i4PRlwKHX8g%3D%0A)
 
 ### Can I exclude a specific past chat from searches?
 
@@ -312,7 +312,7 @@ Incognito chats are available to all Claude users (Free, Pro, Max, Ultra, Team, 
 
 When starting a new chat with Claude outside of a project, you'll see a ghost icon in the upper right corner of your screen:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730893/9549b21954e0070ceb6b85231fd5/88e59234-6fc2-4229-84fe-733b33efff26?expires=1798552800&amp;signature=4ed1694f4f4ef35500afe2fedb027519aa40f2d4ceae116a8dd4b7067a0acee0&amp;req=dScmH859nYlWWvMW1HO4za54satpOYSzXDpzhlKsgjN59jyuEdAaNeafkoeE%0AqtzCuvfqfKiLZjICxZQ%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730893/9549b21954e0070ceb6b85231fd5/88e59234-6fc2-4229-84fe-733b33efff26?expires=1798723800&amp;signature=6424f6c3667ca67ebea0bab2c38fffb90e0f146f77f3274d4a270ce5d8336809&amp;req=dScmH859nYlWWvMW1HO4za54satrPoWzXDpzhlKsgjNF8MoDbc7a9RpnwAT%2F%0AuSyGkE4gT61SWHRL6Yw%3D%0A)
 
 Clicking the ghost icon will open an incognito chat, creating a temporary conversation that isn’t saved to your chat history. Claude won’t pull information from incognito chats when searching previous conversations.
 
@@ -344,7 +344,7 @@ Each project has its own separate memory space and dedicated project summary, so
 
 You can toggle Claude's memory on by navigating to **Settings > Your Claude** (or **Settings > Capabilities** in the older Settings layout):
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730892/62f9f2b68d675a8e33393f06024f/89198978-192f-4c52-915d-5294b16f3fe1?expires=1798552800&amp;signature=06eb3d91349692fb08ba293866cb235903e41a2ab7cc0ff585547b9d5a42d623&amp;req=dScmH859nYlWW%2FMW1HO4zTD5McnjcuZNBq9N9dRTKYf8CKzQuOYCQuCZ8Llx%0A1NTXRZa9aaSCa7LBVnU%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730892/62f9f2b68d675a8e33393f06024f/89198978-192f-4c52-915d-5294b16f3fe1?expires=1798723800&amp;signature=f351a1a6266943442027dc8a4f93aa78ebaf60110f47c64bf89a5c7e46c05f31&amp;req=dScmH859nYlWW%2FMW1HO4zTD5McnhdedNBq9N9dRTKYeYF6FjiGxTUCEouu%2BN%0AYC7xEuMcesB64DKUTJc%3D%0A)
 
 If you want to disable Claude’s memory, click the toggle to see two options:
 

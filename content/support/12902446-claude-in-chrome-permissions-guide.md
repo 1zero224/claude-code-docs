@@ -30,7 +30,7 @@ In "Manually approve," Claude checks with you before it acts. What that looks li
 
 Claude creates a plan from your prompt, which you can approve before Claude starts. The plan specifies which websites you're allowing Claude to access, as well as the approach it will follow:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1798552800&amp;signature=133d4f6b023419c53a9971ad39fbaf18e0b740e519cb33747dfb07d178dd1663&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMpI%2BYC%2FgN0ADj5oqFDBSsTqFfx7nw93pCL7%0AXnPbuhNNYWDBsvr0HNw%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1798723800&amp;signature=40a61ca90326c1f93907c2cb2dd69b4f81b6e765c9165010351f04b36cdaaa5d&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMpK%2FoG%2FgN0ADj5oqFCQWqIkY1gyuezm9xog%0AOMC6%2Fo6%2BoDm18ARy3RU%3D%0A)
 
 Note that Claude will only use the websites listed in the plan, so you’ll need to manually approve any additional access requests.
 
@@ -66,7 +66,7 @@ Only use Skip when you completely trust every action, connector, file, app, etc.
 
 There are some websites on which Claude requires approval for every action. If you navigate to one of these sites, a **New permissions required** prompt will appear in the extension side panel, Claude Cowork, or Claude Code where Claude will ask for permission before accessing the page or taking any action.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1798552800&amp;signature=603cfa377f8c2235ef430a3b545fa229e777532b28a135a18b3b23d7cf79f59e&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq251jS7k7A4lHPBihAXHSgY8WmW4%2FLr6dPG4%0A5j%2B9gb54ZwP4jRs3e6Y%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1798723800&amp;signature=20fa7ef7cb6814d45efd9f464d090c792718795a3899673490c882b67d7cf32f&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq253ii%2Fk7A4lHPBihAV1ViI4ZljPw%2BXJIA6k%0A6NY6Ta0tHO5GZDfwAX0%3D%0A)
 
 ### Permission options
 
