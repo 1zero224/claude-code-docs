@@ -34,7 +34,7 @@ Claude Sonnet 4 为 Xcode 中的多项编码智能功能提供支持：
 
 3. 使用您的 Claude 账户登录。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1727371585/b18ca03a6357c52d12d10386f28e/dab2dcb2-f670-4173-b77d-38767a34cec1?expires=1798723800&amp;signature=846244212c5bc499e17d739d3f214158dd9573959612c15d3eb76448f36ef781&amp;req=dSclEcp5nIRXXPMW1HO4zUAXIsQFUKvcFalhp3bugHJiUe%2FGSO7NNCn9pDYv%0A0JaidC54BaYvQxzuSH4%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1727371585/b18ca03a6357c52d12d10386f28e/dab2dcb2-f670-4173-b77d-38767a34cec1?expires=1798812900&amp;signature=e39f2a4e7a990b8c1cf7a32831f3190f599b8c9772ffb853e1176cc7ccb296ee&amp;req=dSclEcp5nIRXXPMW1HO4zUAXIsQKU6rdFalhp3bugHIKdJt4V2bjai17hrM5%0AhkklEptaPOJfszoIgiw%3D%0A)
 
 ## 使用限制
 

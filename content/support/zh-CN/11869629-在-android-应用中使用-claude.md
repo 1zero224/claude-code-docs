@@ -222,7 +222,7 @@ Claude 与您的 Android 应用的连接通过您设备的标准分享系统和�
 
 对于需要权限的功能（如位置或日历访问），Claude 会根据情况请求权限，并清楚地说明为什么需要访问。您将看到三个选项的提示：仅允许一次、始终允许或不允许。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1707351614/ccb910e4b87b1e96ad9a11bbd835/b57b2130-d8d6-4499-89f6-6c12de236fd4?expires=1798723800&amp;signature=88c4d58ddfad7eb2a6748f846b1b1d5b13661ae08a2f21632f6bf12bc65be0ef&amp;req=dScnEcp7nIdeXfMW1HO4zQe5G1eI2Sb8S5x65TIld%2FCa5zUHjprVgvc2%2BBpB%0ALayl19cohBKqTqaQyDo%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1707351614/ccb910e4b87b1e96ad9a11bbd835/b57b2130-d8d6-4499-89f6-6c12de236fd4?expires=1798812900&amp;signature=1766781188b5e37d8854a130a0277e9d0421b237e552484da7265e9da919c998&amp;req=dScnEcp7nIdeXfMW1HO4zQe5G1eH2if9S5x65TIld%2FBUJwyhWYbuIxePrQgk%0Amuh1IWtAeO23ylw3cAw%3D%0A)
 
 这些权限可以随时在您的设备设置中进行管理，方法是进入“设置”>“应用”>“Claude”>“权限”。点击**已允许**和**未允许**下列出的每个权限进行更改。您可以在“仅在使用应用时允许”或“每次都询问”之间切换以更改 Claude 的访问权限，或通过选择“不允许”来移除权限。Claude 仅在特定功能需要时才会请求权限，您始终可以选择拒绝，同时继续使用其他功能。
 
